@@ -1,0 +1,69 @@
+---
+// Los tipos de registro DNS: una zona de ejemplo con una pestaña por tipo. Cada una muestra el
+// registro tal como se escribe en un archivo de zona y para qué lo usa quien lo pide.
+const TIPOS = [
+  { tipo: 'A', nombre: 'www.ejemplo.pe.', ttl: '3600', valor: '93.184.215.14', que: 'La <b>IPv4</b> de un nombre. Es el que pide tu navegador para llegar a una página.', quien: 'Navegadores y casi cualquier programa' },
+  { tipo: 'AAAA', nombre: 'www.ejemplo.pe.', ttl: '3600', valor: '2001:db8::14', que: 'La <b>IPv6</b> de un nombre. Se llama «cuatro A» porque una dirección IPv6 es cuatro veces más larga que una IPv4.', quien: 'Equipos con IPv6, que lo piden junto con el A' },
+  { tipo: 'CNAME', nombre: 'tienda.ejemplo.pe.', ttl: '3600', valor: 'tiendas.proveedor.net.', que: 'Un <b>alias</b>: «este nombre es otro nombre; pregunta por aquel». Sirve para apuntar a un servicio externo sin copiar sus IP.', quien: 'El resolvedor, que sigue el alias solo' },
+  { tipo: 'MX', nombre: 'ejemplo.pe.', ttl: '3600', valor: '10 correo.ejemplo.pe.', que: 'A qué servidor entregar el <b>correo</b> de <code>@ejemplo.pe</code>. El número es la prioridad: se prueba primero el más bajo.', quien: 'Los servidores de correo que te escriben' },
+  { tipo: 'TXT', nombre: 'ejemplo.pe.', ttl: '3600', valor: '"v=spf1 include:_spf.proveedor.net -all"', que: '<b>Texto libre</b>. Se usa para probar que eres dueño de un dominio y para reglas de correo, como esta, que dice quién puede mandar correo en tu nombre (SPF).', quien: 'Servicios que verifican tu dominio, servidores de correo' },
+  { tipo: 'NS', nombre: 'ejemplo.pe.', ttl: '86400', valor: 'ns1.proveedor-dns.net.', que: 'Qué servidores son los <b>autoritativos</b> del dominio. Es la pieza de la delegación: lo que el TLD le dice al resolvedor.', quien: 'Los resolvedores, al bajar por el árbol' },
+  { tipo: 'CAA', nombre: 'ejemplo.pe.', ttl: '3600', valor: '0 issue "letsencrypt.org"', que: 'Qué <b>autoridades de certificación</b> pueden emitir certificados para el dominio. Las demás deben negarse.', quien: 'Las autoridades de certificación, antes de emitir' },
+  { tipo: 'HTTPS', nombre: 'www.ejemplo.pe.', ttl: '3600', valor: '1 . alpn="h3,h2"', que: 'Datos para conectarse <b>antes de conectarse</b>: por ejemplo, que el sitio habla HTTP/3. El navegador puede ir directo por QUIC sin probar primero TCP.', quien: 'Navegadores modernos, junto con el A y el AAAA' },
+];
+---
+<figure class="reg" data-reg data-pagefind-ignore>
+  <figcaption class="etiqueta">La zona de ejemplo.pe</figcaption>
+  <div class="r-tabs" role="tablist" aria-label="Tipo de registro">
+    {TIPOS.map((t, i) => <button type="button" role="tab" id={`reg-tab-${t.tipo}`} aria-controls={`reg-p-${t.tipo}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={i}>{t.tipo}</button>)}
+  </div>
+  {TIPOS.map((t, i) => (
+    <div class="r-panel" role="tabpanel" id={`reg-p-${t.tipo}`} aria-labelledby={`reg-tab-${t.tipo}`} hidden={i > 0} data-panel>
+      <div class="r-linea">
+        <span class="r-col"><i>nombre</i><code>{t.nombre}</code></span>
+        <span class="r-col"><i>TTL</i><code>{t.ttl}</code></span>
+        <span class="r-col"><i>clase</i><code>IN</code></span>
+        <span class="r-col r-tipo"><i>tipo</i><code>{t.tipo}</code></span>
+        <span class="r-col r-valor"><i>valor</i><code>{t.valor}</code></span>
+      </div>
+      <p class="r-que" set:html={t.que} />
+      <p class="r-quien"><span>Quién lo pide:</span> {t.quien}</p>
+    </div>
+  ))}
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-reg]').forEach((f) => {
+    const tabs = [...f.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const paneles = [...f.querySelectorAll<HTMLElement>('[data-panel]')];
+    const elegir = (k: number, foco = false) => {
+      tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === k)); t.tabIndex = i === k ? 0 : -1; });
+      paneles.forEach((p, i) => { p.hidden = i !== k; });
+      if (foco) tabs[k].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => elegir(i));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); elegir((i + 1) % tabs.length, true); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); elegir((i - 1 + tabs.length) % tabs.length, true); }
+      });
+    });
+  });
+</script>
+<style>
+  .reg { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .r-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .r-tabs button { min-height: 38px; min-width: 56px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.9rem var(--mono); cursor: pointer; }
+  .r-tabs button[aria-selected='true'] { background: rgba(62, 240, 255, 0.12); border-color: var(--l2); color: var(--l2); }
+  .r-panel { margin-top: 14px; }
+  .r-linea { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-radius: 10px; background: var(--hondo); border: 1px solid var(--borde); }
+  .r-col { display: grid; gap: 4px; min-width: 0; }
+  .r-col i { font: 400 0.7rem var(--mono); font-style: normal; color: var(--tenue); text-transform: uppercase; letter-spacing: 0.06em; }
+  .r-col code { font-size: 0.92rem; background: none; padding: 0; color: var(--texto); overflow-wrap: anywhere; }
+  .r-tipo code { color: var(--l2); font-weight: 600; }
+  .r-valor { flex: 1 1 200px; }
+  .r-valor code { color: var(--l3); }
+  .r-que { margin: 12px 0 0; color: var(--cuerpo); }
+  .r-que :global(b) { color: var(--texto); }
+  .r-quien { margin: 8px 0 0; font-size: 0.9rem; color: var(--cuerpo); }
+  .r-quien span { font: 400 0.78rem var(--mono); color: var(--tenue); }
+</style>

@@ -1,0 +1,20 @@
+---
+// Antes y ahora: lo que cambió con los años, para quien lee material viejo.
+interface Props { titulo: string }
+const { titulo } = Astro.props;
+---
+<aside class="recuadro antes">
+  <p class="r-titulo"><span class="r-tipo">Antes y ahora</span> {titulo}</p>
+  <div class="dos">
+    <div><p class="r-sub">Antes</p><div class="r-cuerpo"><slot name="antes" /></div></div>
+    <div><p class="r-sub r-ahora">Ahora</p><div class="r-cuerpo"><slot name="ahora" /></div></div>
+  </div>
+</aside>
+
+<style>
+  .antes { --c: var(--l3); container-type: inline-size; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .r-sub { margin: 0 0 4px; font: 600 0.72rem/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--tenue); }
+  .r-ahora { color: var(--c); }
+  @container (max-width: 520px) { .dos { grid-template-columns: 1fr; gap: 10px; } }
+</style>

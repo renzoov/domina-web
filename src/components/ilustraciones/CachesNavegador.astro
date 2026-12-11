@@ -1,0 +1,35 @@
+---
+// Las cachés del navegador, de la más rápida a la más lenta, en el orden en que se consultan.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Antes de salir a internet, el navegador revisa sus <b>cachés</b>: copias de cosas que ya trajo. Las mira de la más rápida a la más lenta, y se detiene en cuanto encuentra lo que busca.',
+  '<b>bfcache</b> (caché de atrás y adelante): al pulsar «Atrás», el navegador puede devolverte la página <b>entera, congelada</b> tal como la dejaste, con su scroll y lo que escribiste. Es instantáneo.',
+  '<b>Caché de memoria</b>: archivos que esta misma pestaña usó hace un momento, guardados en la RAM. Dura lo que dura la pestaña. En Network verás <code>(memory cache)</code>.',
+  '<b>Service worker</b>: un script del propio sitio que se pone en medio y puede responder desde su propia caché, incluso sin conexión. Es lo que hace que algunas webs funcionen offline.',
+  '<b>Caché de disco</b> (la caché HTTP): copias guardadas en tu disco, que sobreviven a cerrar el navegador. El servidor decide cuánto tiempo valen con la cabecera <code>Cache-Control</code>. En Network: <code>(disk cache)</code>.',
+  'Si nada sirve, recién entonces <b>sale a la red</b>. Y si tenía una copia vencida, puede preguntar «¿cambió?» y recibir un <code>304 Not Modified</code>: una respuesta cortita, sin volver a bajar el archivo.',
+];
+const NIVELES = [['bfcache', 'la página entera, al ir atrás', '#ff4fd8'], ['memoria', 'RAM de la pestaña', '#3ef0ff'], ['service worker', 'el sitio responde por su cuenta', '#c56cf0'], ['disco (HTTP)', 'sobrevive a cerrar el navegador', '#ffe45c']] as const;
+---
+<Ilustracion titulo="Las cachés del navegador" pasos={PASOS}>
+  <svg viewBox="0 0 720 320" role="img" aria-label="Cuatro niveles de caché apilados, del más rápido al más lento, y al final la red.">
+    <g data-desde="0"><text x="40" y="30" class="c-e">más rápida</text><text x="40" y="306" class="c-e">más lenta</text><path d="M24,20 V300" stroke="rgba(214,160,255,0.4)" stroke-width="2" marker-end="url(#c-f)" /></g>
+    {NIVELES.map(([n, d, c], i) => (
+      <g data-desde={String(i + 1)} data-y="-10">
+        <rect x="120" y={20 + i * 62} width={420 + i * 40} height="50" rx="10" fill={`${c}14`} stroke={c} stroke-width="1.6" />
+        <text x="140" y={50 + i * 62} class="c-n" fill={c}>{n}</text>
+        <text x={330} y={50 + i * 62} class="c-e">{d}</text>
+      </g>
+    ))}
+    <g data-desde="5">
+      <rect x="120" y="268" width="580" height="44" rx="10" fill="rgba(92,242,166,0.08)" stroke="#5cf2a6" stroke-dasharray="6 4" />
+      <text x="140" y="295" class="c-n" fill="#5cf2a6">la red</text>
+      <text x="330" y="295" class="c-e">o un 304: «no cambió, usa tu copia»</text>
+    </g>
+    <defs><marker id="c-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="rgba(214,160,255,0.6)" /></marker></defs>
+  </svg>
+</Ilustracion>
+<style>
+  .c-n { font: 700 16px var(--titulo); }
+  .c-e { font: 400 12px var(--mono); fill: var(--cuerpo); }
+</style>

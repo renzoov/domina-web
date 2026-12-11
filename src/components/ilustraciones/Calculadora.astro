@@ -1,0 +1,62 @@
+---
+// Calculadora: cuánto tarda en bajar un archivo según su tamaño, la velocidad del plan y la latencia.
+interface Props { tamano?: number; unidad?: 'KB' | 'MB' | 'GB'; mbps?: number; latencia?: number }
+const { tamano = 60, unidad = 'MB', mbps = 100, latencia = 30 } = Astro.props;
+---
+<figure class="calc" data-calc data-pagefind-ignore>
+  <figcaption class="etiqueta">Calculadora de descarga</figcaption>
+  <div class="campos">
+    <label>Tamaño del archivo
+      <span class="par"><input type="number" min="1" step="any" value={tamano} data-tam /><select data-uni>{['KB', 'MB', 'GB'].map((u) => <option selected={u === unidad}>{u}</option>)}</select></span>
+    </label>
+    <label>Velocidad del plan <span class="par"><input type="number" min="1" step="any" value={mbps} data-mbps /><b>Mbps</b></span></label>
+    <label>Latencia (ida y vuelta) <span class="par"><input type="number" min="0" step="any" value={latencia} data-lat /><b>ms</b></span></label>
+  </div>
+  <div class="res" aria-live="polite">
+    <p><span>En bits son</span><b data-bits></b></p>
+    <p><span>Velocidad máxima en bytes</span><b data-mbs></b></p>
+    <p class="total"><span>Tiempo mínimo de descarga</span><b data-t></b></p>
+  </div>
+  <p class="nota" data-nota></p>
+</figure>
+<script>
+  const fmt = (n: number, d = 1) => n.toLocaleString('es', { maximumFractionDigits: d });
+  const tiempo = (s: number) => (s < 1 ? `${fmt(s * 1000, 0)} ms` : s < 120 ? `${fmt(s)} s` : `${fmt(s / 60)} min`);
+  document.querySelectorAll<HTMLElement>('[data-calc]').forEach((c) => {
+    const q = <T extends HTMLElement>(s: string) => c.querySelector<T>(s)!;
+    const calc = () => {
+      const bytes = Number(q<HTMLInputElement>('[data-tam]').value) * { KB: 1e3, MB: 1e6, GB: 1e9 }[q<HTMLSelectElement>('[data-uni]').value as 'KB']!;
+      const mbps = Math.max(Number(q<HTMLInputElement>('[data-mbps]').value), 0.001);
+      const lat = Math.max(Number(q<HTMLInputElement>('[data-lat]').value), 0) / 1000;
+      const bits = bytes * 8;
+      const trans = bits / (mbps * 1e6);
+      q('[data-bits]').textContent = bits >= 1e9 ? `${fmt(bits / 1e9, 2)} gigabits` : `${fmt(bits / 1e6, 2)} megabits`;
+      q('[data-mbs]').textContent = `${fmt(mbps / 8, 2)} MB/s`;
+      q('[data-t]').textContent = tiempo(trans + lat);
+      q('[data-nota]').textContent = trans > lat * 4
+        ? `Aquí manda el ancho de banda: la transferencia (${tiempo(trans)}) pesa mucho más que la latencia (${tiempo(lat)}).`
+        : `Aquí manda la latencia: esperar la primera respuesta (${tiempo(lat)}) pesa tanto o más que transferir (${tiempo(trans)}).`;
+    };
+    c.addEventListener('input', calc);
+    calc();
+  });
+</script>
+<style>
+  .calc { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); container-type: inline-size; }
+  .campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  @container (max-width: 560px) { .campos { grid-template-columns: minmax(0, 1fr); } }
+  label { display: grid; gap: 6px; font: 400 0.78rem var(--mono); color: var(--tenue); }
+  .par { display: flex; gap: 6px; align-items: center; }
+  .par b { font: 600 0.85rem var(--mono); color: var(--cuerpo); }
+  input, select { min-width: 0; flex: 1; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto); font: 400 16px var(--mono); }
+  select { flex: none; }
+  input:focus, select:focus { outline: 2px solid var(--l2); outline-offset: 1px; }
+  .res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  @container (max-width: 560px) { .res { grid-template-columns: minmax(0, 1fr); } }
+  .res p { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--hondo); border: 1px solid var(--borde); display: grid; gap: 4px; }
+  .res span { font: 400 0.74rem var(--mono); color: var(--tenue); }
+  .res b { font: 700 1.25rem/1.2 var(--titulo); color: var(--texto); }
+  .res .total { border-color: color-mix(in srgb, var(--l3) 50%, transparent); }
+  .res .total b { color: var(--l3); }
+  .nota { margin: 12px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+</style>

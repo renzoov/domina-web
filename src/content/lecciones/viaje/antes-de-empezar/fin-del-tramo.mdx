@@ -1,0 +1,63 @@
+---
+titulo: 'Fin del tramo: antes de empezar'
+linea: viaje
+tramo: antes-de-empezar
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Repaso del tramo 0: internet frente a la web, cliente y servidor, bits y bytes, y la historia de internet, con casos para resolver.'
+intro: 'Antes de subirte al viaje, comprueba que tienes las bases firmes. Son casos cortos, como los que te vas a encontrar en el día a día: una velocidad que no cuadra, una app que funciona cuando la web no, una laptop que hace de servidor.'
+guia:
+  titulo: Cómo funciona el reto
+  texto: 'Resuelve los ejercicios en orden; cada uno se desbloquea al terminar el anterior. Si dudas, la <b>calculadora</b> de abajo te sirve para los de velocidades.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Calculadora from '../../../../components/ilustraciones/Calculadora.astro';
+
+<Ejercicios titulo="Los casos" enLinea>
+  <Opciones
+    id="reto0-cafe"
+    pregunta="En un café, la red Wi-Fi te deja usar WhatsApp, pero ninguna página web abre: todas dan error. ¿Qué tiene sentido pensar?"
+    opciones={['Que no hay internet en el café', 'Que la red deja pasar algunos servicios y bloquea o rompe la web, por ejemplo hasta que aceptes una página de bienvenida', 'Que WhatsApp no usa internet', 'Que la web está caída en todo el mundo']}
+    correcta={1}
+    pistas={['Si WhatsApp funciona, hay algún acceso a internet.', 'Muchas redes públicas te piden aceptar condiciones en una página antes de navegar.']}
+    explicacion="Internet funciona (WhatsApp conecta), pero algo afecta a la web. Es típico de las redes con <b>portal cautivo</b>: hasta que aceptas sus condiciones en una página especial, interceptan o bloquean la navegación."
+  />
+  <Escribe
+    id="reto0-descarga"
+    pregunta="Quieres bajar un juego de <b>8 GB</b> con un plan de <b>200 Mbps</b>. Sin contar la latencia, ¿cuántos <b>segundos</b> tardaría como mínimo? Escribe solo el número."
+    respuestas={['320', '320 s', '320 segundos']}
+    ejemplo="Por ejemplo: 45"
+    pistas={['Primero pasa los gigabytes a gigabits: multiplica por 8.', '8 GB son 64 gigabits, es decir, 64 000 megabits. Divide entre 200.']}
+    explicacion="8 GB × 8 = 64 000 megabits; a 200 Mbps son <b>320 segundos</b>, unos 5 minutos y medio. En la práctica, algo más."
+  />
+  <Opciones
+    id="reto0-localhost"
+    pregunta="Estás aprendiendo a programar y abres <code>http://localhost:4321</code> para ver tu web. ¿Qué papel tiene tu laptop?"
+    opciones={['Solo cliente', 'Solo servidor', 'Las dos cosas: el programa de tu proyecto es el servidor y el navegador es el cliente', 'Ninguna: localhost no es una red']}
+    correcta={2}
+    pistas={['Cliente y servidor son papeles de programas, no de máquinas.']}
+    explicacion="En tu laptop corren los dos: un programa que escucha en el puerto 4321 (el servidor) y el navegador que le pide páginas (el cliente). La conversación no sale de tu equipo."
+  />
+  <Ordena
+    id="reto0-historia"
+    pregunta="Ordena de más antiguo a más reciente."
+    elementos={['La conmutación de paquetes en ARPANET', 'El DNS, para no recordar números', 'La primera página web, en el CERN', 'Los certificados HTTPS gratuitos', 'Unos 6000 millones de personas en línea']}
+    explicacion="Paquetes (1969), DNS (1983), la primera página (1991), certificados gratuitos (2015) y unos 6000 millones de personas en línea (2025)."
+  />
+  <Opciones
+    id="reto0-promesa"
+    pregunta="Tu plan dice «hasta 300 Mbps», pero un archivo de un servidor de otro continente baja a 4 MB/s. ¿Qué es lo correcto?"
+    opciones={['Te están estafando: deberías ver 300 MB/s', 'Deberías ver como mucho unos 37,5 MB/s; bajar menos puede deberse a la distancia, al servidor o a tu Wi-Fi', '4 MB/s es exactamente lo que da un plan de 300 Mbps', 'Los MB/s y los Mbps son lo mismo']}
+    correcta={1}
+    pistas={['Divide entre 8 para pasar de Mbps a MB/s.']}
+    explicacion="300 Mbps ÷ 8 = 37,5 MB/s como máximo. Esa velocidad es «hasta» tu proveedor; con un servidor lejano, saturado o con un Wi-Fi débil, es normal bajar menos."
+  />
+</Ejercicios>
+
+## Para hacer cuentas
+
+<Calculadora tamano={8} unidad="GB" mbps={200} latencia={30} />

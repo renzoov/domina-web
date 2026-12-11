@@ -1,0 +1,85 @@
+---
+titulo: Cliente y servidor
+linea: viaje
+tramo: antes-de-empezar
+tema: cliente-y-servidor
+minutos: 9
+resumen: 'Quién pide y quién responde en la web: el cliente, el servidor, la petición y la respuesta. Por qué son papeles y no máquinas, y qué cambia cuando el servidor está «en la nube».'
+intro: 'Toda la web funciona con una conversación de dos: alguien <b>pide</b> y alguien <b>responde</b>. Al que pide se le llama <b>cliente</b>; al que responde, <b>servidor</b>. Con esas dos palabras se explica casi todo lo que viene después.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en el sentido de las flechas: la <b>petición</b> siempre la empieza el cliente. Y en el último paso, en por qué «cliente» y «servidor» no son tipos de computadora.'
+---
+import ClienteServidor from '../../../../components/ilustraciones/ClienteServidor.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<ClienteServidor />
+
+## El que pide y el que responde
+
+- El **cliente** es el programa que toma la iniciativa y **pide** algo. En la web, casi siempre es tu **navegador**: Chrome, Firefox, Safari o Edge.
+- El **servidor** es el programa que **espera** pedidos y los **responde**. Está siempre encendido, escuchando en un **puerto** conocido: el 443 para HTTPS, el 80 para HTTP.
+
+La conversación tiene siempre la misma forma: una **petición** (*request*) del cliente y una **respuesta** (*response*) del servidor. «Dame la página `/tienda`» y «aquí la tienes» (o «no existe», el famoso **404**).
+
+## Uno a muchos
+
+Un servidor no atiende a un cliente por vez. Atiende a **miles a la vez**: cada persona que abre la página manda su propia petición, y el servidor las responde en paralelo. Cuando un sitio se cae por «demasiadas visitas», es porque llegan más peticiones de las que sus servidores pueden atender. Las líneas de infraestructura explican cómo se reparte esa carga entre muchos servidores.
+
+<Analogia titulo="Un restaurante">
+  Tú eres el cliente: miras la carta y pides. La cocina es el servidor: espera pedidos, prepara cada uno y lo entrega. La cocina no sale a tu mesa a ofrecerte platos que no pediste; espera a que pidas. Y atiende muchas mesas a la vez.
+  <Fragment slot="rompe">
+    En un restaurante, el cliente y la cocina son personas distintas para siempre. En la web, **los papeles cambian**: la cocina (el servidor web) a veces se vuelve cliente y le pide ingredientes a otro proveedor (su base de datos, otra API). Y tu propia laptop puede hacer de cocina si corres un servidor en ella, como harás si programas.
+  </Fragment>
+</Analogia>
+
+## Son papeles, no máquinas
+
+«Servidor» suena a una computadora gigante en un cuarto frío. A veces lo es, pero la palabra describe **lo que hace un programa**, no la máquina:
+
+- Cuando programas una web y la pruebas en `localhost`, tu laptop es **servidor** (y también cliente, porque tu navegador le pide páginas).
+- El servidor de una tienda en línea es **cliente** cuando le pide a su base de datos los precios.
+- Tu celular es **cliente** de decenas de servidores al día, sin que te des cuenta.
+
+<AntesYAhora titulo="Dónde vive el servidor">
+  <Fragment slot="antes">Una empresa compraba sus propios servidores, los ponía en una sala con aire acondicionado y alguien se encargaba de mantenerlos encendidos y actualizados.</Fragment>
+  <Fragment slot="ahora">Lo común es **alquilar**: un servidor virtual en la nube, un servicio que corre tu código solo cuando llega una petición (*serverless*) o el «borde» (*edge*), con copias de tu sitio en decenas de ciudades. Siguen siendo servidores, solo que no los ves. Lo verás en el tramo 9.</Fragment>
+</AntesYAhora>
+
+<BajoElCapo titulo="¿El servidor nunca habla primero?">
+  En HTTP clásico, no: el servidor solo responde. Pero hay técnicas para que el servidor avise cosas sin que se las pidan, como los mensajes de un chat que aparecen solos. Con **WebSocket** o **Server-Sent Events**, el cliente abre una conexión y la deja abierta, y el servidor manda datos por ahí cuando quiere. Sigue siendo el cliente el que abrió la puerta. Lo verás en la línea de Protocolos.
+</BajoElCapo>
+
+<Miralo titulo="Las peticiones de una página">
+  Abre la pestaña **Network** de las herramientas de desarrollo (<kbd>F12</kbd>) y recarga cualquier página. Cada fila es una **petición** que tu navegador (el cliente) le hizo a algún servidor. Mira la columna **Domain** (o pasa el mouse por **Name**): una sola página suele pedir cosas a varios servidores distintos, para las fuentes, las imágenes o las estadísticas.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cs-quien-pide"
+    pregunta="Cuando abres una página, ¿quién es el cliente?"
+    opciones={['El servidor de la página', 'Tu navegador', 'Tu router', 'El DNS']}
+    correcta={1}
+    explicacion="Tu navegador toma la iniciativa y pide la página: es el cliente. El servidor espera y responde."
+  />
+  <Ordena
+    id="cs-orden"
+    pregunta="Ordena la conversación entre el cliente y el servidor."
+    elementos={['El servidor está encendido, escuchando en el puerto 443', 'El navegador manda una petición: «dame /tienda»', 'El servidor busca o arma la página', 'El servidor manda la respuesta: 200 OK y la página', 'El navegador muestra la página']}
+    explicacion="El servidor espera; el cliente pide; el servidor prepara y responde; el cliente usa la respuesta."
+  />
+  <Opciones
+    id="cs-papeles"
+    pregunta="El servidor de una tienda le pide los precios a su base de datos. En ese momento, ¿qué papel tiene el servidor de la tienda?"
+    opciones={['Servidor, porque siempre es servidor', 'Cliente, porque es el que pide', 'Ninguno', 'Router']}
+    correcta={1}
+    pistas={['¿Quién toma la iniciativa en esa conversación?']}
+    explicacion="Cliente y servidor son papeles: en esa conversación, la tienda pide y la base de datos responde. La tienda es cliente de su base de datos y, a la vez, servidor para tu navegador."
+  />
+</Ejercicios>

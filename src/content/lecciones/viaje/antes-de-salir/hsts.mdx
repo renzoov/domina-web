@@ -1,0 +1,127 @@
+---
+titulo: HSTS
+linea: viaje
+tramo: antes-de-salir
+tema: hsts
+minutos: 10
+resumen: 'Qué es HSTS, por qué existe, cómo hace que el navegador cambie http por https sin salir a la red, qué es la lista de precarga y cómo los navegadores actuales intentan https primero.'
+intro: 'Si escribes <code>http://</code>, la primera petición sale sin cifrar, y alguien en tu red (por ejemplo, en el Wi-Fi de un aeropuerto) podría verla o cambiarla. <b>HSTS</b> (<i>HTTP Strict Transport Security</i>, seguridad estricta de transporte) es la forma en que un sitio le dice a tu navegador: «conmigo, nunca por http». Y el navegador lo cumple antes de salir.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Los primeros pasos son el camino <b>sin HSTS</b>: fíjate en la flecha roja, que viaja sin cifrar. El último es el camino <b>con HSTS</b>: no sale ninguna flecha por http.'
+---
+import Hsts from '../../../../components/ilustraciones/Hsts.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Hsts />
+
+## El problema: la primera petición
+
+Muchos sitios tienen **https**, pero también responden en **http** solo para redirigirte. Si escribes `http://ejemplo.pe`, o haces clic en un enlace viejo, pasa esto:
+
+1. Tu navegador pide la página por **http**, sin cifrar.
+2. El servidor contesta «ve a https» (una redirección `301`).
+3. Tu navegador repite la petición por **https**.
+
+En el paso 1, la petición viaja a la vista. Alguien en tu misma red podría **interceptarla** y responder él en lugar del servidor, por ejemplo con una copia falsa del sitio, sin el candado. Este ataque tiene nombre: *SSL stripping* (quitarle el cifrado a la conexión).
+
+## La solución: que el navegador recuerde
+
+Cuando el servidor responde por https, agrega una cabecera:
+
+```
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+```
+
+Le dice al navegador:
+
+- `max-age=31536000`: durante 31 536 000 segundos (un año), usa solo https conmigo.
+- `includeSubDomains`: y también con todos mis subdominios (`tienda.ejemplo.pe`, `api.ejemplo.pe`…).
+
+El navegador lo **anota**. Desde entonces, si escribes `http://ejemplo.pe`, lo cambia a `https://` **él solo, antes de salir**. Ninguna petición sale sin cifrar. Además, si el certificado del sitio falla, no te deja saltarte el aviso: con HSTS, el error de certificado es definitivo.
+
+<Analogia titulo="La nota en la puerta">
+  La primera vez que visitas a un amigo, tocas el timbre de adelante y él te dice: «la próxima vez, entra siempre por el portón de atrás, que es más seguro». Desde entonces vas directo al portón, sin pasar por la calle de adelante.
+  <Fragment slot="rompe">
+    La primera visita sigue siendo un riesgo: hasta que tu amigo te lo dice, no lo sabes. HSTS tiene el mismo punto débil, y por eso existe la **lista de precarga** que ves abajo.
+  </Fragment>
+</Analogia>
+
+## El punto débil y la lista de precarga
+
+HSTS solo funciona **después** de la primera visita por https: antes de eso, el navegador no sabe nada del sitio. A esto se le llama confiar en el primer uso (*trust on first use*).
+
+Para cerrar ese hueco existe la **lista de precarga de HSTS** (*HSTS preload list*): una lista de dominios que viene **dentro del navegador**. Si tu dominio está en ella, el navegador usa https desde la primera visita, sin haber recibido nunca la cabecera. Los sitios piden entrar agregando `preload` a la cabecera y registrándose en la lista.
+
+Algunos dominios de primer nivel enteros están en la lista. Por ejemplo, **todos** los dominios `.dev` y `.app`: con ellos, no se puede tener un sitio por http.
+
+<AntesYAhora titulo="https primero, para todos">
+  <Fragment slot="antes">Sin HSTS, los navegadores probaban **http** primero cuando escribías un dominio a secas, y solo iban a https si el servidor los redirigía.</Fragment>
+  <Fragment slot="ahora">Los navegadores pasaron a probar **https primero** para cualquier sitio y, si no funciona, vuelven a http con un aviso. Google anunció que Chrome 154, de octubre de 2026, activaría por defecto la opción «Usar siempre conexiones seguras» para los sitios públicos; Firefox y Safari tienen modos parecidos. HSTS sigue sirviendo, porque garantiza https incluso cuando el enlace dice http y prohíbe saltarse los errores de certificado.</Fragment>
+</AntesYAhora>
+
+<Nota titulo="Ojo con el max-age">
+  Si un sitio activa HSTS con un `max-age` largo y después quiere volver a http (o pierde su certificado), los navegadores que ya lo visitaron **no lo dejarán entrar** hasta que pase ese tiempo. Por eso se recomienda empezar con un `max-age` corto, de minutos u horas, y subirlo cuando todo funcione bien.
+</Nota>
+
+<BajoElCapo titulo="El 307 que no existe">
+  En la pestaña Network, una conversión por HSTS aparece como **`307 Internal Redirect`**, o en algunas versiones como «Non-Authoritative Reason: HSTS». Ese 307 no lo mandó ningún servidor: lo inventa el navegador para mostrarte que cambió la dirección. Por eso la fila no tiene tiempos de red: no hubo viaje.
+</BajoElCapo>
+
+<Miralo titulo="Mira un 307 de HSTS">
+  1. Abre **Network** (<kbd>F12</kbd>).
+  2. En la barra, escribe a mano una dirección con `http://` de un sitio que use HSTS y que ya hayas visitado, o de un dominio `.dev`. Por ejemplo, `http://web.dev`.
+  3. La primera fila mostrará un **307 Internal Redirect** hacia la versión https.
+
+  <Fragment slot="terminal">
+    Con `curl` puedes ver la cabecera de un sitio. `-I` pide solo las cabeceras (funciona igual en Windows, macOS y Linux; en Windows escribe `curl.exe`):
+
+    ```
+    curl -sI https://web.dev
+    ```
+
+    Busca la línea `strict-transport-security` en la respuesta. Ojo: `curl` no recuerda HSTS entre usos, a diferencia del navegador.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="hsts-para-que"
+    pregunta="¿Qué problema resuelve HSTS?"
+    opciones={['Que las páginas carguen más rápido', 'Que la primera petición por http viaje sin cifrar y se pueda interceptar', 'Que el DNS se pueda falsificar', 'Que los certificados venzan']}
+    correcta={1}
+    explicacion="HSTS hace que el navegador use https directamente, sin pasar por una primera petición http que alguien podría interceptar."
+  />
+  <Ordena
+    id="hsts-orden"
+    pregunta="Ordena lo que pasa con un sitio que usa HSTS, desde la primera visita."
+    elementos={['Visitas el sitio por https', 'El servidor responde con Strict-Transport-Security', 'El navegador anota que el sitio es solo https', 'Más tarde escribes http:// con ese sitio', 'El navegador lo cambia a https antes de salir (307 interno)']}
+    explicacion="El navegador aprende la regla en una visita por https, la recuerda durante el max-age y, desde entonces, cambia http por https sin salir a la red."
+  />
+  <Opciones
+    id="hsts-preload"
+    pregunta="¿Para qué sirve la lista de precarga de HSTS?"
+    opciones={['Para cargar las páginas antes de que las pidas', 'Para que el navegador use https con un sitio desde la primerísima visita', 'Para guardar las contraseñas', 'Para bloquear sitios peligrosos']}
+    correcta={1}
+    pistas={['¿Cuál es el punto débil de HSTS?']}
+    explicacion="Sin la lista, HSTS solo funciona después de la primera visita. La lista viene dentro del navegador, así que protege incluso la primera vez."
+  />
+  <Detective
+    id="hsts-detective"
+    pregunta="Un sitio interno puso HSTS con un max-age de dos años. Después lo pasaron a http y ahora nadie de la oficina puede entrar: el navegador insiste en https y falla. ¿Qué está pasando?"
+    opciones={['El servidor está caído', 'Los navegadores recuerdan la regla HSTS hasta que venza el max-age y no dejan usar http', 'La red de la oficina bloquea http', 'El DNS apunta a otro lado']}
+    correcta={1}
+    pistas={['Mira la cabecera que mandaba el sitio antes del cambio.']}
+    explicacion="Cada navegador que visitó el sitio guardó la regla por dos años. Hasta que venza (o se borre a mano en la configuración del navegador), solo usará https. Por eso se empieza con un max-age corto."
+  >
+    <pre slot="figura">strict-transport-security: max-age=63072000; includeSubDomains</pre>
+  </Detective>
+</Ejercicios>

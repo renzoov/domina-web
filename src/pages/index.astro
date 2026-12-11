@@ -1,11 +1,183 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+// Portada: de qué trata el curso y sus tres líneas. Como en las webs hermanas, el temario está siempre
+// a mano en el menú lateral (la línea El viaje, sin ningún tramo marcado).
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import HeroNavegador from '../components/HeroNavegador.astro';
+import { APOYO, LINEAS, ruta, totalLecciones } from '../data/temario';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const viaje = LINEAS[0];
+const publicadas = new Set((await getCollection('lecciones')).map((l) => ruta(l.data.linea, l.data.tramo, l.data.tema)));
+const total = LINEAS.reduce((n, l) => n + totalLecciones(l), 0);
+const tramos = LINEAS.reduce((n, l) => n + l.tramos.length, 0);
+// «Empezar el viaje» lleva a la primera lección publicada; mientras no haya ninguna, al temario de El viaje
+const primera = viaje.tramos.flatMap((t) => t.lecciones.map((x) => ruta(viaje.slug, t.slug, x.slug))).find((r) => publicadas.has(r)) ?? `/${viaje.slug}`;
+
+const RASGOS = [
+  { t: 'El mapa del viaje', x: 'Un paquete recorre el mapa mientras lees, sincronizado con un diagrama de mensajes.', c: 'var(--l2)', svg: '<path d="M6 32 H18 V14 H38" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="2" y="28" width="8" height="8" fill="#130b25" stroke="currentColor" stroke-width="2"/><rect x="34" y="10" width="8" height="8" fill="#130b25" stroke="currentColor" stroke-width="2"/><path d="M18 19 l4 4 -4 4 -4 -4z" fill="#ffe45c"/>' },
+  { t: '¿Y si…?', x: 'Interruptores para cambiar el escenario: caché vacía, sin HTTPS, red lenta. Mira qué cambia.', c: 'var(--l1)', svg: '<rect x="4" y="14" width="36" height="16" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="31" cy="22" r="5" fill="currentColor"/>' },
+  { t: '¡A practicar!', x: 'Cinco tipos de ejercicio: ordenar el viaje, ser el paquete, hacer de detective y más.', c: 'var(--ok)', svg: '<path d="M8 23 l9 9 L36 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { t: 'Míralo tú mismo', x: 'Abre las herramientas de tu navegador y comprueba cada idea en una web real.', c: 'var(--l3)', svg: '<rect x="4" y="8" width="36" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M4 15 H40" stroke="currentColor" stroke-width="2"/><path d="M11 22 l4 3 -4 3 M19 29 h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+];
+const ICONOS: Record<string, string> = { '/mapa': 'MAP', '/socorro': 'SOS', '/puertos-y-codigos': ':443', '/glosario': 'A–Z', '/progreso': '%' };
+const DETALLE: Record<string, string> = {
+  '/mapa': 'El recorrido completo, cada parada enlazada', '/socorro': 'Del síntoma a la capa y a la causa',
+  '/puertos-y-codigos': 'Puertos, códigos de estado y cabeceras', '/glosario': 'Cada término, en inglés y en español', '/progreso': 'Lo que llevas, guardado en tu navegador',
+};
 ---
+<Base linea="viaje" titulo="domina.web · Cómo funciona la web, de Enter al píxel" descripcion="Curso en español sobre cómo funciona la web: DNS, TCP, TLS, HTTP, cachés, CDN, proxies y protocolos, con animaciones paso a paso. Gratis y sin crear cuenta.">
+  <MenuLinea slot="lado" l={viaje} />
 
-<Layout>
-	<Welcome />
-</Layout>
+  <main id="contenido" class="inicio" tabindex="-1">
+    <section class="heroe" aria-labelledby="portada-titulo">
+      <div class="texto">
+        <p class="etiqueta">Curso gratuito · sin cuentas</p>
+        <h1 id="portada-titulo">¿Qué pasa cuando <span class="degradado">pulsas Enter</span>?</h1>
+        <p class="lead">En menos de un segundo, tu navegador pregunta, viaja, negocia, pide y dibuja. Aquí lo verás paso a paso, parada por parada, hasta el último píxel.</p>
+        <div class="acciones">
+          <a class="boton" href={primera}>Empezar el viaje <kbd>Enter</kbd></a>
+          <a class="boton sec" href={`/${viaje.slug}`}>Ver el temario</a>
+        </div>
+      </div>
+      <HeroNavegador />
+    </section>
+
+    <section class="bloque" aria-labelledby="lineas-titulo">
+      <p class="etiqueta">El curso</p>
+      <h2 id="lineas-titulo">Tres líneas, un mismo viaje</h2>
+      <p class="intro">{tramos} tramos y {total} lecciones. Cada tramo termina con un reto, «Fin del tramo». Puedes seguir las líneas en orden o saltar a la que necesites.</p>
+      <ol class="lineas">
+        {LINEAS.map((l, i) => (
+          <li>
+            <a class="tarjeta" href={`/${l.slug}`} style={`--c:${l.color}`} data-linea={l.slug}>
+              <span class="num">Línea {i + 1} · {l.lema}</span>
+              <h3>{l.titulo}</h3>
+              <p>{l.texto}</p>
+              <span class="barra-prog"><i data-barra></i></span>
+              <span class="datos"><span>Tramos {l.tramos[0].n} a {l.tramos.at(-1)!.n}</span><span><b data-vistas>0</b>/{totalLecciones(l)} lecciones</span></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="bloque" aria-labelledby="como-titulo">
+      <p class="etiqueta">Cómo se aprende aquí</p>
+      <h2 id="como-titulo">Poca teoría seca, mucho movimiento</h2>
+      <p class="intro">Cada lección explica una idea y te la muestra en marcha. Luego te toca a ti.</p>
+      <ul class="rasgos">
+        {RASGOS.map((r) => (
+          <li style={`--c:${r.c}`}><svg viewBox="0 0 44 44" aria-hidden="true" set:html={r.svg} /><h3>{r.t}</h3><p>{r.x}</p></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="bloque" aria-labelledby="camino-titulo">
+      <p class="etiqueta">Para el camino</p>
+      <h2 id="camino-titulo">Herramientas que vas a volver a abrir</h2>
+      <p class="intro">Páginas de consulta para cuando ya terminaste o algo no te carga. El buscador está siempre arriba del menú: pulsa <kbd>/</kbd> en cualquier página.</p>
+      <ul class="herramientas">
+        {APOYO.map((a) => (
+          <li><a href={a.ruta}><span class="ico" aria-hidden="true">{ICONOS[a.ruta]}</span><span><b>{a.titulo}</b><small>{DETALLE[a.ruta]}</small></span></a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="final" aria-labelledby="final-titulo">
+      <h2 id="final-titulo">¿Listo para el primer paquete?</h2>
+      <a class="tecla-grande" href={primera} data-tecla-grande aria-label="Empezar el viaje">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="5" y="5" width="54" height="54" rx="12" fill="#130b25" stroke="#ff4fd8" stroke-width="3" />
+          <path d="M44 18 V34 H20 M27 26 L19 34 L27 42" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+      <p>Pulsa la tecla, o <kbd>Enter</kbd> en tu teclado</p>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import { visitadas } from '../scripts/progreso';
+  // Progreso de cada línea, desde lo guardado en este navegador
+  const vistas = visitadas();
+  document.querySelectorAll<HTMLAnchorElement>('[data-linea]').forEach((a) => {
+    const n = [...vistas].filter((r) => r.startsWith(`/${a.dataset.linea}/`)).length;
+    const total = Number(a.querySelector('.datos span:last-child')?.textContent?.split('/')[1]?.split(' ')[0] ?? 1);
+    a.querySelector<HTMLElement>('[data-vistas]')!.textContent = String(n);
+    a.querySelector<HTMLElement>('[data-barra]')!.style.width = `${(n / total) * 100}%`;
+  });
+  // Enter en la portada (sin nada enfocado) empieza el viaje, como la tecla grande
+  const tecla = document.querySelector<HTMLAnchorElement>('[data-tecla-grande]');
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !tecla) return;
+    const t = e.target as HTMLElement;
+    if (t !== document.body && t.id !== 'contenido') return;
+    tecla.classList.add('pulsada');
+    setTimeout(() => tecla.click(), 160);
+  });
+</script>
+
+<style>
+  .inicio { container-type: inline-size; width: 100%; max-width: 1240px; margin-inline: auto; padding: 0 var(--margen) 40px; outline: none; }
+
+  .heroe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(24px, 4cqi, 48px); align-items: center; padding: clamp(24px, 5cqi, 56px) 0 clamp(32px, 5cqi, 56px); }
+  h1 { font-size: clamp(2.2rem, 6.2cqi, 4rem); margin-top: 14px; }
+  .lead { font-size: clamp(1.05rem, 1.8cqi, 1.2rem); color: var(--cuerpo); max-width: 46ch; margin: 18px 0 26px; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .bloque { padding: clamp(32px, 5cqi, 56px) 0; }
+  h2 { font-size: clamp(1.7rem, 3.6cqi, 2.5rem); margin: 8px 0 10px; }
+  .intro { color: var(--cuerpo); max-width: 64ch; margin: 0 0 26px; }
+
+  .lineas, .rasgos, .herramientas { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .lineas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tarjeta {
+    height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: var(--radio);
+    background: var(--superficie); border: 1px solid var(--borde); border-top: 3px solid var(--c); color: var(--texto); text-decoration: none;
+    transition: box-shadow 0.2s;
+  }
+  .tarjeta:hover { color: var(--texto); box-shadow: 0 0 0 1px var(--c), 0 0 30px color-mix(in srgb, var(--c) 25%, transparent); }
+  .num { font: 400 0.76rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); }
+  .tarjeta h3 { font-size: 1.55rem; }
+  .tarjeta p { margin: 0 0 6px; color: var(--cuerpo); font-size: 0.95rem; }
+  .tarjeta .barra-prog { margin-top: auto; }
+  .datos { display: flex; justify-content: space-between; gap: 10px; font: 400 0.78rem/1.3 var(--mono); color: var(--tenue); padding-top: 10px; border-top: 1px solid var(--borde); }
+  .datos b { color: var(--texto); font-weight: 600; }
+
+  .rasgos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rasgos li { padding: 20px; border-radius: var(--radio); background: var(--superficie); border: 1px solid var(--borde); }
+  .rasgos svg { width: 44px; height: 44px; color: var(--c); }
+  .rasgos h3 { font-size: 1.15rem; margin: 10px 0 6px; }
+  .rasgos p { margin: 0; color: var(--cuerpo); font-size: 0.93rem; }
+
+  .herramientas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .herramientas a { display: flex; gap: 14px; align-items: center; height: 100%; padding: 14px 16px; border-radius: 12px; background: var(--superficie); border: 1px solid var(--borde); color: var(--texto); text-decoration: none; }
+  .herramientas a:hover { border-color: var(--l2); color: var(--texto); }
+  .herramientas b { display: block; font-family: var(--titulo); }
+  .herramientas small { display: block; color: var(--tenue); font-size: 0.85rem; line-height: 1.4; }
+  .ico { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid rgba(62, 240, 255, 0.35); border-radius: 8px; font: 600 0.78rem/1 var(--mono); color: var(--l2); }
+
+  .final { text-align: center; padding: clamp(40px, 7cqi, 72px) 0 30px; }
+  .final h2 { font-size: clamp(1.9rem, 4.6cqi, 3rem); }
+  .final p { font-family: var(--mono); color: var(--tenue); font-size: 0.9rem; }
+  .tecla-grande { display: block; width: clamp(96px, 12cqi, 120px); margin: 22px auto 10px; }
+  .tecla-grande svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 18px rgba(255, 79, 216, 0.5)); transition: transform 0.1s; }
+  .tecla-grande:active svg, .tecla-grande:global(.pulsada) svg { transform: scale(0.9) translateY(3px); }
+
+  /* El ancho que cuenta es el del contenido (sin el menú): por eso container queries */
+  @container (max-width: 1000px) {
+    .rasgos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .herramientas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (max-width: 860px) {
+    .heroe { grid-template-columns: minmax(0, 1fr); }
+    .lead { max-width: 60ch; }
+    .lineas { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container (max-width: 560px) {
+    .rasgos, .herramientas { grid-template-columns: minmax(0, 1fr); }
+    .acciones .boton { flex: 1; }
+    .boton kbd { display: none; }
+  }
+</style>

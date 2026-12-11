@@ -1,0 +1,39 @@
+---
+// Latencia y ancho de banda con un caño: el largo es la latencia, el grosor el ancho de banda.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Imagina la conexión como un caño entre tu casa y el servidor. La <b>latencia</b> es lo que tarda <b>una gota</b> en recorrerlo de punta a punta: depende sobre todo de la distancia.',
+  'El <b>ancho de banda</b> es el grosor del caño: <b>cuántos datos pasan por segundo</b>. Un caño más grueso deja pasar más a la vez, pero la primera gota no llega antes.',
+  'Para una página web, que son muchas idas y vueltas cortas (DNS, TCP, TLS, la petición…), cada viaje paga la latencia entera. Por eso <b>la latencia suele pesar más que el ancho de banda</b>.',
+  'Un satélite geoestacionario está a unos 36 000 km: aunque te dé mucho ancho de banda, cada ida y vuelta pasa de medio segundo. Los satélites de órbita baja, como Starlink, están a unos 550 km y bajan eso a decenas de milisegundos.',
+];
+---
+<Ilustracion titulo="Latencia y ancho de banda" pasos={PASOS}>
+  <svg viewBox="0 0 720 260" role="img" aria-label="Dos caños entre una casa y un servidor: uno fino y uno grueso, del mismo largo.">
+    <g class="l-fijo">
+      <rect x="20" y="70" width="70" height="60" rx="6" fill="#120926" stroke="#3ef0ff"/><text x="55" y="105" class="l-t">casa</text>
+      <rect x="630" y="70" width="70" height="60" rx="6" fill="#120926" stroke="#3ef0ff"/><text x="665" y="105" class="l-t">servidor</text>
+    </g>
+    <g data-desde="0">
+      <rect x="90" y="94" width="540" height="12" rx="6" fill="rgba(62,240,255,0.12)" stroke="rgba(62,240,255,0.5)"/>
+      <circle class="l-gota" cx="100" cy="100" r="5" fill="#ffe45c"/>
+      <path d="M90,150 V160 M630,150 V160 M90,155 H630" stroke="#ff4fd8" fill="none"/><text x="360" y="178" class="l-c" fill="#ff4fd8">latencia: el largo del caño</text>
+    </g>
+    <g data-desde="1">
+      <rect x="90" y="196" width="540" height="40" rx="10" fill="rgba(255,79,216,0.1)" stroke="rgba(255,79,216,0.5)"/>
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => <circle class="l-flujo" style={`animation-delay:${-k * 0.35}s`} cx="100" cy={206 + (k % 3) * 10} r="4" fill="#3ef0ff"/>)}
+      <text x="20" y="220" class="l-c" text-anchor="start" fill="#3ef0ff">ancho</text>
+    </g>
+    <g data-desde="2"><text x="360" y="40" class="l-c" fill="#c6b8e8">DNS · TCP · TLS · GET: cuatro viajes, cuatro veces la latencia</text></g>
+    <g data-desde="3"><text x="360" y="62" class="l-c" fill="#ffe45c">GEO ≈ 36 000 km · LEO ≈ 550 km</text></g>
+  </svg>
+</Ilustracion>
+
+<style>
+  .l-t { font: 600 12px var(--mono); fill: var(--l2); text-anchor: middle; }
+  .l-c { font: 400 13px var(--mono); text-anchor: middle; }
+  .l-gota { animation: gota 3s linear infinite; }
+  .l-flujo { animation: flujo 2.8s linear infinite; }
+  @keyframes gota { from { transform: translateX(0); } to { transform: translateX(520px); } }
+  @keyframes flujo { from { transform: translateX(0); } to { transform: translateX(520px); } }
+</style>

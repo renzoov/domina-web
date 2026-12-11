@@ -1,0 +1,110 @@
+---
+titulo: Lo que pasa al pulsar Enter, en 10 paradas
+linea: viaje
+tramo: el-mapa-del-viaje
+tema: lo-que-pasa-al-pulsar-enter-en-10-paradas
+minutos: 12
+resumen: 'El viaje completo de una página, de la barra de direcciones a la pantalla, en diez paradas: la URL, las cachés, el DNS, tu red, internet, TCP, TLS, HTTP, el servidor y el dibujo.'
+intro: 'Escribes <code>www.ejemplo.pe</code>, pulsas <b>Enter</b> y, en menos de lo que dura un parpadeo, la página aparece. En ese tiempo tu navegador hizo un viaje de ida y vuelta, a veces hasta el otro lado del mundo, con más de diez mensajes. Esta lección es el mapa de todo el curso: cada parada tiene después su propio tramo.'
+guia:
+  titulo: Qué mirar en el mapa
+  texto: 'Sigue el <b>rombo amarillo</b>: es el paquete. Arriba a la derecha está el <b>reloj</b>, con los milisegundos desde que pulsaste Enter. Y abajo, en la <b>secuencia</b>, cada flecha es un mensaje: el mapa dice <i>por dónde</i> va y la secuencia, <i>cuándo</i>.'
+---
+import Visualizador from '../../../../components/Visualizador.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import SeElPaquete from '../../../../components/ejercicios/SeElPaquete.astro';
+
+<Visualizador id="viz-diez-paradas" interruptores={['dns', 'cacheNavegador']} />
+
+## Las diez paradas
+
+Pulsa **Siguiente** en el mapa y verás el viaje completo. Contado en palabras, son estas diez paradas:
+
+1. **Antes de salir.** Tu navegador lee lo que escribiste y decide si es una dirección o una búsqueda. Si es una dirección, la completa: `www.ejemplo.pe` pasa a ser `https://www.ejemplo.pe/`.
+2. **¿Ya la tengo?** Antes de salir a internet, revisa sus **cachés** (copias guardadas). Si la página está guardada y sigue fresca, el viaje se acaba aquí.
+3. **DNS: del nombre a la IP.** Los paquetes no viajan con nombres, sino con números: las **direcciones IP**. El navegador pregunta cuál es la IP de `www.ejemplo.pe` a un **resolvedor DNS**, que, si no la sabe, la averigua preguntando de arriba abajo.
+4. **Tu red local.** Cada mensaje sale de tu equipo hacia tu **router**, por Wi-Fi o por cable. El router es la puerta de tu casa a internet.
+5. **Cruzar internet.** Del router a tu **proveedor** (la empresa que te da internet) y de ahí, saltando de router en router, por cables de fibra, a veces submarinos, hasta el servidor.
+6. **TCP: abrir la conexión.** Antes de pedir nada, tu navegador y el servidor se saludan para abrir una **conexión**: un canal que garantiza que todo llegue completo y en orden.
+7. **TLS: el candado.** Sobre esa conexión acuerdan cómo **cifrar** lo que se digan, y el servidor demuestra con un **certificado** que es quien dice ser.
+8. **HTTP: la conversación.** Ahora sí, la **petición**: «dame la página `/`». Y después, la respuesta.
+9. **El servidor.** Del otro lado, un programa recibe la petición, busca o arma la página y la devuelve con un **200 OK**.
+10. **Del byte al píxel.** Tu navegador lee el HTML, pide lo que falta (estilos, imágenes, scripts) y **pinta** la página en tu pantalla.
+
+<Analogia titulo="Pedir un libro a una biblioteca de otra ciudad">
+  Quieres un libro y solo sabes su título. Primero buscas en tu estante (la caché). No está, así que llamas a información para saber en qué biblioteca está y cuál es su dirección (el DNS). Después llamas a la biblioteca, se presentan (TCP), acuerdan un idioma secreto para que nadie escuche (TLS), y por fin pides el libro (HTTP). Te lo mandan por correo y, cuando llega, lo pones en tu estante y lo abres (el dibujo).
+  <Fragment slot="rompe">
+    Un libro llega entero en un paquete. Una página no: se parte en **muchos pedazos pequeños**, que pueden ir por caminos distintos y llegar desordenados, y tu equipo los vuelve a armar. Además, todo esto no tarda días sino **milisegundos**, y se repite decenas de veces por cada página, una vez por cada imagen, estilo o script.
+  </Fragment>
+</Analogia>
+
+## No siempre se hacen todas las paradas
+
+El viaje completo es el peor caso: la primera vez que visitas un sitio, desde un navegador recién abierto. Casi nunca pasa así, porque en el camino hay **cachés** que recuerdan lo que ya se hizo:
+
+- Si el **resolvedor** ya conoce la IP porque alguien la pidió hace poco, contesta al instante, sin preguntar a nadie más.
+- Si **tu navegador** recuerda la IP, ni siquiera sale la consulta DNS.
+- Si la **página entera** está en la caché del navegador y sigue fresca, no se sale a internet.
+
+Prueba los interruptores **¿Y si…?** del mapa y mira cómo cambian el número de pasos y el reloj. Con la caché del navegador llena, el viaje pasa de más de 300 ms a unos 60: solo queda dibujar.
+
+<AntesYAhora titulo="HTTPS ya no es la excepción">
+  <Fragment slot="antes">Hasta mediados de la década de 2010, la mayoría de las páginas viajaban **sin cifrar** por HTTP. HTTPS se reservaba para bancos y para formularios de pago, porque los certificados costaban dinero y se pensaba que cifrar era lento.</Fragment>
+  <Fragment slot="ahora">Con certificados gratuitos y automáticos (Let's Encrypt abrió en 2015) y navegadores que marcan como «No seguro» lo que va sin cifrar, hoy **más del 90 % de las páginas** que se cargan en Chrome usan HTTPS. Por eso el viaje de este curso siempre incluye la parada del candado.</Fragment>
+</AntesYAhora>
+
+<Miralo titulo="Mira el viaje de una página real">
+  1. Abre una pestaña nueva y las **herramientas de desarrollo**: <kbd>F12</kbd> en Windows y Linux, <kbd>Cmd</kbd>+<kbd>Opt</kbd>+<kbd>I</kbd> en Mac.
+  2. Ve a la pestaña **Network** (Red).
+  3. Escribe una dirección, por ejemplo `example.com`, y pulsa <kbd>Enter</kbd>.
+  4. Cada fila es una petición. Pasa el mouse sobre la barra de la columna **Waterfall** (cascada) de la primera fila: ahí verás el DNS, la conexión, el TLS, la espera y la descarga, con sus milisegundos. Las mismas paradas de este mapa.
+
+  La última lección de este tramo está dedicada entera a leer esta pestaña.
+</Miralo>
+
+<BajoElCapo titulo="¿Por qué la segunda página del mismo sitio carga más rápido?">
+  Además de las cachés, tu navegador **reutiliza la conexión**. Si ya abrió una conexión TCP + TLS con `www.ejemplo.pe`, la deja abierta un rato y la usa para las siguientes peticiones al mismo servidor: se salta las paradas 6 y 7 enteras. Con HTTP/2 y HTTP/3, además, por **una sola conexión** viajan muchas peticiones a la vez.
+
+  Y los navegadores adelantan trabajo: cuando ven un enlace en la página, pueden resolver su DNS o incluso abrir la conexión **antes de que hagas clic** (`dns-prefetch` y `preconnect`, que verás en el tramo 10).
+</BajoElCapo>
+
+<Ejercicios>
+  <Ordena
+    id="diez-paradas-orden"
+    pregunta="Ordena estas paradas del viaje, de la primera a la última."
+    elementos={['Tu navegador revisa su caché', 'Consulta DNS: del nombre a la IP', 'TCP: se abre la conexión', 'TLS: se acuerda el cifrado', 'HTTP: la petición «dame /»', 'El navegador dibuja la página']}
+    pistas={['Antes de hablar con el servidor, hace falta saber dónde está.', 'Primero se abre el canal (TCP) y después se cifra lo que va por él (TLS).']}
+    explicacion="Primero se mira lo que ya se tiene (caché), después se averigua la dirección (DNS), se abre el canal (TCP), se cifra (TLS), se pide (HTTP) y, con la respuesta en la mano, se dibuja."
+  />
+  <Opciones
+    id="diez-paradas-ip"
+    pregunta="¿Para qué hace falta el DNS?"
+    opciones={['Para cifrar la conexión', 'Para traducir el nombre del sitio a una dirección IP', 'Para guardar la página en la caché', 'Para dibujar la página']}
+    correcta={1}
+    pistas={['Los paquetes viajan con números, no con nombres.']}
+    explicacion="Las personas recordamos nombres (<code>www.ejemplo.pe</code>), pero los paquetes viajan con direcciones IP (<code>93.184.215.14</code>). El DNS es la guía que traduce una cosa en la otra."
+  />
+  <SeElPaquete
+    id="diez-paradas-paquete"
+    pregunta="Tú eres el paquete. Haz clic en el lugar del mapa al que vas en cada momento: la consulta DNS, su respuesta y el primer saludo de TCP."
+    escenario={{ dns: 'resolvedor' }}
+    desde={2}
+    hasta={4}
+    pistas={['Todo lo que sale de tu navegador pasa primero por tu router.', 'El resolvedor DNS está en tu proveedor; el servidor de la web, del otro lado de internet.']}
+    explicacion="Cada mensaje sale de tu navegador, pasa por tu router y llega a tu proveedor. La consulta DNS se queda ahí (el resolvedor es de tu proveedor); el saludo TCP sigue por internet hasta el servidor."
+  />
+  <Opciones
+    id="diez-paradas-cache"
+    pregunta="Si la página ya está en la caché del navegador y sigue fresca, ¿qué paradas se saltan?"
+    opciones={['Solo el DNS', 'Solo TCP y TLS', 'Todas las que salen a la red: DNS, TCP, TLS, HTTP y el servidor', 'Ninguna: siempre se hace el viaje completo']}
+    correcta={2}
+    pistas={['Prueba el interruptor «Caché del navegador» en el mapa y cuenta los pasos.']}
+    explicacion="Con la página guardada y fresca, el navegador no necesita salir: no pregunta la IP, no abre conexión y no pide nada. Solo la lee de su caché y la dibuja."
+  />
+</Ejercicios>

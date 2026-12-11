@@ -1,0 +1,19 @@
+---
+// La analogía y dónde se rompe: la imagen que ayuda a entender y el punto donde deja de ser cierta.
+interface Props { titulo: string }
+const { titulo } = Astro.props;
+---
+<aside class="recuadro analogia">
+  <p class="r-titulo"><span class="r-tipo">La analogía</span> {titulo}</p>
+  <div class="r-cuerpo"><slot /></div>
+  <div class="rompe">
+    <p class="r-sub">Dónde se rompe</p>
+    <div class="r-cuerpo"><slot name="rompe" /></div>
+  </div>
+</aside>
+
+<style>
+  .analogia { --c: var(--l2); }
+  .rompe { margin-top: 12px; padding-top: 10px; border-top: 1px dashed color-mix(in srgb, var(--c) 40%, transparent); }
+  .r-sub { margin: 0 0 4px; font: 600 0.72rem/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mal); }
+</style>

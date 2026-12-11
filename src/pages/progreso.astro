@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import EnObras from '../components/EnObras.astro';
+import { LINEAS, totalLecciones } from '../data/temario';
+---
+<Base titulo="Mi progreso · domina.web" descripcion="Lo que llevas del curso, guardado solo en este navegador.">
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/progreso" />
+  <EnObras etiqueta="Para el camino" titulo="Mi progreso" texto="Lo que llevas de cada línea. Se guarda solo en este navegador: no hay cuentas ni servidor.">
+    <ul class="lineas">
+      {LINEAS.map((l) => (
+        <li style={`--c:${l.color}`} data-linea={l.slug} data-total={totalLecciones(l)}>
+          <span class="n">{l.titulo}</span>
+          <span class="barra-prog"><i></i></span>
+          <span class="c"><b>0</b>/{totalLecciones(l)}</span>
+        </li>
+      ))}
+    </ul>
+    <p><button type="button" class="boton sec" data-borrar>Empezar de cero</button></p>
+  </EnObras>
+</Base>
+
+<script>
+  import { borrarProgreso, visitadas } from '../scripts/progreso';
+  const pintar = () => {
+    const v = [...visitadas()];
+    document.querySelectorAll<HTMLElement>('[data-linea]').forEach((li) => {
+      const n = v.filter((r) => r.startsWith(`/${li.dataset.linea}/`)).length;
+      li.querySelector('b')!.textContent = String(n);
+      li.querySelector<HTMLElement>('i')!.style.width = `${(n / Number(li.dataset.total)) * 100}%`;
+    });
+  };
+  pintar();
+  document.addEventListener('domina:progreso', pintar);
+  document.querySelector('[data-borrar]')?.addEventListener('click', () => {
+    if (confirm('¿Borrar todo tu progreso en este navegador?')) borrarProgreso();
+  });
+</script>
+
+<style>
+  .lineas { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 12px; max-width: 640px; }
+  .lineas li { display: grid; grid-template-columns: 140px minmax(0, 1fr) 70px; gap: 14px; align-items: center; }
+  .n { font-family: var(--titulo); font-weight: 700; color: var(--c); }
+  .c { font: 400 0.85rem/1 var(--mono); color: var(--tenue); text-align: right; }
+  .c b { color: var(--texto); font-weight: 600; }
+  @media (max-width: 480px) { .lineas li { grid-template-columns: 110px minmax(0, 1fr) 56px; gap: 10px; } }
+</style>

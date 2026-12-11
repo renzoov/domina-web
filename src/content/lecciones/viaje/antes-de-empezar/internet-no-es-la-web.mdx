@@ -1,0 +1,88 @@
+---
+titulo: Internet no es la web
+linea: viaje
+tramo: antes-de-empezar
+tema: internet-no-es-la-web
+minutos: 8
+resumen: 'La diferencia entre internet, la red de redes que une a todo el mundo, y la web, uno de los servicios que funcionan encima. Por qué se confunden y por qué importa separarlas.'
+intro: 'Decimos «entro a internet» cuando abrimos una página, y «no tengo internet» cuando no carga. Pero <b>internet</b> y <b>la web</b> son dos cosas distintas, una encima de la otra. Separarlas es el primer paso para entender todo el curso: la mitad de las lecciones hablan de una y la otra mitad, de la otra.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Avanza paso a paso. Abajo se arman las <b>redes</b> y se conectan; arriba aparecen los <b>servicios</b>. Fíjate cuál de ellos es la web.'
+---
+import InternetYWeb from '../../../../components/ilustraciones/InternetYWeb.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<InternetYWeb />
+
+## Internet: la red de redes
+
+**Internet** es la infraestructura: millones de redes (la de tu casa, la de tu proveedor, la de una universidad, la de una empresa de celulares) conectadas entre sí con cables, antenas y routers. Lo que las une no es un cable en particular, sino un **acuerdo**: todas hablan el mismo protocolo, **IP** (*Internet Protocol*), para mandarse paquetes de datos.
+
+Nadie es «dueño» de internet. Cada red tiene su dueño, y las redes firman acuerdos entre ellas para dejar pasar el tráfico de las otras. El nombre lo dice: *inter-net*, entre redes.
+
+## La web: un servicio encima
+
+**La web** (*World Wide Web*) es uno de los muchos servicios que usan esa red. Tiene tres piezas propias:
+
+- **Las URL**, para nombrar cada página: `https://www.ejemplo.pe/tienda`.
+- **HTTP**, el protocolo con el que el navegador pide páginas y el servidor las devuelve.
+- **HTML**, el formato de las páginas, con **enlaces** que llevan de una a otra.
+
+Todo lo demás que usa internet no es la web: el correo electrónico (que tiene sus propios protocolos, como SMTP), una partida en línea, la sincronización de tus fotos o una videollamada.
+
+<Analogia titulo="Las carreteras y los servicios de transporte">
+  Internet es la red de carreteras de un país. La web es una empresa de buses que usa esas carreteras: muy conocida, pero no la única. Por las mismas carreteras pasan camiones de mudanza (las descargas), el correo (el email) y autos particulares (los juegos o las videollamadas). Si cortan una carretera, todos sufren; si quiebra la empresa de buses, las carreteras siguen ahí.
+  <Fragment slot="rompe">
+    En las carreteras cada vehículo es distinto. En internet todo viaja en el mismo tipo de **paquete IP**: el router no sabe, ni le importa, si lleva un pedazo de página o un pedazo de video. La diferencia está en lo que hay **dentro** del paquete, como verás en la lección de encapsulación.
+  </Fragment>
+</Analogia>
+
+## ¿Por qué se confunden?
+
+Porque para la mayoría de las personas, la web **es** la cara visible de internet: se entra por el navegador. Y porque hoy muchísimas apps que no parecen web usan **HTTP por dentro**: la app del banco, la de música o la del clima piden sus datos a un servidor con las mismas peticiones que tu navegador. Funcionan *como* la web aunque no muestren páginas.
+
+Separarlas sirve para entender los problemas. Si WhatsApp funciona pero una página no carga, el problema probablemente no es «internet», sino ese sitio o su servidor. Si no funciona nada, ni la página ni la app, ahí sí sospecha de tu conexión.
+
+<Nota titulo="Este curso tiene de las dos">
+  La línea **El viaje** sigue a una petición **web** de punta a punta. Las líneas **Infraestructura** y **Protocolos** bajan a lo que hay debajo: la red, los routers, los cables y los protocolos que usan todos los servicios, no solo la web.
+</Nota>
+
+<BajoElCapo titulo="¿Y la «internet profunda»?">
+  Se llama *deep web* (web profunda) a las páginas que los buscadores no muestran: tu bandeja de correo, tu cuenta del banco, la intranet de una empresa. Es, de lejos, la mayor parte de la web, y no tiene nada de misterioso: son páginas detrás de un inicio de sesión. La *dark web* es otra cosa: sitios a los que solo se llega con redes especiales, como Tor, que esconden quién es quién.
+</BajoElCapo>
+
+<Miralo titulo="Internet sin web">
+  Abre cualquier app de tu celular que no sea el navegador (una de mensajería, de música o de mapas) y úsala. Está usando internet todo el tiempo, pero no abriste ninguna página web. Ahora piensa: ¿qué app usarías para comprobar si «hay internet» cuando una página no carga?
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="iw-que-es-internet"
+    pregunta="¿Qué es internet?"
+    opciones={['El conjunto de todas las páginas web', 'Una red de redes que se comunican con el protocolo IP', 'El navegador que usas', 'Una empresa que da conexión']}
+    correcta={1}
+    explicacion="Internet es la infraestructura: muchas redes conectadas entre sí que hablan IP. Las páginas web son uno de los servicios que funcionan encima."
+  />
+  <Opciones
+    id="iw-cual-es-web"
+    pregunta="¿Cuál de estas cosas es la web?"
+    opciones={['Mandar un correo desde tu programa de correo', 'Una partida en línea de un videojuego', 'Abrir https://www.ejemplo.pe en el navegador', 'Una llamada por internet']}
+    correcta={2}
+    pistas={['La web tiene URL, se pide con HTTP y se ve en un navegador.']}
+    explicacion="Abrir una página con su URL en el navegador es la web. Las demás usan internet, pero con otros protocolos."
+  />
+  <Opciones
+    id="iw-diagnostico"
+    pregunta="Tu app de mensajería funciona bien, pero una página web no carga. ¿Qué es lo más probable?"
+    opciones={['Que no tengas internet', 'Que el problema sea de ese sitio o de su servidor, no de tu conexión', 'Que la web esté caída en todo el mundo', 'Que tu router esté apagado']}
+    correcta={1}
+    pistas={['Si la app de mensajería funciona, ¿tu conexión a internet funciona?']}
+    explicacion="Si otra app conecta, tu acceso a internet está bien. El problema probablemente es de ese sitio: su servidor, su DNS o su certificado. Lo verás en «Socorro: mi web no carga»."
+  />
+</Ejercicios>

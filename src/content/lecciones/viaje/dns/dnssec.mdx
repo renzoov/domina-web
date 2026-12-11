@@ -1,0 +1,110 @@
+---
+titulo: DNSSEC
+linea: viaje
+tramo: dns
+tema: dnssec
+minutos: 10
+resumen: 'Cómo DNSSEC firma las respuestas DNS para que nadie pueda falsificarlas: el envenenamiento de caché, la cadena de confianza desde la raíz y lo que DNSSEC no hace.'
+intro: 'Cifrar el DNS protege el camino hasta el resolvedor, pero ¿quién protege al resolvedor? Si un atacante logra que crea una respuesta falsa, engaña a todos sus usuarios a la vez. <b>DNSSEC</b> agrega <b>firmas digitales</b> a las respuestas, para que el resolvedor pueda comprobar que vienen del dueño real del dominio.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'La cadena se arma <b>de abajo hacia arriba</b>: cada eslabón responde por el de abajo. En el último paso, mira qué pasa con la respuesta del atacante.'
+---
+import Dnssec from '../../../../components/ilustraciones/Dnssec.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Dnssec />
+
+## El ataque: envenenar la caché
+
+Un resolvedor manda una pregunta y acepta la primera respuesta que parezca correcta. Un atacante puede intentar **adelantarse** con respuestas falsas, adivinando los datos de la consulta. Si acierta, el resolvedor guarda la IP falsa en su caché y se la da a todos sus clientes durante el TTL.
+
+En 2008, el investigador Dan Kaminsky mostró una forma de hacer este ataque mucho más rápido de lo que se creía. Los resolvedores se parcharon de urgencia, pero el problema de fondo seguía: el DNS no tenía forma de probar quién escribió una respuesta.
+
+## La solución: firmar
+
+Con DNSSEC, el dueño de cada zona **firma** sus registros con una clave privada. Aparecen registros nuevos:
+
+| Registro | Qué contiene |
+| --- | --- |
+| **RRSIG** | La firma de un grupo de registros |
+| **DNSKEY** | La clave pública de la zona, para comprobar sus firmas |
+| **DS** | Una huella de la clave de una zona hija, publicada en la zona madre |
+
+El truco está en el **DS**: `.pe` publica la huella de la clave de `ejemplo.pe` y la firma con la suya. La raíz hace lo mismo con la clave de `.pe`. Y la clave de la raíz viene configurada dentro de cada resolvedor: es el **ancla de confianza**. Así se forma una cadena que no se puede falsificar sin la clave privada de algún eslabón.
+
+<Analogia titulo="Una cadena de cartas de recomendación">
+  No conoces a una persona, pero trae una carta de su empresa que dice «es quien dice ser». No conoces a la empresa, pero trae una carta de la cámara de comercio. Y a la cámara sí la conoces. Si cada firma es auténtica, puedes confiar en la persona.
+  <Fragment slot="rompe">
+    Las cartas de recomendación también dicen si alguien es bueno en su trabajo. Las firmas de DNSSEC solo prueban **quién escribió** la respuesta, no que el sitio sea seguro: un sitio de estafa puede tener DNSSEC perfecto.
+  </Fragment>
+</Analogia>
+
+## Lo que DNSSEC no hace
+
+- **No cifra.** Las consultas y respuestas siguen viajando a la vista. Para eso están DoH, DoT y DoQ: son complementarios.
+- **No protege el último tramo.** Por lo general, la que comprueba las firmas es el **resolvedor**, no tu equipo. Si alguien altera la respuesta entre el resolvedor y tú, DNSSEC no lo ve; el DNS cifrado sí.
+- **Solo protege a los dominios firmados.** Si el dueño de un dominio no activó DNSSEC, sus respuestas no tienen firmas que comprobar.
+
+<Nota titulo="Si la firma falla, el sitio se cae">
+  Cuando un resolvedor que valida encuentra una firma rota, devuelve **SERVFAIL** y el sitio deja de cargar para sus usuarios. Pasa con ataques, pero también con errores: una clave vencida o un cambio de proveedor de DNS mal hecho, que deja un DS viejo en el TLD. Es un riesgo real, y una de las razones por las que DNSSEC se adoptó despacio.
+</Nota>
+
+<BajoElCapo titulo="La ceremonia de la clave raíz">
+  La raíz se firmó en 2010. Su clave privada se guarda en equipos especiales en dos instalaciones de Estados Unidos, y se usa en **ceremonias** públicas, varias veces al año, con personas de distintos países que deben estar presentes para abrirla. Las ceremonias se transmiten en video y quedan grabadas. En 2018 se cambió la clave de la raíz por primera vez.
+</BajoElCapo>
+
+<Miralo titulo="¿Este dominio usa DNSSEC?">
+  Busca en tu buscador un «analizador de DNSSEC» y analiza un dominio, o pide sus claves en la terminal:
+
+  <Fragment slot="windows">
+    ```
+    Resolve-DnsName example.com -Type DNSKEY -DnssecOk
+    ```
+
+    Es PowerShell. Si el dominio usa DNSSEC, verás sus claves.
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    dig +dnssec example.com
+    ```
+
+    Busca registros `RRSIG` en la respuesta, y la marca `ad` (*authenticated data*) en `flags` si tu resolvedor validó la firma.
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    dig +dnssec example.com
+    ```
+
+    Busca registros `RRSIG` en la respuesta, y la marca `ad` (*authenticated data*) en `flags` si tu resolvedor validó la firma.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="sec-para-que"
+    pregunta="¿Qué garantiza DNSSEC?"
+    opciones={['Que nadie pueda leer tus consultas DNS', 'Que la respuesta viene del dueño real del dominio y no fue alterada', 'Que el sitio no es una estafa', 'Que la página cargue más rápido']}
+    correcta={1}
+    explicacion="DNSSEC prueba <b>autenticidad</b>: quién escribió la respuesta y que nadie la cambió. No cifra, ni dice nada de si el sitio es confiable."
+  />
+  <Ordena
+    id="sec-cadena"
+    pregunta="Ordena la cadena de confianza, empezando por lo que el resolvedor ya conoce."
+    elementos={['La clave de la raíz (ancla de confianza)', 'La raíz firma la huella (DS) de la clave de .pe', '.pe firma la huella (DS) de la clave de ejemplo.pe', 'ejemplo.pe firma su registro A (RRSIG)']}
+    explicacion="El resolvedor confía en la raíz; la raíz responde por <code>.pe</code>; <code>.pe</code> responde por <code>ejemplo.pe</code>; y <code>ejemplo.pe</code> firma su respuesta."
+  />
+  <Opciones
+    id="sec-servfail"
+    pregunta="Una empresa cambia de proveedor de DNS y olvida actualizar su DNSSEC. Muchos usuarios ven un error y otros no. ¿Qué pasa?"
+    opciones={['El sitio está caído para todos', 'Los resolvedores que validan DNSSEC ven firmas que no cuadran y devuelven SERVFAIL; los que no validan siguen funcionando', 'Los usuarios tienen el navegador desactualizado', 'Es un problema de HTTPS']}
+    correcta={1}
+    explicacion="Un DS viejo en el TLD rompe la cadena. Solo los resolvedores que validan DNSSEC lo notan: para sus usuarios, el sitio desaparece."
+  />
+</Ejercicios>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartel de la lección: alternativas</title>
+<meta name="claude:search" content="Bocetos oscuros del cartel que va sobre el título de cada lección de un curso web: diez diseños para mostrar la línea, el tramo, el número de lección y los minutos. Cada uno se ve con el título debajo, para comparar y elegir por número.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fondo:#0b0617;--borde:rgba(214,160,255,.13);--borde2:rgba(214,160,255,.26);--texto:#f4edff;--cuerpo:#dcd2f6;--tenue:#c2b6e9;--l1:#ff4fd8;--l2:#3ef0ff;--l3:#ffe45c;--ok:#5cf2a6;--mono:'IBM Plex Mono',monospace;--tit:'Space Grotesk',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse 120% 60% at 50% -10%,#2c0d4d 0%,var(--fondo) 55%) fixed,var(--fondo);color:var(--cuerpo);font:16px/1.55 'IBM Plex Sans',sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:40px 20px 80px}
+h1.t{font:700 clamp(32px,5vw,46px)/1.05 var(--tit);color:var(--texto);margin:0 0 10px}
+.intro{max-width:68ch;margin:0}
+.op{margin-top:24px;border:1px solid var(--borde2);border-radius:14px;background:rgba(7,3,15,.7)}
+.op>header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--borde)}
+.op>header b{font:700 20px/1 var(--tit);color:var(--l2)}
+.op>header strong{color:var(--texto);font-weight:600}
+.op>header span{font-size:14px;color:var(--tenue)}
+.demo{padding:24px 22px 22px}
+.demo h2{margin:14px 0 0;font:700 clamp(26px,4vw,40px)/1.08 var(--tit);background:linear-gradient(90deg,var(--l1),var(--l2));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* C1 barra de direcciones */
+.c1{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:7px 14px;border-radius:14px;border:1px solid var(--borde2);background:rgba(18,9,38,.85);font:400 13px var(--mono);color:var(--tenue);flex-wrap:wrap}
+.c1 svg{width:13px;height:13px;flex:none}
+.c1 b{color:var(--texto);font-weight:600}.c1 em{font-style:normal;color:var(--l1)}
+.c1 .min{margin-left:6px;padding-left:12px;border-left:1px solid var(--borde2);color:var(--l3)}
+/* C2 estaciones del tramo */
+.c2{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font:600 13px var(--mono);color:var(--cuerpo)}
+.c2 .lin{color:var(--l1)}
+.c2 .pasos{display:flex;align-items:center}
+.c2 .pasos i{width:11px;height:11px;transform:rotate(45deg);border:2px solid var(--l1);background:var(--fondo)}
+.c2 .pasos i.hecho{background:var(--l1)}
+.c2 .pasos i.aqui{background:var(--l3);border-color:var(--l3);box-shadow:0 0 10px var(--l3);width:14px;height:14px}
+.c2 .pasos u{width:22px;height:2px;background:rgba(255,79,216,.45)}
+.c2 small{font:400 12px var(--mono);color:var(--tenue)}
+/* C3 cabecera de paquete */
+.c3{display:inline-grid;grid-auto-flow:column;gap:0;border:1px dashed rgba(62,240,255,.45);border-radius:6px;overflow:hidden}
+.c3 div{padding:6px 14px 7px;border-left:1px dashed rgba(62,240,255,.3)}
+.c3 div:first-child{border-left:0}
+.c3 small{display:block;font:400 10px/1.3 var(--mono);color:var(--l2);letter-spacing:.06em}
+.c3 span{font:600 14px/1.3 var(--mono);color:var(--texto)}
+@media(max-width:640px){.c3{grid-auto-flow:row;grid-template-columns:1fr 1fr}.c3 div:nth-child(3){border-left:0}.c3 div:nth-child(n+3){border-top:1px dashed rgba(62,240,255,.3)}}
+/* C4 terminal */
+.c4{font:400 14px var(--mono);color:var(--cuerpo);overflow-wrap:anywhere}
+.c4 .p{color:var(--ok)}.c4 .r{color:var(--l2)}.c4 .s{color:var(--l3)}
+.c4 i{display:inline-block;width:8px;height:16px;background:var(--l1);vertical-align:-3px;margin-left:4px;animation:cur 1s steps(1) infinite}
+@keyframes cur{50%{opacity:0}}
+/* C5 petición y respuesta */
+.c5{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font:400 13px var(--mono);color:var(--cuerpo)}
+.c5 .m{padding:3px 8px;border-radius:4px;background:rgba(62,240,255,.14);color:var(--l2);font-weight:600}
+.c5 .f{color:var(--tenue)}
+.c5 .ok{padding:3px 8px;border-radius:4px;background:rgba(92,242,166,.14);color:var(--ok);font-weight:600}
+/* C6 barra de progreso del tramo */
+.c6{display:grid;gap:8px;max-width:520px}
+.c6 .arr{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:600 13px var(--mono);color:var(--texto)}
+.c6 .arr span:first-child{display:flex;align-items:center;gap:8px}
+.c6 .arr span:first-child::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--l1);box-shadow:0 0 8px var(--l1)}
+.c6 .arr small{font:400 12px var(--mono);color:var(--tenue)}
+.c6 .seg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.c6 .seg i{height:6px;border-radius:3px;background:rgba(214,160,255,.18)}
+.c6 .seg i.aqui{background:linear-gradient(90deg,var(--l1),var(--l2));box-shadow:0 0 10px rgba(255,79,216,.5)}
+.c6 .seg i.reto{background:rgba(255,228,92,.3)}
+/* C7 boleto */
+.c7{display:inline-flex;max-width:100%;filter:drop-shadow(0 0 10px rgba(255,79,216,.15))}
+.c7 .cuerpo{padding:8px 16px;background:rgba(255,79,216,.1);border:1px solid rgba(255,79,216,.5);border-right:0;border-radius:8px 0 0 8px}
+.c7 .cuerpo small{display:block;font:400 10px var(--mono);letter-spacing:.08em;color:var(--l1)}
+.c7 .cuerpo span{font:600 14px var(--mono);color:var(--texto)}
+.c7 .talon{display:grid;place-items:center;padding:8px 14px;border:1px solid rgba(255,79,216,.5);border-left:2px dashed rgba(255,79,216,.5);border-radius:0 8px 8px 0;background:rgba(255,79,216,.05);font:600 13px var(--mono);color:var(--l3);text-align:center}
+.c7 .talon small{display:block;font:400 10px var(--mono);color:var(--tenue)}
+/* C8 osciloscopio */
+.c8{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 13px var(--mono);color:var(--cuerpo)}
+.c8 svg{width:70px;height:20px;flex:none}
+.c8 path{fill:none;stroke:var(--l1);stroke-width:1.8;filter:drop-shadow(0 0 3px var(--l1))}
+.c8 .lin{color:var(--l1)}.c8 .sep{color:var(--borde2)}.c8 .min{color:var(--l3)}
+/* C9 con flechas */
+.c9{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:400 14px 'IBM Plex Sans',sans-serif;color:var(--cuerpo)}
+.c9 a{color:var(--cuerpo);text-decoration:none;border-bottom:1px solid var(--borde2)}
+.c9 a:first-child{color:var(--l1);border-color:rgba(255,79,216,.5)}
+.c9 .fl{color:var(--l2);font-family:var(--mono)}
+.c9 b{color:var(--texto);font-weight:600}
+.c9 .min{display:inline-flex;align-items:center;gap:6px;margin-left:8px;color:var(--l3);font:400 13px var(--mono)}
+.c9 .min svg{width:14px;height:14px}
+/* C10 número grande */
+.c10{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.c10 .num{font:700 44px/1 var(--tit);color:transparent;-webkit-text-stroke:1.4px var(--l1)}
+.c10 .num span{-webkit-text-stroke:1.2px var(--tenue);font-size:24px}
+.c10 .txt{display:grid;gap:3px;font:400 13px var(--mono);color:var(--tenue)}
+.c10 .txt b{color:var(--texto);font-weight:600}
+.c10 .txt .lin{color:var(--l1)}
+</style>
+</head>
+<body>
+<main>
+  <h1 class="t">El cartel de cada lección</h1>
+  <p class="intro">Es la franja que va sobre el título y dice dónde estás: la línea, el tramo, la lección y cuánto dura. Aquí hay diez diseños nuevos, ninguno con la barra de casillas de domina-git. Cada uno se ve con el título debajo. Elige uno por su número.</p>
+  <div id="lista"></div>
+</main>
+<script>
+{
+const CANDADO = '<svg viewBox="0 0 16 16" fill="none" stroke="#5cf2a6" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
+const RELOJ = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.5V8l2.5 1.5"/></svg>';
+const onda = () => { let d = 'M0,10'; for (let x = 0; x <= 70; x += 2) d += ` L${x},${(10 + Math.sin(x / 3.2) * 7 * Math.sin((x / 70) * Math.PI)).toFixed(1)}`; return d; };
+const OPS = [
+  ['C1', 'Barra de direcciones', 'El cartel es la URL de la lección, con su candado y los minutos al final.',
+    `<div class="c1">${CANDADO}<span>domina.web/<em>viaje</em>/<b>el-mapa-del-viaje</b>/lección-1</span><span class="min">12 min</span></div>`],
+  ['C2', 'Estaciones del tramo', 'Las cinco lecciones y el reto como rombos en una vía; el amarillo es donde estás.',
+    `<div class="c2"><span class="lin">El viaje · Tramo 1</span><span class="pasos"><i class="aqui"></i><u></u><i></i><u></u><i></i><u></u><i></i><u></u><i></i><u></u><i style="border-color:#ffe45c"></i></span><span>Lección 1 de 5</span><small>12 min</small></div>`],
+  ['C3', 'Cabecera de paquete', 'Cada dato es un campo de la cabecera, con su nombre chiquito arriba, como en una captura de red.',
+    `<div class="c3"><div><small>LÍNEA</small><span style="color:#ff4fd8">El viaje</span></div><div><small>TRAMO</small><span>1 · El mapa del viaje</span></div><div><small>LECCIÓN</small><span>1 / 5</span></div><div><small>DURACIÓN</small><span style="color:#ffe45c">12 min</span></div></div>`],
+  ['C4', 'Línea de comandos', 'Como si estuvieras parado en la carpeta de la lección dentro de una terminal.',
+    `<div class="c4"><span class="p">tú@domina</span>:<span class="r">~/viaje/el-mapa-del-viaje</span>$ lección 1 de 5 <span class="s"># 12 min</span><i></i></div>`],
+  ['C5', 'Petición y respuesta', 'La lección como una petición GET que vuelve con su 200 y su duración.',
+    `<div class="c5"><span class="m">GET</span><span>/viaje/el-mapa-del-viaje/1</span><span class="f">→</span><span class="ok">200</span><span>Lección 1 de 5</span><span class="f">· 12 min</span></div>`],
+  ['C6', 'Progreso del tramo', 'El nombre del tramo arriba y una barra en seis partes: cinco lecciones y el reto.',
+    `<div class="c6"><div class="arr"><span>El viaje · 1 · El mapa del viaje</span><small>Lección 1 de 5 · 12 min</small></div><div class="seg"><i class="aqui"></i><i></i><i></i><i></i><i></i><i class="reto"></i></div></div>`],
+  ['C7', 'Boleto', 'Un boleto de viaje con su talón perforado, donde van los minutos.',
+    `<div class="c7"><div class="cuerpo"><small>LÍNEA EL VIAJE · TRAMO 1</small><span>El mapa del viaje · Lección 1 de 5</span></div><div class="talon"><span>12 min<small>de lectura</small></span></div></div>`],
+  ['C8', 'Con la onda', 'La misma onda del selector de líneas, en el color de la línea, delante del texto.',
+    `<div class="c8"><svg viewBox="0 0 70 20" aria-hidden="true"><path d="${onda()}"/></svg><span class="lin">El viaje</span><span class="sep">/</span><span>El mapa del viaje</span><span class="sep">/</span><span>Lección 1 de 5</span><span class="min">12 min</span></div>`],
+  ['C9', 'Camino con flechas', 'Texto limpio con flechas, donde la línea y el tramo son enlaces; el reloj marca los minutos.',
+    `<div class="c9"><a href="#">El viaje</a><span class="fl">→</span><a href="#">El mapa del viaje</a><span class="fl">→</span><b>Lección 1 de 5</b><span class="min">${RELOJ}12 min</span></div>`],
+  ['C10', 'Número grande', 'El número de la lección grande y en contorno, con el resto de los datos al lado.',
+    `<div class="c10"><div class="num">01<span>/05</span></div><div class="txt"><span class="lin">Línea El viaje</span><b>Tramo 1 · El mapa del viaje</b><span>12 min</span></div></div>`],
+];
+document.getElementById('lista').innerHTML = OPS.map(([n, t, d, html]) => `<section class="op"><header><b>${n}</b><strong>${t}</strong><span>${d}</span></header><div class="demo">${html}<h2>Lo que pasa al pulsar Enter, en 10 paradas</h2></div></section>`).join('');
+}
+</script>
+</body>
+</html>

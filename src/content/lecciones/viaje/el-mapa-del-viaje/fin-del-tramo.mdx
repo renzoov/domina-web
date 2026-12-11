@@ -1,0 +1,82 @@
+---
+titulo: 'Fin del tramo: el mapa del viaje'
+linea: viaje
+tramo: el-mapa-del-viaje
+tema: fin-del-tramo
+minutos: 15
+reto: true
+resumen: 'Tres misiones con el mapa del viaje: acelerar una página cambiando el escenario, lograr que nadie lea la petición y viajar sin preguntar al DNS. Y un repaso del tramo.'
+intro: 'Llegaste al final del primer tramo. Ya tienes el mapa entero en la cabeza: las diez paradas, la latencia, las capas y los sobres. Ahora toca usarlo. En cada <b>misión</b> tienes unos interruptores y unos objetivos: cambia el escenario hasta cumplirlos todos. No hay una sola solución; el motor comprueba el resultado, no cómo llegaste.'
+guia:
+  titulo: Cómo funcionan las misiones
+  texto: 'Cada objetivo se marca con <b>✓</b> en cuanto lo cumples. Cuando estén todos, pulsa <b>Comprobar la misión</b>. Si te trabas, el mapa del final te deja probar los mismos interruptores paso a paso.'
+---
+import Visualizador from '../../../../components/Visualizador.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Mision from '../../../../components/ejercicios/Mision.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Las misiones" enLinea>
+  <Mision
+    id="reto1-bajar-de-320"
+    titulo="Menos de 320 ms"
+    enunciado="Es la primera visita de alguien a <code>www.ejemplo.pe</code>, con fibra, y la página tarda más de 360 ms. Sin quitar el candado, consigue que tarde menos."
+    interruptores={['dns', 'https', 'transporte']}
+    objetivos={[{ tipo: 'totalMax', ms: 320 }, { tipo: 'cifrado' }]}
+    solucion={{ transporte: 'quic' }}
+    pistas={['Apagar HTTPS acelera, pero rompe el segundo objetivo.', '¿Hay algún protocolo que se ahorre una ida y vuelta al conectar?']}
+    explicacion="Con <b>HTTP/3</b> (QUIC) la conexión y el cifrado se acuerdan en una sola ida y vuelta, en vez de dos. Que el resolvedor ya conociera la IP también funciona: se ahorra la búsqueda DNS completa."
+  />
+  <Mision
+    id="reto1-movil"
+    titulo="Desde el celular"
+    enunciado="Ahora la visita es desde datos móviles. Cada ida y vuelta es más cara: consigue que la página esté en pantalla en menos de 400 ms, con HTTPS."
+    escenario={{ red: 'movil' }}
+    interruptores={['dns', 'transporte', 'https']}
+    objetivos={[{ tipo: 'totalMax', ms: 400 }, { tipo: 'cifrado' }]}
+    solucion={{ dns: 'navegador', transporte: 'quic' }}
+    pistas={['Una sola mejora no alcanza: hay que combinar dos.', 'Mira cuántos viajes te ahorra que el navegador ya recuerde la IP.']}
+    explicacion="Con latencia alta, lo que cuenta es <b>cuántas idas y vueltas</b> haces. Que el navegador recuerde la IP se ahorra el DNS y QUIC se ahorra un saludo: juntos bajan de 550 ms a unos 314. Con el resolvedor en vez del navegador también se llega (366 ms)."
+  />
+  <Mision
+    id="reto1-satelite"
+    titulo="Al fin del mundo"
+    enunciado="Una estación científica se conecta por un satélite geoestacionario. No puedes cambiar su conexión, pero sí todo lo demás. Consigue que la página aparezca en menos de 1,5 segundos."
+    escenario={{ red: 'satelite' }}
+    interruptores={['dns', 'transporte', 'cacheNavegador']}
+    objetivos={[{ tipo: 'totalMax', ms: 1500 }]}
+    solucion={{ dns: 'navegador', transporte: 'quic' }}
+    pistas={['Cada ida y vuelta por satélite cuesta más de medio segundo.', 'Hay una opción que se ahorra todos los viajes de golpe.']}
+    explicacion="Hay dos caminos: ahorrarse viajes (el navegador ya sabe la IP y se usa QUIC: 1409 ms) o no viajar nada, porque la página está en la <b>caché del navegador</b>. Por eso, en las conexiones lentas, las cachés valen oro."
+  />
+</Ejercicios>
+
+## El mapa, para probar
+
+Si quieres ver qué cambia cada interruptor antes de comprobar una misión, pruébalo aquí, paso a paso:
+
+<Visualizador id="viz-reto" interruptores={['dns', 'cacheNavegador', 'https', 'transporte', 'red']} />
+
+<Ejercicios titulo="Repaso del tramo" enLinea>
+  <Ordena
+    id="reto1-repaso-orden"
+    pregunta="Ordena el viaje de una primera visita, de Enter a la pantalla."
+    elementos={['Consulta DNS', 'Saludo TCP (SYN, SYN-ACK)', 'Saludo TLS', 'GET /', '200 OK', 'Dibujar']}
+    explicacion="DNS para saber dónde, TCP para abrir el canal, TLS para cifrarlo, la petición, la respuesta y, al final, el dibujo."
+  />
+  <Opciones
+    id="reto1-repaso-capas"
+    pregunta="¿En qué capa de TCP/IP está cada uno? Elige la fila correcta."
+    opciones={['HTTP: transporte · TCP: internet · IP: enlace', 'HTTP: aplicación · TCP: transporte · IP: internet', 'HTTP: aplicación · TCP: internet · IP: transporte', 'Los tres en la capa de aplicación']}
+    correcta={1}
+    explicacion="HTTP es aplicación, TCP es transporte e IP es la capa de internet. Por debajo de todos, el enlace: Wi-Fi, Ethernet, fibra."
+  />
+  <Opciones
+    id="reto1-repaso-latencia"
+    pregunta="¿Cuál de estos cambios acelera más la carga de una página típica?"
+    opciones={['Duplicar los megas del plan', 'Ahorrarse una ida y vuelta en cada conexión', 'Usar un monitor más grande', 'Apagar el Wi-Fi del vecino']}
+    correcta={1}
+    explicacion="Una página son muchas idas y vueltas cortas. Ahorrarse una vale la latencia completa; más megas apenas se notan con un HTML de unas decenas de kilobytes."
+  />
+</Ejercicios>

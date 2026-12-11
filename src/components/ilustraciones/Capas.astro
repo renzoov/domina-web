@@ -1,0 +1,46 @@
+---
+// Las capas del modelo TCP/IP, de arriba abajo, y su equivalencia con las siete de OSI.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Arriba, la capa de <b>aplicación</b>: los protocolos que entienden lo que quieres hacer. HTTP para pedir páginas, DNS para traducir nombres, SMTP para el correo.',
+  'Debajo, <b>transporte</b>: lleva los datos de un programa a otro. <b>TCP</b> los entrega completos y en orden; <b>UDP</b> los manda sin ceremonia (y sobre él va QUIC, el de HTTP/3).',
+  'Más abajo, <b>internet</b>: el protocolo <b>IP</b> pone las direcciones y los routers deciden por dónde va cada paquete. Es la capa que une todas las redes del mundo.',
+  'Al fondo, <b>enlace</b> (o acceso a la red): cómo viajan los bits por el medio concreto, sea Wi-Fi, cable de red, fibra o el enlace del celular.',
+  'Cada capa solo habla con la de arriba y la de abajo, y <b>no le importa lo que hacen las otras</b>. Por eso puedes cambiar de Wi-Fi a datos móviles sin que tu navegador se entere.',
+  'El modelo <b>OSI</b> divide lo mismo en siete capas. Se usa mucho al hablar («un balanceador de capa 7», «un problema de capa 1»), así que conviene saber cómo encajan.',
+];
+const CAPAS = [
+  { n: 'Aplicación', ej: 'HTTP · DNS · TLS · SMTP', c: '#5cf2a6', osi: ['7 Aplicación', '6 Presentación', '5 Sesión'] },
+  { n: 'Transporte', ej: 'TCP · UDP · QUIC', c: '#ff4fd8', osi: ['4 Transporte'] },
+  { n: 'Internet', ej: 'IP (IPv4, IPv6) · ICMP', c: '#3ef0ff', osi: ['3 Red'] },
+  { n: 'Enlace', ej: 'Wi-Fi · Ethernet · fibra · 4G/5G', c: '#ffe45c', osi: ['2 Enlace de datos', '1 Física'] },
+];
+---
+<Ilustracion titulo="Las capas de TCP/IP" pasos={PASOS}>
+  <svg viewBox="0 0 720 330" role="img" aria-label="Cuatro capas apiladas: aplicación, transporte, internet y enlace, y a la derecha las siete capas del modelo OSI.">
+    {CAPAS.map((c, i) => (
+      <g data-desde={String(i)} data-y="-10">
+        <rect x="30" y={24 + i * 74} width="380" height="62" rx="8" fill={`${c.c}14`} stroke={c.c} stroke-width="1.6" />
+        <text x="50" y={52 + i * 74} class="c-n" fill={c.c}>{c.n}</text>
+        <text x="50" y={72 + i * 74} class="c-e">{c.ej}</text>
+      </g>
+    ))}
+    <g data-desde="4">
+      {[0, 1, 2].map((i) => <path d={`M220,${86 + i * 74} v12`} stroke="rgba(214,160,255,0.6)" stroke-width="2" marker-end="" />)}
+      <text x="420" y="175" class="c-e" fill="#c6b8e8">cada capa, con su vecina</text>
+    </g>
+    <g data-desde="5">
+      {CAPAS.flatMap((c, i) => c.osi.map((o, k) => {
+        const alto = 62 / c.osi.length;
+        return <g><rect x="470" y={24 + i * 74 + k * alto + 1} width="220" height={alto - 2} rx="4" fill="rgba(27,16,52,0.9)" stroke={c.c} stroke-opacity="0.6" /><text x="482" y={24 + i * 74 + k * alto + alto / 2 + 4} class="c-o">{o}</text></g>;
+      }))}
+      <text x="580" y="16" class="c-e" text-anchor="middle">OSI</text>
+    </g>
+  </svg>
+</Ilustracion>
+
+<style>
+  .c-n { font: 700 18px var(--titulo); }
+  .c-e { font: 400 12px var(--mono); fill: var(--cuerpo); }
+  .c-o { font: 400 12px var(--mono); fill: var(--texto); }
+</style>

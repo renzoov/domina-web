@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-web · Variantes de logo y fondo</title>
+<meta name="claude:search" content="Variantes de logo y de fondo para un curso web sobre cómo funciona internet, en neón sobre violeta oscuro. Ocho logos basados en la tecla Enter, vistos en grande, junto al nombre y como favicon en una pestaña, y ocho fondos animados basados en una cuadrícula de plano con pistas y pulsos de luz. Sirve para cerrar la identidad visual, como un muestrario de marca.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;800&family=Manrope:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --fondo: #0b0617; --sup: #130b25; --sup2: #1b1034; --borde: rgba(214, 160, 255, 0.14); --borde2: rgba(214, 160, 255, 0.28);
+    --texto: #f4edff; --texto2: #c6b8e8; --texto3: #8e7fb4;
+    --l1: #ff4fd8; --l2: #3ef0ff; --l3: #ffe45c;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: #0b0617; color: var(--texto); font: 16px/1.6 'Manrope', sans-serif; padding: 34px clamp(16px, 4vw, 56px) 80px; }
+  h1 { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: clamp(2rem, 4vw, 2.8rem); margin: 0 0 6px; line-height: 1.05; }
+  h2 { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.7rem; margin: 52px 0 4px; }
+  .nota { color: var(--texto2); max-width: 74ch; margin: 0 0 22px; }
+  nav.indice { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav.indice a { color: var(--texto); text-decoration: none; border: 1px solid var(--borde2); border-radius: 999px; padding: 5px 14px; font-size: 0.9rem; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 20px; }
+  .carta { background: var(--sup); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .escena { background: #0d0720; border-bottom: 1px solid var(--borde); position: relative; }
+  .pie { padding: 12px 16px 16px; }
+  .pie h3 { margin: 0 0 3px; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 1.1rem; }
+  .pie h3 b { font-family: 'Space Mono', monospace; color: var(--texto3); font-weight: 400; margin-right: 8px; }
+  .pie p { margin: 0; font-size: 0.9rem; color: var(--texto2); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  .logos .escena { display: grid; grid-template-columns: auto auto; gap: 18px 26px; justify-content: center; align-items: center; padding: 26px 18px; }
+  .logo-grande svg { width: 92px; height: 92px; display: block; overflow: visible; }
+  .marca { display: flex; align-items: center; gap: 10px; }
+  .marca svg { width: 40px; height: 40px; overflow: visible; }
+  .marca b { font-family: 'Outfit', sans-serif; font-size: 1.35rem; font-weight: 800; }
+  .marca b i { font-style: normal; color: var(--l1); }
+  .chicos { display: flex; gap: 12px; align-items: center; margin-top: 12px; color: var(--texto3); font-size: 0.75rem; }
+  .chicos svg { width: 32px; height: 32px; }
+  .chicos svg.f16 { width: 16px; height: 16px; }
+  .pestana { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; background: #1d1630; border-radius: 9px 9px 0 0; padding: 7px 14px; width: 250px; font-size: 0.78rem; color: var(--texto2); border: 1px solid var(--borde); border-bottom: 0; }
+  .pestana svg { width: 16px; height: 16px; flex: none; }
+  .pestana span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pestana i { margin-left: auto; font-style: normal; color: var(--texto3); }
+
+  .fondos .escena { aspect-ratio: 16 / 9; overflow: hidden; }
+  .fondos .escena > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .muestra { position: absolute; left: 7%; top: 18%; width: 54%; background: rgba(19, 11, 37, 0.82); border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; pointer-events: none; }
+  .muestra b { display: block; font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 800; background: linear-gradient(90deg, #ff4fd8, #3ef0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .muestra span { display: block; height: 6px; border-radius: 3px; background: rgba(244, 237, 255, 0.22); margin-top: 7px; }
+  .grande { position: absolute; right: 10px; bottom: 10px; background: rgba(11, 6, 23, 0.8); border: 1px solid var(--borde2); border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; z-index: 2; }
+  .escena.completa { position: fixed; inset: 0; z-index: 50; aspect-ratio: auto; border: 0; }
+  .escena.completa .muestra { left: 320px; top: 120px; width: min(780px, 60vw); padding: 26px 30px; }
+  .escena.completa .muestra b { font-size: 2.6rem; }
+  .escena.completa .muestra span { height: 10px; margin-top: 14px; }
+  .base { display: inline-block; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #12051f; background: var(--l3); border-radius: 3px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+<h1>Variantes de logo y fondo</h1>
+<p class="nota">Partiendo de lo que elegiste: el logo de la tecla Enter (L1) y el fondo del plano con pulsos (F1). La primera de cada grupo es la original, como referencia.</p>
+<nav class="indice"><a href="#logos">8 logos</a><a href="#fondos">8 fondos</a></nav>
+
+<h2 id="logos">Logo: la tecla Enter</h2>
+<p class="nota">En grande, junto al nombre, a 32 px, a 16 px y en una pestaña del navegador. Fíjate sobre todo en cómo se lee a 16 px, que es el tamaño real del favicon.</p>
+<div class="rejilla logos" id="rejilla-logos"></div>
+
+<h2 id="fondos">Fondo: el plano con pulsos</h2>
+<p class="nota">Con un bloque de texto encima para juzgar si molestan al leer. Cada uno se puede ver a pantalla completa (Esc para salir). El P5 reacciona al mouse.</p>
+<div class="rejilla fondos" id="rejilla-fondos"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+{
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  let semilla = 23;
+  const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+  const carta = (n, nombre, texto, escena, base) => `<article class="carta"><div class="escena">${escena}</div><div class="pie"><h3><b>${n}</b>${nombre}${base ? '<span class="base">original</span>' : ''}</h3><p>${texto}</p></div></article>`;
+
+  // ---------- Logos ----------
+  // Cada logo es una función (id) => svg, para que los degradados y filtros no choquen entre copias.
+  const flecha = 'M44 18 V34 H20';
+  const punta = 'M27 26 L19 34 L27 42';
+  const LOGOS = [
+    ['E1', 'La tecla Enter', 'La original: una tecla con su flecha ↵ en cian.', true,
+      () => `<rect x="5" y="5" width="54" height="54" rx="12" fill="#130b25" stroke="#ff4fd8" stroke-width="3"/><path d="${flecha}" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="${punta}" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`],
+    ['E2', 'Tecla en relieve', 'La tecla vista un poco desde arriba, con su borde inferior: se lee como tecla de verdad.', false,
+      () => `<rect x="5" y="11" width="54" height="50" rx="12" fill="#5a1a52"/><rect x="5" y="4" width="54" height="50" rx="12" fill="#1b1034" stroke="#ff4fd8" stroke-width="2.5"/><path d="M44 16 V31 H21" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 23.5 L20.5 31 L28 38.5" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`],
+    ['E3', 'La tecla Enter de verdad', 'La forma en L invertida de la tecla Enter de los teclados en español, con la flecha dentro.', false,
+      () => `<path d="M10 5 H54 A4 4 0 0 1 58 9 V55 A4 4 0 0 1 54 59 H23 A4 4 0 0 1 19 55 V35 A3 3 0 0 0 16 32 H10 A4 4 0 0 1 6 28 V9 A4 4 0 0 1 10 5 Z" fill="#130b25" stroke="#ff4fd8" stroke-width="3" stroke-linejoin="round"/><path d="M46 17 V43 H24" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 35.5 L23.5 43 L31 50.5" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`],
+    ['E4', 'La flecha es la ruta', 'La flecha ↵ termina en el paquete en rombo: pulsar Enter es mandar el primer paquete.', false,
+      () => `<rect x="5" y="5" width="54" height="54" rx="12" fill="#130b25" stroke="#ff4fd8" stroke-width="3"/><path d="M45 16 V34 H26" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="27" width="14" height="14" transform="rotate(45 19 34)" fill="#ffe45c"/>`],
+    ['E5', 'Flecha de neón sola', 'Sin la tecla: solo el tubo de neón con su núcleo blanco. Más limpio y más grande a 16 px.', false,
+      (id) => `<defs><filter id="${id}b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><g filter="url(#${id}b)" opacity="0.9"><path d="M50 10 V36 H14" fill="none" stroke="#ff4fd8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 25 L14 36 L25 47" fill="none" stroke="#ff4fd8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M50 10 V36 H14" fill="none" stroke="#ff4fd8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 25 L14 36 L25 47" fill="none" stroke="#ff4fd8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 10 V36 H14 M25 25 L14 36 L25 47" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>`],
+    ['E6', 'Tecla con señal', 'La tecla emite ondas al pulsarla: el Enter como la chispa que inicia todo el viaje.', false,
+      () => `<path d="M50 9 A26 26 0 0 1 58 22" fill="none" stroke="#ffe45c" stroke-width="2.5" stroke-linecap="round"/><path d="M54 3 A34 34 0 0 1 63 18" fill="none" stroke="#ffe45c" stroke-width="2" stroke-linecap="round" opacity="0.55"/><rect x="5" y="13" width="46" height="46" rx="11" fill="#130b25" stroke="#ff4fd8" stroke-width="3"/><path d="M38 24 V38 H18" fill="none" stroke="#3ef0ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.5 31.5 L18 38 L24.5 44.5" fill="none" stroke="#3ef0ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`],
+    ['E7', 'Enter con onda', 'El tramo vertical de la flecha es una onda de osciloscopio, como el selector que elegiste.', false,
+      () => `<rect x="5" y="5" width="54" height="54" rx="12" fill="#130b25" stroke="#ff4fd8" stroke-width="3"/><path d="M44 13 q-5 3 0 6 t0 6 t0 6 V36 H20" fill="none" stroke="#3ef0ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 28 L19 36 L27 44" fill="none" stroke="#3ef0ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`],
+    ['E8', 'Tecla en degradado', 'La tecla rellena con el degradado magenta-cian del título y la flecha en negro: la más visible a 16 px.', false,
+      (id) => `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset="1" stop-color="#3ef0ff"/></linearGradient></defs><rect x="5" y="5" width="54" height="54" rx="13" fill="url(#${id}g)"/><path d="${flecha}" fill="none" stroke="#12051f" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${punta}" fill="none" stroke="#12051f" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`],
+  ];
+  let cuenta = 0;
+  const svg = (fn, clase = '') => { const id = `l${cuenta++}`; return `<svg class="${clase}" viewBox="0 0 64 64">${fn(id)}</svg>`; };
+  document.getElementById('rejilla-logos').innerHTML = LOGOS.map(([n, a, b, base, fn]) => carta(n, a, b,
+    `<div class="logo-grande">${svg(fn)}</div><div><div class="marca">${svg(fn)}<b>domina<i>.</i>web</b></div><div class="chicos">${svg(fn)}32 px ${svg(fn, 'f16')}16 px</div></div><div class="pestana">${svg(fn)}<span>El resolvedor recursivo · domina.web</span><i>×</i></div>`, base)).join('');
+
+  // ---------- Fondos ----------
+  const el = (tag, attrs, padre) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); padre?.appendChild(e); return e; };
+  const COLORES = ['#ff4fd8', '#3ef0ff', '#ffe45c'];
+  function cuadricula(svg, op = 1) {
+    for (let x = 0; x <= 800; x += 20) el('line', { x1: x, x2: x, y1: 0, y2: 450, stroke: `rgba(62,240,255,${(x % 100 ? 0.035 : 0.08) * op})` }, svg);
+    for (let y = 0; y <= 450; y += 20) el('line', { x1: 0, x2: 800, y1: y, y2: y, stroke: `rgba(62,240,255,${(y % 100 ? 0.035 : 0.08) * op})` }, svg);
+  }
+  function brillo(svg, id) {
+    const defs = el('defs', {}, svg); const f = el('filter', { id, x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+    el('feGaussianBlur', { stdDeviation: 2.5, result: 'b' }, f); const m = el('feMerge', {}, f); el('feMergeNode', { in: 'b' }, m); el('feMergeNode', { in: 'SourceGraphic' }, m);
+  }
+  function pulso(svg, d, color, duracion, retraso, idBrillo, opciones = {}) {
+    const camino = el('path', { d, fill: 'none', stroke: 'none' }, svg);
+    const largo = camino.getTotalLength(), cola = opciones.cola ?? 40;
+    const luz = el('path', { d, fill: 'none', stroke: color, 'stroke-width': opciones.ancho ?? 3, 'stroke-linecap': 'round', 'stroke-dasharray': `${cola} ${largo + cola}`, 'stroke-dashoffset': cola, filter: `url(#${idBrillo})` }, svg);
+    if (reducido) { luz.setAttribute('stroke-dashoffset', -largo / 2); return luz; }
+    gsap.to(luz, { attr: { 'stroke-dashoffset': -largo }, duration: duracion, delay: retraso, repeat: -1, repeatDelay: opciones.pausa ?? 1 + azar() * 3, ease: opciones.ease ?? 'none' });
+    return luz;
+  }
+  // Pista al azar en ángulo recto sobre la cuadrícula de 20 px
+  function pistaAzar(tramos = 4) {
+    let x = Math.round(azar() * 40) * 20, y = Math.round(azar() * 22) * 20;
+    let d = `M${x},${y}`, horizontal = azar() > 0.5;
+    const puntos = [[x, y]];
+    for (let i = 0; i < tramos; i++) {
+      const paso = (2 + Math.floor(azar() * 8)) * 20 * (azar() > 0.5 ? 1 : -1);
+      if (horizontal) x = Math.max(0, Math.min(800, x + paso * 2)); else y = Math.max(0, Math.min(440, y + paso));
+      d += horizontal ? ` H${x}` : ` V${y}`; horizontal = !horizontal; puntos.push([x, y]);
+    }
+    return { d, puntos };
+  }
+  const PISTAS_F1 = ['M0,100 H220 V300 H520 V180 H800', 'M120,450 V380 H660 V40 H800', 'M0,240 H90 V60 H400 V0', 'M800,330 H720 V450'];
+
+  const FONDOS = [
+    ['P1', 'Plano con pulsos', 'El original: la cuadrícula del mapa con cuatro pistas y sus pulsos.', true, (svg) => {
+      brillo(svg, 'b0'); cuadricula(svg);
+      PISTAS_F1.forEach((d, i) => { el('path', { d, fill: 'none', stroke: 'rgba(214,160,255,0.12)', 'stroke-width': 2 }, svg); pulso(svg, d, COLORES[i % 3], 5 + i, i * 1.3, 'b0'); });
+    }],
+    ['P2', 'Pistas con estaciones', 'Las pistas terminan y se cruzan en pequeñas cajas, como nodos del mapa; al pasar un pulso, la caja se enciende.', false, (svg) => {
+      brillo(svg, 'b1'); cuadricula(svg);
+      const pistas = [['M40,80 H260 V280 H560 V140 H760', [[260, 80], [260, 280], [560, 280], [560, 140]]], ['M100,420 V360 H420 V60 H700', [[100, 360], [420, 360], [420, 60]]], ['M760,420 H620 V240', [[620, 420], [620, 240]]]];
+      pistas.forEach(([d, nodos], i) => {
+        el('path', { d, fill: 'none', stroke: 'rgba(214,160,255,0.12)', 'stroke-width': 2 }, svg);
+        const cajas = nodos.map(([x, y]) => el('rect', { x: x - 6, y: y - 6, width: 12, height: 12, rx: 2, fill: '#130b25', stroke: 'rgba(62,240,255,0.35)', 'stroke-width': 1.5 }, svg));
+        pulso(svg, d, COLORES[i], 6 + i, i * 1.5, 'b1', { pausa: 0.6 });
+        if (!reducido) cajas.forEach((c, j) => gsap.to(c, { attr: { stroke: COLORES[i] }, duration: 0.25, yoyo: true, repeat: -1, repeatDelay: 6 + i + 0.1, delay: i * 1.5 + ((j + 1) / (nodos.length + 1)) * (6 + i) }));
+      });
+    }],
+    ['P3', 'Plano que se dibuja', 'Las pistas aparecen trazándose solas, llevan un pulso y se apagan; nunca se repite el mismo dibujo.', false, (svg) => {
+      brillo(svg, 'b2'); cuadricula(svg);
+      const capa = el('g', {}, svg);
+      const ciclo = (i) => {
+        const { d } = pistaAzar(5);
+        const base = el('path', { d, fill: 'none', stroke: 'rgba(214,160,255,0.16)', 'stroke-width': 2 }, capa);
+        const largo = base.getTotalLength();
+        if (reducido) return;
+        base.setAttribute('stroke-dasharray', largo); base.setAttribute('stroke-dashoffset', largo);
+        const luz = pulso(capa, d, COLORES[i % 3], 3, 0, 'b2', { pausa: 0 });
+        gsap.killTweensOf(luz); gsap.set(luz, { opacity: 0 });
+        gsap.timeline({ onComplete: () => { base.remove(); luz.remove(); ciclo(i + 1); } })
+          .to(base, { attr: { 'stroke-dashoffset': 0 }, duration: 2.2, ease: 'power1.inOut' })
+          .set(luz, { opacity: 1 }).to(luz, { attr: { 'stroke-dashoffset': -largo }, duration: 2.4, ease: 'none' })
+          .to(base, { opacity: 0, duration: 1.2 });
+      };
+      for (let i = 0; i < 4; i++) gsap.delayedCall(i * 1.6, () => ciclo(i));
+      if (reducido) for (let i = 0; i < 4; i++) ciclo(i);
+    }],
+    ['P4', 'Plano denso, pulsos raros', 'Muchas pistas finas y casi invisibles, como un circuito impreso, y solo de vez en cuando un pulso.', false, (svg) => {
+      brillo(svg, 'b3'); cuadricula(svg, 0.6);
+      for (let i = 0; i < 22; i++) {
+        const { d, puntos } = pistaAzar(3 + Math.floor(azar() * 3));
+        el('path', { d, fill: 'none', stroke: 'rgba(214,160,255,0.08)', 'stroke-width': 1.5 }, svg);
+        const [x, y] = puntos[puntos.length - 1]; el('circle', { cx: x, cy: y, r: 3, fill: 'none', stroke: 'rgba(62,240,255,0.2)' }, svg);
+        if (i % 5 === 0) pulso(svg, d, COLORES[i % 3], 4, i * 0.8, 'b3', { pausa: 6 + azar() * 6, cola: 30, ancho: 2.5 });
+      }
+    }],
+    ['P5', 'Plano que responde', 'Las intersecciones se iluminan alrededor del mouse, como una linterna sobre el plano. En el celular se ilumina donde tocas.', false, (svg) => {
+      brillo(svg, 'b4'); cuadricula(svg, 0.8);
+      PISTAS_F1.slice(0, 2).forEach((d, i) => { el('path', { d, fill: 'none', stroke: 'rgba(214,160,255,0.1)', 'stroke-width': 2 }, svg); pulso(svg, d, COLORES[i], 6 + i, i * 2, 'b4'); });
+      const puntos = [];
+      for (let x = 20; x < 800; x += 40) for (let y = 20; y < 450; y += 40) puntos.push(el('rect', { x: x - 2, y: y - 2, width: 4, height: 4, fill: '#3ef0ff', opacity: 0 }, svg));
+      const esc = svg.closest('.escena');
+      esc.addEventListener('pointermove', (e) => {
+        const r = svg.getBoundingClientRect(), k = Math.max(800 / r.width, 450 / r.height);
+        const mx = (e.clientX - r.left) * k - ((r.width * k - 800) / 2), my = (e.clientY - r.top) * k - ((r.height * k - 450) / 2);
+        puntos.forEach((p) => { const dd = Math.hypot(+p.getAttribute('x') - mx, +p.getAttribute('y') - my); p.setAttribute('opacity', Math.max(0, 0.9 - dd / 140).toFixed(2)); });
+      });
+      esc.addEventListener('pointerleave', () => puntos.forEach((p) => gsap.to(p, { attr: { opacity: 0 }, duration: 0.6 })));
+    }],
+    ['P6', 'Plano con señales', 'Además de los pulsos, ondas de osciloscopio muy tenues recorren algunas filas de la cuadrícula.', false, (svg) => {
+      brillo(svg, 'b5'); cuadricula(svg);
+      PISTAS_F1.slice(0, 3).forEach((d, i) => { el('path', { d, fill: 'none', stroke: 'rgba(214,160,255,0.1)', 'stroke-width': 2 }, svg); pulso(svg, d, COLORES[i], 6 + i, i * 1.4, 'b5'); });
+      const ondas = [[120, '#ff4fd8', 0.18], [340, '#3ef0ff', 0.15], [420, '#ffe45c', 0.12]].map(([y, c, o]) => ({ y, p: el('path', { fill: 'none', stroke: c, 'stroke-width': 1.5, opacity: o }, svg) }));
+      const fase = { t: 0 };
+      const dibujar = () => ondas.forEach(({ y, p }, i) => { let d = `M0,${y}`; for (let x = 0; x <= 800; x += 8) d += ` L${x},${(y + Math.sin(x / 38 + fase.t * (i + 1)) * 12 * Math.sin((x / 800) * Math.PI)).toFixed(1)}`; p.setAttribute('d', d); });
+      dibujar(); if (!reducido) gsap.to(fase, { t: Math.PI * 2, duration: 9, repeat: -1, ease: 'none', onUpdate: dibujar });
+    }],
+    ['P7', 'Plano en perspectiva', 'La misma cuadrícula, inclinada y perdiéndose hacia arriba, con los pulsos corriendo hacia el fondo.', false, (svg) => {
+      brillo(svg, 'b6');
+      const vx = 400, vy = -260, base = 450;
+      const proy = (x, z) => { const k = 1 / (1 + z / 260); return [vx + (x - vx) * k, base + (vy - base) * (1 - k) * 0.55]; };
+      for (let x = -800; x <= 1600; x += 60) { const [x1, y1] = proy(x, 0), [x2, y2] = proy(x, 1400); el('line', { x1, y1, x2, y2, stroke: 'rgba(62,240,255,0.08)' }, svg); }
+      for (let z = 0; z <= 1400; z += 60) { const [x1, y1] = proy(-800, z), [x2, y2] = proy(1600, z); el('line', { x1, y1, x2, y2, stroke: `rgba(62,240,255,${(0.09 * (1 - z / 1600)).toFixed(3)})` }, svg); }
+      const rutas = [[[160, 0], [160, 300], [460, 300], [460, 900]], [[700, 0], [700, 500], [340, 500], [340, 1300]], [[40, 0], [40, 700], [580, 700], [580, 1400]]];
+      rutas.forEach((r, i) => { const d = 'M' + r.map(([x, z]) => proy(x, z).map((n) => n.toFixed(1)).join(',')).join(' L'); el('path', { d, fill: 'none', stroke: 'rgba(214,160,255,0.12)', 'stroke-width': 1.5 }, svg); pulso(svg, d, COLORES[i], 5 + i, i * 1.2, 'b6', { ease: 'power1.in' }); });
+      const def = el('linearGradient', { id: 'niebla', x1: 0, y1: 0, x2: 0, y2: 1 }, el('defs', {}, svg));
+      el('stop', { offset: 0, 'stop-color': '#0b0617' }, def); el('stop', { offset: 0.5, 'stop-color': '#0b0617', 'stop-opacity': 0 }, def);
+      el('rect', { width: 800, height: 450, fill: 'url(#niebla)' }, svg);
+    }],
+    ['P8', 'Plano con paquetes', 'En lugar de rayas de luz, por las pistas viajan pequeños rombos, el mismo paquete del mapa.', false, (svg) => {
+      cuadricula(svg);
+      PISTAS_F1.forEach((d, i) => {
+        const camino = el('path', { d, fill: 'none', stroke: 'rgba(214,160,255,0.13)', 'stroke-width': 2 }, svg);
+        const largo = camino.getTotalLength();
+        const r = el('rect', { x: -5, y: -5, width: 10, height: 10, fill: COLORES[i % 3], style: `filter: drop-shadow(0 0 5px ${COLORES[i % 3]})` }, svg);
+        const p = { t: reducido ? 0.5 : 0 };
+        const mover = () => { const q = camino.getPointAtLength(p.t * largo); r.setAttribute('transform', `translate(${q.x},${q.y}) rotate(45)`); };
+        mover();
+        if (!reducido) gsap.to(p, { t: 1, duration: 7 + i * 1.5, delay: i, repeat: -1, repeatDelay: 1, ease: 'none', onUpdate: mover });
+      });
+    }],
+  ];
+  const muestra = '<div class="muestra"><b>El resolvedor recursivo</b><span style="width:92%"></span><span style="width:80%"></span><span style="width:86%"></span></div><button class="grande">Pantalla completa</button>';
+  document.getElementById('rejilla-fondos').innerHTML = FONDOS.map(([n, a, b, base], i) => carta(n, a, b, `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" data-fondo="${i}"></svg>${muestra}`, base)).join('');
+  document.querySelectorAll('[data-fondo]').forEach((svg) => { el('rect', { width: 800, height: 450, fill: '#0b0617' }, svg); FONDOS[svg.dataset.fondo][4](svg); });
+  document.querySelectorAll('.grande').forEach((b) => b.addEventListener('click', () => {
+    const esc = b.closest('.escena'); const on = esc.classList.toggle('completa'); b.textContent = on ? 'Cerrar (Esc)' : 'Pantalla completa';
+  }));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.completa .grande').forEach((b) => b.click()); });
+}
+</script>
+</body>
+</html>

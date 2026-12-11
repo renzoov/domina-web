@@ -1,0 +1,156 @@
+---
+// Menú lateral de una línea: sus tramos, cada uno plegable con sus lecciones y un contador de publicadas.
+// Va en la portada (ningún tramo marcado), en el temario de la línea y en cada lección
+// (ahí con su tramo desplegado y la lección marcada).
+import { getCollection } from 'astro:content';
+import { APOYO, ruta, SLUG_RETO, TITULO_RETO, totalLecciones, type Linea } from '../data/temario';
+import Buscador from './Buscador.astro';
+
+interface Props { l: Linea; tramo?: string; aqui?: string }
+const { l, tramo, aqui } = Astro.props;
+const todas = await getCollection('lecciones');
+const publicadas = new Set(todas.map((x) => ruta(x.data.linea, x.data.tramo, x.data.tema)));
+const total = totalLecciones(l);
+const listas = l.tramos.reduce((n, t) => n + t.lecciones.filter((x) => publicadas.has(ruta(l.slug, t.slug, x.slug))).length, 0);
+---
+<div class="menu">
+  <button type="button" class="abrir" aria-expanded="false" aria-controls="menu-tramos" data-abrir-menu>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" /></svg>
+    Tramos de la línea
+  </button>
+  <nav id="menu-tramos" class="tramos" aria-label={`Temario de la línea ${l.titulo}`} data-menu-tramos>
+    <Buscador />
+    <a class="titulo" href={`/${l.slug}`}>Línea {l.titulo}</a>
+    <p class="cuenta">{listas} de {total} lecciones publicadas</p>
+    <ol class="estaciones">
+      {l.tramos.map((t) => {
+        const rutas = t.lecciones.map((x) => ruta(l.slug, t.slug, x.slug));
+        const n = rutas.filter((r) => publicadas.has(r)).length;
+        const actual = t.slug === tramo;
+        const reto = ruta(l.slug, t.slug, SLUG_RETO);
+        return (
+          <li class:list={['estacion', { actual, opcional: t.opcional, vacia: n === 0 }]} data-tramo={t.slug}>
+            <details open={actual}>
+              <summary>
+                <span class="punto" aria-hidden="true"></span>
+                <span class="num" aria-hidden="true">{t.n}</span>
+                <span class="nombre"><span class="solo-lector">Tramo {t.n}: </span>{t.titulo}</span>
+                <span class="c" title={`${n} de ${t.lecciones.length} lecciones publicadas`}>{n}/{t.lecciones.length}</span>
+              </summary>
+              <ol class="paradas">
+                {t.lecciones.map((x, k) => (
+                  <li class:list={['parada', { aqui: rutas[k] === aqui }]} data-ruta={rutas[k]}>
+                    {publicadas.has(rutas[k])
+                      ? <a href={rutas[k]} aria-current={rutas[k] === aqui ? 'page' : undefined}>{x.titulo}</a>
+                      : <span class="proxima">{x.titulo}<span class="solo-lector"> (próximamente)</span></span>}
+                  </li>
+                ))}
+                <li class:list={['parada', 'reto', { aqui: reto === aqui }]} data-ruta={reto}>
+                  {publicadas.has(reto) ? <a href={reto}>{TITULO_RETO}</a> : <span class="proxima">{TITULO_RETO}</span>}
+                </li>
+              </ol>
+            </details>
+          </li>
+        );
+      })}
+    </ol>
+    <p class="titulo apoyo-titulo">Para el camino</p>
+    <ul class="apoyo">
+      {APOYO.map((x) => <li><a href={x.ruta} aria-current={x.ruta === aqui ? 'page' : undefined}>{x.titulo}</a></li>)}
+    </ul>
+  </nav>
+  <script is:inline>
+    // En línea para que las marcas de visitadas estén desde el primer pintado
+    try {
+      var p = JSON.parse(localStorage.getItem('domina-web:progreso:v1') || 'null');
+      var vistas = p && Array.isArray(p.visitadas) ? p.visitadas : [];
+      document.querySelectorAll('.parada[data-ruta]').forEach(function (el) {
+        if (vistas.indexOf(el.dataset.ruta) >= 0) el.classList.add('visitada');
+      });
+    } catch (e) {}
+  </script>
+</div>
+
+<script>
+  // En el teléfono y en tabletas el menú empieza plegado
+  const abrir = document.querySelector<HTMLButtonElement>('[data-abrir-menu]');
+  const menu = document.querySelector<HTMLElement>('[data-menu-tramos]');
+  abrir?.addEventListener('click', () => {
+    const abierto = abrir.getAttribute('aria-expanded') === 'true';
+    abrir.setAttribute('aria-expanded', String(!abierto));
+    menu?.classList.toggle('abierto', !abierto);
+  });
+</script>
+
+<style>
+  .abrir { display: none; }
+  .titulo {
+    display: inline-block; font: 600 0.74rem/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--linea); text-decoration: none; margin-top: 22px;
+  }
+  .titulo:hover { color: var(--texto); }
+  .cuenta { margin: 4px 0 14px; font-size: 0.8rem; color: var(--tenue); }
+
+  /* La línea: un trazo vertical del color de la línea; cada tramo, un rombo */
+  .estaciones { list-style: none; margin: 0; padding: 0 0 0 20px; position: relative; font-size: 0.92rem; }
+  .estaciones::before {
+    content: ''; position: absolute; left: 5px; top: 12px; bottom: 12px; width: 2px;
+    background: var(--linea); opacity: 0.55; box-shadow: 0 0 8px var(--linea);
+  }
+  .estacion { position: relative; }
+  summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 20px 1fr auto; gap: 6px; padding: 5px 8px; border-radius: 6px; color: var(--cuerpo); line-height: 1.35; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: rgba(214, 160, 255, 0.07); color: var(--texto); }
+  .punto { position: absolute; left: -20px; top: 11px; width: 10px; height: 10px; border: 2px solid var(--linea); background: var(--fondo); transform: rotate(45deg); }
+  .opcional .punto { border-style: dashed; }
+  .vacia .punto { border-color: color-mix(in srgb, var(--linea) 50%, transparent); }
+  .estacion.completa .punto { background: var(--linea); box-shadow: 0 0 8px var(--linea); }
+  .num { font: 400 0.75rem/1.6 var(--mono); color: var(--tenue); }
+  .c { font: 400 0.72rem/1.7 var(--mono); color: var(--tenue); }
+  .actual summary { background: color-mix(in srgb, var(--linea) 13%, transparent); color: var(--texto); font-weight: 600; }
+  .actual .punto { background: var(--linea); box-shadow: 0 0 10px var(--linea); }
+
+  /* Lecciones del tramo: un ramal celeste con un rombo chico por lección, como el cartel de la lección.
+     Celeste = lección, relleno = visitada, amarillo = donde estás, borde amarillo = el reto, punteado = próximamente */
+  .paradas { list-style: none; margin: 4px 0 8px; padding: 0 0 0 26px; display: grid; gap: 3px; font-size: 0.86rem; position: relative; }
+  .paradas::before { content: ''; position: absolute; left: 13px; top: 10px; bottom: 12px; width: 1px; background: rgba(62, 240, 255, 0.35); }
+  .parada { position: relative; }
+  .parada::before {
+    content: ''; position: absolute; left: -17px; top: 9px; width: 7px; height: 7px; transform: rotate(45deg);
+    border: 1.5px solid var(--l2); background: var(--fondo); transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .parada:has(a:hover)::before { transform: rotate(45deg) scale(1.25); box-shadow: 0 0 6px var(--l2); }
+  .parada.visitada::before { background: var(--l2); }
+  .parada:has(.proxima)::before { border-style: dashed; border-color: rgba(62, 240, 255, 0.5); }
+  .parada.reto::before { border-color: var(--l3); border-style: solid; }
+  .parada.reto.visitada::before { background: var(--l3); }
+  .parada.aqui::before { left: -18px; top: 8px; width: 9px; height: 9px; border-color: var(--l3); background: var(--l3); box-shadow: 0 0 8px var(--l3); }
+  .parada a, .parada .proxima { display: block; padding: 3px 8px; border-radius: 6px; line-height: 1.4; }
+  .parada a { color: var(--cuerpo); text-decoration: none; }
+  .parada a:hover { color: var(--texto); background: rgba(214, 160, 255, 0.07); }
+  .parada.aqui a { color: var(--texto); background: color-mix(in srgb, var(--linea) 16%, transparent); font-weight: 600; }
+  .parada.visitada:not(.aqui) a::after { content: ' ✓'; color: var(--ok); }
+  .proxima { color: var(--tenue); opacity: 0.9; }
+  .reto a, .reto .proxima { font-style: italic; color: var(--l3); }
+  .reto .proxima { opacity: 0.85; }
+
+  .apoyo-titulo { color: var(--tenue); border-top: 1px solid var(--borde); padding-top: 18px; display: block; }
+  .apoyo { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 1px; font-size: 0.88rem; }
+  .apoyo a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--cuerpo); text-decoration: none; }
+  .apoyo a:hover { color: var(--l2); background: rgba(214, 160, 255, 0.06); }
+  .apoyo a[aria-current] { color: var(--texto); background: rgba(62, 240, 255, 0.1); }
+
+  /* Pantalla angosta: el menú se pliega tras un botón */
+  @media (max-width: 960px) {
+    .abrir {
+      display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 0 14px;
+      border: 1px solid var(--borde-2); border-radius: 10px; background: var(--superficie);
+      color: var(--texto); font: 600 0.95rem/1 var(--texto-fuente); cursor: pointer;
+    }
+    .abrir svg { width: 20px; height: 20px; fill: none; stroke: var(--linea); stroke-width: 2; stroke-linecap: round; }
+    .abrir[aria-expanded="true"] { border-color: var(--linea); }
+    .tramos:not(.abierto) { display: none; }
+    .tramos.abierto { margin-top: 14px; }
+    summary, .parada a, .apoyo a { padding-top: 7px; padding-bottom: 7px; }
+  }
+</style>

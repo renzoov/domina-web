@@ -1,0 +1,128 @@
+---
+titulo: 'Tus herramientas: la pestaña Network'
+linea: viaje
+tramo: el-mapa-del-viaje
+tema: tus-herramientas-la-pestana-network
+minutos: 12
+resumen: 'Cómo abrir la pestaña Network de tu navegador, qué significa cada columna y cómo leer la cascada de tiempos para ver, en una web real, todas las paradas del viaje.'
+intro: 'Todo lo que viste en el mapa pasa de verdad cada vez que abres una página, y tu navegador te lo muestra si sabes dónde mirar: en la pestaña <b>Network</b> (Red) de las herramientas de desarrollo. Es la herramienta que más vas a usar en este curso, y la primera que abre cualquier persona que trabaja en la web cuando algo «está lento».'
+guia:
+  titulo: Qué mirar en la cascada
+  texto: 'Cada barra es una fase del viaje, con el mismo nombre que le pone Chrome en su pestaña <b>Timing</b> (Tiempos). Busca la más larga: casi siempre es por ahí por donde se puede acelerar.'
+---
+import Cascada from '../../../../components/ilustraciones/Cascada.astro';
+import Visualizador from '../../../../components/Visualizador.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Cascada titulo="Timing: el documento de www.ejemplo.pe" />
+
+## Abrirla
+
+1. Abre las herramientas de desarrollo: <kbd>F12</kbd> (o <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>) en Windows y Linux, <kbd>Cmd</kbd>+<kbd>Opt</kbd>+<kbd>I</kbd> en Mac. También con clic derecho en la página → **Inspeccionar**.
+2. Elige la pestaña **Network** (en algunos navegadores en español, **Red**).
+3. **Recarga la página**: la pestaña solo registra lo que pasa mientras está abierta.
+
+Funciona igual en Chrome, Edge y los demás navegadores basados en Chromium. Firefox y Safari tienen una equivalente, con nombres parecidos.
+
+## Qué dice cada columna
+
+Cada fila es **una petición**: el HTML primero y después cada estilo, script, imagen o fuente que la página pidió.
+
+| Columna | Qué te dice |
+| --- | --- |
+| **Name** | Qué se pidió (el nombre del archivo o la ruta) |
+| **Status** | El código de respuesta: `200` es «todo bien», `304` «usa tu copia», `404` «no existe» |
+| **Type** | Qué es: `document` (el HTML), `stylesheet`, `script`, `font`, `png`… |
+| **Size** | Cuánto pesó. Si dice **(disk cache)** o **(memory cache)**, no salió a la red: vino de la caché |
+| **Time** | Cuánto tardó, de punta a punta |
+| **Waterfall** | La cascada: cuándo empezó cada petición y cuánto duró, en una línea de tiempo común |
+
+Con clic derecho en los títulos de las columnas puedes agregar más. La más útil para este curso es **Protocol**: dice si cada petición fue por `http/1.1`, `h2` (HTTP/2) o `h3` (HTTP/3).
+
+## La cascada, fase por fase
+
+Haz clic en una fila y abre la pestaña **Timing**: ahí está la cascada de esa petición, separada en fases. Son las paradas del mapa con otros nombres:
+
+| En Chrome | Qué es | Parada del mapa |
+| --- | --- | --- |
+| **Queueing / Stalled** | Esperando turno dentro del navegador | Antes de salir |
+| **DNS Lookup** | La consulta DNS | DNS |
+| **Initial connection** | El saludo de TCP | TCP |
+| **SSL** | El saludo de TLS | TLS |
+| **Request sent** | Mandar la petición | HTTP |
+| **Waiting for server response** | La espera hasta el primer byte, el **TTFB** (*time to first byte*) | El servidor |
+| **Content Download** | La descarga de la respuesta | HTTP |
+
+El **TTFB** merece atención: es el tiempo desde que mandas la petición hasta que llega el primer byte de la respuesta. Incluye un viaje de ida y vuelta y lo que el servidor tardó en pensar. Si es largo, el problema suele estar del otro lado.
+
+<Visualizador id="viz-network" escenario={{ dns: 'vacia' }} interruptores={['dns', 'transporte']} secuencia={false} />
+
+<Nota titulo="¿Por qué casi nunca ves el DNS?">
+  Si ya visitaste el sitio, la fila del documento suele tener **DNS Lookup** y **Initial connection** en cero, o directamente no tenerlas: el navegador recordaba la IP y reusó una conexión abierta. Para ver el viaje completo, prueba con un sitio que nunca hayas visitado.
+</Nota>
+
+<Miralo titulo="Tu primera cascada">
+  1. Abre **Network** y marca **Disable cache** (desactivar caché): así el navegador hace como si fuera tu primera visita.
+  2. Recarga una página cualquiera.
+  3. Abajo de todo verás un resumen: cuántas peticiones hubo, cuánto se transfirió y en cuánto tiempo terminó (**Finish**) y estuvo lista (**Load**).
+  4. Haz clic en la primera fila, la de tipo `document`, y abre **Timing**. ¿Cuál es la fase más larga?
+  5. Desmarca **Disable cache** y recarga otra vez: muchas filas pasan a decir **(memory cache)** o **(disk cache)**, y el tiempo total baja.
+
+  <Fragment slot="windows">
+    `curl` viene con Windows 10 y 11. Este comando pide la página, descarta lo que llega y te muestra los tiempos de cada fase, en segundos y acumulados desde el principio:
+
+    ```
+    curl.exe -o NUL -s -w "dns: %{time_namelookup}\nconexion: %{time_connect}\ntls: %{time_appconnect}\nprimer byte: %{time_starttransfer}\ntotal: %{time_total}\n" https://example.com
+    ```
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    curl -o /dev/null -s -w "dns: %{time_namelookup}\nconexion: %{time_connect}\ntls: %{time_appconnect}\nprimer byte: %{time_starttransfer}\ntotal: %{time_total}\n" https://example.com
+    ```
+
+    Los tiempos son acumulados: la fase TLS es la resta entre `tls` y `conexion`.
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    curl -o /dev/null -s -w "dns: %{time_namelookup}\nconexion: %{time_connect}\ntls: %{time_appconnect}\nprimer byte: %{time_starttransfer}\ntotal: %{time_total}\n" https://example.com
+    ```
+
+    Si no tienes `curl`, se instala con el gestor de paquetes de tu distribución (por ejemplo, `sudo apt install curl`).
+  </Fragment>
+</Miralo>
+
+<BajoElCapo titulo="Exportar la cascada: el archivo HAR">
+  Con clic derecho en cualquier fila → **Save all as HAR** guardas todo lo que registró la pestaña en un archivo `.har` (*HTTP Archive*), un JSON con cada petición, sus cabeceras y sus tiempos. Sirve para mandárselo a alguien que te ayude a encontrar un problema, o para abrirlo después en otro navegador. Ojo: puede incluir **cookies** y otros datos privados, así que revísalo antes de compartirlo.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="network-cache"
+    pregunta="En la columna Size de una fila dice «(disk cache)». ¿Qué significa?"
+    opciones={['Que el archivo se descargó del disco del servidor', 'Que no salió a la red: el navegador usó la copia que tenía guardada', 'Que el archivo es demasiado grande', 'Que hubo un error']}
+    correcta={1}
+    explicacion="El navegador tenía una copia guardada y fresca en su caché de disco, así que no hizo ninguna petición a la red. Es la parada 2 del viaje, «¿ya la tengo?»."
+  />
+  <Opciones
+    id="network-ttfb"
+    pregunta="¿Qué es el TTFB (Waiting for server response)?"
+    opciones={['El tiempo de la consulta DNS', 'El tiempo desde que se manda la petición hasta que llega el primer byte de la respuesta', 'El tiempo que tarda en dibujarse la página', 'El tamaño de la respuesta']}
+    correcta={1}
+    explicacion="<i>Time to first byte</i>: incluye el viaje de la petición, lo que el servidor tarda en armar la respuesta y el viaje de vuelta del primer byte. Si es largo con buena conexión, el problema suele estar en el servidor."
+  />
+  <Detective
+    id="network-detective"
+    pregunta="Esta es la cascada del primer acceso a un sitio, con fibra. ¿Qué fase conviene mirar primero para acelerarlo?"
+    opciones={['La consulta DNS: es la barra más larga, porque nadie conocía la IP', 'La descarga: el HTML pesa demasiado', 'El dibujo: el navegador es lento', 'Ninguna: todas duran lo mismo']}
+    correcta={0}
+    pistas={['Busca la barra más larga de las que salen a la red.', 'En el mapa, con «¿Quién ya sabe la IP?: Nadie», el resolvedor tiene que preguntar a tres servidores.']}
+    explicacion="La consulta DNS ocupa unos 100 ms, más que cualquier otra fase de red: el resolvedor tuvo que preguntar a la raíz, al TLD y al autoritativo. En visitas siguientes la caché lo resuelve; para la primera, ayuda un DNS más rápido o un <code>dns-prefetch</code> (tramo 10)."
+  >
+    <Cascada slot="figura" titulo="Primer acceso" escenario={{ dns: 'vacia' }} />
+  </Detective>
+</Ejercicios>

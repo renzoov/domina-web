@@ -1,0 +1,33 @@
+name: Algo no funciona en el sitio
+description: Un botón que no responde, una página que no carga, algo que se ve mal o no se puede usar.
+title: "[Sitio] "
+labels: ["error"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por avisar! Con estos datos es mucho más fácil encontrar el problema.
+  - type: input
+    id: pagina
+    attributes:
+      label: Página
+      description: Dónde pasó. Si pasa en todas, déjalo en blanco.
+      placeholder: https://domina-web.pages.dev/viaje
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: ¿Qué pasó?
+      description: Qué hiciste, paso a paso, y qué viste. Si puedes, agrega una captura de pantalla.
+      placeholder: |
+        1. Abrí la lección «Capas: el modelo TCP/IP».
+        2. Pulsé «Siguiente» en la ilustración.
+        3. Las capas no aparecieron y el texto se quedó en el paso 1.
+    validations:
+      required: true
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador y dispositivo
+      placeholder: Chrome en Windows, Safari en iPhone…
+    validations:
+      required: true

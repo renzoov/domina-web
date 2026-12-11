@@ -1,0 +1,14 @@
+---
+// Recuadro de nota: un consejo o una aclaración que no debe perderse en el texto.
+interface Props { titulo?: string; tipo?: 'consejo' | 'cuidado' }
+const { titulo, tipo = 'consejo' } = Astro.props;
+---
+<aside class:list={['recuadro', 'nota', `nota-${tipo}`]}>
+  <p class="r-titulo">{titulo ?? (tipo === 'cuidado' ? 'Cuidado' : 'Consejo')}</p>
+  <div class="r-cuerpo"><slot /></div>
+</aside>
+
+<style>
+  .nota { --c: var(--l2); }
+  .nota-cuidado { --c: var(--mal); }
+</style>

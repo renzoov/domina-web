@@ -1,0 +1,48 @@
+---
+// Misión con interruptores: un objetivo que se cumple cambiando el escenario. El motor comprueba
+// el resultado, no el camino. Al compilar se verifica que la solución cumple y que el punto de partida no.
+import Pie from './Pie.astro';
+import { viajar, type Escenario } from '../../lib/motor/red';
+import { cumple, describir, type Objetivo } from '../../lib/motor/objetivos';
+type Interruptor = 'dns' | 'cacheNavegador' | 'https' | 'transporte' | 'red';
+interface Props {
+  id: string; titulo: string; enunciado: string;
+  escenario?: Partial<Escenario>; interruptores: Interruptor[]; objetivos: Objetivo[];
+  /** Un escenario que cumple: se comprueba al compilar */
+  solucion: Partial<Escenario>;
+  explicacion: string; pistas?: string[];
+}
+const { id, titulo, enunciado, escenario = {}, interruptores, objetivos, solucion, explicacion, pistas } = Astro.props;
+const inicio = viajar(escenario);
+if (objetivos.every((o) => cumple(inicio, o))) throw new Error(`Misión «${id}»: el punto de partida ya cumple todos los objetivos`);
+const fin = viajar({ ...inicio.escenario, ...solucion });
+const falla = objetivos.find((o) => !cumple(fin, o));
+if (falla) throw new Error(`Misión «${id}»: la solución no cumple «${describir(falla)}» (${fin.total} ms)`);
+const OPC: Record<Interruptor, { titulo: string; valores: [string, string][] }> = {
+  dns: { titulo: '¿Quién ya sabe la IP?', valores: [['vacia', 'Nadie'], ['resolvedor', 'El resolvedor'], ['navegador', 'Tu navegador']] },
+  cacheNavegador: { titulo: 'Caché del navegador', valores: [['false', 'Vacía'], ['true', 'Tiene la página']] },
+  https: { titulo: 'HTTPS', valores: [['true', 'Sí'], ['false', 'No']] },
+  transporte: { titulo: 'Protocolo', valores: [['tcp', 'HTTP/2 · TCP'], ['quic', 'HTTP/3 · QUIC']] },
+  red: { titulo: 'Tu conexión', valores: [['fibra', 'Fibra'], ['movil', 'Móvil 4G'], ['satelite', 'Satélite']] },
+};
+---
+<section class="ejercicio mision" id={`ej-${id}`} data-ejercicio={id} data-tipo="mision" data-escenario={JSON.stringify(inicio.escenario)} data-objetivos={JSON.stringify(objetivos)}>
+  <p class="ej-tipo">Misión · {titulo}</p>
+  <p class="ej-pregunta" set:html={enunciado} />
+  <ul class="ej-objetivos">
+    {objetivos.map((o) => <li data-objetivo>{describir(o)}</li>)}
+  </ul>
+  <div class="ej-ints">
+    {interruptores.map((k) => (
+      <div class="int" data-int={k}>
+        <span class="int-t">{OPC[k].titulo}</span>
+        <div class="int-op" role="radiogroup" aria-label={OPC[k].titulo}>
+          {OPC[k].valores.map(([val, txt]) => <button type="button" role="radio" data-val={val} aria-checked="false">{txt}</button>)}
+        </div>
+      </div>
+    ))}
+  </div>
+  <p class="ej-total">Con este escenario, la página tarda <b data-mision-total>{inicio.total} ms</b></p>
+  <button type="button" class="ej-comprobar" data-comprobar>Comprobar la misión</button>
+  <Pie pistas={pistas} explicacion={explicacion} />
+</section>

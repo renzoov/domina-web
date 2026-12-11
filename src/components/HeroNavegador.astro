@@ -1,0 +1,99 @@
+---
+// Portada, arriba (H1 «El navegador»): se escribe una dirección, se pulsa Enter, se encienden las paradas
+// del viaje con su tiempo acumulado y la página se dibuja. Se repite en bucle.
+const PARADAS: [string, string, number][] = [
+  ['URL', 'Antes de salir', 2], ['DNS', '¿Dónde vive?', 26], ['LAN', 'Tu router', 3], ['ISP', 'Internet', 14],
+  ['TCP', 'Saludo', 22], ['TLS', 'Candado', 24], ['HTTP', 'Petición', 6], ['SRV', 'Respuesta', 95], ['PX', 'Dibujar', 120],
+];
+let acumulado = 0;
+const conTiempo = PARADAS.map(([a, n, t]) => ({ a, n, ms: (acumulado += t) }));
+---
+<div class="ventana" data-ventana aria-hidden="true">
+  <div class="cab">
+    <span class="pts"><i></i><i></i><i></i></span>
+    <span class="url"><span class="candado" data-candado>🔒</span><span data-escrito>www.ejemplo.pe</span><span class="cursor"></span></span>
+    <svg class="tecla" data-tecla viewBox="0 0 64 64">
+      <rect x="5" y="5" width="54" height="54" rx="12" fill="#130b25" stroke="#ff4fd8" stroke-width="3" />
+      <path d="M44 18 V34 H20 M27 26 L19 34 L27 42" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </div>
+  <div class="cuerpo">
+    <ol class="paradas" data-paradas>
+      {conTiempo.map((p) => <li class="hecha" data-ms={p.ms} data-a={p.a}><span>{p.a}<span class="nom"> · {p.n}</span></span><b>{p.ms} ms</b></li>)}
+    </ol>
+    <div class="lienzo" data-lienzo>
+      <i class="t"></i><i style="width:92%"></i><i style="width:84%"></i><i class="img"></i><i style="width:88%"></i><i style="width:60%"></i>
+      <span class="px" data-px>¡listo! {acumulado} ms</span>
+    </div>
+  </div>
+</div>
+<p class="solo-lector">Animación: se escribe www.ejemplo.pe en la barra de direcciones, se pulsa Enter y se encienden, una tras otra, las paradas del viaje hasta que la página se dibuja en unos {acumulado} milisegundos.</p>
+
+<script>
+  import { gsap } from 'gsap';
+  const v = document.querySelector<HTMLElement>('[data-ventana]');
+  if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const url = 'www.ejemplo.pe';
+    const escrito = v.querySelector<HTMLElement>('[data-escrito]')!;
+    const candado = v.querySelector<HTMLElement>('[data-candado]')!;
+    const tecla = v.querySelector<SVGElement>('[data-tecla]')!;
+    const px = v.querySelector<HTMLElement>('[data-px]')!;
+    const items = [...v.querySelectorAll<HTMLLIElement>('[data-paradas] li')];
+    const barras = [...v.querySelectorAll<HTMLElement>('[data-lienzo] i')];
+    const total = items.at(-1)!.dataset.ms;
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.6 });
+    tl.call(() => {
+      escrito.textContent = ''; candado.style.opacity = '0'; px.textContent = 'esperando…';
+      items.forEach((li) => { li.classList.remove('hecha'); li.querySelector('b')!.textContent = '—'; });
+      gsap.set(barras, { scaleX: 0, opacity: 0 });
+    });
+    [...url].forEach((_, i) => tl.call(() => { escrito.textContent = url.slice(0, i + 1); }, undefined, '+=0.09'));
+    tl.call(() => tecla.classList.add('pulsada'), undefined, '+=0.4').call(() => tecla.classList.remove('pulsada'), undefined, '+=0.15');
+    let previo = 0;
+    items.forEach((li) => {
+      const ms = Number(li.dataset.ms);
+      tl.call(() => {
+        li.classList.add('hecha'); li.querySelector('b')!.textContent = `${ms} ms`;
+        if (li.dataset.a === "TLS") candado.style.opacity = "1";
+      }, undefined, `+=${0.28 + (ms - previo) / 400}`);
+      previo = ms;
+    });
+    tl.call(() => { px.textContent = 'pintando píxeles…'; })
+      .to(barras, { scaleX: 1, opacity: 1, duration: 0.35, stagger: 0.12, ease: 'power2.out' })
+      .call(() => { px.textContent = `¡listo! ${total} ms`; });
+  }
+</script>
+
+<style>
+  .ventana { background: var(--superficie); border: 1px solid var(--borde-2); border-radius: var(--radio); overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 79, 216, 0.08); }
+  .cab { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #160d2c; border-bottom: 1px solid var(--borde); }
+  .pts { display: flex; gap: 6px; } .pts i { width: 10px; height: 10px; border-radius: 50%; background: rgba(214, 160, 255, 0.2); }
+  .url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: #0d0720; border: 1px solid var(--borde); border-radius: 999px; padding: 6px 14px; font: 400 0.9rem/1.3 var(--mono); white-space: nowrap; overflow: hidden; }
+  .cursor { width: 2px; height: 1.1em; background: var(--l1); animation: parpadeo 1s steps(1) infinite; flex: none; }
+  @keyframes parpadeo { 50% { opacity: 0; } }
+  .candado { color: var(--l3); font-size: 0.8rem; }
+  .tecla { width: 42px; height: 42px; flex: none; transition: transform 0.08s; }
+  .tecla:global(.pulsada) { transform: scale(0.86) translateY(2px); filter: drop-shadow(0 0 12px #3ef0ff); }
+  .cuerpo { padding: 16px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; }
+  .paradas { list-style: none; margin: 0; padding: 0; font: 400 0.82rem/1.3 var(--mono); }
+  .paradas li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 8px; border-radius: 6px; color: var(--tenue); border-left: 2px solid transparent; white-space: nowrap; }
+  .paradas li span { overflow: hidden; text-overflow: ellipsis; }
+  .paradas li b { font-weight: 400; flex: none; }
+  .paradas li:global(.hecha) { color: var(--texto); border-left-color: var(--l1); background: rgba(255, 79, 216, 0.07); }
+  .paradas li:global(.hecha) b { color: var(--l3); }
+  .lienzo { border: 1px dashed var(--borde-2); border-radius: 10px; padding: 14px; display: grid; gap: 10px; align-content: start; }
+  .lienzo i { display: block; height: 12px; border-radius: 4px; background: rgba(244, 237, 255, 0.16); transform-origin: left; }
+  .lienzo i.t { height: 22px; width: 70%; background: linear-gradient(90deg, var(--l1), var(--l2)); }
+  .lienzo i.img { height: 70px; background: rgba(62, 240, 255, 0.12); border: 1px solid rgba(62, 240, 255, 0.3); }
+  .px { font: 400 0.75rem/1.3 var(--mono); color: var(--tenue); }
+
+  /* Teléfono: la lista de paradas y el dibujo, uno debajo del otro, más compactos */
+  @media (max-width: 520px) {
+    .cuerpo { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
+    .paradas { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; font-size: 0.74rem; }
+    .paradas li { padding: 4px 6px; }
+    .nom { display: none; }
+    .lienzo i.img { height: 44px; }
+    .tecla { width: 36px; height: 36px; }
+  }
+</style>

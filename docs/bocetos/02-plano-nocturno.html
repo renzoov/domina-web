@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 02 · Plano nocturno · domina-web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Plano nocturno: un blueprint técnico. Líneas finas, cuadrícula, cotas y esquinas rectas. */
+  :root {
+    --fondo: #0a1a2f; --superficie: #0e2240; --superficie-2: #132a4d; --hundido: rgba(4, 14, 30, 0.45);
+    --borde: rgba(140, 190, 255, 0.16); --borde-fuerte: rgba(140, 190, 255, 0.32);
+    --texto: #e6eefa; --texto-2: #a9bfdd; --texto-3: #7690b6;
+    --l1: #7fe3ff; --l2: #ffd27a; --l3: #ff9db3; --acento: var(--l1); --sobre-acento: #04192b;
+    --ok: #8fe7b0; --mal: #ff9a8a;
+    --c-analogia: #ffd27a; --c-antes: #ff9db3; --c-miralo: #8fe7b0; --c-capo: #7fe3ff;
+    --fuente-titulo: 'IBM Plex Sans Condensed', sans-serif; --fuente-texto: 'IBM Plex Sans', sans-serif; --fuente-mono: 'IBM Plex Mono', monospace;
+    --radio: 2px; --radio-chico: 2px; --titulo-transform: uppercase; --titulo-espaciado: 0.02em;
+    --mapa-fondo: #0b1d36; --mapa-enlace: rgba(140, 190, 255, 0.3); --mapa-nodo: #0b1d36; --mapa-nodo-borde: #8fb8ea;
+  }
+  body, .viz-cuerpo {
+    background-image:
+      linear-gradient(rgba(140, 190, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(140, 190, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(rgba(140, 190, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(140, 190, 255, 0.035) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  }
+  .viz-cuerpo { background-color: #0b1d36; }
+  h1 { font-size: clamp(2rem, 3.2vw, 2.8rem); }
+  .enlace { stroke-dasharray: 6 4; }
+  .nodo-forma { stroke-width: 1.2; }
+  .nodo-icono { fill: var(--l1); }
+  .cota { stroke: rgba(140, 190, 255, 0.45); stroke-width: 1; fill: none; }
+  .cota-texto { font-family: var(--fuente-mono); font-size: 10px; fill: #7690b6; letter-spacing: 0.08em; }
+  .lineas button, .chips, .viz, .recuadro, .practica-caja { box-shadow: inset 0 0 0 1px rgba(140, 190, 255, 0.05); }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'escalera', trazo: 'codo', nodo: 'caja', radioNodo: 2, paquete: 'rombo', lema: 'Planos de la web',
+    despues({ capaFondo, el }) {
+      el('path', { class: 'cota', d: 'M30,30 V40 M300,30 V40 M30,35 H300' }, capaFondo);
+      const t = el('text', { class: 'cota-texto', x: 165, y: 27, 'text-anchor': 'middle' }, capaFondo); t.textContent = 'TRAMO DNS · 8 MENSAJES';
+      const r = el('text', { class: 'cota-texto', x: 790, y: 22, 'text-anchor': 'end' }, capaFondo); r.textContent = 'HOJA 3/8 · SECCIÓN 3';
+      el('rect', { class: 'cota', x: 8, y: 8, width: 784, height: 354 }, capaFondo);
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+---
+titulo: 'Fin del tramo: antes de salir'
+linea: viaje
+tramo: antes-de-salir
+tema: fin-del-tramo
+minutos: 14
+reto: true
+resumen: 'Reto del tramo 2: dos misiones para que el navegador no salga a preguntar lo que ya sabe, y casos de URL, codificación, HSTS y cachés.'
+intro: 'Todo este tramo pasó sin que saliera un solo paquete de tu equipo: el navegador leyó la URL, decidió qué era, la codificó, aplicó HSTS y revisó sus cachés. En las <b>misiones</b> vas a usar ese trabajo previo para acortar el viaje. Después vienen los casos.'
+guia:
+  titulo: Cómo funcionan las misiones
+  texto: 'Cambia los interruptores hasta que todos los objetivos tengan <b>✓</b> y pulsa <b>Comprobar la misión</b>. El motor del viaje mide el resultado, igual que en el mapa.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Mision from '../../../../components/ejercicios/Mision.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejercicios titulo="Las misiones" enLinea>
+  <Mision
+    id="reto2-sin-dns"
+    titulo="Sin preguntar"
+    enunciado="Es tu segunda visita a <code>www.ejemplo.pe</code> en el día. Consigue que el navegador no tenga que preguntarle a nadie la IP, sin renunciar al candado."
+    interruptores={['dns', 'cacheNavegador']}
+    objetivos={[{ tipo: 'sinPreguntarDns' }, { tipo: 'cifrado' }]}
+    solucion={{ dns: 'navegador' }}
+    pistas={['¿Quién podría recordar la IP sin salir de tu equipo?']}
+    explicacion="Si el <b>navegador</b> ya recuerda la IP, la consulta DNS no sale. Con la página entera en la caché también se cumple: ni siquiera hay viaje."
+  />
+  <Mision
+    id="reto2-sin-viaje"
+    titulo="Sin salir"
+    enunciado="Ahora quieres que la página esté en pantalla en menos de 100 ms, con fibra. Ningún protocolo te alcanza: hace falta no viajar."
+    interruptores={['dns', 'cacheNavegador']}
+    objetivos={[{ tipo: 'totalMax', ms: 100 }]}
+    solucion={{ cacheNavegador: true }}
+    pistas={['Cualquier viaje con TCP y TLS por fibra ya pasa los 200 ms.']}
+    explicacion="Con la página fresca en la <b>caché del navegador</b>, no hay DNS, ni TCP, ni TLS, ni petición: solo queda dibujar. Por eso el servidor se esmera en mandar un buen <code>Cache-Control</code>."
+  />
+</Ejercicios>
+
+## Los casos
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Opciones
+    id="reto2-viaja"
+    pregunta="En <code>https://tienda.pe/zapatos?talla=40#fotos</code>, ¿qué partes viajan dentro de la petición HTTP al servidor?"
+    opciones={['Todo, incluido #fotos', 'La ruta y la consulta: /zapatos?talla=40', 'Solo el host', 'Solo #fotos']}
+    correcta={1}
+    pistas={['El host se usa para el DNS y la conexión; hay una parte que nunca sale del navegador.']}
+    explicacion="La petición es <code>GET /zapatos?talla=40</code>. El host va en la cabecera <code>Host</code> y sirve para el DNS; el fragmento <code>#fotos</code> se queda en el navegador."
+  />
+  <Escribe
+    id="reto2-codifica"
+    pregunta="¿Cómo viaja la palabra <code>niño</code> en una consulta con percent-encoding? La ñ es <code>%C3%B1</code>."
+    respuestas={['ni%C3%B1o']}
+    ejemplo="Escribe la palabra codificada"
+    pistas={['Solo la ñ cambia; las demás letras quedan igual.']}
+    explicacion="<code>ni%C3%B1o</code>: la n, la i y la o viajan tal cual, y la ñ como sus dos bytes en UTF-8."
+  />
+  <Detective
+    id="reto2-307"
+    pregunta="En la pestaña Network aparece esta primera fila al escribir <code>http://banco.pe</code>. ¿Qué te dice?"
+    opciones={['Que el servidor del banco te redirigió', 'Que el navegador cambió a https él solo por HSTS, sin salir a la red', 'Que el banco no tiene https', 'Que la página está en la caché de disco']}
+    correcta={1}
+    pistas={['Mira la columna del tiempo: ¿hubo viaje?']}
+    explicacion="Un <code>307 Internal Redirect</code> sin tiempo de red lo genera el propio navegador: el sitio está en su lista de HSTS, así que cambió <code>http</code> por <code>https</code> antes de salir."
+  >
+    <pre slot="figura">Name        Status                    Time
+banco.pe    307 Internal Redirect     0 ms
+banco.pe    200                       184 ms</pre>
+  </Detective>
+  <Opciones
+    id="reto2-barra"
+    pregunta="¿Cuál de estas entradas toma la barra del navegador como búsqueda?"
+    opciones={['ejemplo.pe', '192.168.0.1', 'informe.pdf', 'https://intranet']}
+    correcta={2}
+    pistas={['¿«.pdf» es un dominio de primer nivel?']}
+    explicacion="«.pdf» no es un dominio de primer nivel, así que <code>informe.pdf</code> se busca. Las otras son un dominio real, una IP y una dirección con esquema."
+  />
+  <Opciones
+    id="reto2-cambia"
+    pregunta="Tu servidor manda <code>Cache-Control: max-age=31536000</code> para el archivo <code>app.js</code>. Mañana subes una versión nueva. ¿Qué conviene hacer?"
+    opciones={['Pedirles a todos que borren su caché', 'Cambiar el nombre del archivo (por ejemplo app.3f9a.js) para que no esté en ninguna caché', 'Esperar un año', 'Quitar el https']}
+    correcta={1}
+    explicacion="Con un año de max-age, los navegadores no van a preguntar. Un nombre nuevo, que cambia con cada versión, se descarga sí o sí. Es lo que hacen las herramientas de compilación de sitios web."
+  />
+</Ejercicios>

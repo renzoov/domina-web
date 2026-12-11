@@ -1,0 +1,58 @@
+---
+// DNSSEC: la cadena de firmas desde la raíz hasta la respuesta, y por qué una respuesta
+// falsa no pasa la comprobación. No cifra nada: solo prueba que la respuesta es auténtica.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'El problema: un atacante puede mandarle al resolvedor una <b>respuesta falsa</b> que llegue antes que la verdadera. Si el resolvedor la cree, la guarda en su caché y engaña a todos sus usuarios. Se llama <b>envenenamiento de caché</b>.',
+  'Con <b>DNSSEC</b> (<i>DNS Security Extensions</i>), cada respuesta llega con una <b>firma digital</b> (un registro RRSIG). La firma se hace con la clave privada del dueño de <code>ejemplo.pe</code>.',
+  'Para comprobar la firma, el resolvedor pide la <b>clave pública</b> de <code>ejemplo.pe</code> (un registro DNSKEY). Pero ¿cómo sabe que esa clave es la verdadera?',
+  'Porque el nivel de arriba responde por ella: <code>.pe</code> publica una huella de esa clave (un registro DS), <b>firmada por <code>.pe</code></b>.',
+  'Y la raíz responde por la clave de <code>.pe</code>. La clave de la raíz viene <b>dentro del resolvedor</b>: es el <b>ancla de confianza</b>. Así se forma una cadena desde la raíz hasta la respuesta.',
+  'Si llega una respuesta falsa, su firma no cuadra con la cadena: el resolvedor la <b>descarta</b> y devuelve un error (SERVFAIL). Mejor un error que una IP falsa. Ojo: DNSSEC no cifra; cualquiera puede seguir leyendo la consulta.',
+];
+const CADENA = [
+  { y: 30, desde: 4, titulo: 'Raíz (.)', sub: 'su clave: ancla de confianza', color: '#ff4fd8' },
+  { y: 110, desde: 3, titulo: '.pe', sub: 'DS: huella de la clave de ejemplo.pe', color: '#3ef0ff' },
+  { y: 190, desde: 2, titulo: 'ejemplo.pe', sub: 'DNSKEY: su clave pública', color: '#ffe45c' },
+  { y: 270, desde: 1, titulo: 'www A 93.184.215.14', sub: 'RRSIG: la firma de la respuesta', color: '#5cf2a6' },
+];
+---
+<Ilustracion titulo="La cadena de confianza" pasos={PASOS}>
+  <svg viewBox="0 0 720 340" role="img" aria-label="Una cadena de cuatro eslabones: raíz, .pe, ejemplo.pe y la respuesta firmada; a la derecha, el resolvedor que la comprueba y un atacante.">
+    {CADENA.map((c, i) => (
+      <g data-desde={c.desde}>
+        <rect x="30" y={c.y} width="300" height="56" rx="10" fill="rgba(13,7,32,0.9)" stroke={c.color} />
+        <text x="46" y={c.y + 24} class="s-t" fill={c.color}>{c.titulo}</text>
+        <text x="46" y={c.y + 44} class="s-s">{c.sub}</text>
+        {i < 3 && <g><path d={`M180,${c.y + 58} V${c.y + 78}`} stroke={c.color} stroke-width="2" marker-end="url(#s-f)" /><text x="192" y={c.y + 72} class="s-s" fill={c.color}>responde por</text></g>}
+      </g>
+    ))}
+    <rect x="450" y="130" width="230" height="80" rx="12" fill="rgba(62,240,255,0.06)" stroke="#3ef0ff" />
+    <text x="565" y="160" class="s-t" text-anchor="middle">Resolvedor</text>
+    <text x="565" y="184" class="s-s" text-anchor="middle" data-desde="4">comprueba de arriba abajo</text>
+    <g data-desde="0" data-hasta="0">
+      <rect x="470" y="262" width="190" height="52" rx="10" fill="rgba(255,122,142,0.1)" stroke="#ff7a8e" />
+      <text x="565" y="285" class="s-t" text-anchor="middle" fill="#ff7a8e">Atacante</text>
+      <text x="565" y="304" class="s-s" text-anchor="middle">www = 203.0.113.66</text>
+      <path d="M565,260 V214" stroke="#ff7a8e" stroke-width="2" marker-end="url(#s-r)" />
+      <text x="580" y="240" class="s-s" fill="#ff7a8e">¿lo cree?</text>
+    </g>
+    <g data-desde="1" data-hasta="4"><path d="M332,298 C400,298 420,220 448,196" stroke="#5cf2a6" stroke-width="1.6" fill="none" marker-end="url(#s-v)" /></g>
+    <g data-desde="5">
+      <rect x="470" y="262" width="190" height="52" rx="10" fill="rgba(255,122,142,0.1)" stroke="#ff7a8e" />
+      <text x="565" y="285" class="s-t" text-anchor="middle" fill="#ff7a8e">www = 203.0.113.66</text>
+      <text x="565" y="304" class="s-s" text-anchor="middle">firma que no cuadra</text>
+      <path d="M548,232 l34,22 M582,232 l-34,22" stroke="#ff7a8e" stroke-width="3" />
+      <text x="565" y="104" class="s-s" text-anchor="middle" fill="#ffe45c">→ SERVFAIL, no una IP falsa</text>
+    </g>
+    <defs>
+      <marker id="s-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2b6e9" /></marker>
+      <marker id="s-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff7a8e" /></marker>
+      <marker id="s-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5cf2a6" /></marker>
+    </defs>
+  </svg>
+</Ilustracion>
+<style>
+  .s-t { font: 700 15px var(--titulo); fill: var(--texto); }
+  .s-s { font: 400 12px var(--mono); fill: var(--cuerpo); }
+</style>

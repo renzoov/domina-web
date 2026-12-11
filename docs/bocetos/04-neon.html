@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 04 · Neón · domina-web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Manrope:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Neón: autopista de luz sobre un horizonte en perspectiva. Magenta, cian y brillo. */
+  :root {
+    --fondo: #0b0617; --superficie: #130b25; --superficie-2: #1b1034; --hundido: rgba(4, 0, 12, 0.45);
+    --borde: rgba(214, 160, 255, 0.13); --borde-fuerte: rgba(214, 160, 255, 0.26);
+    --texto: #f4edff; --texto-2: #c6b8e8; --texto-3: #8e7fb4;
+    --l1: #ff4fd8; --l2: #3ef0ff; --l3: #ffe45c; --acento: var(--l1); --sobre-acento: #1a0218;
+    --ok: #5cf2a6; --mal: #ff7a8e;
+    --c-analogia: #3ef0ff; --c-antes: #ffe45c; --c-miralo: #5cf2a6; --c-capo: #ff4fd8;
+    --fuente-titulo: 'Outfit', sans-serif; --fuente-texto: 'Manrope', sans-serif; --fuente-mono: 'Space Mono', monospace;
+    --peso-titulo: 800; --radio: 14px;
+    --mapa-fondo: linear-gradient(#0b0420 0%, #1a0838 54%, #0b0617 100%);
+    --mapa-enlace: rgba(62, 240, 255, 0.28); --mapa-nodo: #160a2d; --mapa-nodo-borde: rgba(62, 240, 255, 0.65); --mapa-paquete: #ffe45c;
+  }
+  body { background: radial-gradient(ellipse at 50% -20%, #2c0d4d 0%, #0b0617 55%); background-attachment: fixed; }
+  h1 { background: linear-gradient(90deg, #ff4fd8, #3ef0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ruta, .paquete, .nodo.activo .nodo-forma { filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 12px var(--l1)); }
+  .ruta { color: var(--l1); }
+  .nodo-icono { fill: var(--l2); }
+  .reloj b, .viz-titulo b { text-shadow: 0 0 14px rgba(255, 79, 216, 0.7); }
+  .controles button.siguiente, .boton { box-shadow: 0 0 18px rgba(255, 79, 216, 0.45); }
+  .rejilla { stroke: rgba(255, 79, 216, 0.25); stroke-width: 1; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'linea', trazo: 'curva', nodo: 'hex', paquete: 'punto', lema: 'La web a toda luz',
+    despues({ capaFondo, el, gsap, reducido }) {
+      const hy = 248, vx = 400;
+      el('circle', { cx: vx, cy: hy, r: 92, fill: 'url(#sol)', opacity: 0.55 }, capaFondo);
+      const defs = el('defs', {}, capaFondo.ownerSVGElement);
+      const grad = el('linearGradient', { id: 'sol', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      el('stop', { offset: '0', 'stop-color': '#ffe45c' }, grad); el('stop', { offset: '1', 'stop-color': '#ff4fd8' }, grad);
+      el('rect', { x: 0, y: hy, width: 800, height: 130, fill: '#0b0617' }, capaFondo);
+      for (let i = -10; i <= 10; i++) el('line', { class: 'rejilla', x1: vx + i * 14, y1: hy, x2: vx + i * 120, y2: 370 }, capaFondo);
+      const horizontales = el('g', {}, capaFondo);
+      for (let i = 0; i < 7; i++) el('line', { class: 'rejilla', x1: 0, x2: 800, y1: hy, y2: hy }, horizontales);
+      el('line', { x1: 0, x2: 800, y1: hy, y2: hy, stroke: '#ff4fd8', 'stroke-width': 1.5, opacity: 0.8 }, capaFondo);
+      const lineas = [...horizontales.children];
+      const prog = { t: 0 };
+      const ubicar = () => lineas.forEach((l, i) => { const f = ((i + prog.t) / lineas.length); const y = hy + Math.pow(f, 2.2) * 122; l.setAttribute('y1', y); l.setAttribute('y2', y); });
+      ubicar();
+      if (!reducido) gsap.to(prog, { t: 1, duration: 1.6, repeat: -1, ease: 'none', onUpdate: ubicar });
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

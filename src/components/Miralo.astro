@@ -1,0 +1,54 @@
+---
+// Míralo tú mismo: comprobar la idea en una web real. En el navegador (lo principal) y, si quieres,
+// en la terminal, con una pestaña por sistema operativo. Las pestañas de la terminal van en slots:
+// windows, mac y linux; si solo hay uno, se usa «terminal» para los tres.
+interface Props { titulo: string }
+const { titulo } = Astro.props;
+const conTerminal = Astro.slots.has('terminal') || Astro.slots.has('windows');
+const porSistema = Astro.slots.has('windows');
+const uid = `mira-${Math.random().toString(36).slice(2, 8)}`;
+---
+<aside class="recuadro miralo">
+  <p class="r-titulo"><span class="r-tipo">Míralo tú mismo</span> {titulo}</p>
+  <p class="r-sub">En tu navegador</p>
+  <div class="r-cuerpo"><slot /></div>
+  {conTerminal && (
+    <details class="terminal">
+      <summary>Extra: en la terminal</summary>
+      {porSistema ? (
+        <div class="pestanas" data-pestanas>
+          <div class="p-botones" role="tablist" aria-label="Sistema operativo">
+            <button type="button" role="tab" aria-selected="true" aria-controls={`${uid}-w`}>Windows</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls={`${uid}-m`}>macOS</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls={`${uid}-l`}>Linux</button>
+          </div>
+          <div class="r-cuerpo" role="tabpanel" id={`${uid}-w`}><slot name="windows" /></div>
+          <div class="r-cuerpo" role="tabpanel" id={`${uid}-m`} hidden><slot name="mac" /></div>
+          <div class="r-cuerpo" role="tabpanel" id={`${uid}-l`} hidden><slot name="linux" /></div>
+        </div>
+      ) : <div class="r-cuerpo"><slot name="terminal" /></div>}
+    </details>
+  )}
+</aside>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pestanas]').forEach((p) => {
+    const botones = [...p.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    botones.forEach((b) => b.addEventListener('click', () => {
+      botones.forEach((x) => {
+        x.setAttribute('aria-selected', String(x === b));
+        document.getElementById(x.getAttribute('aria-controls')!)!.hidden = x !== b;
+      });
+    }));
+  });
+</script>
+
+<style>
+  .miralo { --c: var(--ok); }
+  .r-sub { margin: 0 0 4px; font: 600 0.72rem/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--tenue); }
+  .terminal { margin-top: 12px; padding-top: 10px; border-top: 1px dashed color-mix(in srgb, var(--c) 40%, transparent); }
+  .terminal summary { cursor: pointer; font: 600 0.85rem/1.4 var(--mono); color: var(--c); }
+  .p-botones { display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap; }
+  .p-botones button { border: 1px solid var(--borde-2); background: var(--hondo); color: var(--cuerpo); border-radius: 999px; padding: 5px 12px; font: 400 0.8rem/1.2 var(--mono); cursor: pointer; }
+  .p-botones button[aria-selected="true"] { border-color: var(--c); color: var(--texto); background: color-mix(in srgb, var(--c) 14%, transparent); }
+</style>

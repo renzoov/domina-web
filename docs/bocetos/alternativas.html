@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-web · Nuevas alternativas de logo y fondo</title>
+<meta name="claude:search" content="Muestrario de logos y fondos para un curso web sobre cómo funciona internet, en neón sobre violeta oscuro. Junto al logo de la tecla Enter y al fondo del plano con pulsos, que quedan como candidatos, muestra ocho logos y ocho fondos animados nuevos y distintos entre sí: telaraña, cursor, eslabón, mapa de puntos, órbitas, panal y más. Sirve para elegir la identidad visual, como un moodboard de marca.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;800&family=Manrope:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --sup: #130b25; --borde: rgba(214, 160, 255, 0.14); --borde2: rgba(214, 160, 255, 0.28);
+    --texto: #f4edff; --texto2: #c6b8e8; --texto3: #8e7fb4; --l1: #ff4fd8; --l2: #3ef0ff; --l3: #ffe45c;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: #0b0617; color: var(--texto); font: 16px/1.6 'Manrope', sans-serif; padding: 34px clamp(16px, 4vw, 56px) 80px; }
+  h1 { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: clamp(2rem, 4vw, 2.8rem); margin: 0 0 6px; line-height: 1.05; }
+  h2 { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.7rem; margin: 52px 0 4px; }
+  .nota { color: var(--texto2); max-width: 74ch; margin: 0 0 22px; }
+  nav.indice { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav.indice a { color: var(--texto); text-decoration: none; border: 1px solid var(--borde2); border-radius: 999px; padding: 5px 14px; font-size: 0.9rem; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 20px; }
+  .carta { background: var(--sup); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .carta.guardada { border-color: var(--l3); box-shadow: 0 0 0 1px var(--l3); }
+  .escena { background: #0d0720; border-bottom: 1px solid var(--borde); position: relative; }
+  .pie { padding: 12px 16px 16px; }
+  .pie h3 { margin: 0 0 3px; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 1.1rem; }
+  .pie h3 b { font-family: 'Space Mono', monospace; color: var(--texto3); font-weight: 400; margin-right: 8px; }
+  .pie p { margin: 0; font-size: 0.9rem; color: var(--texto2); }
+  .etiqueta { display: inline-block; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #12051f; background: var(--l3); border-radius: 3px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  .logos .escena { display: grid; grid-template-columns: auto auto; gap: 18px 26px; justify-content: center; align-items: center; padding: 26px 18px; }
+  .logo-grande svg { width: 92px; height: 92px; display: block; }
+  .marca { display: flex; align-items: center; gap: 10px; }
+  .marca svg { width: 40px; height: 40px; }
+  .marca b { font-family: 'Outfit', sans-serif; font-size: 1.35rem; font-weight: 800; }
+  .marca b i { font-style: normal; color: var(--l1); }
+  .chicos { display: flex; gap: 12px; align-items: center; margin-top: 12px; color: var(--texto3); font-size: 0.75rem; }
+  .chicos svg { width: 32px; height: 32px; }
+  .chicos svg.f16 { width: 16px; height: 16px; }
+  .pestana { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; background: #1d1630; border-radius: 9px 9px 0 0; padding: 7px 14px; width: 250px; font-size: 0.78rem; color: var(--texto2); border: 1px solid var(--borde); border-bottom: 0; }
+  .pestana svg { width: 16px; height: 16px; flex: none; }
+  .pestana span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pestana i { margin-left: auto; font-style: normal; color: var(--texto3); }
+
+  .fondos .escena { aspect-ratio: 16 / 9; overflow: hidden; }
+  .fondos .escena > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .muestra { position: absolute; left: 7%; top: 18%; width: 54%; background: rgba(19, 11, 37, 0.82); border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; pointer-events: none; }
+  .muestra b { display: block; font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 800; background: linear-gradient(90deg, #ff4fd8, #3ef0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .muestra span { display: block; height: 6px; border-radius: 3px; background: rgba(244, 237, 255, 0.22); margin-top: 7px; }
+  .grande { position: absolute; right: 10px; bottom: 10px; background: rgba(11, 6, 23, 0.8); border: 1px solid var(--borde2); border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; z-index: 2; }
+  .escena.completa { position: fixed; inset: 0; z-index: 50; aspect-ratio: auto; border: 0; }
+  .escena.completa .muestra { left: 320px; top: 120px; width: min(780px, 60vw); padding: 26px 30px; }
+  .escena.completa .muestra b { font-size: 2.6rem; }
+  .escena.completa .muestra span { height: 10px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<h1>Nuevas alternativas de logo y fondo</h1>
+<p class="nota">La tecla Enter (L1) y el plano con pulsos (F1) se quedan como candidatos, marcados en amarillo. Al lado van ocho logos y ocho fondos nuevos, distintos de ellos, distintos entre sí y distintos de los que ya viste.</p>
+<nav class="indice"><a href="#logos">Logos</a><a href="#fondos">Fondos</a></nav>
+
+<h2 id="logos">Logo y favicon</h2>
+<p class="nota">En grande, junto al nombre, a 32 px, a 16 px (el tamaño real del favicon) y en una pestaña.</p>
+<div class="rejilla logos" id="rejilla-logos"></div>
+
+<h2 id="fondos">Fondo de la web</h2>
+<p class="nota">Con un bloque de texto encima para juzgar si molestan al leer. Cada uno se puede ver a pantalla completa (Esc para salir).</p>
+<div class="rejilla fondos" id="rejilla-fondos"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+{
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  let semilla = 41;
+  const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+  const carta = (n, nombre, texto, escena, guardada) => `<article class="carta ${guardada ? 'guardada' : ''}"><div class="escena">${escena}</div><div class="pie"><h3><b>${n}</b>${nombre}${guardada ? '<span class="etiqueta">candidato</span>' : ''}</h3><p>${texto}</p></div></article>`;
+
+  // ---------- Logos ----------
+  const caja = '<rect x="5" y="5" width="54" height="54" rx="12" fill="#130b25"/>';
+  const LOGOS = [
+    ['L1', 'La tecla Enter', 'El candidato que guardaste: el viaje empieza al pulsar Enter.', true,
+      () => `<rect x="5" y="5" width="54" height="54" rx="12" fill="#130b25" stroke="#ff4fd8" stroke-width="3"/><path d="M44 18 V34 H20" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 26 L19 34 L27 42" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`],
+    ['N1', 'Telaraña', 'La «web» literal: una telaraña geométrica de neón, guiño a World Wide Web.', false,
+      () => { const r = [8, 15, 22]; const ang = [0, 1, 2, 3, 4, 5].map((i) => (Math.PI / 3) * i - Math.PI / 2); const anillo = (k) => ang.map((a) => `${(32 + Math.cos(a) * k).toFixed(1)},${(32 + Math.sin(a) * k).toFixed(1)}`).join(' ');
+        return `${caja}${ang.map((a) => `<line x1="32" y1="32" x2="${(32 + Math.cos(a) * 25).toFixed(1)}" y2="${(32 + Math.sin(a) * 25).toFixed(1)}" stroke="#3ef0ff" stroke-width="2"/>`).join('')}${r.map((k, i) => `<polygon points="${anillo(k)}" fill="none" stroke="${i === 2 ? '#ff4fd8' : '#3ef0ff'}" stroke-width="${i === 2 ? 3 : 2}" stroke-linejoin="round"/>`).join('')}<circle cx="32" cy="32" r="3.5" fill="#ffe45c"/>`; }],
+    ['N2', 'Cursor con estela', 'El puntero del mouse que sale disparado: el clic que pone todo en marcha.', false,
+      () => `${caja}<path d="M12 44 H24 M10 37 H22 M14 51 H24" stroke="#3ef0ff" stroke-width="3" stroke-linecap="round" opacity="0.8"/><path d="M27 13 L50 34 L39 35.5 L45 47 L39.5 49.5 L33.8 38 L27 45 Z" fill="#ff4fd8" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`],
+    ['N3', 'Eslabón', 'El símbolo del enlace, el hipervínculo: dos eslabones de neón entrelazados.', false,
+      () => `${caja}<rect x="10" y="24" width="28" height="16" rx="8" fill="none" stroke="#ff4fd8" stroke-width="4.5" transform="rotate(-35 24 32)"/><rect x="26" y="24" width="28" height="16" rx="8" fill="none" stroke="#3ef0ff" stroke-width="4.5" transform="rotate(-35 40 32)"/>`],
+    ['N4', 'Barra de direcciones', 'Una barra de dirección en miniatura, con el candado y el cursor parpadeando: donde todo empieza.', false,
+      () => `${caja}<rect x="9" y="22" width="46" height="20" rx="10" fill="#1b1034" stroke="#3ef0ff" stroke-width="2.5"/><rect x="15" y="29.5" width="7" height="6" rx="1.2" fill="#ffe45c"/><path d="M16.3 29.5 V27.5 a2.2 2.2 0 0 1 4.4 0 V29.5" fill="none" stroke="#ffe45c" stroke-width="1.6"/><path d="M27 32 H40" stroke="#c6b8e8" stroke-width="2.5" stroke-linecap="round"/><path d="M45 26 V38" stroke="#ff4fd8" stroke-width="3" stroke-linecap="round"/>`],
+    ['N5', 'Indicador de carga', 'El círculo de «cargando…» que gira mientras llega la página, a medio completar.', false,
+      (id) => `${caja}<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset="1" stop-color="#3ef0ff"/></linearGradient></defs><circle cx="32" cy="32" r="17" fill="none" stroke="rgba(214,160,255,0.18)" stroke-width="6"/><path d="M32 15 A17 17 0 1 1 15.8 37.2" fill="none" stroke="url(#${id})" stroke-width="6" stroke-linecap="round"/><circle cx="15.8" cy="37.2" r="3" fill="#ffe45c"/>`],
+    ['N6', 'Capas apiladas', 'Tres capas en perspectiva, como el modelo de capas de red: aplicación, transporte y red.', false,
+      () => `${caja}<path d="M32 40 L52 47 L32 54 L12 47 Z" fill="#3ef0ff" opacity="0.9"/><path d="M32 28 L52 35 L32 42 L12 35 Z" fill="#130b25" stroke="#ff4fd8" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 16 L52 23 L32 30 L12 23 Z" fill="#ffe45c"/>`],
+    ['N7', 'Conector de red', 'El frente de un conector de red (RJ45) con sus contactos de colores: lo físico de internet.', false,
+      () => `${caja}<path d="M14 18 H50 V42 H42 V48 H22 V42 H14 Z" fill="#1b1034" stroke="#3ef0ff" stroke-width="3" stroke-linejoin="round"/>${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${19.5 + i * 4.4}" y="23" width="2.6" height="10" rx="1" fill="${['#ff4fd8', '#ffe45c', '#3ef0ff'][i % 3]}"/>`).join('')}`],
+    ['N8', 'W de pulso', 'La W de web trazada como el pulso de un monitor cardíaco: la web está viva.', false,
+      () => `${caja}<path d="M8 33 H15 L21 47 L28 22 L32 38 L36 22 L43 47 L49 33 H56" fill="none" stroke="#ff4fd8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="33" r="2.6" fill="#ffe45c"/>`],
+  ];
+  let cuenta = 0;
+  const svg = (fn, clase = '') => `<svg class="${clase}" viewBox="0 0 64 64">${fn(`g${cuenta++}`)}</svg>`;
+  document.getElementById('rejilla-logos').innerHTML = LOGOS.map(([n, a, b, g, fn]) => carta(n, a, b,
+    `<div class="logo-grande">${svg(fn)}</div><div><div class="marca">${svg(fn)}<b>domina<i>.</i>web</b></div><div class="chicos">${svg(fn)}32 px ${svg(fn, 'f16')}16 px</div></div><div class="pestana">${svg(fn)}<span>El resolvedor recursivo · domina.web</span><i>×</i></div>`, g)).join('');
+
+  // ---------- Fondos ----------
+  const el = (tag, attrs, padre) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); padre?.appendChild(e); return e; };
+  const COLORES = ['#ff4fd8', '#3ef0ff', '#ffe45c'];
+  function brillo(svg, id, fuerza = 2.5) {
+    const defs = el('defs', {}, svg); const f = el('filter', { id, x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+    el('feGaussianBlur', { stdDeviation: fuerza, result: 'b' }, f); const m = el('feMerge', {}, f); el('feMergeNode', { in: 'b' }, m); el('feMergeNode', { in: 'SourceGraphic' }, m);
+    return defs;
+  }
+  function pulso(svg, d, color, duracion, retraso, idBrillo, cola = 40) {
+    const camino = el('path', { d, fill: 'none', stroke: 'none' }, svg);
+    const largo = camino.getTotalLength();
+    const luz = el('path', { d, fill: 'none', stroke: color, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': `${cola} ${largo + cola}`, 'stroke-dashoffset': cola, filter: `url(#${idBrillo})` }, svg);
+    if (reducido) { luz.setAttribute('stroke-dashoffset', -largo / 2); return; }
+    gsap.to(luz, { attr: { 'stroke-dashoffset': -largo }, duration: duracion, delay: retraso, repeat: -1, repeatDelay: 1 + azar() * 3, ease: 'none' });
+  }
+
+  const FONDOS = [
+    ['F1', 'Plano con pulsos', 'El candidato que guardaste: la cuadrícula del mapa con pistas y pulsos de luz.', true, (svg) => {
+      brillo(svg, 'b0');
+      for (let x = 0; x <= 800; x += 20) el('line', { x1: x, x2: x, y1: 0, y2: 450, stroke: x % 100 ? 'rgba(62,240,255,0.035)' : 'rgba(62,240,255,0.08)' }, svg);
+      for (let y = 0; y <= 450; y += 20) el('line', { x1: 0, x2: 800, y1: y, y2: y, stroke: y % 100 ? 'rgba(62,240,255,0.035)' : 'rgba(62,240,255,0.08)' }, svg);
+      ['M0,100 H220 V300 H520 V180 H800', 'M120,450 V380 H660 V40 H800', 'M0,240 H90 V60 H400 V0', 'M800,330 H720 V450'].forEach((d, i) => { el('path', { d, fill: 'none', stroke: 'rgba(214,160,255,0.12)', 'stroke-width': 2 }, svg); pulso(svg, d, COLORES[i % 3], 5 + i, i * 1.3, 'b0'); });
+    }],
+    ['G1', 'Mapa de puntos con rutas', 'Un mapamundi hecho de puntos; desde Lima salen arcos de luz hacia otras ciudades, como las conexiones reales.', false, (svg) => {
+      brillo(svg, 'b1');
+      const tierras = [[175, 130, 115, 62], [255, 300, 46, 88], [420, 115, 52, 34], [445, 250, 58, 86], [590, 140, 140, 66], [690, 320, 52, 28], [300, 60, 40, 18]];
+      for (let x = 6; x < 800; x += 12) for (let y = 6; y < 450; y += 12) {
+        if (tierras.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 - azar() * 0.25)) el('circle', { cx: x, cy: y, r: 1.8, fill: 'rgba(198,184,232,0.22)' }, svg);
+      }
+      const lima = [236, 296];
+      [[180, 120], [430, 110], [600, 150], [690, 320], [460, 260]].forEach(([x, y], i) => {
+        const mx = (lima[0] + x) / 2, my = Math.min(lima[1], y) - 90;
+        const d = `M${lima[0]},${lima[1]} Q${mx},${my} ${x},${y}`;
+        el('path', { d, fill: 'none', stroke: 'rgba(62,240,255,0.14)', 'stroke-width': 1.2 }, svg);
+        el('circle', { cx: x, cy: y, r: 3, fill: COLORES[i % 3] }, svg);
+        pulso(svg, d, COLORES[i % 3], 3 + i * 0.4, i * 0.9, 'b1', 30);
+      });
+      el('circle', { cx: lima[0], cy: lima[1], r: 4.5, fill: '#ffe45c', filter: 'url(#b1)' }, svg);
+    }],
+    ['G2', 'Lluvia de bits', 'Columnas de unos y ceros que caen muy despacio y casi invisibles; la cabeza de cada columna brilla un poco más.', false, (svg) => {
+      for (let c = 0; c < 34; c++) {
+        const x = 12 + c * 24, g = el('g', {}, svg), largo = 8 + Math.floor(azar() * 10);
+        for (let k = 0; k < largo; k++) { const t = el('text', { x, y: k * 20, 'font-family': 'Space Mono, monospace', 'font-size': 14, fill: k === largo - 1 ? 'rgba(255,79,216,0.55)' : `rgba(62,240,255,${(0.04 + (k / largo) * 0.16).toFixed(2)})` }, g); t.textContent = azar() > 0.5 ? '1' : '0'; }
+        const alto = largo * 20, inicio = -alto - azar() * 450;
+        g.setAttribute('transform', `translate(0,${reducido ? azar() * 300 : inicio})`);
+        if (!reducido) gsap.fromTo(g, { y: inicio }, { y: 470, duration: 14 + azar() * 16, repeat: -1, ease: 'none', delay: -azar() * 20 });
+      }
+    }],
+    ['G3', 'Órbitas de satélites', 'Una Tierra en el borde de la pantalla con satélites que la rodean en sus órbitas, como Starlink.', false, (svg) => {
+      brillo(svg, 'b3');
+      const cx = 700, cy = 470;
+      const orbitas = [[230, 90, -16, '#3ef0ff'], [320, 140, -24, '#ff4fd8'], [420, 190, -10, '#ffe45c'], [520, 250, -30, '#3ef0ff']];
+      orbitas.forEach(([rx, ry, rot, c], i) => {
+        const g = el('g', { transform: `rotate(${rot} ${cx} ${cy})` }, svg);
+        const d = `M${cx - rx},${cy} A${rx},${ry} 0 1,1 ${cx + rx},${cy} A${rx},${ry} 0 1,1 ${cx - rx},${cy}`;
+        const p = el('path', { d, fill: 'none', stroke: 'rgba(214,160,255,0.1)', 'stroke-dasharray': i % 2 ? '2 6' : 'none' }, g);
+        const largo = p.getTotalLength();
+        for (let s = 0; s < 2; s++) {
+          const sat = el('rect', { x: -3, y: -3, width: 6, height: 6, fill: c, filter: 'url(#b3)' }, g);
+          const inicio = (s / 2 + i * 0.13) % 1, t = { k: 0 };
+          const mover = () => { const q = p.getPointAtLength(((inicio + t.k) % 1) * largo); sat.setAttribute('transform', `translate(${q.x},${q.y}) rotate(45)`); };
+          mover();
+          if (!reducido) gsap.to(t, { k: 1, duration: 18 + i * 9, repeat: -1, ease: 'none', onUpdate: mover });
+        }
+      });
+      const tierra = el('circle', { cx, cy, r: 120, fill: '#120926', stroke: 'rgba(62,240,255,0.35)', 'stroke-width': 1.5 }, svg);
+      for (let k = 1; k < 4; k++) el('ellipse', { cx, cy, rx: 120, ry: 30 * k, fill: 'none', stroke: 'rgba(62,240,255,0.1)' }, svg);
+      for (let k = 1; k < 3; k++) el('ellipse', { cx, cy, rx: 40 * k, ry: 120, fill: 'none', stroke: 'rgba(62,240,255,0.1)' }, svg);
+    }],
+    ['G4', 'Panal que se enciende', 'Una malla de hexágonos, como los puntos de presencia de una CDN; oleadas de luz la recorren desde distintos lugares.', false, (svg) => {
+      const r = 22, w = Math.sqrt(3) * r, celdas = [];
+      for (let fila = -1; fila < 450 / (1.5 * r) + 1; fila++) for (let col = -1; col < 800 / w + 1; col++) {
+        const x = col * w + (fila % 2 ? w / 2 : 0), y = fila * 1.5 * r;
+        const pts = [0, 1, 2, 3, 4, 5].map((i) => { const a = (Math.PI / 3) * i + Math.PI / 6; return `${(x + Math.cos(a) * (r - 1.5)).toFixed(1)},${(y + Math.sin(a) * (r - 1.5)).toFixed(1)}`; }).join(' ');
+        celdas.push({ x, y, e: el('polygon', { points: pts, fill: '#ff4fd8', 'fill-opacity': 0, stroke: 'rgba(62,240,255,0.07)' }, svg) });
+      }
+      if (reducido) return;
+      const ola = () => {
+        const ox = azar() * 800, oy = azar() * 450, c = COLORES[Math.floor(azar() * 3)];
+        celdas.forEach(({ x, y, e }) => { const d = Math.hypot(x - ox, y - oy); if (d > 330) return; gsap.timeline({ delay: d / 260 }).set(e, { attr: { fill: c } }).fromTo(e, { attr: { 'fill-opacity': 0.22 * (1 - d / 330) } }, { attr: { 'fill-opacity': 0 }, duration: 1.4, ease: 'power2.out' }); });
+        gsap.delayedCall(2.4 + azar() * 2, ola);
+      };
+      ola();
+    }],
+    ['G5', 'Flujo de datos', 'Cientos de partículas que fluyen como una corriente, curvándose suavemente, igual que el tráfico de una red.', false, (svg) => {
+      const parts = Array.from({ length: 140 }, (_, i) => ({ x: azar() * 800, y: azar() * 450, c: COLORES[i % 3], e: el('line', { stroke: COLORES[i % 3], 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: (0.15 + azar() * 0.3).toFixed(2) }, svg) }));
+      const campo = (x, y, t) => Math.sin(x / 160 + t) * 0.9 + Math.cos(y / 110 - t * 0.7) * 0.6;
+      let t = 0;
+      const paso = () => {
+        t += 0.004;
+        for (const p of parts) {
+          const a = campo(p.x, p.y, t), vx = Math.cos(a) * 1.1 + 0.6, vy = Math.sin(a) * 1.1;
+          p.e.setAttribute('x1', p.x.toFixed(1)); p.e.setAttribute('y1', p.y.toFixed(1));
+          p.x += vx; p.y += vy;
+          p.e.setAttribute('x2', (p.x + vx * 5).toFixed(1)); p.e.setAttribute('y2', (p.y + vy * 5).toFixed(1));
+          if (p.x > 810 || p.y < -10 || p.y > 460) { p.x = -10; p.y = azar() * 450; }
+        }
+      };
+      paso();
+      if (!reducido) gsap.ticker.add(paso);
+    }],
+    ['G6', 'Centro de datos', 'Al pie de la pantalla, el perfil de los racks de un centro de datos, con sus luces parpadeando de noche.', false, (svg) => {
+      const leds = [];
+      let x = 0;
+      while (x < 800) {
+        const w = 34 + Math.floor(azar() * 30), h = 70 + Math.floor(azar() * 150);
+        el('rect', { x, y: 450 - h, width: w - 4, height: h, fill: '#110824', stroke: 'rgba(214,160,255,0.12)' }, svg);
+        for (let y = 450 - h + 10; y < 445; y += 9) {
+          el('line', { x1: x + 4, x2: x + w - 8, y1: y + 3, y2: y + 3, stroke: 'rgba(214,160,255,0.05)' }, svg);
+          if (azar() > 0.45) leds.push(el('rect', { x: x + 6 + Math.floor(azar() * (w - 16)), y, width: 3, height: 2, fill: COLORES[Math.floor(azar() * 3)], opacity: (0.3 + azar() * 0.5).toFixed(2) }, svg));
+        }
+        x += w;
+      }
+      const g = el('linearGradient', { id: 'cielo', x1: 0, y1: 0, x2: 0, y2: 1 }, el('defs', {}, svg));
+      el('stop', { offset: 0.4, 'stop-color': '#0b0617', 'stop-opacity': 0 }, g); el('stop', { offset: 1, 'stop-color': '#ff4fd8', 'stop-opacity': 0.06 }, g);
+      el('rect', { width: 800, height: 450, fill: 'url(#cielo)' }, svg);
+      if (!reducido) leds.forEach((l) => { if (azar() > 0.6) gsap.to(l, { opacity: 0.05, duration: 0.2 + azar() * 1.2, yoyo: true, repeat: -1, repeatDelay: azar() * 3, delay: azar() * 3 }); });
+    }],
+    ['G7', 'Pantalla de tubo', 'Líneas de barrido como en un monitor antiguo, una franja de luz que baja despacio y, cada tanto, un pequeño fallo de señal.', false, (svg) => {
+      for (let y = 0; y < 450; y += 3) el('line', { x1: 0, x2: 800, y1: y, y2: y, stroke: 'rgba(62,240,255,0.035)' }, svg);
+      const g = el('linearGradient', { id: 'barra', x1: 0, y1: 0, x2: 0, y2: 1 }, el('defs', {}, svg));
+      el('stop', { offset: 0, 'stop-color': '#3ef0ff', 'stop-opacity': 0 }, g); el('stop', { offset: 0.5, 'stop-color': '#3ef0ff', 'stop-opacity': 0.07 }, g); el('stop', { offset: 1, 'stop-color': '#3ef0ff', 'stop-opacity': 0 }, g);
+      const barra = el('rect', { x: 0, y: -120, width: 800, height: 120, fill: 'url(#barra)' }, svg);
+      const fallo = el('rect', { x: 0, y: 200, width: 800, height: 6, fill: 'rgba(255,79,216,0.18)', opacity: 0 }, svg);
+      const vineta = el('radialGradient', { id: 'vineta' }, svg.querySelector('defs'));
+      el('stop', { offset: 0.6, 'stop-color': '#000', 'stop-opacity': 0 }, vineta); el('stop', { offset: 1, 'stop-color': '#000', 'stop-opacity': 0.55 }, vineta);
+      el('rect', { width: 800, height: 450, fill: 'url(#vineta)' }, svg);
+      if (reducido) return;
+      gsap.to(barra, { attr: { y: 470 }, duration: 7, repeat: -1, ease: 'none' });
+      const fallar = () => { gsap.timeline().set(fallo, { attr: { y: 40 + azar() * 370, height: 2 + azar() * 10 }, opacity: 1, x: -20 + azar() * 40 }).to(fallo, { opacity: 0, duration: 0.25, ease: 'steps(3)' }); gsap.delayedCall(2 + azar() * 4, fallar); };
+      fallar();
+    }],
+    ['G8', 'Aurora', 'Manchas de luz magenta, cian y amarillo, muy difuminadas, que respiran y se desplazan lentamente. La más calmada.', false, (svg) => {
+      const defs = el('defs', {}, svg); const f = el('filter', { id: 'difuso', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs); el('feGaussianBlur', { stdDeviation: 60 }, f);
+      const manchas = [[180, 120, 200, '#ff4fd8'], [600, 320, 230, '#3ef0ff'], [520, 80, 150, '#ffe45c'], [120, 380, 160, '#3ef0ff']].map(([cx, cy, r, c]) => el('circle', { cx, cy, r, fill: c, opacity: 0.13, filter: 'url(#difuso)' }, svg));
+      if (!reducido) manchas.forEach((m, i) => gsap.to(m, { attr: { cx: `+=${(azar() * 260 - 130).toFixed(0)}`, cy: `+=${(azar() * 160 - 80).toFixed(0)}` }, opacity: 0.06 + azar() * 0.12, duration: 9 + i * 3, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+    }],
+  ];
+  const muestra = '<div class="muestra"><b>El resolvedor recursivo</b><span style="width:92%"></span><span style="width:80%"></span><span style="width:86%"></span></div><button class="grande">Pantalla completa</button>';
+  document.getElementById('rejilla-fondos').innerHTML = FONDOS.map(([n, a, b, g], i) => carta(n, a, b, `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" data-fondo="${i}"></svg>${muestra}`, g)).join('');
+  document.querySelectorAll('[data-fondo]').forEach((svg) => { el('rect', { width: 800, height: 450, fill: '#0b0617' }, svg); FONDOS[svg.dataset.fondo][4](svg); });
+  document.querySelectorAll('.grande').forEach((b) => b.addEventListener('click', () => {
+    const esc = b.closest('.escena'); const on = esc.classList.toggle('completa'); b.textContent = on ? 'Cerrar (Esc)' : 'Pantalla completa';
+  }));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.completa .grande').forEach((b) => b.click()); });
+}
+</script>
+</body>
+</html>

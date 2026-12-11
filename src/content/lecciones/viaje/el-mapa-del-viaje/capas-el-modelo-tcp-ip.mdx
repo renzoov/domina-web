@@ -1,0 +1,97 @@
+---
+titulo: 'Capas: el modelo TCP/IP'
+linea: viaje
+tramo: el-mapa-del-viaje
+tema: capas-el-modelo-tcp-ip
+minutos: 11
+resumen: 'Por qué internet se organiza en capas, qué hace cada una de las cuatro de TCP/IP (aplicación, transporte, internet y enlace) y cómo encajan con las siete del modelo OSI.'
+intro: 'En el mapa del viaje aparecieron muchos nombres: DNS, TCP, TLS, HTTP, IP, Wi-Fi. No son piezas sueltas: cada uno vive en una <b>capa</b>, y cada capa resuelve un solo problema. Entender las capas es tener el índice de todo lo que viene en el curso.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Avanza paso a paso: las capas aparecen <b>de arriba abajo</b>, de lo que quieres hacer (pedir una página) a cómo viajan los bits por el cable o por el aire.'
+---
+import Capas from '../../../../components/ilustraciones/Capas.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Capas />
+
+## Un problema a la vez
+
+Mandar una página de un servidor a tu pantalla implica resolver muchos problemas distintos: qué se pide y en qué formato, cómo asegurarse de que llegue todo, por dónde ir entre millones de redes, y cómo convertir bits en ondas de radio o en luz. Resolverlos todos juntos sería un caos. Por eso internet los separa en **capas**, y cada capa se ocupa de uno solo:
+
+| Capa | Qué problema resuelve | Ejemplos |
+| --- | --- | --- |
+| **Aplicación** | Qué se quiere hacer y con qué reglas | HTTP, DNS, SMTP (correo) |
+| **Transporte** | Llevar los datos de un programa a otro | TCP, UDP |
+| **Internet** | Encontrar el camino entre redes | IP |
+| **Enlace** | Mover bits por un medio concreto | Wi-Fi, Ethernet, fibra, 4G/5G |
+
+La regla de oro es que **cada capa solo habla con la de arriba y con la de abajo**. HTTP no sabe si vas por Wi-Fi o por cable: le pide a TCP que entregue sus datos y se olvida. TCP no sabe por qué routers pasará el paquete: se lo da a IP. Gracias a eso, cuando sales de casa y tu celular pasa del Wi-Fi a los datos móviles, el navegador ni se entera: solo cambió la capa de abajo.
+
+<Analogia titulo="Una empresa de envíos">
+  Tú escribes una carta (aplicación). La oficina de envíos la mete en un sobre con remitente y destinatario, y te promete que llegará (transporte). El centro de distribución decide por qué ciudades pasa (internet). El camión, el avión o la moto la llevan de un punto al siguiente (enlace). Ni el camionero lee tu carta, ni a ti te importa qué camión la lleva.
+  <Fragment slot="rompe">
+    En una empresa de envíos cada persona hace su parte una sola vez. En internet, el paquete **sube y baja de capas en cada router**: el router lo recibe por el enlace, mira la capa de internet para decidir el camino y lo vuelve a bajar a otro enlace. Y la capa de transporte no viaja en un camión aparte: es un sobre más, dentro del paquete.
+  </Fragment>
+</Analogia>
+
+## Dónde está cada parada del viaje
+
+Ahora el mapa de la primera lección se ordena solo:
+
+- **DNS**, **HTTP** y el **dibujo** son cosas de la capa de **aplicación**.
+- El saludo de tres pasos es de **TCP**, en **transporte**.
+- Los saltos de router en router son de **IP**, en la capa de **internet**.
+- El tramo de tu equipo a tu router es del **enlace**: el Wi-Fi o el cable.
+
+¿Y **TLS**, el candado? No encaja limpio en ninguna. Funciona entre la aplicación y el transporte: cifra lo que la aplicación entrega antes de pasárselo a TCP. Por eso se lo suele dibujar como una capa fina entre las dos.
+
+<Nota titulo="¿Cuatro o cinco capas?">
+  Algunos libros dibujan TCP/IP con **cinco** capas: separan el enlace en «enlace» y «física» (los bits como señal eléctrica, luz u ondas). Es el mismo modelo, con un corte más.
+</Nota>
+
+## Y el modelo OSI
+
+En los libros y en el trabajo vas a oír hablar de **capas por número**: «un balanceador de capa 7», «un problema de capa 1». Esos números vienen de otro modelo, **OSI**, que divide lo mismo en **siete** capas. Avanza la ilustración hasta el último paso para ver cómo encajan: las tres de arriba de OSI (aplicación, presentación y sesión) caben en la aplicación de TCP/IP, y las dos de abajo (enlace de datos y física), en el enlace.
+
+Con eso basta para entender la jerga: **capa 7** es la aplicación (HTTP), **capa 4** es el transporte (TCP y UDP), **capa 3** es IP, **capa 2** es el enlace (direcciones MAC, Wi-Fi) y **capa 1** son el cable y la señal.
+
+<AntesYAhora titulo="OSI frente a TCP/IP">
+  <Fragment slot="antes">En los años 80, OSI era el modelo «oficial»: lo diseñaron organismos internacionales y muchos gobiernos pensaban exigirlo. TCP/IP era el de una red académica y militar de Estados Unidos, ARPANET.</Fragment>
+  <Fragment slot="ahora">Ganó TCP/IP, porque ya funcionaba y era gratis implementarlo, y es la internet que usamos. De OSI sobrevivió sobre todo el **vocabulario**: los números de capa que se usan para hablar de redes.</Fragment>
+</AntesYAhora>
+
+<BajoElCapo titulo="QUIC rompe un poco las reglas">
+  HTTP/3 no va sobre TCP sino sobre **QUIC**, que a su vez va sobre **UDP**. QUIC hace el trabajo de transporte (garantizar que todo llegue y en orden) y además incluye el cifrado de TLS 1.3 por dentro. O sea: mezcla, a propósito, cosas que el modelo pone en capas distintas. Lo hace para ahorrarse idas y vueltas, y porque así puede evolucionar dentro del navegador sin esperar a que cambien los sistemas operativos. Lo verás en el tramo 20.
+</BajoElCapo>
+
+<Ejercicios>
+  <Ordena
+    id="capas-orden"
+    pregunta="Ordena las capas de TCP/IP, de arriba (la más cercana a ti) hacia abajo (la más cercana al cable)."
+    elementos={['Aplicación (HTTP, DNS)', 'Transporte (TCP, UDP)', 'Internet (IP)', 'Enlace (Wi-Fi, Ethernet)']}
+    explicacion="Arriba lo que quieres hacer (aplicación), después quién lo lleva de programa a programa (transporte), por dónde va entre redes (internet) y, al fondo, el medio físico (enlace)."
+  />
+  <Opciones
+    id="capas-router"
+    pregunta="Un router decide por dónde mandar cada paquete. ¿Qué capa mira para decidirlo?"
+    opciones={['Aplicación: lee la petición HTTP', 'Transporte: mira los puertos de TCP', 'Internet: mira la IP de destino', 'Ninguna: los manda al azar']}
+    correcta={2}
+    pistas={['El trabajo de encontrar el camino entre redes es de una sola capa.']}
+    explicacion="Los routers trabajan en la capa de internet: leen la <b>IP de destino</b> y consultan su tabla de rutas. No necesitan abrir lo de adentro (y con HTTPS, ni podrían leerlo)."
+  />
+  <Opciones
+    id="capas-wifi"
+    pregunta="Pasas del Wi-Fi de tu casa a los datos móviles en medio de una descarga. ¿Qué capa cambió?"
+    opciones={['La de aplicación', 'La de transporte', 'La de enlace (y, con ella, tu IP)', 'Todas']}
+    correcta={2}
+    pistas={['El navegador sigue siendo el mismo, y la página también.']}
+    explicacion="Cambió el medio por el que viajan los bits: la capa de enlace. Además, tu IP cambia, porque ahora estás en otra red. Con TCP la conexión se corta y hay que abrir otra; QUIC (HTTP/3) está pensado para sobrevivir a ese cambio."
+  />
+</Ejercicios>

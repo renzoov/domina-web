@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-web · 10 bocetos de diseño</title>
+<meta name="claude:search" content="Galería de diez bocetos de diseño oscuros para un curso web sobre cómo funciona internet. Cada tarjeta muestra en miniatura la misma lección sobre el resolvedor DNS con una identidad visual distinta y abre el boceto completo, con un mapa animado del viaje de un paquete, ejercicios y recuadros. Sirve para comparar direcciones de diseño, como un moodboard o un catálogo de temas.">
+
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f1012; color: #e9e8e4; font: 16px/1.55 system-ui, sans-serif; padding: 36px clamp(16px, 4vw, 56px) 70px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .intro { color: #a9a9a4; max-width: 72ch; margin: 0 0 30px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 26px; }
+  .tarjeta { background: #17181b; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .vista { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; background: #000; }
+  .vista iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .info h2 { margin: 0; font-size: 1.12rem; }
+  .info h2 span { color: #8a8a85; font-weight: 500; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .info p { margin: 0; color: #a9a9a4; font-size: 0.92rem; }
+  .muestras { display: flex; gap: 5px; }
+  .muestras i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.15); }
+  .ficha { font-size: 0.8rem; color: #8a8a85; }
+  .info a { margin-top: auto; align-self: flex-start; color: #0f1012; background: #e9e8e4; text-decoration: none; font-weight: 700; padding: 6px 14px; border-radius: 6px; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<h1>10 bocetos para domina-web</h1>
+<p class="intro">La misma lección (sección 3, «El resolvedor recursivo, paso a paso») con diez identidades distintas, todas con fondo oscuro. El contenido, el mapa animado, la secuencia, los recuadros y la práctica son iguales en todos; cambian la paleta, la tipografía, la forma del mapa y la decoración. Abre cada uno para verlo en grande, mover el interruptor de la caché y probar los ejercicios.</p>
+<p class="intro"><a href="piezas.html" style="color:#ff4fd8;font-weight:700">Ver las alternativas de selector, logo y fondo ›</a></p>
+<div class="rejilla" id="rejilla"></div>
+<script>
+  const BOCETOS = [
+    ['11-neon-plano', 'Elegido: Neón con el mapa del plano', 'La mezcla elegida: paleta, tipografía y brillo del 04 con el mapa del 02 (cajas, rutas en ángulo recto, paquete en rombo, cuadrícula y cotas).', ['#0b0617', '#ff4fd8', '#3ef0ff', '#ffe45c'], 'Outfit · Manrope · Space Mono'],
+    ['01-torre-de-control', 'Torre de control', 'Pantalla de radar nocturna: ámbar sobre azul petróleo, anillos y un barrido que gira alrededor del resolvedor.', ['#081017', '#ffb547', '#4fd1e8', '#ff7aa8'], 'Space Grotesk · IBM Plex Sans · JetBrains Mono'],
+    ['02-plano-nocturno', 'Plano nocturno', 'Blueprint técnico: cuadrícula, cotas, esquinas rectas y rutas en ángulo recto, como un plano de ingeniería.', ['#0a1a2f', '#7fe3ff', '#ffd27a', '#ff9db3'], 'IBM Plex Sans Condensed · IBM Plex Sans · IBM Plex Mono'],
+    ['03-correo-nocturno', 'Correo nocturno', 'Cada mensaje es un sobre que viaja en arco. Tinta cálida, rojo de matasellos y titulares con serifa.', ['#171112', '#ef6a4c', '#4fb7aa', '#e8b95c'], 'Fraunces · Inter · Courier Prime'],
+    ['04-neon', 'Neón', 'Autopista de luz sobre un horizonte en perspectiva que avanza. Magenta, cian y brillo.', ['#0b0617', '#ff4fd8', '#3ef0ff', '#ffe45c'], 'Outfit · Manrope · Space Mono'],
+    ['05-cartografia', 'Cartografía nocturna', 'Mapa de senderos: curvas de nivel, rutas punteadas que caminan, coordenadas y rosa de los vientos.', ['#14120e', '#ff8a3d', '#6fc3df', '#d7c45a'], 'Bricolage Grotesque · Public Sans · DM Mono'],
+    ['06-circuito', 'Circuito', 'Cada servidor es un chip con sus patas y sus LED; los mensajes corren por pistas de cobre.', ['#0c0f13', '#e8903f', '#49c4a4', '#a99bff'], 'Chakra Petch · Inter · Share Tech Mono'],
+    ['07-observatorio', 'Observatorio', 'Los servidores son estrellas y el viaje dibuja una constelación. Serifa elegante y cielo que titila.', ['#070912', '#f4c46b', '#8fb8ff', '#e59bd6'], 'Instrument Serif · Inter · Geist Mono'],
+    ['08-editorial', 'Editorial nocturno', 'Revista de divulgación: titulares enormes, texto con serifa para leer largo, filetes y un solo color fuerte.', ['#131313', '#ff5a36', '#9ec9ff', '#c6e377'], 'Archivo Narrow · Source Serif 4 · JetBrains Mono'],
+    ['09-aeropuerto', 'Aeropuerto', 'Señalética de terminal: negro, carteles amarillos y la pantalla de salidas para lo que lleva el paquete.', ['#0b0b0c', '#ffcc00', '#4aa3ff', '#ff6b4a'], 'Inter Tight · Inter · Red Hat Mono'],
+    ['10-abismo', 'Abismo', 'El fondo del mar, donde viajan los cables submarinos: luz bioluminiscente, rayos de luz y burbujas.', ['#04131b', '#49f2c9', '#ff8f6b', '#b99bff'], 'Sora · Nunito Sans · Martian Mono'],
+  ];
+  const rejilla = document.getElementById('rejilla');
+  rejilla.innerHTML = BOCETOS.map(([archivo, nombre, texto, colores, fuentes], i) => `
+    <article class="tarjeta">
+      <div class="vista"><iframe src="${archivo}.html" title="Vista previa: ${nombre}" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="info">
+        <h2><span>${archivo.slice(0, 2)}</span>${nombre}</h2>
+        <p>${texto}</p>
+        <div class="muestras">${colores.map((c) => `<i style="background:${c}" title="${c}"></i>`).join('')}</div>
+        <div class="ficha">${fuentes}</div>
+        <a href="${archivo}.html">Abrir el boceto ›</a>
+      </div>
+    </article>`).join('');
+  const escalar = () => document.querySelectorAll('.vista').forEach((v) => { v.querySelector('iframe').style.transform = `scale(${v.clientWidth / 1440})`; });
+  addEventListener('resize', escalar); escalar();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+---
+// Línea de tiempo de internet y la web: hitos con su año, en una vía vertical.
+interface Hito { anio: string; titulo: string; texto: string; web?: boolean }
+const HITOS: Hito[] = [
+  { anio: '1969', titulo: 'ARPANET manda su primer mensaje', texto: 'Una computadora de la Universidad de California en Los Ángeles intenta escribir «LOGIN» en otra del instituto de investigación SRI, en Stanford. El sistema se cae después de dos letras: el primer mensaje de la red fue «LO».' },
+  { anio: '1974', titulo: 'Nace la idea de TCP/IP', texto: 'Vint Cerf y Bob Kahn publican cómo conectar redes distintas entre sí. Es el origen de la palabra «internet»: entre redes.' },
+  { anio: '1983', titulo: 'ARPANET cambia a TCP/IP', texto: 'El 1 de enero, todas las máquinas pasan al protocolo nuevo. Ese mismo año aparece el DNS, para no tener que recordar números.' },
+  { anio: '1989', titulo: 'Tim Berners-Lee propone la web', texto: 'En el CERN, un laboratorio de física en Suiza, propone un sistema de documentos enlazados. Inventa la URL, el HTML y HTTP.', web: true },
+  { anio: '1991', titulo: 'La primera página web, abierta a todos', texto: 'El sitio info.cern.ch explica qué es la web y cómo crear páginas. Todavía existe una copia.', web: true },
+  { anio: '1993', titulo: 'La web es gratis para siempre', texto: 'El CERN libera la tecnología de la web sin patentes ni pagos. Ese año, el navegador Mosaic muestra imágenes junto al texto y la web despega.', web: true },
+  { anio: '2007', titulo: 'Internet en el bolsillo', texto: 'Llegan los teléfonos inteligentes con pantalla táctil. Hoy, en muchos países, se navega más desde el celular que desde una computadora.' },
+  { anio: '2015', titulo: 'HTTP/2 y HTTPS gratis', texto: 'Se publica HTTP/2 y abre Let\'s Encrypt, que da certificados gratuitos. En pocos años, la mayoría de las páginas pasa a viajar cifrada.', web: true },
+  { anio: '2022', titulo: 'HTTP/3 sobre QUIC', texto: 'La tercera versión de HTTP deja TCP y va sobre QUIC, un transporte nuevo que se ahorra idas y vueltas.', web: true },
+  { anio: '2025', titulo: 'Unos 6000 millones de personas conectadas', texto: 'Según la Unión Internacional de Telecomunicaciones, el 74 % de la población mundial usa internet. Todavía quedan unos 2200 millones sin conexión.' },
+];
+---
+<figure class="historia" data-pagefind-ignore>
+  <figcaption><span class="etiqueta">De ARPANET a hoy</span><span class="ley"><i class="i-red"></i>internet <i class="i-web"></i>la web</span></figcaption>
+  <ol>
+    {HITOS.map((h) => (
+      <li class:list={{ web: h.web }}>
+        <span class="anio">{h.anio}</span>
+        <div><p class="h-t">{h.titulo}</p><p class="h-x">{h.texto}</p></div>
+      </li>
+    ))}
+  </ol>
+</figure>
+<style>
+  .historia { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  figcaption { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ley { display: inline-flex; align-items: center; gap: 8px; font: 400 0.78rem var(--mono); color: var(--cuerpo); }
+  .ley i { width: 9px; height: 9px; transform: rotate(45deg); border: 2px solid var(--l2); }
+  .ley .i-web { border-color: var(--l1); background: var(--l1); margin-left: 8px; }
+  ol { list-style: none; margin: 0; padding: 0 0 0 22px; position: relative; display: grid; gap: 16px; }
+  ol::before { content: ''; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--l2), var(--l1)); opacity: 0.6; }
+  li { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; }
+  li::before { content: ''; position: absolute; left: -22px; top: 6px; width: 9px; height: 9px; transform: rotate(45deg); border: 2px solid var(--l2); background: var(--fondo); }
+  li.web::before { border-color: var(--l1); background: var(--l1); box-shadow: 0 0 8px var(--l1); }
+  .anio { font: 700 1rem/1.4 var(--titulo); color: var(--l3); }
+  .h-t { margin: 0; font-weight: 600; color: var(--texto); }
+  .h-x { margin: 2px 0 0; font-size: 0.93rem; color: var(--cuerpo); }
+</style>

@@ -1,0 +1,70 @@
+---
+// Selector de líneas (S7 «Osciloscopio»): bajo cada línea hay un trazo. El de la línea en la que estás
+// vibra como una onda de su color; los demás quedan planos.
+import { LINEAS } from '../data/temario';
+
+interface Props { linea?: string }
+const { linea } = Astro.props;
+const ANCHO = 96;
+// Onda inicial (antes de que corra el script, o si se prefiere menos movimiento)
+const onda = (fase = 0) => {
+  let d = 'M0,10';
+  for (let x = 0; x <= ANCHO; x += 3) d += ` L${x},${(10 + Math.sin(x / 6 + fase) * 7 * Math.sin((x / ANCHO) * Math.PI)).toFixed(1)}`;
+  return d;
+};
+---
+<nav class="selector" aria-label="Líneas del curso" data-selector>
+  {LINEAS.map((l, i) => {
+    const activa = l.slug === linea;
+    return (
+      <a href={`/${l.slug}`} class:list={['linea', { activa }]} style={`--c:${l.color}`} aria-current={activa ? 'true' : undefined}>
+        <span><span class="solo-lector">Línea {i + 1}: </span>{l.titulo}</span>
+        <svg viewBox={`0 0 ${ANCHO} 20`} preserveAspectRatio="none" aria-hidden="true"><path d={activa ? onda() : `M0,10 H${ANCHO}`} /></svg>
+      </a>
+    );
+  })}
+</nav>
+
+<script>
+  import { gsap } from 'gsap';
+  const ANCHO = 96;
+  const trazo = document.querySelector<SVGPathElement>('[data-selector] .activa path');
+  if (trazo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const fase = { t: 0 };
+    gsap.to(fase, {
+      t: Math.PI * 2, duration: 1.2, repeat: -1, ease: 'none',
+      onUpdate: () => {
+        let d = 'M0,10';
+        for (let x = 0; x <= ANCHO; x += 3) d += ` L${x},${(10 + Math.sin(x / 6 + fase.t) * 7 * Math.sin((x / ANCHO) * Math.PI)).toFixed(1)}`;
+        trazo.setAttribute('d', d);
+      },
+    });
+  }
+</script>
+
+<style>
+  .selector { display: flex; gap: clamp(6px, 1.6vw, 18px); }
+  .linea {
+    display: grid; justify-items: center; gap: 2px; padding: 7px 12px 5px; border-radius: 10px;
+    font: 400 0.82rem/1.2 var(--mono); color: var(--cuerpo); text-decoration: none; white-space: nowrap;
+    border: 1px solid var(--borde-2); background: rgba(18, 9, 38, 0.75);
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  .linea:hover { color: var(--texto); border-color: color-mix(in srgb, var(--c) 60%, transparent); background: color-mix(in srgb, var(--c) 7%, rgba(18, 9, 38, 0.85)); }
+  .linea.activa {
+    color: var(--texto); border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 12%, rgba(18, 9, 38, 0.85));
+    box-shadow: 0 0 14px color-mix(in srgb, var(--c) 25%, transparent);
+  }
+  svg { width: 96px; height: 20px; overflow: visible; }
+  path { fill: none; stroke: rgba(214, 160, 255, 0.4); stroke-width: 1.6; vector-effect: non-scaling-stroke; transition: stroke 0.2s; }
+  .linea:hover path { stroke: color-mix(in srgb, var(--c) 55%, transparent); }
+  .activa path { stroke: var(--c) !important; filter: drop-shadow(0 0 4px var(--c)); }
+
+  /* Teléfono: las tres líneas reparten el ancho */
+  @media (max-width: 600px) {
+    .selector { width: 100%; justify-content: space-between; gap: 4px; }
+    .linea { flex: 1; font-size: 0.74rem; padding: 6px 4px 4px; }
+    svg { width: 100%; max-width: 96px; }
+  }
+</style>

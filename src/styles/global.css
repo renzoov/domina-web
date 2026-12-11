@@ -1,0 +1,104 @@
+/* Identidad (docs/decisiones.md): neón sobre violeta oscuro, tipografía T3 y el plano con pulsos de fondo. */
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/400-italic.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/700.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+
+:root {
+  color-scheme: dark;
+  --fondo: #0b0617;
+  --hondo: #07030f;
+  --superficie: rgba(19, 11, 37, 0.9);
+  --superficie-2: #1b1034;
+  --borde: rgba(214, 160, 255, 0.13);
+  --borde-2: rgba(214, 160, 255, 0.26);
+  --texto: #f4edff;
+  --cuerpo: #dcd2f6;
+  --tenue: #c2b6e9;
+  --l1: #ff4fd8;
+  --l2: #3ef0ff;
+  --l3: #ffe45c;
+  --ok: #5cf2a6;
+  --mal: #ff7a8e;
+
+  --titulo: 'Space Grotesk', system-ui, sans-serif;
+  --texto-fuente: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --radio: 14px;
+  --ancho-lado: 300px;
+  --alto-cabecera: 72px;
+  --medida: 70ch;
+  --margen: clamp(16px, 3.2vw, 44px);
+  /* Color de la línea en la que estás; cada página lo fija */
+  --linea: var(--l1);
+}
+
+/* Laptops (1280–1440 px de ancho, a menudo con poca altura): menú y márgenes más compactos */
+@media (max-width: 1440px) { :root { --ancho-lado: 276px; } }
+@media (max-width: 1180px) { :root { --ancho-lado: 256px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: radial-gradient(ellipse 120% 70% at 50% -20%, #2c0d4d 0%, var(--fondo) 60%) fixed, var(--fondo);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--texto);
+  font: 400 17px/1.65 var(--texto-fuente);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+@media (max-width: 600px) { body { font-size: 16px; } }
+
+a { color: var(--l2); text-underline-offset: 3px; }
+a:hover { color: #9af7ff; }
+:focus-visible { outline: 2px solid var(--l3); outline-offset: 2px; }
+
+h1, h2, h3, h4 { font-family: var(--titulo); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
+code, kbd, pre { font-family: var(--mono); }
+:not(pre) > code { color: var(--l3); background: rgba(255, 228, 92, 0.08); padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
+
+kbd {
+  display: inline-block; min-width: 1.6em; padding: 0 6px; font-size: 0.8em; line-height: 1.6; text-align: center;
+  color: var(--cuerpo); background: var(--superficie-2); border: 1px solid var(--borde-2); border-bottom-width: 2px; border-radius: 5px;
+}
+
+.solo-lector {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Piezas comunes */
+.etiqueta { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--l2); margin: 0; }
+.degradado { background: linear-gradient(90deg, var(--l1), var(--l2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 10px 22px;
+  border: 0; border-radius: 10px; font: 700 1rem/1.2 var(--texto-fuente); text-decoration: none; white-space: nowrap; cursor: pointer;
+  background: var(--l1); color: #1a0218; box-shadow: 0 0 22px rgba(255, 79, 216, 0.45);
+}
+.boton:hover { color: #1a0218; filter: brightness(1.08); }
+.boton.sec { background: transparent; color: var(--texto); border: 1px solid var(--borde-2); box-shadow: none; }
+.boton.sec:hover { border-color: var(--l2); }
+.boton kbd { background: rgba(26, 2, 24, 0.16); border-color: rgba(26, 2, 24, 0.3); color: inherit; }
+.barra-prog { display: block; height: 6px; border-radius: 3px; background: rgba(214, 160, 255, 0.12); overflow: hidden; }
+.barra-prog > i { display: block; height: 100%; width: 0; background: var(--c, var(--linea)); box-shadow: 0 0 10px var(--c, var(--linea)); transition: width 0.4s; }
+
+/* Recuadros de las lecciones: fondo teñido y borde fino de 1 px del mismo color */
+.recuadro { --c: var(--l2); margin: 24px 0; max-width: var(--medida); padding: 14px 18px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); background: color-mix(in srgb, var(--c) 7%, transparent); }
+.r-titulo { margin: 0 0 6px; font: 700 1.05rem/1.3 var(--titulo); color: var(--texto); }
+.r-tipo { display: inline-block; margin-right: 6px; padding: 2px 8px; border-radius: 4px; font: 600 0.68rem/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; vertical-align: 2px; background: var(--c); color: #12051f; }
+.r-cuerpo { color: var(--cuerpo); font-size: 0.97rem; }
+.r-cuerpo > :first-child { margin-top: 0; } .r-cuerpo > :last-child { margin-bottom: 0; }
+.r-cuerpo p { margin: 0 0 8px; }
+.r-cuerpo pre { background: var(--hondo); border: 1px solid var(--borde); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: 0.85rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

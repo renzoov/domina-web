@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 11 · Neón con el mapa del plano · domina-web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Manrope:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Mezcla elegida: paleta, tipografía y brillo del 04 (Neón) con el mapa del 02 (Plano nocturno):
+     cajas, rutas en ángulo recto, paquete en rombo, cuadrícula y cotas, todo en luz de neón. */
+  :root {
+    --fondo: #0b0617; --superficie: #130b25; --superficie-2: #1b1034; --hundido: rgba(4, 0, 12, 0.45);
+    --borde: rgba(214, 160, 255, 0.13); --borde-fuerte: rgba(214, 160, 255, 0.26);
+    --texto: #f4edff; --texto-2: #c6b8e8; --texto-3: #8e7fb4;
+    --l1: #ff4fd8; --l2: #3ef0ff; --l3: #ffe45c; --acento: var(--l1); --sobre-acento: #1a0218;
+    --ok: #5cf2a6; --mal: #ff7a8e;
+    --c-analogia: #3ef0ff; --c-antes: #ffe45c; --c-miralo: #5cf2a6; --c-capo: #ff4fd8;
+    --fuente-titulo: 'Outfit', sans-serif; --fuente-texto: 'Manrope', sans-serif; --fuente-mono: 'Space Mono', monospace;
+    --peso-titulo: 800; --radio: 14px;
+    --mapa-fondo: #0d0720; --mapa-enlace: rgba(62, 240, 255, 0.32); --mapa-nodo: #120926; --mapa-nodo-borde: rgba(62, 240, 255, 0.6);
+    --mapa-paquete: #ffe45c;
+  }
+  body { background: radial-gradient(ellipse at 50% -20%, #2c0d4d 0%, #0b0617 55%); background-attachment: fixed; }
+  h1 { background: linear-gradient(90deg, #ff4fd8, #3ef0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .viz-cuerpo {
+    background-color: #0d0720;
+    background-image:
+      linear-gradient(rgba(62, 240, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(62, 240, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(rgba(255, 79, 216, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 79, 216, 0.04) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  }
+  .enlace { stroke-dasharray: 6 4; }
+  .ruta { color: var(--l1); stroke-width: 2.6; stroke-linejoin: round; }
+  .ruta, .paquete, .nodo.activo .nodo-forma { filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 12px var(--l1)); }
+  .nodo-forma { stroke-width: 1.4; }
+  .nodo.activo .nodo-forma { color: var(--l1); }
+  .nodo-icono { fill: var(--l2); }
+  .cota { stroke: rgba(62, 240, 255, 0.4); stroke-width: 1; fill: none; }
+  .cota-texto { font-family: var(--fuente-mono); font-size: 10px; fill: #8e7fb4; letter-spacing: 0.08em; }
+  .reloj b, .viz-titulo b { text-shadow: 0 0 14px rgba(255, 79, 216, 0.7); }
+  .controles button.siguiente, .boton { box-shadow: 0 0 18px rgba(255, 79, 216, 0.45); }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'escalera', trazo: 'codo', nodo: 'caja', radioNodo: 3, paquete: 'rombo', lema: 'La web a toda luz',
+    despues({ capaFondo, el }) {
+      el('path', { class: 'cota', d: 'M30,30 V40 M300,30 V40 M30,35 H300' }, capaFondo);
+      const t = el('text', { class: 'cota-texto', x: 165, y: 27, 'text-anchor': 'middle' }, capaFondo); t.textContent = 'TRAMO DNS · 8 MENSAJES';
+      const r = el('text', { class: 'cota-texto', x: 790, y: 22, 'text-anchor': 'end' }, capaFondo); r.textContent = 'HOJA 3/8 · SECCIÓN 3';
+      el('rect', { class: 'cota', x: 8, y: 8, width: 784, height: 354 }, capaFondo);
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

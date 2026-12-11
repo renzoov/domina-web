@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-web · Portada y temario</title>
+<meta name="claude:search" content="Bocetos de la portada y la página del temario de domina-web, un curso gratuito sobre cómo funciona internet desde que pulsas Enter hasta el píxel. Estilo neón sobre violeta oscuro, con cuatro portadas a elegir (navegador que escribe la URL, mapa del viaje animado, cronómetro de la carga y tres líneas de osciloscopio) y dos formas de mostrar el temario (ruta de estaciones y tablero de tarjetas). Como la página de inicio de una escuela online.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='5' width='54' height='54' rx='12' fill='%23130b25' stroke='%23ff4fd8' stroke-width='3'/%3E%3Cpath d='M44 18 V34 H20 M27 26 L19 34 L27 42' fill='none' stroke='%233ef0ff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --fondo: #0b0617; --sup: rgba(19, 11, 37, 0.9); --sup2: #1b1034; --borde: rgba(214, 160, 255, 0.13); --borde2: rgba(214, 160, 255, 0.26);
+    --texto: #f4edff; --texto2: #c6b8e8; --texto3: #8e7fb4; --l1: #ff4fd8; --l2: #3ef0ff; --l3: #ffe45c; --ok: #5cf2a6;
+    --ft: 'Space Grotesk', sans-serif; --fx: 'IBM Plex Sans', sans-serif; --fm: 'IBM Plex Mono', monospace;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: var(--texto); font: 17px/1.65 var(--fx); background: radial-gradient(ellipse at 50% -20%, #2c0d4d 0%, #0b0617 55%) fixed; padding-bottom: 80px; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  h1, h2, h3 { font-family: var(--ft); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
+  .degradado { background: linear-gradient(90deg, #ff4fd8, #3ef0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .mono { font-family: var(--fm); }
+  .fondo-plano { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+  .capa { position: relative; z-index: 1; }
+  .ancho { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+
+  /* Esqueleto: menú lateral siempre visible + contenido */
+  .app { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
+  .lateral { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 22px 18px 90px; border-right: 1px solid var(--borde); background: rgba(11, 6, 23, 0.82); backdrop-filter: blur(4px); }
+  .lateral .marca { margin-bottom: 20px; }
+  .lateral .marca small { display: block; font-family: var(--fm); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--texto3); margin-top: 3px; }
+  .lateral .buscar { width: 100%; margin-bottom: 24px; }
+  .lateral .buscar kbd { margin-left: auto; }
+  .lat-titulo { font-family: var(--fm); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lc); margin: 0; }
+  .lat-sub { font-size: 0.8rem; color: var(--texto3); margin: 2px 0 14px; }
+  .lat-tramos { list-style: none; margin: 0 0 26px; padding: 0 0 0 20px; position: relative; }
+  .lat-tramos::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 2px; background: var(--lc); opacity: 0.5; box-shadow: 0 0 8px var(--lc); }
+  .lat-tramos li { position: relative; }
+  .lat-tramos li::before { content: ""; position: absolute; left: -20px; top: 12px; width: 8px; height: 8px; border: 2px solid var(--lc); background: var(--fondo); transform: rotate(45deg); }
+  .lat-tramos li.completa::before { background: var(--lc); box-shadow: 0 0 8px var(--lc); }
+  .lat-tramos a { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; padding: 5px 8px; border-radius: 6px; text-decoration: none; font-size: 0.92rem; color: var(--texto2); line-height: 1.35; }
+  .lat-tramos a:hover { background: rgba(214, 160, 255, 0.07); color: var(--texto); }
+  .lat-tramos a.marcado { background: color-mix(in srgb, var(--lc) 13%, transparent); color: var(--texto); }
+  .lat-tramos .n { font-family: var(--fm); font-size: 0.75rem; color: var(--texto3); padding-top: 2px; }
+  .lat-tramos .c { font-family: var(--fm); font-size: 0.72rem; color: var(--texto3); padding-top: 2px; }
+  .lat-tramos li.completa .c { color: var(--ok); }
+  .lat-camino { border-top: 1px solid var(--borde); padding-top: 16px; }
+  .lat-camino a { display: block; padding: 4px 8px; font-size: 0.88rem; color: var(--texto3); text-decoration: none; border-radius: 6px; }
+  .lat-camino a:hover { color: var(--l2); }
+  .contenido { min-width: 0; display: flex; flex-direction: column; }
+  .contenido > main { flex: 1; }
+  .contenido .ancho { max-width: 1120px; }
+
+  /* Barra superior */
+  .barra { position: sticky; top: 0; z-index: 20; background: rgba(11, 6, 23, 0.82); backdrop-filter: blur(8px); border-bottom: 1px solid var(--borde); }
+  .barra .ancho { display: flex; align-items: center; gap: 24px; height: 70px; max-width: none; }
+  .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .marca svg { width: 36px; height: 36px; }
+  .marca b { font-family: var(--ft); font-size: 1.3rem; } .marca b i { font-style: normal; color: var(--l1); }
+  .lineas { display: flex; gap: 14px; margin-left: auto; }
+  .lineas button { display: grid; justify-items: center; gap: 0; border: 0; background: none; padding: 2px 4px; font-family: var(--fm); font-size: 0.8rem; color: var(--texto3); }
+  .lineas button[aria-current="true"] { color: var(--texto); }
+  .lineas svg { width: 96px; height: 20px; overflow: visible; }
+  .lineas path { fill: none; stroke: rgba(214, 160, 255, 0.3); stroke-width: 1.6; }
+  .lineas button[aria-current="true"] path { stroke: var(--c); filter: drop-shadow(0 0 4px var(--c)); }
+  .buscar { display: flex; align-items: center; gap: 10px; border: 1px solid var(--borde2); background: var(--sup); border-radius: 10px; padding: 6px 10px 6px 12px; color: var(--texto3); font-size: 0.9rem; }
+  .buscar kbd { font-family: var(--fm); font-size: 0.75rem; border: 1px solid var(--borde2); border-radius: 4px; padding: 0 6px; }
+  .progreso-mini { font-family: var(--fm); font-size: 0.8rem; color: var(--texto2); text-decoration: none; border: 1px solid var(--borde2); border-radius: 10px; padding: 6px 12px; }
+  .progreso-mini b { color: var(--l3); }
+
+  .etiqueta { font-family: var(--fm); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--l2); }
+  .boton { display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 10px; padding: 12px 22px; font-weight: 700; text-decoration: none; background: var(--l1); color: #1a0218; box-shadow: 0 0 22px rgba(255, 79, 216, 0.45); white-space: nowrap; }
+  .boton.sec { background: transparent; color: var(--texto); border: 1px solid var(--borde2); box-shadow: none; }
+  .boton kbd { font-family: var(--fm); font-size: 0.75rem; background: rgba(26, 2, 24, 0.18); border-radius: 4px; padding: 1px 6px; }
+
+  /* Héroes */
+  .heroe { padding: 48px 0 30px; min-height: 520px; display: none; }
+  .heroe.visible { display: block; }
+  .heroe h1 { font-size: clamp(2.3rem, 4.2vw, 3.9rem); }
+  .heroe p.baj { font-size: 1.2rem; color: var(--texto2); max-width: 46ch; margin: 18px 0 28px; }
+  .acciones { display: flex; gap: 12px; flex-wrap: wrap; }
+  .dos { display: grid; grid-template-columns: 1fr 1.1fr; gap: 36px; align-items: center; }
+
+  .ventana { background: var(--sup); border: 1px solid var(--borde2); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 79, 216, 0.08); }
+  .ventana .cab { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #160d2c; border-bottom: 1px solid var(--borde); }
+  .ventana .pts { display: flex; gap: 6px; } .ventana .pts i { width: 10px; height: 10px; border-radius: 50%; background: rgba(214, 160, 255, 0.2); }
+  .url { flex: 1; display: flex; align-items: center; gap: 8px; background: #0d0720; border: 1px solid var(--borde); border-radius: 999px; padding: 6px 14px; font-family: var(--fm); font-size: 0.92rem; }
+  .url .cursor { width: 2px; height: 1.1em; background: var(--l1); animation: parpadeo 1s steps(1) infinite; }
+  @keyframes parpadeo { 50% { opacity: 0; } }
+  .url .candado { color: var(--l3); font-size: 0.8rem; opacity: 0; }
+  .tecla { width: 46px; height: 46px; flex: none; transition: transform 0.08s; }
+  .tecla.pulsada { transform: scale(0.86) translateY(2px); filter: drop-shadow(0 0 12px #3ef0ff); }
+  .ventana .cuerpo { padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; min-height: 300px; }
+  .paradas { list-style: none; margin: 0; padding: 0; font-family: var(--fm); font-size: 0.85rem; }
+  .paradas li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 8px; border-radius: 6px; color: var(--texto3); border-left: 2px solid transparent; }
+  .paradas li.hecha { color: var(--texto); border-left-color: var(--l1); background: rgba(255, 79, 216, 0.07); }
+  .paradas li.hecha b { color: var(--l3); }
+  .paradas b { font-weight: 400; }
+  .lienzo { border: 1px dashed var(--borde2); border-radius: 10px; padding: 14px; display: grid; gap: 10px; align-content: start; }
+  .lienzo i { display: block; height: 12px; border-radius: 4px; background: rgba(244, 237, 255, 0.16); transform-origin: left; }
+  .lienzo i.t { height: 22px; width: 70%; background: linear-gradient(90deg, #ff4fd8, #3ef0ff); }
+  .lienzo i.img { height: 80px; background: rgba(62, 240, 255, 0.12); border: 1px solid rgba(62, 240, 255, 0.3); }
+  .lienzo .px { font-family: var(--fm); font-size: 0.75rem; color: var(--texto3); }
+
+  .mapa-heroe { width: 100%; height: auto; display: block; margin-top: 36px; }
+  .nodo rect { fill: #120926; stroke: rgba(62, 240, 255, 0.55); stroke-width: 1.4; transition: fill 0.2s; }
+  .nodo text.abr { font-family: var(--fm); font-size: 13px; font-weight: 600; fill: var(--l2); text-anchor: middle; }
+  .nodo text.nom { font-family: var(--ft); font-size: 15px; font-weight: 700; fill: var(--texto); text-anchor: middle; }
+  .nodo text.sec { font-family: var(--fm); font-size: 11px; fill: var(--texto3); text-anchor: middle; }
+  .nodo.on rect { stroke: var(--l1); fill: #2a0f3d; filter: drop-shadow(0 0 8px #ff4fd8); }
+  .nodo.on text.abr { fill: var(--l3); }
+  .ruta-base { fill: none; stroke: rgba(62, 240, 255, 0.3); stroke-width: 2; stroke-dasharray: 6 5; }
+  .ruta-luz { fill: none; stroke: var(--l1); stroke-width: 3; filter: drop-shadow(0 0 6px #ff4fd8); }
+  .centro { text-align: center; } .centro p.baj { margin-left: auto; margin-right: auto; } .centro .acciones { justify-content: center; }
+  .reloj-heroe { font-family: var(--fm); color: var(--texto2); margin-top: 6px; text-align: center; } .reloj-heroe b { color: var(--l3); font-size: 1.4rem; font-weight: 600; }
+
+  .cascada { background: var(--sup); border: 1px solid var(--borde2); border-radius: 14px; padding: 22px 24px; }
+  .cascada .tope { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .cascada .tope b { font-family: var(--fm); font-size: 2.6rem; font-weight: 600; color: var(--l3); text-shadow: 0 0 18px rgba(255, 228, 92, 0.4); }
+  .fila { display: grid; grid-template-columns: 120px 1fr 64px; gap: 12px; align-items: center; font-family: var(--fm); font-size: 0.85rem; padding: 6px 0; border-top: 1px solid var(--borde); color: var(--texto2); }
+  .pista { position: relative; height: 16px; }
+  .pista i { position: absolute; top: 0; height: 100%; border-radius: 3px; transform-origin: left; box-shadow: 0 0 12px currentColor; }
+  .fila span:last-child { text-align: right; color: var(--texto3); }
+  .regla { display: grid; grid-template-columns: 120px 1fr 64px; gap: 12px; font-family: var(--fm); font-size: 0.72rem; color: var(--texto3); margin-top: 8px; }
+  .regla div { display: flex; justify-content: space-between; }
+
+  .ondas { margin-top: 44px; display: grid; gap: 14px; }
+  .onda { display: grid; grid-template-columns: 220px 1fr 150px; align-items: center; gap: 20px; text-decoration: none; padding: 14px 20px; border: 1px solid var(--borde); border-radius: 14px; background: var(--sup); transition: border-color 0.2s; }
+  .onda:hover { border-color: var(--c); }
+  .onda h3 { font-size: 1.5rem; color: var(--c); }
+  .onda small { display: block; color: var(--texto3); font-family: var(--fm); font-size: 0.78rem; }
+  .onda svg { width: 100%; height: 60px; overflow: visible; }
+  .onda path { fill: none; stroke: var(--c); stroke-width: 2.2; filter: drop-shadow(0 0 5px var(--c)); }
+  .onda p { margin: 0; font-size: 0.9rem; color: var(--texto2); }
+
+  /* Bloques de la portada */
+  .bloque { padding: 56px 0; }
+  .bloque h2 { font-size: clamp(1.9rem, 3vw, 2.5rem); margin: 8px 0 10px; }
+  .bloque > .ancho > p { color: var(--texto2); max-width: 64ch; margin: 0 0 28px; }
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .tarjeta { background: var(--sup); border: 1px solid var(--borde); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; position: relative; overflow: hidden; }
+  .tarjeta.linea { border-top: 3px solid var(--c); }
+  .tarjeta.linea:hover { box-shadow: 0 0 0 1px var(--c), 0 0 30px color-mix(in srgb, var(--c) 25%, transparent); }
+  .tarjeta .num { font-family: var(--fm); font-size: 0.8rem; color: var(--c); }
+  .tarjeta h3 { font-size: 1.55rem; }
+  .tarjeta p { margin: 0; color: var(--texto2); font-size: 0.95rem; }
+  .tarjeta .datos { margin-top: auto; display: flex; justify-content: space-between; font-family: var(--fm); font-size: 0.8rem; color: var(--texto3); padding-top: 12px; border-top: 1px solid var(--borde); }
+  .barra-prog { height: 6px; border-radius: 3px; background: rgba(214, 160, 255, 0.12); overflow: hidden; }
+  .barra-prog i { display: block; height: 100%; background: var(--c, var(--l1)); box-shadow: 0 0 10px var(--c, var(--l1)); }
+  .cuatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .rasgo svg { width: 44px; height: 44px; }
+  .rasgo h3 { font-size: 1.15rem; }
+  .herr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .herr a { display: flex; gap: 14px; align-items: center; text-decoration: none; background: var(--sup); border: 1px solid var(--borde); border-radius: 12px; padding: 14px 16px; }
+  .herr a:hover { border-color: var(--l2); }
+  .herr b { display: block; font-family: var(--ft); } .herr small { color: var(--texto3); font-size: 0.85rem; }
+  .herr .ico { font-family: var(--fm); color: var(--l2); width: 42px; height: 42px; flex: none; display: grid; place-items: center; border: 1px solid rgba(62, 240, 255, 0.35); border-radius: 8px; font-size: 0.8rem; }
+  .final { text-align: center; padding: 70px 0 40px; }
+  .final h2 { font-size: clamp(2rem, 4vw, 3rem); }
+  .tecla-grande { width: 120px; height: 120px; margin: 22px auto 10px; display: block; cursor: pointer; background: none; border: 0; padding: 0; }
+  .tecla-grande svg { width: 100%; height: 100%; filter: drop-shadow(0 0 18px rgba(255, 79, 216, 0.5)); transition: transform 0.1s; }
+  .tecla-grande:active svg, .tecla-grande.pulsada svg { transform: scale(0.9) translateY(3px); }
+  .pie { border-top: 1px solid var(--borde); padding: 28px 0; color: var(--texto3); font-size: 0.88rem; }
+  .pie .ancho { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .pie a { color: var(--texto2); text-decoration: none; margin-left: 14px; } .pie a:hover { color: var(--l2); }
+
+  /* Temario */
+  .tem-cab { padding: 48px 0 18px; display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: end; }
+  .tem-cab h1 { font-size: clamp(2.4rem, 4.6vw, 3.6rem); color: var(--c); text-shadow: 0 0 28px color-mix(in srgb, var(--c) 45%, transparent); }
+  .tem-cab p { color: var(--texto2); max-width: 60ch; margin: 12px 0 0; font-size: 1.1rem; }
+  .resumen { display: flex; gap: 22px; font-family: var(--fm); font-size: 0.82rem; color: var(--texto3); text-align: right; }
+  .resumen b { display: block; font-size: 1.7rem; color: var(--texto); font-weight: 600; }
+  .tem-prog { margin: 8px 0 34px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; font-family: var(--fm); font-size: 0.8rem; color: var(--texto2); }
+  .tem-prog .barra-prog { height: 8px; }
+  .cambiar-linea { display: flex; gap: 10px; margin-top: 26px; }
+  .cambiar-linea button { border: 1px solid var(--borde2); background: var(--sup); border-radius: 999px; padding: 6px 16px; font-family: var(--fm); font-size: 0.82rem; color: var(--texto2); }
+  .cambiar-linea button[aria-current="true"] { border-color: var(--c2); color: var(--texto); box-shadow: 0 0 0 1px var(--c2); }
+
+  .ruta { position: relative; padding-left: 74px; }
+  .ruta::before { content: ""; position: absolute; left: 27px; top: 12px; bottom: 30px; width: 2px; background: linear-gradient(var(--c), color-mix(in srgb, var(--c) 20%, transparent)); box-shadow: 0 0 10px var(--c); }
+  .estacion { position: relative; margin-bottom: 14px; }
+  .estacion .marca-num { position: absolute; left: -74px; top: 10px; width: 56px; height: 40px; border-radius: 8px; display: grid; place-items: center; font-family: var(--fm); font-weight: 600; background: #120926; border: 1.5px solid color-mix(in srgb, var(--c) 55%, transparent); color: var(--c); }
+  .estacion.completa .marca-num { background: var(--c); color: #12051f; box-shadow: 0 0 16px var(--c); }
+  .estacion.actual .marca-num { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent), 0 0 18px var(--c); border-color: var(--c); }
+  .estacion details { background: var(--sup); border: 1px solid var(--borde); border-radius: 12px; }
+  .estacion details[open] { border-color: var(--borde2); }
+  .estacion summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto auto; gap: 18px; align-items: center; padding: 14px 18px; }
+  .estacion summary::-webkit-details-marker { display: none; }
+  .estacion summary h3 { font-size: 1.3rem; }
+  .estacion summary h3 small { font-family: var(--fm); font-size: 0.72rem; font-weight: 400; color: var(--texto3); margin-left: 8px; letter-spacing: 0; border: 1px solid var(--borde2); border-radius: 4px; padding: 1px 6px; vertical-align: 3px; }
+  .estacion summary .cuenta { font-family: var(--fm); font-size: 0.82rem; color: var(--texto3); }
+  .estacion summary .mini { width: 90px; display: block; } .estacion summary .mini .barra-prog { display: block; }
+  .estacion summary .flecha { color: var(--texto3); transition: transform 0.2s; font-family: var(--fm); }
+  .estacion details[open] .flecha { transform: rotate(90deg); }
+  .lecciones { list-style: none; margin: 0; padding: 4px 18px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 26px; counter-reset: l; }
+  .lecciones li { counter-increment: l; display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--borde); font-size: 0.95rem; color: var(--texto2); }
+  .lecciones li::before { content: counter(l, decimal-leading-zero); font-family: var(--fm); font-size: 0.75rem; color: var(--texto3); }
+  .lecciones li.vista { color: var(--texto); } .lecciones li.vista::after { content: "✓"; margin-left: auto; color: var(--ok); }
+  .lecciones li.aqui { color: var(--c); font-weight: 600; } .lecciones li.aqui::after { content: "estás aquí"; margin-left: auto; font-family: var(--fm); font-size: 0.7rem; color: var(--c); font-weight: 400; }
+  .lecciones li.reto { color: var(--l3); font-style: italic; grid-column: 1 / -1; border-bottom: 0; }
+  .lecciones li.reto::before { content: "◆"; color: var(--l3); }
+  .lecciones a { text-decoration: none; } .lecciones a:hover { color: var(--c); }
+
+  .tablero { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .ficha { background: var(--sup); border: 1px solid var(--borde); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+  .ficha:hover { border-color: var(--c); }
+  .ficha .n { font-family: var(--fm); font-size: 2.6rem; font-weight: 600; line-height: 1; color: color-mix(in srgb, var(--c) 70%, transparent); }
+  .ficha.actual { box-shadow: 0 0 0 1px var(--c), 0 0 26px color-mix(in srgb, var(--c) 22%, transparent); }
+  .ficha .sello { position: absolute; right: 16px; top: 18px; font-family: var(--fm); font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--borde2); color: var(--texto3); }
+  .ficha.completa .sello { color: #12051f; background: var(--ok); border-color: var(--ok); }
+  .ficha.actual .sello { color: #12051f; background: var(--c); border-color: var(--c); }
+  .ficha h3 { font-size: 1.25rem; }
+  .ficha ul { list-style: none; margin: 0; padding: 0; font-size: 0.88rem; color: var(--texto2); }
+  .ficha li { padding: 3px 0; } .ficha li::before { content: "› "; color: var(--c); }
+  .ficha .mas { font-family: var(--fm); font-size: 0.78rem; color: var(--texto3); margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .ficha .mas .barra-prog { flex: 1; }
+
+  .vista-temario { display: none; } .vista-temario.visible { display: block; }
+  .pagina { display: none; } .pagina.visible { display: block; }
+
+  /* Controles del boceto */
+  .controles-boceto { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; gap: 18px; align-items: center; padding: 10px 16px; background: rgba(8, 3, 20, 0.95); border-top: 1px solid var(--borde2); overflow-x: auto; }
+  .controles-boceto .grupo { display: flex; gap: 6px; align-items: center; flex: none; }
+  .controles-boceto span { font-family: var(--fm); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texto3); margin-right: 4px; }
+  .controles-boceto button { border: 1px solid var(--borde2); background: var(--sup2); border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; color: var(--texto2); white-space: nowrap; }
+  .controles-boceto button[aria-pressed="true"] { border-color: var(--l3); color: var(--texto); box-shadow: 0 0 0 1px var(--l3); }
+  .controles-boceto .sep { width: 1px; height: 26px; background: var(--borde2); flex: none; }
+
+  @media (max-width: 1100px) { .dos { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; } .lateral { position: static; height: auto; }
+    .dos, .tres, .cuatro, .herr { grid-template-columns: 1fr; }
+    .lineas svg { width: 64px; } .buscar span, .progreso-mini { display: none; }
+    .onda { grid-template-columns: 1fr; } .lecciones { grid-template-columns: 1fr; }
+    .tem-cab { grid-template-columns: 1fr; } .resumen { text-align: left; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg class="fondo-plano" id="fondo" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+
+<div class="capa app">
+  <aside class="lateral" id="lateral">
+    <a class="marca" href="#portada" data-ir="portada"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="54" rx="12" fill="#130b25" stroke="#ff4fd8" stroke-width="3"/><path d="M44 18 V34 H20" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 26 L19 34 L27 42" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>domina<i>.</i>web</b><small>La web por dentro</small></span></a>
+    <button class="buscar" type="button">⌕ <span>Buscar un tema…</span> <kbd>/</kbd></button>
+    <div id="lat-linea"></div>
+    <nav class="lat-camino" aria-label="Para el camino"><p class="lat-titulo" style="--lc: var(--texto3); margin-bottom: 6px">Para el camino</p>
+      <a href="#">Mapa del viaje</a><a href="#">Socorro: mi web no carga</a><a href="#">Puertos y códigos</a><a href="#">Glosario</a><a href="#">Mi progreso</a></nav>
+  </aside>
+  <div class="contenido">
+  <header class="barra"><div class="ancho">
+    <a class="progreso-mini" href="#temario" data-ir="temario" style="margin-right:auto">Progreso <b>16/158</b></a>
+    <nav class="lineas" id="lineas" aria-label="Líneas del curso"></nav>
+  </div></header>
+
+  <!-- ============ PORTADA ============ -->
+  <main class="pagina" id="pagina-portada">
+    <!-- H1: el navegador -->
+    <section class="heroe" data-heroe="H1"><div class="ancho dos">
+      <div>
+        <div class="etiqueta">Curso gratuito · sin cuentas</div>
+        <h1 style="margin-top:14px">¿Qué pasa cuando <span class="degradado">pulsas Enter</span>?</h1>
+        <p class="baj">En menos de un segundo, tu navegador pregunta, viaja, negocia, pide y dibuja. Aquí lo verás paso a paso, parada por parada, hasta el último píxel.</p>
+        <div class="acciones"><a class="boton" href="#temario" data-ir="temario">Empezar el viaje <kbd>Enter</kbd></a><a class="boton sec" href="#temario" data-ir="temario">Ver el temario</a></div>
+      </div>
+      <div class="ventana" id="ventana">
+        <div class="cab"><div class="pts"><i></i><i></i><i></i></div>
+          <div class="url"><span class="candado" id="candado">🔒</span><span id="escrito"></span><span class="cursor"></span></div>
+          <svg class="tecla" id="tecla" viewBox="0 0 64 64"><rect x="5" y="5" width="54" height="54" rx="12" fill="#130b25" stroke="#ff4fd8" stroke-width="3"/><path d="M44 18 V34 H20" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 26 L19 34 L27 42" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="cuerpo">
+          <ol class="paradas" id="paradas"></ol>
+          <div class="lienzo" id="lienzo"><i class="t"></i><i style="width:92%"></i><i style="width:84%"></i><i class="img"></i><i style="width:88%"></i><i style="width:60%"></i><div class="px" id="px">esperando…</div></div>
+        </div>
+      </div>
+    </div></section>
+
+    <!-- H2: el mapa -->
+    <section class="heroe centro" data-heroe="H2"><div class="ancho">
+      <div class="etiqueta">De Enter al píxel · 10 paradas</div>
+      <h1 style="margin-top:14px">El viaje de una página <span class="degradado">por dentro</span></h1>
+      <p class="baj">Cada vez que abres una web, un paquete recorre medio planeta y vuelve. Este es su camino; el curso se detiene en cada parada.</p>
+      <div class="acciones"><a class="boton" href="#temario" data-ir="temario">Empezar el viaje <kbd>Enter</kbd></a><a class="boton sec" href="#temario" data-ir="temario">Ver el temario</a></div>
+      <svg class="mapa-heroe" id="mapa-heroe" viewBox="0 0 1000 270"></svg>
+      <div class="reloj-heroe">tiempo desde el Enter: <b id="ms-mapa">0 ms</b></div>
+    </div></section>
+
+    <!-- H3: el cronómetro -->
+    <section class="heroe" data-heroe="H3"><div class="ancho dos">
+      <div>
+        <div class="etiqueta">Una página · 312 milisegundos</div>
+        <h1 style="margin-top:14px; font-size: clamp(2.4rem, 4.4vw, 3.8rem)">Menos de un parpadeo, <span class="degradado">muchísimo trabajo</span></h1>
+        <p class="baj">Un parpadeo dura unos 300 ms. En ese tiempo tu navegador resuelve un nombre, abre una conexión, la cifra, pide la página y la dibuja. Aprende a leer cada barra.</p>
+        <div class="acciones"><a class="boton" href="#temario" data-ir="temario">Empezar el viaje <kbd>Enter</kbd></a><a class="boton sec" href="#temario" data-ir="temario">Ver el temario</a></div>
+      </div>
+      <div class="cascada" id="cascada">
+        <div class="tope"><span class="etiqueta">www.ejemplo.pe</span><b id="ms-cascada">0 ms</b></div>
+        <div id="filas"></div>
+        <div class="regla"><span></span><div><span>0</span><span>100</span><span>200</span><span>300 ms</span></div><span></span></div>
+      </div>
+    </div></section>
+
+    <!-- H4: tres líneas -->
+    <section class="heroe" data-heroe="H4"><div class="ancho">
+      <div class="etiqueta">Tres líneas · 26 tramos · 158 lecciones</div>
+      <h1 style="margin-top:14px; max-width: 18ch">Entiende la web, <span class="degradado">señal por señal</span></h1>
+      <p class="baj">Empieza por el viaje, de Enter al píxel. Luego conoce la infraestructura que lo hace rápido y los protocolos que lo hacen posible.</p>
+      <div class="ondas" id="ondas"></div>
+    </div></section>
+
+    <section class="bloque"><div class="ancho">
+      <div class="etiqueta">El curso</div>
+      <h2>Tres líneas, un mismo viaje</h2>
+      <p>Cada línea se divide en tramos y cada tramo termina con un reto, «Fin del tramo». Puedes seguirlas en orden o saltar a la que necesites.</p>
+      <div class="tres" id="tarjetas-lineas"></div>
+    </div></section>
+
+    <section class="bloque"><div class="ancho">
+      <div class="etiqueta">Cómo se aprende aquí</div>
+      <h2>Poca teoría seca, mucho movimiento</h2>
+      <p>Cada lección explica una idea y te la muestra en marcha. Luego te toca a ti.</p>
+      <div class="cuatro">
+        <div class="tarjeta rasgo"><svg viewBox="0 0 44 44"><path d="M6 32 H18 V14 H38" fill="none" stroke="#3ef0ff" stroke-width="2.4"/><rect x="2" y="28" width="8" height="8" fill="#130b25" stroke="#3ef0ff" stroke-width="2"/><rect x="34" y="10" width="8" height="8" fill="#130b25" stroke="#3ef0ff" stroke-width="2"/><path d="M18 19 l4 4 -4 4 -4 -4z" fill="#ffe45c"/></svg><h3>El mapa del viaje</h3><p>Un paquete recorre el mapa mientras lees, sincronizado con un diagrama de mensajes.</p></div>
+        <div class="tarjeta rasgo"><svg viewBox="0 0 44 44"><rect x="4" y="14" width="36" height="16" rx="8" fill="none" stroke="#ff4fd8" stroke-width="2.4"/><circle cx="31" cy="22" r="5" fill="#ff4fd8"/></svg><h3>¿Y si…?</h3><p>Interruptores para cambiar el escenario: caché vacía, sin HTTPS, red lenta. Mira qué cambia.</p></div>
+        <div class="tarjeta rasgo"><svg viewBox="0 0 44 44"><path d="M8 23 l9 9 L36 12" fill="none" stroke="#5cf2a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>¡A practicar!</h3><p>Cinco tipos de ejercicio: ordenar el viaje, ser el paquete, hacer de detective y más.</p></div>
+        <div class="tarjeta rasgo"><svg viewBox="0 0 44 44"><rect x="4" y="8" width="36" height="28" rx="4" fill="none" stroke="#ffe45c" stroke-width="2.4"/><path d="M4 15 H40" stroke="#ffe45c" stroke-width="2"/><path d="M11 22 l4 3 -4 3 M19 29 h8" fill="none" stroke="#ffe45c" stroke-width="2" stroke-linecap="round"/></svg><h3>Míralo tú mismo</h3><p>Abre las DevTools de tu navegador y comprueba cada idea en una web real.</p></div>
+      </div>
+    </div></section>
+
+    <section class="bloque"><div class="ancho">
+      <div class="etiqueta">Para el camino</div>
+      <h2>Herramientas que vas a volver a abrir</h2>
+      <p>Páginas de consulta para cuando ya terminaste o algo no te carga.</p>
+      <div class="herr">
+        <a href="#"><span class="ico">MAP</span><span><b>Mapa del viaje</b><small>El recorrido completo, cada parada enlazada</small></span></a>
+        <a href="#"><span class="ico">SOS</span><span><b>Socorro: mi web no carga</b><small>Del síntoma a la capa y a la causa</small></span></a>
+        <a href="#"><span class="ico">:443</span><span><b>Puertos y códigos</b><small>Puertos, códigos de estado y cabeceras</small></span></a>
+        <a href="#"><span class="ico">A–Z</span><span><b>Glosario</b><small>Cada término, en inglés y en español</small></span></a>
+        <a href="#"><span class="ico">%</span><span><b>Mi progreso</b><small>Lo que llevas, guardado en tu navegador</small></span></a>
+        <a href="#"><span class="ico">/</span><span><b>Buscador</b><small>Pulsa / en cualquier página</small></span></a>
+      </div>
+    </div></section>
+
+    <section class="final"><div class="ancho">
+      <h2>¿Listo para el primer paquete?</h2>
+      <button class="tecla-grande" id="tecla-grande" type="button" aria-label="Empezar el viaje"><svg viewBox="0 0 64 64"><rect x="5" y="5" width="54" height="54" rx="12" fill="#130b25" stroke="#ff4fd8" stroke-width="3"/><path d="M44 18 V34 H20" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 26 L19 34 L27 42" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p class="mono" style="color:var(--texto3)">Pulsa la tecla, o Enter en tu teclado</p>
+    </div></section>
+  </main>
+
+  <!-- ============ TEMARIO ============ -->
+  <main class="pagina" id="pagina-temario"><div class="ancho">
+    <div class="tem-cab">
+      <div><div class="etiqueta" id="tem-etiqueta"></div><h1 id="tem-titulo"></h1><p id="tem-texto"></p></div>
+      <div class="resumen" id="tem-resumen"></div>
+    </div>
+    <div class="tem-prog"><div class="barra-prog"><i id="tem-barra"></i></div><span id="tem-prog-txt"></span></div>
+    <div class="vista-temario" data-vista="A"><div class="ruta" id="ruta"></div></div>
+    <div class="vista-temario" data-vista="B"><div class="tablero" id="tablero"></div></div>
+  </div></main>
+
+  <footer class="pie"><div class="ancho">
+    <span>domina-web · gratis, sin cuentas, tu progreso vive en tu navegador.</span>
+    <span>Más para aprender: <a href="#">domina-git</a><a href="#">domina-js</a><a href="#">domina-html</a><a href="#">domina-patrones</a></span>
+  </div></footer>
+  </div>
+</div>
+
+<div class="controles-boceto">
+  <div class="grupo"><span>Página</span><button data-p="portada">Portada</button><button data-p="temario">Temario</button></div>
+  <div class="sep"></div>
+  <div class="grupo" id="g-portada"><span>Portada</span><button data-h="H1">H1 · El navegador</button><button data-h="H2">H2 · El mapa</button><button data-h="H3">H3 · El cronómetro</button><button data-h="H4">H4 · Tres líneas</button></div>
+  <div class="grupo" id="g-temario"><span>Temario</span><button data-v="A">A · Ruta de estaciones</button><button data-v="B">B · Tablero</button></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+{
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, padre) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); padre?.appendChild(e); return e; };
+  const $ = (s) => document.querySelector(s);
+
+  // ---------- Datos ----------
+  const LINEAS = [
+    { id: 1, nombre: 'El viaje', color: '#ff4fd8', lema: 'De Enter al píxel', texto: 'El recorrido completo, en orden: lo que hace tu navegador antes de salir, cómo encuentra el servidor, cómo se conecta y cómo dibuja la respuesta.' },
+    { id: 2, nombre: 'Infraestructura', color: '#3ef0ff', lema: 'Las piezas del camino', texto: 'Cachés, proxies, CDN, balanceadores y escudos: lo que el viaje cruza sin que lo veas, y por qué la web es rápida.' },
+    { id: 3, nombre: 'Protocolos', color: '#ffe45c', lema: 'Las reglas de la conversación', texto: 'Cada protocolo por dentro: HTTP/1.1, 2 y 3, QUIC, tiempo real, APIs, seguridad del navegador y los que no son web.' },
+  ];
+  const T = (n, l, t, s, opc) => ({ n, l, t, lec: s.split(' · '), opc });
+  const TRAMOS = [
+    T(0, 1, 'Antes de empezar', 'Internet no es la web · Cliente y servidor · Bits, bytes y velocidades · Una historia corta: de ARPANET a hoy', true),
+    T(1, 1, 'El mapa del viaje', 'Lo que pasa al pulsar Enter, en 10 paradas · Latencia y ancho de banda · Capas: el modelo TCP/IP · Encapsulación: sobres dentro de sobres · Tus herramientas: la pestaña Network'),
+    T(2, 1, 'Antes de salir: el navegador piensa', 'Anatomía de una URL · ¿Búsqueda o dirección? · Caracteres raros: percent-encoding y punycode · HSTS · ¿Ya lo tengo? Las cachés del navegador'),
+    T(3, 1, 'DNS: del nombre a la IP', 'Para qué existe el DNS · La jerarquía: raíz, TLD y autoritativo · El resolvedor recursivo, paso a paso · Cachés en cascada y TTL · Tipos de registro · DNS cifrado: DoH, DoT y DoQ · DNSSEC · Dominios: quién manda'),
+    T(4, 1, 'Tu red local', 'Tu IP privada y tu router · DHCP · MAC y ARP: el último metro · Wi-Fi y cable · NAT · IPv4 e IPv6 · Puertos y sockets'),
+    T(5, 1, 'Cruzar internet', 'Paquetes · Routers y tablas de rutas · Sistemas autónomos y BGP · IXP y peering · Cables submarinos, fibra y satélites · ping y traceroute · Pérdida, jitter y MTU'),
+    T(6, 1, 'TCP: abrir la conexión', 'Por qué hace falta una conexión · El saludo de tres pasos · Confirmaciones y retransmisión · Ventanas y control de flujo · Congestión: CUBIC y BBR · Bloqueo en cabeza de línea · keep-alive y FIN · UDP'),
+    T(7, 1, 'TLS: el candado', 'Por qué cifrar · Criptografía en tres ideas · Certificados y cadena de confianza · Let\'s Encrypt y ACME · El handshake de TLS 1.3 · SNI y ECH · Certificados cada vez más cortos · Criptografía post-cuántica · Errores de certificado'),
+    T(8, 1, 'HTTP: la conversación', 'Petición y respuesta · Métodos · Códigos de estado · Cabeceras · Tipos de contenido · Compresión: gzip, Brotli y zstd · Redirecciones · Cookies · HTTP/1.1, 2 y 3 en una página'),
+    T(9, 1, 'Del otro lado: el servidor', 'Qué es un servidor web · Virtual hosts · Estáticos y dinámicos · La aplicación y la base de datos · Serverless y edge · Logs'),
+    T(10, 1, 'De vuelta: del byte al píxel', 'El HTML llega · preload, preconnect y 103 Early Hints · Ruta crítica de renderizado · Core Web Vitals · Leer una cascada (waterfall)'),
+    T(11, 2, 'Caché a fondo', 'Por qué cachear · Todas las cachés del camino · Cache-Control · ETag, Last-Modified y 304 · stale-while-revalidate · Vary y la clave de caché · Cachés particionadas · Invalidar y purgar'),
+    T(12, 2, 'Proxies', 'Qué es un intermediario · Proxy directo · Proxy inverso · Proxy transparente · Túneles: CONNECT · Proxy, VPN y Tor · Private Relay, MASQUE y Oblivious HTTP'),
+    T(13, 2, 'CDN', 'Qué problema resuelve · PoP y edge · Anycast y DNS geográfico · Hit, miss y origin shield · Cómputo en el edge · Optimizar imágenes en el camino'),
+    T(14, 2, 'Balanceo y escalado', 'Arriba o hacia los lados · Balanceador L4 y L7 · Algoritmos · Health checks · Sesiones pegajosas · Balanceo global (GSLB) · Alta disponibilidad y failover'),
+    T(15, 2, 'Puertas y escudos', 'Firewall · WAF · API gateway · Rate limiting · DDoS · Bots buenos y malos'),
+    T(16, 2, 'Dónde vive un sitio', 'Hosting, VPS y nube · Data centers por dentro · Contenedores en una página · Sitios estáticos · Serverless'),
+    T(17, 2, 'Cuando algo falla', '¿4xx o 5xx? ¿De quién es la culpa? · Timeouts · Diagnosticar por capas · Logs, métricas y trazas · Caídas famosas'),
+    T(18, 3, 'HTTP/1.1 a fondo', 'Un protocolo de texto · Conexiones persistentes y pipelining · Chunked y streaming · Los trucos de la época'),
+    T(19, 3, 'HTTP/2', 'Frames y streams · Multiplexación · HPACK · Prioridades · La historia de Server Push'),
+    T(20, 3, 'QUIC y HTTP/3', 'Por qué sobre UDP · Handshake integrado con TLS · Adiós al bloqueo en cabeza de línea · Migración de conexión · QPACK · Alt-Svc y el registro HTTPS'),
+    T(21, 3, 'Tiempo real', 'Polling y long polling · Server-Sent Events · WebSocket · WebRTC · WebTransport'),
+    T(22, 3, 'APIs', 'REST · GraphQL · gRPC · Webhooks · JSON y otros formatos'),
+    T(23, 3, 'Seguridad en el navegador', 'Same-origin policy · CORS · Cookies seguras · Content Security Policy · XSS, CSRF y clickjacking · Sesiones, tokens, OAuth y passkeys'),
+    T(24, 3, 'Otros protocolos de internet', 'Correo: SMTP, IMAP y DMARC · SSH y SFTP · NTP · Video: HLS y DASH · P2P · MQTT'),
+    T(25, 3, 'Quién gobierna internet', 'IETF y los RFC · W3C y WHATWG · ICANN, IANA y LACNIC · Neutralidad de red y censura', true),
+  ];
+  const VISTAS = { 0: 4, 1: 5, 2: 5, 3: 2 }; // progreso de ejemplo
+  const vistas = (t) => VISTAS[t.n] || 0;
+  const delaLinea = (id) => TRAMOS.filter((t) => t.l === id);
+  const total = (id) => delaLinea(id).reduce((a, t) => a + t.lec.length, 0);
+  const hechas = (id) => delaLinea(id).reduce((a, t) => a + vistas(t), 0);
+
+  // ---------- Fondo F1 ----------
+  const fondo = $('#fondo');
+  const defs = el('defs', {}, fondo); const f = el('filter', { id: 'bf', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+  el('feGaussianBlur', { stdDeviation: 3, result: 'b' }, f); const mg = el('feMerge', {}, f); el('feMergeNode', { in: 'b' }, mg); el('feMergeNode', { in: 'SourceGraphic' }, mg);
+  for (let x = 0; x <= 1600; x += 20) el('line', { x1: x, x2: x, y1: 0, y2: 900, stroke: x % 100 ? 'rgba(62,240,255,0.03)' : 'rgba(62,240,255,0.07)' }, fondo);
+  for (let y = 0; y <= 900; y += 20) el('line', { x1: 0, x2: 1600, y1: y, y2: y, stroke: y % 100 ? 'rgba(62,240,255,0.03)' : 'rgba(62,240,255,0.07)' }, fondo);
+  ['M0,200 H440 V600 H1040 V360 H1600', 'M240,900 V760 H1320 V80 H1600', 'M0,480 H180 V120 H800 V0', 'M1600,660 H1440 V900', 'M600,900 V820 H900 V520 H1180'].forEach((d, i) => {
+    el('path', { d, fill: 'none', stroke: 'rgba(214,160,255,0.1)', 'stroke-width': 2 }, fondo);
+    const largo = el('path', { d, fill: 'none' }, fondo).getTotalLength();
+    const luz = el('path', { d, fill: 'none', stroke: ['#ff4fd8', '#3ef0ff', '#ffe45c'][i % 3], 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': `60 ${largo + 60}`, 'stroke-dashoffset': 60, filter: 'url(#bf)', opacity: 0.85 }, fondo);
+    if (reducido) luz.setAttribute('stroke-dashoffset', -largo / 2);
+    else gsap.to(luz, { attr: { 'stroke-dashoffset': -largo }, duration: 7 + i * 1.5, delay: i * 1.4, repeat: -1, repeatDelay: 1 + i, ease: 'none' });
+  });
+
+  // ---------- Selector osciloscopio ----------
+  let lineaActual = 1;
+  const nav = $('#lineas');
+  nav.innerHTML = LINEAS.map((l) => `<button style="--c:${l.color}" data-l="${l.id}">${l.nombre}<svg viewBox="0 0 96 20"><path d="M0,10 H96"/></svg></button>`).join('');
+  const fase = { t: 0 };
+  const dibujarOndas = () => nav.querySelectorAll('button').forEach((b) => {
+    const activa = +b.dataset.l === lineaActual; let d = 'M0,10';
+    for (let x = 0; x <= 96; x += 3) d += ` L${x},${(10 + (activa ? Math.sin(x / 6 + fase.t) * 7 * Math.sin((x / 96) * Math.PI) : 0)).toFixed(1)}`;
+    b.querySelector('path').setAttribute('d', d); b.setAttribute('aria-current', String(activa));
+  });
+  nav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; elegirLinea(+b.dataset.l); ir('temario'); });
+  if (!reducido) gsap.to(fase, { t: Math.PI * 2, duration: 1.2, repeat: -1, ease: 'none', onUpdate: dibujarOndas });
+
+  // ---------- H1: navegador ----------
+  const PARADAS = [['URL', 'Antes de salir', 2], ['DNS', '¿Dónde vive?', 26], ['LAN', 'Tu router', 3], ['ISP', 'Internet', 14], ['TCP', 'Saludo', 22], ['TLS', 'Candado', 24], ['HTTP', 'Petición', 6], ['SRV', 'Respuesta', 95], ['PX', 'Dibujar', 120]];
+  const lista = $('#paradas');
+  lista.innerHTML = PARADAS.map(([a, n]) => `<li><span>${a} · ${n}</span><b>—</b></li>`).join('');
+  function animarH1() {
+    const url = 'www.ejemplo.pe', escrito = $('#escrito'), items = [...lista.children], barras = [...$('#lienzo').querySelectorAll('i')];
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.5, onRepeat: () => {} });
+    tl.call(() => { escrito.textContent = ''; $('#candado').style.opacity = 0; items.forEach((li) => { li.classList.remove('hecha'); li.querySelector('b').textContent = '—'; }); $('#px').textContent = 'esperando…'; gsap.set(barras, { scaleX: 0, opacity: 0 }); });
+    [...url].forEach((c, i) => tl.call(() => { escrito.textContent = url.slice(0, i + 1); }, null, `+=${0.09}`));
+    tl.call(() => { $('#tecla').classList.add('pulsada'); }, null, '+=0.4').call(() => $('#tecla').classList.remove('pulsada'), null, '+=0.15');
+    let ms = 0;
+    PARADAS.forEach(([a, , t], i) => { tl.call(() => { ms += t; if (i === 0) ms = t; items[i].classList.add('hecha'); items[i].querySelector('b').textContent = `${ms} ms`; if (a === 'TLS') $('#candado').style.opacity = 1; }, null, `+=${0.28 + t / 400}`); });
+    tl.call(() => { $('#px').textContent = 'pintando píxeles…'; ms = 0; }).to(barras, { scaleX: 1, opacity: 1, duration: 0.35, stagger: 0.12, ease: 'power2.out' }).call(() => { $('#px').textContent = '¡listo! 312 ms'; });
+    return tl;
+  }
+
+  // ---------- H2: mapa ----------
+  const svgMapa = $('#mapa-heroe');
+  const NODOS = [['↵', 'Enter', 'tú', 70, 70], ['NAV', 'Navegador', 'tramo 2', 255, 70], ['DNS', 'DNS', 'tramo 3', 440, 70], ['LAN', 'Red local', 'tramo 4', 625, 70], ['BGP', 'Internet', 'tramo 5', 810, 70],
+    ['TCP', 'TCP', 'tramo 6', 810, 200], ['TLS', 'TLS', 'tramo 7', 625, 200], ['HTTP', 'HTTP', 'tramo 8', 440, 200], ['SRV', 'Servidor', 'tramo 9', 255, 200], ['PX', 'Píxel', 'tramo 10', 70, 200]];
+  const dRuta = 'M70,70 H930 V200 H70';
+  el('path', { class: 'ruta-base', d: dRuta }, svgMapa);
+  const luzMapa = el('path', { class: 'ruta-luz', d: dRuta }, svgMapa);
+  const LARGO = 860 + 130 + 860;
+  luzMapa.setAttribute('stroke-dasharray', `0 ${LARGO}`);
+  const lenDe = (x, y) => (y === 70 ? x - 70 : 860 + 130 + (930 - x));
+  const gNodos = NODOS.map(([a, n, s, x, y]) => {
+    const g = el('g', { class: 'nodo', transform: `translate(${x},${y})` }, svgMapa);
+    el('rect', { x: -34, y: -18, width: 68, height: 36, rx: 4 }, g);
+    el('text', { class: 'abr', y: 5 }, g).textContent = a;
+    const arriba = y === 70;
+    el('text', { class: 'nom', y: arriba ? -30 : 42 }, g).textContent = n;
+    el('text', { class: 'sec', y: arriba ? -46 : 58 }, g).textContent = s;
+    return { g, len: lenDe(x, y) };
+  });
+  const paquete = el('path', { d: 'M0,-9 L9,0 L0,9 L-9,0 Z', fill: '#ffe45c', style: 'filter: drop-shadow(0 0 8px #ffe45c)' }, svgMapa);
+  const guia = el('path', { d: dRuta, fill: 'none' }, svgMapa);
+  function animarH2() {
+    const p = { v: 0 };
+    const pintar = () => {
+      const q = guia.getPointAtLength(p.v); paquete.setAttribute('transform', `translate(${q.x},${q.y})`);
+      luzMapa.setAttribute('stroke-dasharray', `${p.v} ${LARGO}`);
+      gNodos.forEach(({ g, len }) => g.classList.toggle('on', p.v >= len - 2));
+      $('#ms-mapa').textContent = `${Math.round((p.v / LARGO) * 312)} ms`;
+    };
+    pintar();
+    return gsap.timeline({ repeat: -1, repeatDelay: 1.6 }).to(p, { v: LARGO, duration: 7, ease: 'none', onUpdate: pintar }).set(p, { v: 0, onComplete: pintar }, '+=1.2');
+  }
+
+  // ---------- H3: cascada ----------
+  const ETAPAS = [['DNS', 0, 28, '#3ef0ff'], ['TCP', 28, 52, '#ff4fd8'], ['TLS', 52, 80, '#ffe45c'], ['Petición', 80, 92, '#3ef0ff'], ['Espera', 92, 182, '#c6b8e8'], ['Descarga', 182, 214, '#5cf2a6'], ['Dibujar', 214, 312, '#ff4fd8']];
+  $('#filas').innerHTML = ETAPAS.map(([n, a, b, c]) => `<div class="fila"><span>${n}</span><div class="pista"><i style="left:${(a / 320) * 100}%;width:${((b - a) / 320) * 100}%;background:${c};color:${c}"></i></div><span>${b - a} ms</span></div>`).join('');
+  function animarH3() {
+    const barras = [...document.querySelectorAll('#filas .pista i')], cont = { v: 0 };
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.4 });
+    tl.set(barras, { scaleX: 0 }).set(cont, { v: 0 });
+    ETAPAS.forEach(([, a, b], i) => tl.to(barras[i], { scaleX: 1, duration: (b - a) / 90, ease: 'none' }, a / 90));
+    tl.to(cont, { v: 312, duration: 312 / 90, ease: 'none', onUpdate: () => { $('#ms-cascada').textContent = `${Math.round(cont.v)} ms`; } }, 0);
+    return tl;
+  }
+
+  // ---------- H4: ondas ----------
+  $('#ondas').innerHTML = LINEAS.map((l, i) => `<a class="onda" href="#temario" data-linea="${l.id}" style="--c:${l.color}"><div><small>LÍNEA ${l.id} · ${delaLinea(l.id).length} tramos</small><h3>${l.nombre}</h3></div><svg viewBox="0 0 600 60" preserveAspectRatio="none"><path/></svg><p>${l.lema}</p></a>`).join('');
+  function animarH4() {
+    const ondas = [...document.querySelectorAll('.onda path')], fx = { t: 0 };
+    const forma = [(x, t) => Math.sin(x / 22 + t) * 20, (x, t) => (Math.sin(x / 40 + t) > 0 ? 18 : -18) * Math.min(1, Math.abs(Math.sin(x / 40 + t)) * 6), (x, t) => ((((x / 30 + t * 2) % 4) + 4) % 4 < 2 ? (((x / 30 + t * 2) % 2) * 20 - 20) : 0)];
+    const pintar = () => ondas.forEach((p, i) => { let d = ''; for (let x = 0; x <= 600; x += 4) d += `${x ? 'L' : 'M'}${x},${(30 + forma[i](x, fx.t)).toFixed(1)}`; p.setAttribute('d', d); });
+    pintar();
+    return gsap.to(fx, { t: Math.PI * 2, duration: 3, repeat: -1, ease: 'none', onUpdate: pintar });
+  }
+  document.querySelectorAll('.onda').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); elegirLinea(+a.dataset.linea); ir('temario'); }));
+
+  // ---------- Tarjetas de líneas ----------
+  $('#tarjetas-lineas').innerHTML = LINEAS.map((l) => {
+    const tr = delaLinea(l.id), tot = total(l.id), h = hechas(l.id);
+    return `<a class="tarjeta linea" href="#temario" data-linea="${l.id}" style="--c:${l.color}"><span class="num">LÍNEA ${l.id} · ${l.lema.toUpperCase()}</span><h3>${l.nombre}</h3><p>${l.texto}</p>
+      <div class="barra-prog"><i style="width:${(h / tot) * 100}%"></i></div>
+      <div class="datos"><span>tramos ${tr[0].n}–${tr.at(-1).n} · ${tr.length} tramos</span><span>${h}/${tot} lecciones</span></div></a>`;
+  }).join('');
+  document.querySelectorAll('.tarjeta.linea').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); elegirLinea(+a.dataset.linea); ir('temario'); }));
+
+  // ---------- Temario ----------
+  function pintarTemario() {
+    const l = LINEAS[lineaActual - 1], tr = delaLinea(l.id), tot = total(l.id), h = hechas(l.id);
+    const pag = $('#pagina-temario'); pag.style.setProperty('--c', l.color);
+    $('#tem-etiqueta').textContent = `Temario · línea ${l.id} de 3`;
+    $('#tem-titulo').textContent = l.nombre;
+    $('#tem-texto').textContent = l.texto;
+    $('#tem-resumen').innerHTML = `<div><b>${tr.length}</b>tramos</div><div><b>${tot}</b>lecciones</div><div><b>${tr.length}</b>retos</div>`;
+    $('#tem-barra').style.width = `${(h / tot) * 100}%`;
+    $('#tem-prog-txt').textContent = `${h} de ${tot} lecciones vistas`;
+    const estado = (t) => (vistas(t) === t.lec.length ? 'completa' : vistas(t) > 0 ? 'actual' : '');
+    $('#ruta').innerHTML = tr.map((t) => {
+      const v = vistas(t), est = estado(t);
+      return `<div class="estacion ${est}" data-n="${t.n}"><span class="marca-num">${String(t.n).padStart(2, '0')}</span><details ${est === 'actual' ? 'open' : ''}>
+        <summary><h3>${t.t}${t.opc ? '<small>opcional</small>' : ''}</h3><span class="cuenta">${v}/${t.lec.length}</span><span class="mini"><span class="barra-prog"><i style="width:${(v / t.lec.length) * 100}%"></i></span></span></summary>
+        <ol class="lecciones">${t.lec.map((x, i) => `<li class="${i < v ? 'vista' : i === v && est === 'actual' ? 'aqui' : ''}"><a href="#">${x}</a></li>`).join('')}<li class="reto">Fin del tramo: el reto</li></ol>
+      </details></div>`;
+    }).join('');
+    $('#tablero').innerHTML = tr.map((t) => {
+      const v = vistas(t), est = estado(t);
+      return `<article class="ficha ${est}"><span class="sello">${est === 'completa' ? 'completo' : est === 'actual' ? 'en curso' : t.opc ? 'opcional' : `${t.lec.length} lecciones`}</span><span class="n">${String(t.n).padStart(2, '0')}</span><h3>${t.t}</h3>
+        <ul>${t.lec.slice(0, 3).map((x) => `<li>${x}</li>`).join('')}</ul>
+        <div class="mas"><span class="barra-prog"><i style="width:${(v / t.lec.length) * 100}%"></i></span><span>${t.lec.length > 3 ? `+${t.lec.length - 3} más · ` : ''}${v}/${t.lec.length}</span></div></article>`;
+    }).join('');
+  }
+  let tramoMarcado = null;
+  function pintarLateral() {
+    const l = LINEAS[lineaActual - 1], tr = delaLinea(l.id);
+    const lat = $('#lateral'); lat.style.setProperty('--lc', l.color);
+    $('#lat-linea').innerHTML = `<p class="lat-titulo">Línea ${l.id} · ${l.nombre}</p><p class="lat-sub">${hechas(l.id)} de ${total(l.id)} lecciones vistas</p>
+      <ol class="lat-tramos">${tr.map((t) => `<li class="${vistas(t) === t.lec.length ? 'completa' : ''}"><a href="#temario" data-tramo="${t.n}" class="${tramoMarcado === t.n && estado.p === 'temario' ? 'marcado' : ''}"><span class="n">${t.n}</span><span>${t.t}</span><span class="c">${vistas(t)}/${t.lec.length}</span></a></li>`).join('')}</ol>`;
+    $('#lat-linea').querySelectorAll('[data-tramo]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault(); tramoMarcado = +a.dataset.tramo; ir('temario');
+      const d = document.querySelector(`[data-n="${tramoMarcado}"]`);
+      if (d) { document.querySelectorAll('.estacion details').forEach((x) => { x.open = x.parentElement === d; }); d.scrollIntoView({ block: 'center' }); }
+    }));
+  }
+  function elegirLinea(id) { lineaActual = id; tramoMarcado = null; dibujarOndas(); pintarTemario(); pintarLateral(); }
+
+  // ---------- Navegación del boceto ----------
+  var estado = { p: 'portada', h: 'H1', v: 'A' };
+  const animaciones = {}; const fabricas = { H1: animarH1, H2: animarH2, H3: animarH3, H4: animarH4 };
+  function aplicar() {
+    document.querySelectorAll('.pagina').forEach((x) => x.classList.toggle('visible', x.id === `pagina-${estado.p}`));
+    document.querySelectorAll('.heroe').forEach((x) => x.classList.toggle('visible', x.dataset.heroe === estado.h));
+    document.querySelectorAll('.vista-temario').forEach((x) => x.classList.toggle('visible', x.dataset.vista === estado.v));
+    document.querySelectorAll('[data-p]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === estado.p)));
+    document.querySelectorAll('[data-h]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.h === estado.h)));
+    document.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === estado.v)));
+    $('#g-portada').style.display = estado.p === 'portada' ? '' : 'none';
+    $('#g-temario').style.display = estado.p === 'temario' ? '' : 'none';
+    Object.entries(animaciones).forEach(([k, tl]) => (k === estado.h && estado.p === 'portada' ? tl.play() : tl.pause()));
+    if (estado.p === 'portada' && !animaciones[estado.h] && !reducido) animaciones[estado.h] = fabricas[estado.h]();
+    if (reducido && estado.h === 'H2') animarH2().progress(0.999).pause();
+    const hash = estado.p === 'portada' ? `portada-${estado.h.toLowerCase()}` : `temario-${estado.v.toLowerCase()}`;
+    if (location.hash.slice(1) !== hash) history.replaceState(null, '', `#${hash}`);
+    pintarLateral();
+  }
+  function ir(p) { if (p === 'portada') tramoMarcado = null; estado.p = p; aplicar(); scrollTo({ top: 0, behavior: 'instant' }); }
+  document.querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => ir(b.dataset.p)));
+  document.querySelectorAll('[data-h]').forEach((b) => b.addEventListener('click', () => { estado.h = b.dataset.h; aplicar(); }));
+  document.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => { estado.v = b.dataset.v; aplicar(); }));
+  document.querySelectorAll('[data-ir]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); ir(a.dataset.ir); }));
+  const teclaGrande = $('#tecla-grande');
+  teclaGrande.addEventListener('click', () => { teclaGrande.classList.add('pulsada'); setTimeout(() => { teclaGrande.classList.remove('pulsada'); elegirLinea(1); ir('temario'); }, 160); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && estado.p === 'portada' && document.activeElement === document.body) teclaGrande.click();
+  });
+  const m = location.hash.match(/^#(portada|temario)(?:-(h[1-4]|[ab]))?$/);
+  if (m) { estado.p = m[1]; if (m[2]) { if (m[1] === 'portada') estado.h = m[2].toUpperCase(); else estado.v = m[2].toUpperCase(); } }
+  dibujarOndas(); pintarTemario(); aplicar();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import EnObras from '../components/EnObras.astro';
+import { LINEAS } from '../data/temario';
+---
+<Base titulo="Mapa del viaje · domina.web" descripcion="El recorrido completo, de Enter al píxel, en un solo mapa interactivo: cada parada enlaza a su tramo.">
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/mapa" />
+  <EnObras etiqueta="Para el camino" titulo="Mapa del viaje" texto="El recorrido completo, de Enter al píxel, en un solo mapa interactivo: cada parada enlaza a su tramo." />
+</Base>

@@ -1,0 +1,45 @@
+name: Error en una lección o ejercicio
+description: Algo está mal explicado, un dato no es correcto, el mapa del viaje muestra algo raro o un ejercicio no se puede resolver.
+title: "[Lección] "
+labels: ["contenido"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por avisar! Cada reporte ayuda a que el curso sea mejor para todos.
+        Si llegaste desde el enlace al final de una lección, la página ya viene completada.
+  - type: input
+    id: pagina
+    attributes:
+      label: Página
+      description: La dirección de la lección donde viste el problema.
+      placeholder: https://domina-web.pages.dev/viaje/el-mapa-del-viaje/latencia-y-ancho-de-banda
+    validations:
+      required: true
+  - type: dropdown
+    id: donde
+    attributes:
+      label: ¿Dónde está el problema?
+      options:
+        - En el texto de la lección
+        - En el mapa del viaje (el visualizador paso a paso)
+        - En una ilustración o en una cascada de tiempos
+        - En un recuadro (Analogía, Antes y ahora, Bajo el capó, Míralo tú mismo)
+        - En un comando de la terminal
+        - En un ejercicio o en una misión
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: ¿Qué está mal?
+      description: Si es un ejercicio, di cuál (su enunciado) y qué respondiste. Si es el mapa del viaje, di en qué paso y con qué opciones de «¿Y si…?».
+      placeholder: En la misión «Desde el celular» activé QUIC y «Tu navegador», el total bajó a 314 ms y aun así no me la dio por cumplida.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: ¿Qué esperabas?
+      description: Opcional. Si sabes cuál sería lo correcto (por ejemplo, lo que muestra de verdad la pestaña Network o tu terminal), cuéntalo, y si puedes, con la fuente.

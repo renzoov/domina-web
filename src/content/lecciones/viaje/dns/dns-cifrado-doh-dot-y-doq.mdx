@@ -1,0 +1,101 @@
+---
+titulo: 'DNS cifrado: DoH, DoT y DoQ'
+linea: viaje
+tramo: dns
+tema: dns-cifrado-doh-dot-y-doq
+minutos: 10
+resumen: 'Por qué el DNS clásico es un problema de privacidad, cómo lo cifran DoT, DoH y DoQ, en qué se diferencian y qué siguen viendo el resolvedor y tu red.'
+intro: 'Aunque la página viaje con HTTPS, la pregunta DNS de antes puede ir <b>a la vista de todos</b>. Quien comparte tu red, tu proveedor o cualquiera en el camino puede saber qué sitios visitas solo mirando tus consultas. Desde 2016 hay formas de cifrarlas, y los navegadores ya las usan.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate, en cada fila, en el texto «<b>ve:</b>», que es lo que ve alguien que mira la red. En el último paso, en quién lo sigue viendo todo.'
+---
+import DnsCifrado from '../../../../components/ilustraciones/DnsCifrado.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<DnsCifrado />
+
+## El problema del DNS clásico
+
+El DNS se diseñó en los años 80, cuando nadie pensaba en cifrar. Las consultas viajan por **UDP al puerto 53**, en texto claro. Eso causa dos problemas:
+
+- **Privacidad**: cualquiera en el camino ve los nombres que consultas. Aunque no vea el contenido de las páginas, la lista de sitios ya dice mucho de ti.
+- **Manipulación**: alguien en el camino puede cambiar la respuesta. Algunas redes lo hacen para bloquear sitios o para mostrarte publicidad cuando escribes mal un dominio.
+
+## Tres formas de cifrar
+
+| | Puerto | Transporte | Ventaja |
+| --- | --- | --- | --- |
+| **DoT** (DNS sobre TLS, 2016) | 853 | TCP + TLS | Simple; fácil de usar en todo el sistema |
+| **DoH** (DNS sobre HTTPS, 2018) | 443 | HTTPS | Se mezcla con la navegación; difícil de bloquear |
+| **DoQ** (DNS sobre QUIC, 2022) | 853 | QUIC (UDP) | Conecta rápido y no sufre el bloqueo de TCP |
+
+Las tres cifran **el camino entre tu equipo y el resolvedor**. La diferencia práctica es quién puede notar que las usas: DoT y DoQ tienen un puerto propio, así que una red puede detectarlas y bloquearlas; DoH viaja como cualquier página web.
+
+<Analogia titulo="Cartas en sobre cerrado">
+  El DNS clásico es una postal: el cartero y cualquiera que la toque puede leer «¿dónde vive ejemplo.pe?». DoT y DoH son la misma carta en un sobre cerrado. Con DoT el sobre dice «correspondencia DNS» por fuera; con DoH, va en el mismo saco que el resto de tus cartas.
+  <Fragment slot="rompe">
+    El destinatario abre el sobre y lee la carta. Cifrar el camino no esconde nada del **resolvedor**: él sigue sabiendo qué preguntas. Con el DNS cifrado eliges en quién confiar, pero sigues confiando en alguien.
+  </Fragment>
+</Analogia>
+
+<AntesYAhora titulo="Quién cifra tus consultas">
+  <Fragment slot="antes">Hasta hace pocos años, todas las consultas DNS de un equipo salían sin cifrar al resolvedor que diera la red, sin que el usuario pudiera elegir.</Fragment>
+  <Fragment slot="ahora">Los navegadores cifran por su cuenta: Firefox activó DoH por defecto en Estados Unidos en 2020, y Chrome y Edge usan DoH automáticamente si tu resolvedor lo admite. Windows 11, Android (con su opción «DNS privado», que usa DoT) y las versiones recientes de macOS e iOS permiten cifrar el DNS de todo el equipo.</Fragment>
+</AntesYAhora>
+
+## Lo que el cifrado no esconde
+
+- **El resolvedor** ve todas tus preguntas. Elegir uno público es elegir a quién se las cuentas, y cada uno tiene su política de privacidad.
+- **La IP** a la que te conectas después sigue siendo visible para tu red.
+- **El nombre del sitio** todavía viaja a la vista al empezar la conexión TLS, en un campo llamado **SNI**, salvo que el sitio y el navegador usen **ECH**, su versión cifrada. Lo verás en el tramo 7.
+
+<Nota titulo="Redes que lo bloquean">
+  Algunas empresas, colegios y controles parentales filtran sitios con su propio DNS. Si el navegador usa DoH con otro resolvedor, se salta ese filtro. Por eso los navegadores desactivan DoH automático en equipos administrados por una empresa, y una red puede pedirle a Firefox que no lo active con una señal especial: hacer que el nombre `use-application-dns.net` no exista en su DNS.
+</Nota>
+
+<BajoElCapo titulo="Una consulta DoH por dentro">
+  Una consulta DoH es una petición HTTPS normal, a una URL del resolvedor, por ejemplo `https://cloudflare-dns.com/dns-query`. La pregunta DNS va dentro, en el mismo formato binario de siempre, con el tipo `application/dns-message`. Para el resto de la red es una petición más a un servidor web.
+</BajoElCapo>
+
+<Miralo titulo="¿Tu navegador cifra el DNS?">
+  - En **Chrome** o **Edge**: Configuración → Privacidad y seguridad → Seguridad → **Usar DNS seguro**.
+  - En **Firefox**: Configuración → Privacidad y seguridad → **DNS sobre HTTPS**.
+  - En **Android**: Configuración → Redes e internet → **DNS privado**.
+
+  Fíjate si está activo y con qué resolvedor. Si eliges «Con tu proveedor actual», el navegador cifra solo si tu proveedor lo admite.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="doh-problema"
+    pregunta="Navegas en el Wi-Fi de un aeropuerto con DNS clásico. Todas las páginas usan HTTPS. ¿Qué puede ver alguien que mira la red?"
+    opciones={['Nada: HTTPS cifra todo', 'Qué nombres de sitios consultas en el DNS', 'Tus contraseñas', 'El contenido de cada página']}
+    correcta={1}
+    explicacion="HTTPS cifra la página, pero la consulta DNS de antes viaja sin cifrar por el puerto 53. Se ven los nombres de los sitios, no su contenido."
+  />
+  <Opciones
+    id="doh-diferencia"
+    pregunta="¿Qué diferencia práctica hay entre DoT y DoH para alguien que vigila la red?"
+    opciones={['DoT no cifra y DoH sí', 'DoT usa un puerto propio (853) y se nota; DoH va por el 443 y se mezcla con la web', 'DoH es más lento siempre', 'No hay ninguna diferencia']}
+    correcta={1}
+    explicacion="Los dos cifran. Pero DoT tiene su puerto, así que se puede reconocer y bloquear. DoH parece una página web más."
+  />
+  <Detective
+    id="doh-detective"
+    pregunta="Configuraste el control parental de tu router para bloquear un sitio, pero tu hijo entra igual desde el navegador de la laptop. Revisas la configuración del navegador. ¿Qué pasa?"
+    opciones={['El router está apagado', 'El navegador manda el DNS cifrado a otro resolvedor y se salta el filtro del router', 'El sitio cambió de nombre', 'La laptop tiene otra IP']}
+    correcta={1}
+    pistas={['¿A quién le pregunta el navegador la IP?']}
+    explicacion="Con DoH hacia un resolvedor externo, las consultas ya no pasan por el filtro DNS del router. Hay que desactivar DoH en ese navegador o filtrar de otra manera."
+  >
+    <p slot="figura" class="ej-barra">Usar DNS seguro: activado · Con: Cloudflare (1.1.1.1)</p>
+  </Detective>
+</Ejercicios>

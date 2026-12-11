@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 06 · Circuito · domina-web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Circuito: cada servidor es un chip y cada mensaje corre por pistas de cobre. */
+  :root {
+    --fondo: #0c0f13; --superficie: #12161c; --superficie-2: #1a1f27; --hundido: rgba(0, 0, 0, 0.35);
+    --borde: rgba(224, 138, 60, 0.12); --borde-fuerte: rgba(224, 138, 60, 0.25);
+    --texto: #eceae6; --texto-2: #b8b4ad; --texto-3: #807b73;
+    --l1: #e8903f; --l2: #49c4a4; --l3: #a99bff; --acento: var(--l1); --sobre-acento: #1b0c00;
+    --ok: #79d99a; --mal: #ff8a78;
+    --c-analogia: #49c4a4; --c-antes: #e8903f; --c-miralo: #79d99a; --c-capo: #a99bff;
+    --fuente-titulo: 'Chakra Petch', sans-serif; --fuente-texto: 'Inter', sans-serif; --fuente-mono: 'Share Tech Mono', monospace;
+    --radio: 4px; --radio-chico: 3px; --titulo-espaciado: 0;
+    --mapa-fondo: #0e1216; --mapa-enlace: rgba(224, 138, 60, 0.28); --mapa-nodo: #15191f; --mapa-nodo-borde: #4a4640;
+    --mapa-paquete: #ffd28a;
+  }
+  .enlace { stroke-width: 3; stroke-linejoin: round; }
+  .ruta { stroke: #ffd28a; stroke-width: 3; stroke-linejoin: round; }
+  .nodo-icono { fill: var(--l1); }
+  .pin { stroke: #8a6a4a; stroke-width: 2.4; }
+  .via { fill: none; stroke: rgba(224, 138, 60, 0.28); stroke-width: 1.5; }
+  .pista { fill: none; stroke: rgba(224, 138, 60, 0.09); stroke-width: 2.4; }
+  .led { fill: #49c4a4; }
+  h1 { letter-spacing: 0.01em; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'abanico', trazo: 'codo', nodo: 'caja', radioNodo: 3, paquete: 'punto', lema: 'La web en el circuito',
+    despues({ svg, pos, capaFondo, el, gsap, reducido }) {
+      const pistas = ['M0,120 H60 L80,100 H230', 'M0,250 H40 L60,270 H220 L240,250 H260', 'M800,30 H740 L720,50 H560', 'M800,340 H700 L680,320 H520', 'M420,0 V40 L440,60 V120'];
+      for (const d of pistas) el('path', { class: 'pista', d }, capaFondo);
+      for (const [x, y] of [[230, 100], [260, 250], [560, 50], [520, 320], [440, 120], [60, 120]]) el('circle', { class: 'via', cx: x, cy: y, r: 4 }, capaFondo);
+      for (const k of Object.keys(pos)) {
+        const g = svg.querySelector(`.nodo-${k}`);
+        const pins = el('g', {}, null);
+        for (let i = -3; i <= 3; i++) {
+          el('line', { class: 'pin', x1: i * 14, x2: i * 14, y1: -26, y2: -33 }, pins);
+          el('line', { class: 'pin', x1: i * 14, x2: i * 14, y1: 26, y2: 33 }, pins);
+        }
+        g.insertBefore(pins, g.firstChild);
+        const led = el('circle', { class: 'led', cx: 48, cy: -17, r: 2.6 }, g);
+        if (!reducido) gsap.to(led, { opacity: 0.25, duration: 0.5 + Math.random(), yoyo: true, repeat: -1 });
+      }
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

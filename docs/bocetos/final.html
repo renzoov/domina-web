@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-web · Diseño final</title>
+<meta name="claude:search" content="Diseño final de una lección del curso domina-web sobre cómo funciona internet: estilo neón sobre violeta oscuro, un mapa animado del viaje de una consulta DNS con rutas en ángulo recto, un selector de líneas tipo osciloscopio, el logo de la tecla Enter y un fondo de plano con pulsos de luz. Una barra abajo cambia entre diez combinaciones tipográficas para compararlas, como un probador de fuentes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Manrope:ital,wght@0,400;0,600;0,700&family=Space+Mono:wght@400;700&family=Unbounded:wght@600;800&family=Inter:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@400;500&family=Orbitron:wght@600;800&family=Exo+2:ital,wght@0,400;0,600;0,700;1,400&family=Share+Tech+Mono&family=Sora:wght@600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Martian+Mono:wght@400;500&family=Michroma&family=Red+Hat+Text:ital,wght@0,400;0,600;0,700;1,400&family=Red+Hat+Mono:wght@400;600&family=Lexend:wght@400;600;700&family=Azeret+Mono:wght@400;600&family=Tilt+Neon&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Diseño final: boceto 11 (neón + mapa del plano) + selector S7 Osciloscopio + logo L1 + fondo F1. */
+  :root {
+    --fondo: #0b0617; --superficie: rgba(19, 11, 37, 0.92); --superficie-2: #1b1034; --hundido: rgba(4, 0, 12, 0.5);
+    --borde: rgba(214, 160, 255, 0.13); --borde-fuerte: rgba(214, 160, 255, 0.26);
+    --texto: #f4edff; --texto-2: #c6b8e8; --texto-3: #8e7fb4;
+    --l1: #ff4fd8; --l2: #3ef0ff; --l3: #ffe45c; --acento: var(--l1); --sobre-acento: #1a0218;
+    --ok: #5cf2a6; --mal: #ff7a8e;
+    --c-analogia: #3ef0ff; --c-antes: #ffe45c; --c-miralo: #5cf2a6; --c-capo: #ff4fd8;
+    --fuente-titulo: 'Outfit', sans-serif; --fuente-texto: 'Manrope', sans-serif; --fuente-mono: 'Space Mono', monospace;
+    --peso-titulo: 800; --radio: 14px;
+    --mapa-fondo: rgba(13, 7, 32, 0.92); --mapa-enlace: rgba(62, 240, 255, 0.32); --mapa-nodo: #120926; --mapa-nodo-borde: rgba(62, 240, 255, 0.6);
+    --mapa-paquete: #ffe45c;
+  }
+  body { background: radial-gradient(ellipse at 50% -20%, #2c0d4d 0%, #0b0617 55%) fixed; padding-bottom: 70px; }
+  .app { position: relative; z-index: 1; }
+  .lateral { background: rgba(11, 6, 23, 0.78); backdrop-filter: blur(3px); }
+  h1 { background: linear-gradient(90deg, #ff4fd8, #3ef0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .viz-cuerpo {
+    background-color: rgba(13, 7, 32, 0.95);
+    background-image:
+      linear-gradient(rgba(62, 240, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(62, 240, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(rgba(255, 79, 216, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 79, 216, 0.04) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  }
+  .enlace { stroke-dasharray: 6 4; }
+  .ruta { color: var(--l1); stroke-width: 2.6; stroke-linejoin: round; }
+  .ruta, .paquete, .nodo.activo .nodo-forma { filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 12px var(--l1)); }
+  .nodo-forma { stroke-width: 1.4; }
+  .nodo.activo .nodo-forma { color: var(--l1); }
+  .nodo-icono { fill: var(--l2); }
+  .cota { stroke: rgba(62, 240, 255, 0.4); stroke-width: 1; fill: none; }
+  .cota-texto { font-family: var(--fuente-mono); font-size: 10px; fill: #8e7fb4; letter-spacing: 0.08em; }
+  .reloj b, .viz-titulo b { text-shadow: 0 0 14px rgba(255, 79, 216, 0.7); }
+  .controles button.siguiente, .boton { box-shadow: 0 0 18px rgba(255, 79, 216, 0.45); }
+
+  /* Fondo F1: plano con pulsos, fijo detrás de todo */
+  .fondo-plano { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+
+  /* Selector S7: osciloscopio */
+  .lineas { gap: 18px; padding: 8px 18px 6px; }
+  .lineas button { display: grid; justify-items: center; gap: 2px; padding: 2px 4px; border: 0; background: none; font-family: var(--fuente-mono); font-size: 0.82rem; color: var(--texto-3); border-radius: 6px; }
+  .lineas button::before { content: none; }
+  .lineas button[aria-current="true"] { color: var(--texto); background: none; border: 0; }
+  .lineas svg { width: 104px; height: 22px; overflow: visible; }
+  .lineas path { fill: none; stroke: rgba(214, 160, 255, 0.3); stroke-width: 1.6; }
+  .lineas button[aria-current="true"] path { stroke: var(--color-linea); filter: drop-shadow(0 0 4px var(--color-linea)); }
+
+  /* Probador de tipografías */
+  .probador { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; gap: 8px; align-items: center; padding: 10px 16px; background: rgba(8, 3, 20, 0.94); border-top: 1px solid var(--borde-fuerte); overflow-x: auto; backdrop-filter: blur(6px); }
+  .probador > span { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--texto-3); white-space: nowrap; margin-right: 4px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .probador button { flex: none; border: 1px solid var(--borde-fuerte); background: var(--superficie-2); border-radius: 8px; padding: 5px 12px; color: var(--texto-2); text-align: left; line-height: 1.2; }
+  .probador button b { display: block; font-size: 0.95rem; color: var(--texto); }
+  .probador button small { font-size: 0.68rem; font-family: 'Space Mono', monospace; color: var(--texto-3); }
+  .probador button[aria-pressed="true"] { border-color: var(--l3); box-shadow: 0 0 0 1px var(--l3), 0 0 16px rgba(255, 228, 92, 0.25); }
+  .ficha-fuente { position: fixed; right: 16px; bottom: 76px; z-index: 30; background: rgba(8, 3, 20, 0.94); border: 1px solid var(--borde-fuerte); border-radius: 10px; padding: 8px 12px; font-size: 0.78rem; color: var(--texto-2); }
+  .ficha-fuente b { color: var(--l3); }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  const LOGO_ENTER = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="54" rx="12" fill="#130b25" stroke="#ff4fd8" stroke-width="3"/><path d="M44 18 V34 H20" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 26 L19 34 L27 42" fill="none" stroke="#3ef0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  // Combinaciones tipográficas: [id, nombre, títulos, texto, mono, peso de títulos, espaciado de títulos]
+  const TIPOGRAFIAS = [
+    ['T1', 'La actual', "'Outfit'", "'Manrope'", "'Space Mono'", 800, '-0.01em'],
+    ['T2', 'Unbounded', "'Unbounded'", "'Inter'", "'JetBrains Mono'", 800, '-0.02em'],
+    ['T3', 'Space Grotesk', "'Space Grotesk'", "'IBM Plex Sans'", "'IBM Plex Mono'", 700, '-0.02em'],
+    ['T4', 'Syne', "'Syne'", "'DM Sans'", "'DM Mono'", 800, '-0.01em'],
+    ['T5', 'Orbitron', "'Orbitron'", "'Exo 2'", "'Share Tech Mono'", 800, '0.01em'],
+    ['T6', 'Sora', "'Sora'", "'Plus Jakarta Sans'", "'Martian Mono'", 700, '-0.02em'],
+    ['T7', 'Michroma', "'Michroma'", "'Red Hat Text'", "'Red Hat Mono'", 400, '0'],
+    ['T8', 'Lexend', "'Lexend'", "'Lexend'", "'Azeret Mono'", 700, '-0.02em'],
+    ['T9', 'Tilt Neon', "'Tilt Neon'", "'Figtree'", "'Space Mono'", 400, '0'],
+    ['T10', 'Mono total', "'JetBrains Mono'", "'Inter'", "'JetBrains Mono'", 600, '-0.03em'],
+  ];
+
+  window.BOCETO = {
+    layout: 'escalera', trazo: 'codo', nodo: 'caja', radioNodo: 3, paquete: 'rombo', lema: 'La web por dentro', logo: LOGO_ENTER,
+    despues({ capaFondo, el, gsap, reducido }) {
+      // Cotas del plano en el mapa
+      el('path', { class: 'cota', d: 'M30,30 V40 M300,30 V40 M30,35 H300' }, capaFondo);
+      const t = el('text', { class: 'cota-texto', x: 165, y: 27, 'text-anchor': 'middle' }, capaFondo); t.textContent = 'TRAMO DNS · 8 MENSAJES';
+      const r = el('text', { class: 'cota-texto', x: 790, y: 22, 'text-anchor': 'end' }, capaFondo); r.textContent = 'HOJA 3/8 · SECCIÓN 3';
+      el('rect', { class: 'cota', x: 8, y: 8, width: 784, height: 354 }, capaFondo);
+
+      // Selector S7: osciloscopio
+      const lineas = document.querySelector('.lineas');
+      lineas.querySelectorAll('button').forEach((b) => { b.innerHTML = `${b.textContent}<svg viewBox="0 0 104 22"><path d="M0,11 H104"/></svg>`; });
+      const ondas = [...lineas.querySelectorAll('path')];
+      const fase = { t: 0 };
+      const dibujar = () => ondas.forEach((p) => {
+        const activa = p.closest('button').getAttribute('aria-current') === 'true';
+        let d = 'M0,11';
+        for (let x = 0; x <= 104; x += 3) d += ` L${x},${(11 + (activa ? Math.sin(x / 6 + fase.t) * 8 * Math.sin((x / 104) * Math.PI) : 0)).toFixed(1)}`;
+        p.setAttribute('d', d);
+      });
+      lineas.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+        lineas.querySelectorAll('button').forEach((x) => x.setAttribute('aria-current', String(x === b)));
+        dibujar();
+      }));
+      dibujar();
+      if (!reducido) gsap.to(fase, { t: Math.PI * 2, duration: 1.2, repeat: -1, ease: 'none', onUpdate: dibujar });
+
+      // Fondo F1: plano con pulsos
+      const NS = 'http://www.w3.org/2000/svg';
+      const fondo = document.createElementNS(NS, 'svg');
+      fondo.setAttribute('class', 'fondo-plano'); fondo.setAttribute('viewBox', '0 0 1600 900'); fondo.setAttribute('preserveAspectRatio', 'xMidYMid slice'); fondo.setAttribute('aria-hidden', 'true');
+      document.body.prepend(fondo);
+      const defs = el('defs', {}, fondo); const f = el('filter', { id: 'brillo-fondo', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+      el('feGaussianBlur', { stdDeviation: 3, result: 'b' }, f); const m = el('feMerge', {}, f); el('feMergeNode', { in: 'b' }, m); el('feMergeNode', { in: 'SourceGraphic' }, m);
+      for (let x = 0; x <= 1600; x += 20) el('line', { x1: x, x2: x, y1: 0, y2: 900, stroke: x % 100 ? 'rgba(62,240,255,0.03)' : 'rgba(62,240,255,0.07)' }, fondo);
+      for (let y = 0; y <= 900; y += 20) el('line', { x1: 0, x2: 1600, y1: y, y2: y, stroke: y % 100 ? 'rgba(62,240,255,0.03)' : 'rgba(62,240,255,0.07)' }, fondo);
+      const pistas = ['M0,200 H440 V600 H1040 V360 H1600', 'M240,900 V760 H1320 V80 H1600', 'M0,480 H180 V120 H800 V0', 'M1600,660 H1440 V900', 'M600,900 V820 H900 V520 H1180'];
+      const colores = ['#ff4fd8', '#3ef0ff', '#ffe45c'];
+      pistas.forEach((d, i) => {
+        el('path', { d, fill: 'none', stroke: 'rgba(214,160,255,0.1)', 'stroke-width': 2 }, fondo);
+        const camino = el('path', { d, fill: 'none', stroke: 'none' }, fondo);
+        const largo = camino.getTotalLength();
+        const luz = el('path', { d, fill: 'none', stroke: colores[i % 3], 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': `60 ${largo + 60}`, 'stroke-dashoffset': 60, filter: 'url(#brillo-fondo)', opacity: 0.85 }, fondo);
+        if (reducido) luz.setAttribute('stroke-dashoffset', -largo / 2);
+        else gsap.to(luz, { attr: { 'stroke-dashoffset': -largo }, duration: 7 + i * 1.5, delay: i * 1.4, repeat: -1, repeatDelay: 1 + i, ease: 'none' });
+      });
+
+      // Probador de tipografías
+      const raiz = document.documentElement.style;
+      const probador = document.createElement('div');
+      probador.className = 'probador';
+      probador.innerHTML = '<span>Tipografía</span>' + TIPOGRAFIAS.map(([id, nombre, tit, tex, mono]) => `<button data-t="${id}" aria-pressed="false"><b style="font-family:${tit}">${nombre}</b><small>${id} · ${tit.replaceAll("'", '')} + ${tex.replaceAll("'", '')}</small></button>`).join('');
+      const ficha = document.createElement('div'); ficha.className = 'ficha-fuente';
+      document.body.append(probador, ficha);
+      const aplicar = (id) => {
+        const [, nombre, tit, tex, mono, peso, esp] = TIPOGRAFIAS.find((x) => x[0] === id);
+        raiz.setProperty('--fuente-titulo', `${tit}, sans-serif`); raiz.setProperty('--fuente-texto', `${tex}, sans-serif`); raiz.setProperty('--fuente-mono', `${mono}, monospace`);
+        raiz.setProperty('--peso-titulo', peso); raiz.setProperty('--titulo-espaciado', esp);
+        probador.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === id)));
+        ficha.innerHTML = `<b>${id}</b> · Títulos: ${tit.replaceAll("'", '')} · Texto: ${tex.replaceAll("'", '')} · Código: ${mono.replaceAll("'", '')}`;
+        try { localStorage.setItem('domina-web-tipografia', id); } catch {}
+        if (location.hash !== `#${id.toLowerCase()}`) history.replaceState(null, '', `#${id.toLowerCase()}`);
+      };
+      probador.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => aplicar(b.dataset.t)));
+      let inicial = (location.hash.slice(1) || '').toUpperCase();
+      if (!TIPOGRAFIAS.some((x) => x[0] === inicial)) { try { inicial = localStorage.getItem('domina-web-tipografia') || 'T1'; } catch { inicial = 'T1'; } }
+      aplicar(inicial);
+      addEventListener('hashchange', () => { const h = location.hash.slice(1).toUpperCase(); if (TIPOGRAFIAS.some((x) => x[0] === h)) aplicar(h); });
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

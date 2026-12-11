@@ -1,0 +1,275 @@
+---
+// Visualizador del viaje: el mapa (por dónde va el paquete) y la secuencia (cuándo), sincronizados.
+// El motor (src/lib/motor/red.ts) calcula los pasos a partir del escenario; los interruptores «¿Y si…?»
+// cambian el escenario y el viaje se vuelve a calcular. Se avanza con los botones o con las flechas.
+import { viajar, ESCENARIO_BASE, type Escenario } from '../lib/motor/red';
+import { dibujarMapa, dibujarSecuencia } from '../lib/visualizador/dibujo';
+
+type Interruptor = 'dns' | 'cacheNavegador' | 'https' | 'transporte' | 'red';
+interface Props {
+  id: string;
+  escenario?: Partial<Escenario>;
+  interruptores?: Interruptor[];
+  /** Sin la secuencia, solo el mapa */
+  secuencia?: boolean;
+  /** Frase antes del primer paso (HTML simple) */
+  inicio?: string;
+}
+const { id, escenario = {}, interruptores = [], secuencia = true, inicio = 'Pulsa <b>Siguiente</b> (o la flecha →) para empezar el viaje.' } = Astro.props;
+// Si el escenario no tiene sentido, la compilación falla aquí
+const v = viajar(escenario);
+const OPCIONES: Record<Interruptor, { titulo: string; valores: [string, string][] }> = {
+  dns: { titulo: '¿Quién ya sabe la IP?', valores: [['vacia', 'Nadie'], ['resolvedor', 'El resolvedor'], ['navegador', 'Tu navegador']] },
+  cacheNavegador: { titulo: 'Caché del navegador', valores: [['false', 'Vacía'], ['true', 'Tiene la página']] },
+  https: { titulo: 'HTTPS', valores: [['true', 'Sí'], ['false', 'No']] },
+  transporte: { titulo: 'Protocolo', valores: [['tcp', 'HTTP/2 · TCP'], ['quic', 'HTTP/3 · QUIC']] },
+  red: { titulo: 'Tu conexión', valores: [['fibra', 'Fibra'], ['movil', 'Móvil 4G'], ['satelite', 'Satélite']] },
+};
+const actual = { ...ESCENARIO_BASE, ...escenario } as Record<string, unknown>;
+---
+<figure class="viz" id={id} data-viz data-escenario={JSON.stringify(v.escenario)} data-inicio={inicio} data-pagefind-ignore>
+  <figcaption class="viz-cab">
+    <span class="etiqueta">Mapa del viaje</span>
+    <span class="viz-total">Viaje completo: <b data-total>{v.total} ms</b></span>
+  </figcaption>
+
+  {interruptores.length > 0 && (
+    <div class="interruptores" role="group" aria-label="¿Y si…? Cambia el escenario">
+      <span class="yxs">¿Y si…?</span>
+      {interruptores.map((k) => (
+        <div class="int" data-int={k}>
+          <span class="int-t" id={`${id}-${k}`}>{OPCIONES[k].titulo}</span>
+          <div class="int-op" role="radiogroup" aria-labelledby={`${id}-${k}`}>
+            {OPCIONES[k].valores.map(([val, txt]) => (
+              <button type="button" role="radio" data-val={val} aria-checked={String(actual[k]) === val ? 'true' : 'false'}>{txt}</button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+
+  <div class="mapa" tabindex="0" aria-label="Mapa del viaje. Usa las flechas para avanzar o retroceder un paso." data-mapa>
+    <div class="forma-ancho" set:html={dibujarMapa('ancho')} />
+    <div class="forma-alto" set:html={dibujarMapa('alto')} />
+  </div>
+
+  <div class="panel">
+    <div class="p-dato"><span>Parada</span><b data-parada>Enter</b></div>
+    <div class="p-dato p-lleva"><span>El paquete lleva</span><b data-lleva>—</b></div>
+    <div class="p-dato p-reloj"><span>Desde el Enter</span><b data-reloj>0 ms</b></div>
+  </div>
+  <p class="frase" data-frase aria-live="polite" set:html={inicio} />
+
+  <div class="controles">
+    <button type="button" class="c-btn" data-reiniciar aria-label="Volver al principio">⟲</button>
+    <button type="button" class="c-btn" data-anterior disabled>‹ Anterior</button>
+    <span class="c-cuenta" data-cuenta>0 / {v.pasos.length}</span>
+    <button type="button" class="c-btn" data-play aria-label="Reproducir todo el viaje">▶</button>
+    <button type="button" class="c-btn c-sig" data-siguiente>Siguiente ›</button>
+  </div>
+
+  {secuencia && (
+    <details class="secuencia" open>
+      <summary><span class="etiqueta">Secuencia</span> <span class="s-ayuda">cada flecha es un mensaje; el tiempo corre hacia abajo</span></summary>
+      <div class="s-marco" data-secuencia set:html={dibujarSecuencia(v, -1)} />
+    </details>
+  )}
+</figure>
+
+<script>
+  import { gsap } from 'gsap';
+  import { viajar, EscenarioInvalido, type Escenario, type Paso, type Parada } from '../lib/motor/red';
+  import { dibujarSecuencia, recorrido, type Forma } from '../lib/visualizador/dibujo';
+
+  const PARADA: Record<Parada, string> = { enter: 'Enter', url: 'Antes de salir', cache: 'Caché', dns: 'DNS', red: 'Red', tcp: 'TCP', tls: 'TLS', http: 'HTTP', servidor: 'Servidor', pixel: 'Píxel' };
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-viz]').forEach((raiz) => {
+    let esc: Escenario = JSON.parse(raiz.dataset.escenario!);
+    let viaje = viajar(esc);
+    let i = -1;
+    let reproduciendo: gsap.core.Tween | null = null;
+    const $ = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const mapas = [...raiz.querySelectorAll<SVGSVGElement>('.m-svg')].map((svg, k) => ({ svg, forma: (k === 0 ? 'ancho' : 'alto') as Forma }));
+
+    function pintarMapa(p: Paso | null, animar: boolean) {
+      for (const { svg, forma } of mapas) {
+        const ruta = svg.querySelector<SVGPathElement>('.m-ruta')!;
+        const paquete = svg.querySelector<SVGPathElement>('.m-paquete')!;
+        svg.querySelectorAll('.m-nodo').forEach((n) => n.classList.remove('activo', 'origen'));
+        gsap.killTweensOf([ruta, paquete]);
+        const camino = p?.camino ?? ['nav'];
+        ruta.setAttribute('d', recorrido(forma, camino));
+        const destino = camino.at(-1)!;
+        svg.querySelector(`[data-nodo="${destino}"]`)?.classList.add('activo');
+        if (camino.length > 1) svg.querySelector(`[data-nodo="${camino[0]}"]`)?.classList.add('origen');
+        const largo = ruta.getTotalLength();
+        const ir = (f: number) => { const q = ruta.getPointAtLength(f * largo); paquete.setAttribute('transform', `translate(${q.x},${q.y})`); };
+        if (!animar || reducido || camino.length < 2) {
+          ruta.style.strokeDasharray = 'none';
+          ir(1);
+          if (camino.length < 2 && animar && !reducido) gsap.fromTo(paquete, { scale: 1.7, transformOrigin: 'center' }, { scale: 1, duration: 0.5 });
+          continue;
+        }
+        ruta.style.strokeDasharray = `${largo} ${largo}`;
+        const f = { v: 0 };
+        gsap.to(f, { v: 1, duration: Math.min(1.1, 0.45 + camino.length * 0.12), ease: 'power1.inOut', onUpdate: () => { ruta.style.strokeDashoffset = String(largo * (1 - f.v)); ir(f.v); } });
+      }
+    }
+
+    function pintar(animar = true) {
+      const p = viaje.pasos[i] ?? null;
+      pintarMapa(p, animar);
+      $('[data-parada]').textContent = p ? PARADA[p.parada] : 'Enter';
+      $('[data-lleva]').textContent = p ? p.lleva : '—';
+      $('[data-reloj]').textContent = `${p ? p.t : 0} ms`;
+      $('[data-frase]').innerHTML = p ? p.texto : raiz.dataset.inicio!;
+      $('[data-cuenta]').textContent = `${i + 1} / ${viaje.pasos.length}`;
+      $<HTMLButtonElement>('[data-anterior]').disabled = i < 0;
+      $<HTMLButtonElement>('[data-siguiente]').disabled = i >= viaje.pasos.length - 1;
+      $('[data-total]').textContent = `${viaje.total} ms`;
+      const sec = raiz.querySelector<HTMLElement>('[data-secuencia]');
+      if (sec) {
+        sec.innerHTML = dibujarSecuencia(viaje, i);
+        const fila = sec.querySelector<SVGGElement>(`[data-fila="${i}"]`);
+        // La fila actual, a la vista dentro de su marco (sin mover la página)
+        if (fila && sec.scrollHeight > sec.clientHeight) {
+          const svg = sec.querySelector('svg')!, escala = svg.getBoundingClientRect().height / svg.viewBox.baseVal.height;
+          sec.scrollTop = Math.max(0, (46 + i * 34) * escala - sec.clientHeight / 2);
+        }
+      }
+      raiz.dispatchEvent(new CustomEvent('viz:paso', { detail: { i, paso: p, viaje } }));
+    }
+    const ir = (k: number) => { i = Math.max(-1, Math.min(viaje.pasos.length - 1, k)); pintar(); };
+    const parar = () => { reproduciendo?.kill(); reproduciendo = null; $('[data-play]').textContent = '▶'; };
+
+    $('[data-siguiente]').addEventListener('click', () => { parar(); ir(i + 1); });
+    $('[data-anterior]').addEventListener('click', () => { parar(); ir(i - 1); });
+    $('[data-reiniciar]').addEventListener('click', () => { parar(); ir(-1); });
+    $('[data-play]').addEventListener('click', () => {
+      if (reproduciendo) return parar();
+      if (i >= viaje.pasos.length - 1) i = -1;
+      $('[data-play]').textContent = '❚❚';
+      const avanzar = () => { ir(i + 1); reproduciendo = i < viaje.pasos.length - 1 ? gsap.delayedCall(1.6, avanzar) : (parar(), null); };
+      avanzar();
+    });
+    $('[data-mapa]').addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      if (k === 'ArrowRight') { e.preventDefault(); parar(); ir(i + 1); }
+      else if (k === 'ArrowLeft') { e.preventDefault(); parar(); ir(i - 1); }
+    });
+
+    // Interruptores «¿Y si…?»: cambian el escenario y el viaje vuelve a empezar
+    const leer = (v: string): unknown => (v === 'true' ? true : v === 'false' ? false : v);
+    function marcar() {
+      raiz.querySelectorAll<HTMLElement>('[data-int]').forEach((g) => {
+        const k = g.dataset.int as keyof Escenario;
+        g.querySelectorAll<HTMLButtonElement>('[data-val]').forEach((b) => {
+          b.setAttribute('aria-checked', String(String(esc[k]) === b.dataset.val));
+          // HTTP/3 solo existe con HTTPS
+          b.disabled = (k === 'transporte' && b.dataset.val === 'quic' && !esc.https);
+        });
+      });
+    }
+    raiz.querySelectorAll<HTMLElement>('[data-int]').forEach((g) => g.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-val]');
+      if (!b || b.disabled) return;
+      const k = g.dataset.int as keyof Escenario;
+      let nuevo = { ...esc, [k]: leer(b.dataset.val!) } as Escenario;
+      if (!nuevo.https && nuevo.transporte === 'quic') nuevo = { ...nuevo, transporte: 'tcp' };
+      try { viaje = viajar(nuevo); esc = nuevo; } catch (err) { if (!(err instanceof EscenarioInvalido)) throw err; return; }
+      parar(); marcar(); i = -1; pintar(false);
+      raiz.dispatchEvent(new CustomEvent('viz:escenario', { detail: { escenario: esc, viaje } }));
+    }));
+    marcar();
+    pintar(false);
+  });
+</script>
+
+<style>
+  .viz { container-type: inline-size; margin: 26px 0; padding: 16px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .viz-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .viz-total { font: 400 0.8rem/1 var(--mono); color: var(--tenue); } .viz-total b { color: var(--l3); font-weight: 600; }
+
+  .interruptores { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 12px; margin-bottom: 12px; border-radius: 10px; background: rgba(255, 79, 216, 0.06); border: 1px solid rgba(255, 79, 216, 0.3); }
+  .yxs { font: 700 0.95rem/1 var(--titulo); color: var(--l1); }
+  .int { display: grid; gap: 4px; }
+  .int-t { font: 400 0.7rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--tenue); }
+  .int-op { display: inline-flex; border: 1px solid var(--borde-2); border-radius: 999px; overflow: hidden; background: var(--hondo); }
+  .int-op button { border: 0; background: none; color: var(--cuerpo); font: 400 0.82rem/1 var(--texto-fuente); padding: 7px 12px; min-height: 32px; cursor: pointer; }
+  .int-op button + button { border-left: 1px solid var(--borde); }
+  .int-op button[aria-checked="true"] { background: var(--l1); color: #1a0218; font-weight: 700; }
+  .int-op button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .mapa {
+    border-radius: 10px; outline-offset: 3px;
+    background-color: rgba(13, 7, 32, 0.95);
+    background-image: linear-gradient(rgba(62, 240, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(62, 240, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(rgba(255, 79, 216, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 79, 216, 0.035) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    border: 1px solid var(--borde);
+  }
+  .forma-alto { display: none; }
+  .mapa :global(svg) { display: block; width: 100%; height: auto; }
+  .mapa :global(.m-enlace) { fill: none; stroke: rgba(62, 240, 255, 0.32); stroke-width: 2; stroke-dasharray: 6 5; }
+  .mapa :global(.m-cota) { fill: none; stroke: rgba(62, 240, 255, 0.35); }
+  .mapa :global(.m-cota-t) { font: 400 11px var(--mono); fill: var(--tenue); text-anchor: middle; letter-spacing: 0.1em; }
+  .mapa :global(.m-ruta) { fill: none; stroke: var(--l1); stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 6px #ff4fd8); }
+  .mapa :global(.m-paquete) { fill: var(--l3); filter: drop-shadow(0 0 8px #ffe45c); }
+  .mapa :global(.m-nodo rect) { fill: #120926; stroke: rgba(62, 240, 255, 0.6); stroke-width: 1.4; transition: fill 0.2s, stroke 0.2s; }
+  .mapa :global(.m-abr) { font: 600 13px var(--mono); fill: var(--l2); text-anchor: middle; }
+  .mapa :global(.m-nombre) { font: 700 14px var(--titulo); fill: var(--texto); text-anchor: middle; }
+  .mapa :global(.m-sub) { font: 400 12px var(--mono); fill: var(--tenue); text-anchor: middle; }
+  .mapa :global(.m-nodo.activo rect) { stroke: var(--l1); fill: #2a0f3d; filter: drop-shadow(0 0 8px #ff4fd8); }
+  .mapa :global(.m-nodo.activo .m-abr) { fill: var(--l3); }
+  .mapa :global(.m-nodo.origen rect) { stroke: rgba(255, 79, 216, 0.6); }
+
+  .panel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; margin-top: 12px; }
+  .p-dato { padding: 8px 12px; border-radius: 8px; background: var(--hondo); border: 1px solid var(--borde); min-width: 0; }
+  .p-dato span { display: block; font: 400 0.68rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--tenue); }
+  .p-dato b { display: block; font: 600 0.95rem/1.4 var(--mono); color: var(--texto); overflow-wrap: anywhere; }
+  .p-reloj b { color: var(--l3); text-shadow: 0 0 12px rgba(255, 228, 92, 0.4); text-align: right; }
+  .frase { min-height: 3.3em; margin: 12px 2px; color: var(--cuerpo); }
+  .frase :global(b) { color: var(--texto); }
+
+  .controles { display: flex; align-items: center; gap: 8px; }
+  .c-btn { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto); font: 600 0.9rem/1 var(--texto-fuente); cursor: pointer; white-space: nowrap; }
+  .c-btn:hover:not(:disabled) { border-color: var(--l2); }
+  .c-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .c-sig { margin-left: auto; background: var(--l1); border-color: var(--l1); color: #1a0218; box-shadow: 0 0 16px rgba(255, 79, 216, 0.4); }
+  .c-cuenta { font: 400 0.8rem/1 var(--mono); color: var(--tenue); margin: 0 4px; }
+
+  .secuencia { margin-top: 14px; border-top: 1px dashed var(--borde-2); padding-top: 10px; }
+  .secuencia summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .secuencia summary::-webkit-details-marker { display: none; }
+  .secuencia summary::before { content: '▸'; color: var(--tenue); transition: transform 0.2s; }
+  .secuencia[open] summary::before { transform: rotate(90deg); }
+  .s-ayuda { font-size: 0.82rem; color: var(--tenue); }
+  .s-marco { margin-top: 8px; max-height: 420px; overflow: auto; border-radius: 8px; background: var(--hondo); border: 1px solid var(--borde); scrollbar-width: thin; }
+  .s-marco :global(svg) { display: block; width: 100%; min-width: 640px; height: auto; }
+  .s-marco :global(.s-cab) { font: 700 13px var(--titulo); fill: var(--texto); text-anchor: middle; }
+  .s-marco :global(.s-apagada) { opacity: 0.45; }
+  .s-marco :global(.s-vida) { stroke: rgba(214, 160, 255, 0.2); stroke-dasharray: 3 4; }
+  .s-marco :global(.s-eje), .s-marco :global(.s-t) { font: 400 11px var(--mono); fill: var(--tenue); }
+  .s-marco :global(.s-flecha) { stroke: var(--l2); stroke-width: 1.6; }
+  .s-marco :global(.s-punta) { fill: var(--l2); }
+  .s-marco :global(.s-local) { fill: rgba(255, 228, 92, 0.1); stroke: rgba(255, 228, 92, 0.5); }
+  .s-marco :global(.s-msg) { font: 400 11px var(--mono); fill: var(--cuerpo); text-anchor: middle; }
+  .s-marco :global(.s-futura) { opacity: 0.18; }
+  .s-marco :global(.s-actual .s-flecha) { stroke: var(--l1); stroke-width: 2.4; filter: drop-shadow(0 0 4px #ff4fd8); }
+  .s-marco :global(.s-actual .s-punta) { fill: var(--l1); }
+  .s-marco :global(.s-actual .s-msg), .s-marco :global(.s-actual .s-t) { fill: var(--texto); font-weight: 600; }
+  .s-marco :global(.s-actual .s-local) { stroke: var(--l3); fill: rgba(255, 228, 92, 0.2); }
+
+  /* Angosto (teléfono, o una columna estrecha): el mapa vertical y los datos apilados */
+  @container (max-width: 560px) {
+    .forma-ancho { display: none; } .forma-alto { display: block; }
+    .forma-alto :global(svg) { max-width: 380px; margin: 0 auto; }
+    .panel { grid-template-columns: 1fr 1fr; }
+    .p-lleva { grid-column: 1 / -1; order: 3; }
+    .c-btn { padding: 0 11px; }
+    .controles [data-reiniciar] { display: none; }
+    .viz { padding: 12px; }
+  }
+</style>

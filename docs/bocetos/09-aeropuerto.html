@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 09 · Aeropuerto · domina-web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;600;700&family=Red+Hat+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Aeropuerto: señalética de terminal. Negro, carteles amarillos y la pantalla de salidas. */
+  :root {
+    --fondo: #0b0b0c; --superficie: #141416; --superficie-2: #1d1d20; --hundido: rgba(0, 0, 0, 0.4);
+    --borde: rgba(255, 255, 255, 0.09); --borde-fuerte: rgba(255, 255, 255, 0.2);
+    --texto: #f5f5f2; --texto-2: #bdbdb8; --texto-3: #85857f;
+    --l1: #ffcc00; --l2: #4aa3ff; --l3: #ff6b4a; --acento: var(--l1); --sobre-acento: #111;
+    --ok: #4fd68a; --mal: #ff6b4a;
+    --c-analogia: #4aa3ff; --c-antes: #ffcc00; --c-miralo: #4fd68a; --c-capo: #ff6b4a;
+    --fuente-titulo: 'Inter Tight', sans-serif; --fuente-texto: 'Inter', sans-serif; --fuente-mono: 'Red Hat Mono', monospace;
+    --peso-titulo: 800; --radio: 4px; --radio-chico: 3px; --titulo-espaciado: -0.03em;
+    --mapa-fondo: #101012; --mapa-enlace: rgba(255, 255, 255, 0.14); --mapa-nodo: #000; --mapa-nodo-borde: #3a3a3e;
+  }
+  .chips { border-color: var(--l1); }
+  .chips span { background: var(--l1); color: #111; border-color: rgba(0, 0, 0, 0.25); font-weight: 600; }
+  .chips .chip-linea { background: #111; color: var(--l1); }
+  .chips .chip-linea::before { content: "✈ "; }
+  .viz-titulo { background: var(--l1); color: #111; padding: 3px 9px; border-radius: 3px; font-weight: 600; }
+  .viz-titulo b { color: #111; }
+  .nodo-forma { stroke-width: 2; }
+  .nodo.activo .nodo-forma { fill: var(--l1); stroke: var(--l1); }
+  .nodo-icono { fill: var(--l1); font-size: 17px; }
+  .nodo.activo .nodo-icono { fill: #111; }
+  .nodo-nombre { font-family: 'Inter Tight', sans-serif; font-weight: 800; text-transform: uppercase; font-size: 12.5px; letter-spacing: 0.04em; }
+  .carga code { background: #000; color: var(--l1); font-size: 0.86rem; letter-spacing: 0.03em; text-transform: uppercase; }
+  .reloj b { background: #000; padding: 4px 8px; border-radius: 3px; display: inline-block; letter-spacing: 0.06em; }
+  .secuencia-caja { background: #000; }
+  .sec-actor { fill: var(--l1); text-transform: uppercase; }
+  .secciones::before { background: var(--l1); opacity: 1; width: 4px; left: 4px; }
+  .secciones > li::before { border-radius: 2px; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'anillo', trazo: 'recta', nodo: 'caja', radioNodo: 0, paquete: 'rombo', lema: 'Terminal de la web',
+    despues({ capaFondo, el }) {
+      const t = el('text', { x: 16, y: 26, 'font-family': 'Red Hat Mono, monospace', 'font-size': 11, fill: '#85857f', 'letter-spacing': '0.12em' }, capaFondo);
+      t.textContent = 'PUERTA 53 · VUELO DNS · A TIEMPO';
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

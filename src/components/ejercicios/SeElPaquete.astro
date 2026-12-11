@@ -1,0 +1,24 @@
+---
+// Sé el paquete: el paquete está en un nodo del mapa; hay que hacer clic en el nodo al que va después.
+// Las rondas salen del motor: cada mensaje del viaje entre «desde» y «hasta» (índices de paso).
+import Pie from './Pie.astro';
+import { viajar, type Escenario } from '../../lib/motor/red';
+import { dibujarMapa } from '../../lib/visualizador/dibujo';
+interface Props { id: string; pregunta: string; escenario?: Partial<Escenario>; desde?: number; hasta?: number; explicacion: string; pistas?: string[] }
+const { id, pregunta, escenario = {}, desde = 0, hasta = 99, explicacion, pistas } = Astro.props;
+// Cada salto entre nodos vecinos es una ronda (de tu router a tu proveedor, etc.)
+const rondas = viajar(escenario).pasos.slice(desde, hasta + 1)
+  .filter((p) => p.camino.length > 1)
+  .flatMap((p) => p.camino.slice(0, -1).map((n, k) => ({ desde: n, hasta: p.camino[k + 1], lleva: p.lleva })));
+if (!rondas.length) throw new Error(`Ejercicio «${id}»: no hay ningún salto entre los pasos ${desde} y ${hasta}`);
+---
+<section class="ejercicio paquete" id={`ej-${id}`} data-ejercicio={id} data-tipo="paquete" data-rondas={JSON.stringify(rondas)}>
+  <p class="ej-tipo">Ejercicio · sé el paquete</p>
+  <p class="ej-pregunta" set:html={pregunta} />
+  <p class="ej-ronda"><span data-ronda></span> <small data-ronda-n></small></p>
+  <div class="ej-mapa">
+    <div class="forma-ancho" set:html={dibujarMapa('ancho')} />
+    <div class="forma-alto" set:html={dibujarMapa('alto')} />
+  </div>
+  <Pie pistas={pistas} explicacion={explicacion} />
+</section>

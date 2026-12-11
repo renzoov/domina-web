@@ -1,0 +1,63 @@
+---
+// Para qué existe el DNS: los nombres son para las personas y las IP para la red; de la libreta
+// única (HOSTS.TXT) a un sistema repartido, y por qué un nombre no es lo mismo que una IP.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Tú recuerdas <b>nombres</b>, como <code>www.ejemplo.pe</code>. Pero los paquetes viajan con <b>direcciones IP</b>, que son números. Alguien tiene que traducir uno en otro.',
+  'En los primeros años, la traducción estaba en <b>un solo archivo</b>, <code>HOSTS.TXT</code>, que mantenía un instituto en Stanford. Cada computadora de la red lo descargaba de vez en cuando.',
+  'Con miles de máquinas, ese archivo no daba más: crecía sin parar, cada cambio tardaba en llegar a todos y dos personas podían querer el mismo nombre.',
+  'El <b>DNS</b> (<i>Domain Name System</i>, sistema de nombres de dominio), de 1983, reparte el trabajo: cada dueño responde por <b>sus propios nombres</b>, en sus propios servidores. Nadie tiene la libreta completa.',
+  'Y un nombre no es una IP: un nombre puede tener <b>varias IP</b> (una IPv4, una IPv6, varios servidores) y una IP puede atender <b>muchos nombres</b>. El DNS permite cambiar de servidor sin cambiar el nombre.',
+];
+const PCS = [[70, 160], [70, 250], [190, 290], [530, 290], [650, 250], [650, 160]];
+---
+<Ilustracion titulo="Del nombre a la IP" pasos={PASOS}>
+  <svg viewBox="0 0 720 330" role="img" aria-label="Un nombre que hay que traducir a una IP; antes con un solo archivo, hoy repartido entre muchos servidores.">
+    <rect x="40" y="30" width="240" height="56" rx="12" fill="rgba(255,79,216,0.1)" stroke="#ff4fd8" />
+    <text x="160" y="54" class="n-t" text-anchor="middle">www.ejemplo.pe</text>
+    <text x="160" y="74" class="n-s" text-anchor="middle">para personas</text>
+    <rect x="440" y="30" width="240" height="56" rx="12" fill="rgba(62,240,255,0.08)" stroke="#3ef0ff" />
+    <text x="560" y="54" class="n-t" text-anchor="middle">93.184.215.14</text>
+    <text x="560" y="74" class="n-s" text-anchor="middle">para la red</text>
+    <path d="M290,58 H428" stroke="#ffe45c" stroke-width="2" marker-end="url(#n-f)" />
+    <text x="360" y="48" class="n-s" text-anchor="middle" fill="#ffe45c">¿?</text>
+
+    <g data-desde="1" data-hasta="2">
+      {PCS.map(([x, y]) => <g><path d={`M${x},${y} L360,220`} stroke="rgba(255,228,92,0.35)" stroke-dasharray="4 4" /><rect x={x - 26} y={y - 14} width="52" height="28" rx="6" fill="#120a26" stroke="rgba(214,160,255,0.5)" /><text x={x} y={y + 4} class="n-s" text-anchor="middle">PC</text></g>)}
+      <rect x="270" y="190" width="180" height="60" rx="10" fill="#1d1708" stroke="#ffe45c" />
+      <text x="360" y="216" class="n-t" text-anchor="middle">HOSTS.TXT</text>
+      <text x="360" y="236" class="n-s" text-anchor="middle">un solo archivo</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <text x="360" y="140" class="n-s" text-anchor="middle" fill="#ff7a8e">miles de máquinas · un archivo · cambios lentos · nombres repetidos</text>
+    </g>
+
+    <g data-desde="3" data-hasta="3">
+      {[[40, 'ejemplo.pe'], [270, 'universidad.edu.pe'], [500, 'tienda.com']].map(([x, n]) => (
+        <g>
+          <rect x={x} y="170" width="180" height="70" rx="10" fill="rgba(92,242,166,0.07)" stroke="#5cf2a6" />
+          <text x={Number(x) + 90} y="198" class="n-t" text-anchor="middle">{n}</text>
+          <text x={Number(x) + 90} y="220" class="n-s" text-anchor="middle">responde por lo suyo</text>
+        </g>
+      ))}
+      <text x="360" y="280" class="n-s" text-anchor="middle" fill="#5cf2a6">cada dueño, en sus propios servidores</text>
+    </g>
+
+    <g data-desde="4">
+      <rect x="40" y="170" width="200" height="48" rx="10" fill="rgba(255,79,216,0.1)" stroke="#ff4fd8" />
+      <text x="140" y="199" class="n-t" text-anchor="middle">www.ejemplo.pe</text>
+      <path d="M240,186 L400,160 M240,202 L400,226" stroke="#3ef0ff" stroke-width="1.6" />
+      <text x="410" y="164" class="n-s">93.184.215.14 (IPv4)</text>
+      <text x="410" y="230" class="n-s">2001:db8::14 (IPv6)</text>
+      <path d="M200,276 L360,296 M200,312 L360,296" stroke="#ff4fd8" stroke-width="1.6" />
+      <text x="190" y="280" class="n-s" text-anchor="end">blog.ejemplo.pe</text>
+      <text x="190" y="316" class="n-s" text-anchor="end">tienda.ejemplo.pe</text>
+      <text x="370" y="300" class="n-s">una misma IP: 93.184.215.14</text>
+    </g>
+    <defs><marker id="n-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffe45c" /></marker></defs>
+  </svg>
+</Ilustracion>
+<style>
+  .n-t { font: 700 15px var(--titulo); fill: var(--texto); }
+  .n-s { font: 400 12px var(--mono); fill: var(--cuerpo); }
+</style>

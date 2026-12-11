@@ -1,0 +1,97 @@
+---
+titulo: ¿Búsqueda o dirección?
+linea: viaje
+tramo: antes-de-salir
+tema: busqueda-o-direccion
+minutos: 9
+resumen: 'Cómo decide la barra del navegador si lo que escribiste es una dirección o una búsqueda, cómo completa lo que falta y qué datos se envían mientras escribes.'
+intro: 'La barra de arriba de tu navegador hace dos trabajos a la vez: es la barra de <b>direcciones</b> y la caja del <b>buscador</b>. Cuando pulsas Enter, tiene que adivinar cuál de los dos quisiste. Casi siempre acierta, y lo hace con unas pocas reglas que puedes aprender.'
+guia:
+  titulo: Qué mirar en la barra
+  texto: 'Escribe cualquier cosa, o toca un ejemplo, y mira el <b>veredicto</b> y la <b>razón</b>. Prueba los casos raros: una palabra suelta, un nombre de archivo, una IP.'
+---
+import BarraNavegador from '../../../../components/ilustraciones/BarraNavegador.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<BarraNavegador />
+
+## Las reglas, de la más clara a la más dudosa
+
+Cada navegador tiene sus propias reglas, y son más detalladas que las de este simulador, pero la idea es la misma:
+
+1. **Si empieza con un esquema** (`https://`, `http://`, `file://`), es una dirección. No hay duda.
+2. **Si tiene espacios**, es una búsqueda: las direcciones no llevan espacios.
+3. **Si es `localhost` o una IP** (`192.168.1.1`), es una dirección: son nombres de máquinas.
+4. **Si termina en un dominio de primer nivel que existe** (`.pe`, `.com`, `.org`…), es una dirección. Los navegadores lo comprueban con una lista pública de terminaciones, la *Public Suffix List*.
+5. **En cualquier otro caso**, busca. Una palabra suelta como `ejemplo`, o algo como `archivo.txt` (`.txt` no es un dominio), va al buscador.
+
+## Completar lo que falta
+
+Cuando decide que es una dirección, el navegador **la completa**. Si escribiste `ejemplo.pe`, le agrega el esquema y la ruta: `https://ejemplo.pe/`. Nadie escribe `https://` desde hace años; el navegador lo pone por ti.
+
+¿Por qué `https` y no `http`? Hasta hace poco, los navegadores probaban primero `http`. Hoy prueban **`https` primero**, y solo si el sitio no lo tiene vuelven a `http`, con un aviso. Lo verás en detalle en la lección de HSTS.
+
+<Analogia titulo="Una recepcionista con dos libretas">
+  Es como una recepcionista que tiene una libreta de **direcciones** y otra de **consultas**. Si le dices «Avenida Arequipa 1234», sabe que es una dirección. Si le dices «¿dónde venden zapatos?», es una consulta. Si le dices «Zapatería», duda: puede ser el nombre de un lugar o algo que buscas, y elige lo más probable.
+  <Fragment slot="rompe">
+    La recepcionista te puede preguntar qué quisiste decir. El navegador casi nunca pregunta: decide al instante, y si se equivoca, tienes que corregirlo tú, por ejemplo escribiendo el `https://` completo.
+  </Fragment>
+</Analogia>
+
+## Lo que viaja mientras escribes
+
+Fíjate que la barra te **sugiere** cosas mientras tecleas. Algunas sugerencias vienen de tu historial y de tus marcadores, que están en tu equipo. Pero otras vienen de tu **buscador**: para dártelas, el navegador le va enviando lo que escribes, letra a letra, **antes de que pulses Enter**.
+
+No es un secreto ni un error: es como funcionan las sugerencias de búsqueda, y se pueden desactivar en la configuración del navegador. Pero conviene saberlo: si pegas en la barra algo privado, aunque no pulses Enter, puede haber salido ya hacia el buscador.
+
+<Nota titulo="Puedes cambiar de buscador">
+  El buscador que usa la barra es una opción del navegador. Puedes elegir otro en la configuración, o forzar una búsqueda aunque parezca dirección: en muchos navegadores, empezar con `?` y un espacio (`? ejemplo.pe`) busca en vez de ir.
+</Nota>
+
+<AntesYAhora titulo="Una barra o dos">
+  <Fragment slot="antes">Los navegadores tenían **dos cajas**: la barra de direcciones, a la izquierda, y una caja de búsqueda más chica, a la derecha. Si escribías una búsqueda en la de direcciones, solía fallar.</Fragment>
+  <Fragment slot="ahora">Chrome unió las dos en 2008, en lo que llamó *omnibox*, y los demás navegadores lo siguieron. Por eso hoy la barra tiene que adivinar: hace los dos trabajos.</Fragment>
+</AntesYAhora>
+
+<BajoElCapo titulo="El caso de las palabras sueltas">
+  Si escribes una sola palabra, como `intranet`, ¿quieres buscarla o ir a una máquina de tu red que se llama así? En empresas es común tener servidores con nombres sin punto. Algunos navegadores buscan y, en paralelo, comprueban en silencio si ese nombre existe en tu red local; si existe, te muestran un aviso del tipo «¿Querías ir a http://intranet/?». Para no fallar, escribe la barra al final (`intranet/`): con eso, el navegador sabe que es una dirección.
+</BajoElCapo>
+
+<Miralo titulo="Busca algo que parece dirección">
+  Escribe en la barra de tu navegador `archivo.txt` y pulsa Enter: verás que busca. Ahora escribe `ejemplo.com`: va directo al sitio. Por último, escribe `ejemplo` a secas y fíjate qué hace tu navegador: busca, o te pregunta si querías ir a una dirección.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="omni-espacio"
+    pregunta="Escribes <code>mejores pizzas lima</code> en la barra. ¿Qué hará el navegador?"
+    opciones={['Ir a https://mejores pizzas lima/', 'Buscarlo, porque tiene espacios', 'Dar un error', 'Preguntarte qué quisiste']}
+    correcta={1}
+    explicacion="Las direcciones no llevan espacios. Con espacios, el navegador lo manda directo al buscador."
+  />
+  <Opciones
+    id="omni-completa"
+    pregunta="Escribes <code>ejemplo.pe</code> y pulsas Enter. ¿Qué dirección pide el navegador?"
+    opciones={['ejemplo.pe, tal cual', 'http://ejemplo.pe/', 'https://ejemplo.pe/', 'https://www.google.com/search?q=ejemplo.pe']}
+    correcta={2}
+    pistas={['El navegador completa lo que falta.', 'Hoy los navegadores prueban primero la versión cifrada.']}
+    explicacion="Reconoce «.pe» como un dominio real, así que es una dirección. Le agrega el esquema (hoy, https primero) y la ruta: <code>https://ejemplo.pe/</code>."
+  />
+  <Detective
+    id="omni-detective"
+    pregunta="Tu equipo tiene un servidor en la red de la oficina llamado <code>reportes</code>. Escribes <code>reportes</code> en la barra y te sale una página de resultados del buscador. ¿Qué pasó y cómo lo arreglas?"
+    opciones={['El servidor está apagado; hay que encenderlo', 'Una palabra suelta se toma como búsqueda; escribe «reportes/» o «http://reportes/»', 'El buscador bloqueó el servidor', 'La red de la oficina no tiene DNS']}
+    correcta={1}
+    pistas={['¿Qué hace la barra con una palabra sin punto ni esquema?']}
+    explicacion="Sin punto ni esquema, la barra lo toma como búsqueda. Con una barra al final, o con el esquema completo, el navegador sabe que es una dirección."
+  >
+    <p slot="figura" class="ej-barra">reportes</p>
+  </Detective>
+</Ejercicios>

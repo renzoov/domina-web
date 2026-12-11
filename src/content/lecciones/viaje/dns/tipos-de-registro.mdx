@@ -1,0 +1,129 @@
+---
+titulo: Tipos de registro
+linea: viaje
+tramo: dns
+tema: tipos-de-registro
+minutos: 11
+resumen: 'Qué guarda el DNS además de IP: los registros A, AAAA, CNAME, MX, TXT, NS, CAA y HTTPS, cómo se leen y para qué sirve cada uno.'
+intro: 'Hasta ahora le pedimos al DNS una sola cosa: la IP de un nombre. Pero el DNS es una base de datos con muchos <b>tipos de registro</b>. En el mismo dominio conviven la IP de la web, el servidor del correo, la prueba de que eres el dueño y hasta qué protocolos habla tu sitio. Cada consulta pide un tipo concreto.'
+guia:
+  titulo: Qué mirar en la zona
+  texto: 'Toca cada pestaña (o recórrelas con las flechas del teclado). Todas las líneas tienen las mismas cinco columnas; lo que cambia es el <b>tipo</b> y el <b>valor</b>.'
+---
+import Registros from '../../../../components/ilustraciones/Registros.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Registros />
+
+## Cómo se lee un registro
+
+Todos los registros de un dominio forman su **zona**, y cada línea tiene cinco partes:
+
+```
+www.ejemplo.pe.   3600   IN   A   93.184.215.14
+```
+
+- **Nombre**: a qué se refiere (`www.ejemplo.pe.`, con el punto de la raíz al final).
+- **TTL**: cuántos segundos se puede guardar en caché.
+- **Clase**: casi siempre `IN`, de internet. Las otras clases son históricas.
+- **Tipo**: qué clase de dato es.
+- **Valor**: el dato en sí, con un formato que depende del tipo.
+
+## Los que vas a ver más
+
+- **A** y **AAAA**: la IPv4 y la IPv6. Tu navegador pide los dos a la vez y usa el que responda mejor.
+- **CNAME**: un alias. Muy usado para apuntar a servicios externos: `tienda.ejemplo.pe` → `tiendas.proveedor.net`. Si el proveedor cambia sus IP, tú no tienes que hacer nada.
+- **MX**: los servidores de correo, con su prioridad. El correo no usa el registro A del dominio: usa este.
+- **TXT**: texto libre. Hoy se usa para **verificar** que un dominio es tuyo (un servicio te pide publicar un código) y para las reglas antifraude del correo: SPF, DKIM y DMARC.
+- **NS**: los autoritativos del dominio. Son la delegación de la lección de la jerarquía.
+
+## Los más nuevos
+
+- **CAA** (2013): limita qué autoridades pueden emitir certificados para tu dominio. Es una barrera contra certificados emitidos por error. Lo verás en el tramo 7.
+- **HTTPS** (2023): le dice al navegador cómo conectarse antes de abrir la conexión, por ejemplo que el sitio habla **HTTP/3**. Así el navegador puede ir directo por QUIC, sin probar primero TCP. Es parte de lo que hace rápido al viaje con QUIC del tramo 1.
+
+<Analogia titulo="La ficha de una persona">
+  Un dominio es como la ficha de contacto de una persona: tiene su dirección de casa (A), la de su oficina nueva (AAAA), adónde mandarle cartas (MX), un apodo que remite a otra ficha (CNAME) y notas sueltas (TXT). Quien consulta la ficha pide el dato que necesita, no la ficha entera.
+  <Fragment slot="rompe">
+    En una ficha, el apodo y los datos pueden convivir. En el DNS, un nombre con **CNAME no puede tener otros registros**: si `tienda.ejemplo.pe` es un alias, no puede tener además su propio MX o TXT. Por eso no se puede poner un CNAME en el dominio pelado (`ejemplo.pe`), que siempre necesita sus NS.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El correo depende del DNS">
+  Si tus correos llegan a la carpeta de spam, muchas veces el problema está en el DNS: faltan o están mal los registros TXT de **SPF**, **DKIM** o **DMARC**, que les dicen a los demás servidores quién puede mandar correo con tu dominio. Lo verás en la línea de Protocolos.
+</Nota>
+
+<BajoElCapo titulo="El registro PTR: al revés">
+  También existe la consulta **inversa**: de una IP a un nombre. Se hace con registros **PTR**, en un dominio especial, `in-addr.arpa`, donde la IP se escribe al revés: `14.215.184.93.in-addr.arpa`. Los servidores de correo los revisan para detectar remitentes sospechosos, y `traceroute` los usa para mostrarte nombres de routers en vez de números.
+</BajoElCapo>
+
+<Miralo titulo="Pide cada tipo">
+  Pide distintos registros del mismo dominio. Usa un dominio real que conozcas, por ejemplo el de tu universidad o tu empresa:
+
+  <Fragment slot="windows">
+    ```
+    nslookup -type=MX example.com
+    nslookup -type=TXT example.com
+    nslookup -type=AAAA example.com
+    ```
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    dig MX example.com +short
+    dig TXT example.com +short
+    dig AAAA example.com +short
+    ```
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    dig MX example.com +short
+    dig TXT example.com +short
+    dig AAAA example.com +short
+    ```
+  </Fragment>
+
+  En los TXT de dominios conocidos vas a encontrar reglas SPF (`v=spf1…`) y códigos de verificación de servicios en línea.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="reg-correo"
+    pregunta="Le escribes a <code>ana@ejemplo.pe</code>. ¿Qué registro consulta tu servidor de correo para saber adónde entregarlo?"
+    opciones={['A', 'MX', 'CNAME', 'TXT']}
+    correcta={1}
+    explicacion="El registro <b>MX</b> dice qué servidores reciben el correo de un dominio, con su prioridad."
+  />
+  <Escribe
+    id="reg-ipv6"
+    pregunta="¿Qué tipo de registro guarda la dirección <b>IPv6</b> de un nombre?"
+    respuestas={['AAAA']}
+    ejemplo="Escribe el tipo"
+    pistas={['Es el registro de IPv4, pero cuatro veces.']}
+    explicacion="<b>AAAA</b>, «cuatro A», porque una dirección IPv6 (128 bits) es cuatro veces más larga que una IPv4 (32 bits)."
+  />
+  <Opciones
+    id="reg-verifica"
+    pregunta="Un servicio en línea te pide «publicar este código en tu DNS» para probar que el dominio es tuyo. ¿En qué tipo de registro lo pones?"
+    opciones={['A', 'MX', 'TXT', 'NS']}
+    correcta={2}
+    explicacion="Los registros <b>TXT</b> guardan texto libre y son la forma habitual de verificar la propiedad de un dominio."
+  />
+  <Detective
+    id="reg-detective"
+    pregunta="Quieres que <code>tienda.ejemplo.pe</code> apunte a tu proveedor de tienda en línea y además recibir correo en <code>@tienda.ejemplo.pe</code>. Tu panel de DNS da error al guardar esta zona. ¿Por qué?"
+    opciones={['El MX tiene mal la prioridad', 'Un nombre con CNAME no puede tener otros registros, como el MX', 'Falta el https', 'El TTL es demasiado largo']}
+    correcta={1}
+    pistas={['Mira los dos registros del mismo nombre.']}
+    explicacion="Un <b>CNAME</b> dice «este nombre es otro»: no puede convivir con otros registros en el mismo nombre. Hay que usar registros A en vez del CNAME, o recibir el correo en otro nombre."
+  >
+    <pre slot="figura">tienda.ejemplo.pe.  3600  IN  CNAME  tiendas.proveedor.net.
+tienda.ejemplo.pe.  3600  IN  MX     10 correo.ejemplo.pe.</pre>
+  </Detective>
+</Ejercicios>

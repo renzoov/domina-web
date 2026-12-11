@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import EnObras from '../components/EnObras.astro';
+import { LINEAS } from '../data/temario';
+---
+<Base titulo="Página no encontrada · domina.web" descripcion="Esta página no existe." noindex>
+  <MenuLinea slot="lado" l={LINEAS[0]} />
+  <EnObras etiqueta="Error 404 · Not Found" titulo="El paquete no llegó a destino" obras={false} texto="El servidor respondió con un 404: la dirección no existe, o la lección todavía no se publicó. Prueba con el buscador del menú o vuelve al temario." />
+</Base>

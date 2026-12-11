@@ -1,0 +1,35 @@
+---
+// HSTS: la diferencia entre ir por http y que te redirijan, y que el navegador ya sepa ir por https.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Escribes <code>http://ejemplo.pe</code> (o un enlace viejo te manda ahí). <b>Sin HSTS</b>, el navegador hace lo que le dices: sale por <b>http</b>, sin cifrar.',
+  'El servidor contesta con una <b>redirección</b> (<code>301</code>): «ve a la versión https». Pero esa primera petición ya viajó a la vista de cualquiera en la red, y alguien podría haberla interceptado.',
+  'Recién entonces el navegador repite la petición por <b>https</b>. Perdiste una ida y vuelta y quedaste expuesto un momento.',
+  'Por eso el servidor, en su respuesta https, agrega una cabecera: <code>Strict-Transport-Security: max-age=31536000</code>. Significa: «durante un año, conmigo solo por https».',
+  '<b>Con HSTS</b>, la próxima vez que escribas <code>http://ejemplo.pe</code>, el navegador cambia la dirección a https <b>él solo, antes de salir</b>. En la pestaña Network lo verás como <code>307 Internal Redirect</code>: no hubo viaje.',
+];
+---
+<Ilustracion titulo="HSTS: https sin salir" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Diagrama de secuencia entre el navegador y el servidor, sin HSTS y con HSTS.">
+    <text x="110" y="28" class="h-c" text-anchor="middle">Navegador</text>
+    <text x="610" y="28" class="h-c" text-anchor="middle">Servidor</text>
+    <path d="M110,40 V290 M610,40 V290" stroke="rgba(214,160,255,0.3)" stroke-dasharray="4 5" />
+    <g data-desde="0" data-hasta="2"><path d="M110,64 H600" stroke="#ff7a8e" stroke-width="2" marker-end="url(#h-m)" /><text x="360" y="56" class="h-t" text-anchor="middle" fill="#ff7a8e">GET http://ejemplo.pe/ · sin cifrar</text></g>
+    <g data-desde="1" data-hasta="2"><path d="M610,104 H120" stroke="#c2b6e9" stroke-width="2" marker-end="url(#h-c)" /><text x="360" y="96" class="h-t" text-anchor="middle">301 · Location: https://ejemplo.pe/</text></g>
+    <g data-desde="2"><path d="M110,144 H600" stroke="#5cf2a6" stroke-width="2" marker-end="url(#h-v)" /><text x="360" y="136" class="h-t" text-anchor="middle" fill="#5cf2a6">GET https://ejemplo.pe/ · cifrado</text></g>
+    <g data-desde="3"><path d="M610,186 H120" stroke="#3ef0ff" stroke-width="2" marker-end="url(#h-z)" /><text x="360" y="178" class="h-t" text-anchor="middle" fill="#3ef0ff">200 · Strict-Transport-Security: max-age=31536000</text></g>
+    <g data-desde="4">
+      <rect x="40" y="214" width="250" height="64" rx="10" fill="rgba(255,228,92,0.08)" stroke="#ffe45c" />
+      <text x="165" y="240" class="h-t" text-anchor="middle" fill="#ffe45c">http:// → https://</text>
+      <text x="165" y="262" class="h-t" text-anchor="middle">307 Internal Redirect</text>
+      <path d="M290,246 H600" stroke="#5cf2a6" stroke-width="2" marker-end="url(#h-v)" /><text x="450" y="238" class="h-t" text-anchor="middle" fill="#5cf2a6">directo por https</text>
+    </g>
+    <defs>
+      {[['h-m', '#ff7a8e'], ['h-c', '#c2b6e9'], ['h-v', '#5cf2a6'], ['h-z', '#3ef0ff']].map(([id, c]) => <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill={c} /></marker>)}
+    </defs>
+  </svg>
+</Ilustracion>
+<style>
+  .h-c { font: 700 15px var(--titulo); fill: var(--texto); }
+  .h-t { font: 400 12px var(--mono); fill: var(--cuerpo); }
+</style>

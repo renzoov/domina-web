@@ -1,0 +1,109 @@
+---
+titulo: Anatomía de una URL
+linea: viaje
+tramo: antes-de-salir
+tema: anatomia-de-una-url
+minutos: 11
+resumen: 'Las partes de una URL (esquema, host, puerto, ruta, consulta y fragmento), qué hace el navegador con cada una y cuáles viajan al servidor.'
+intro: 'Lo primero que hace tu navegador al pulsar Enter, antes de salir a la red, es <b>leer</b> lo que escribiste. Una URL parece una sola cosa, pero son varias piezas pegadas, y cada una le dice algo distinto al navegador: con quién hablar, por qué puerta entrar, qué pedir y qué hacer al llegar.'
+guia:
+  titulo: Qué mirar en la URL
+  texto: 'Toca cada parte de colores (o recórrelas con las flechas del teclado). Fíjate en la última: es la única que <b>nunca sale de tu navegador</b>.'
+---
+import AnatomiaUrl from '../../../../components/ilustraciones/AnatomiaUrl.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<AnatomiaUrl />
+
+## Las piezas, en orden
+
+Una **URL** (*Uniform Resource Locator*, localizador uniforme de recursos) se lee de izquierda a derecha:
+
+| Parte | En el ejemplo | Para qué sirve |
+| --- | --- | --- |
+| **Esquema** | `https` | Con qué protocolo hablar |
+| **Host** | `www.ejemplo.pe` | A qué servidor ir (el DNS lo traduce a una IP) |
+| **Puerto** | `8443` | Por qué puerta entrar; si no está, 443 para https y 80 para http |
+| **Ruta** | `/tienda/zapatos` | Qué recurso pedir dentro del sitio |
+| **Consulta** | `?color=rojo&talla=40` | Datos extra, en pares `nombre=valor` |
+| **Fragmento** | `#opiniones` | A qué parte de la página saltar |
+
+En el día a día verás URL mucho más cortas, como `https://www.ejemplo.pe/`: sin puerto, sin consulta y sin fragmento. Solo el esquema y el host son imprescindibles; si no hay ruta, se pide `/`, la portada.
+
+## Qué hace el navegador con cada parte
+
+Al leer la URL, el navegador ya decide varias cosas sin salir a la red:
+
+1. **El esquema** decide el protocolo y, con él, el puerto por defecto. Si es `https`, sabe que habrá que cifrar.
+2. **El host** es lo que preguntará al **DNS** en la siguiente parada. Lo pasa a minúsculas, porque en los nombres de dominio no importan las mayúsculas.
+3. **La ruta y la consulta** irán dentro de la petición HTTP: `GET /tienda/zapatos?color=rojo&talla=40`.
+4. **El fragmento** se lo guarda: no viaja. Cuando llegue la página, lo usará para hacer scroll hasta el elemento con `id="opiniones"`.
+
+<Analogia titulo="Una dirección postal">
+  El host es la ciudad y la calle; el puerto, el número de departamento; la ruta, a quién va dirigido dentro del edificio; la consulta, una nota adjunta («talla 40, color rojo»). Y el fragmento es como un papelito que te dejas a ti mismo: «cuando llegue la carta, ir directo a la página 3». El cartero nunca lo ve.
+  <Fragment slot="rompe">
+    En el correo, la dirección es para el cartero. En la web, cada parte la usa alguien distinto: el host lo usa el **DNS**, el puerto lo usa **TCP**, la ruta y la consulta las usa el **servidor**, y el fragmento solo tu **navegador**.
+  </Fragment>
+</Analogia>
+
+## Mayúsculas, sí o no
+
+- En el **esquema** y el **host**, no importan: `HTTPS://WWW.Ejemplo.PE` es lo mismo que `https://www.ejemplo.pe`.
+- En la **ruta** y la **consulta**, depende del servidor, y muchos sí las distinguen: `/Tienda` y `/tienda` pueden ser páginas distintas o una de las dos puede dar 404.
+
+<Nota titulo="URL, URI y «link»">
+  Verás también la sigla **URI** (*Uniform Resource Identifier*). Una URI identifica algo; una URL, además, dice cómo llegar a ello. En la práctica de la web, son lo mismo. Y un **enlace** (*link*) es un pedazo de página que lleva a una URL.
+</Nota>
+
+<BajoElCapo titulo="El truco de la arroba">
+  Todo lo que va entre `://` y una `@` son datos de acceso, no el sitio. Por eso `https://www.banco.pe@sitio-falso.com/` no te lleva al banco, sino a `sitio-falso.com`. Este truco se usó para engañar en correos de *phishing*. Hoy los navegadores lo marcan o lo bloquean, pero la lección sigue valiendo: **el host es lo que va justo antes de la primera `/`, después de la última `@`**. Mírala siempre antes de escribir una contraseña.
+</BajoElCapo>
+
+<Miralo titulo="Desarma una URL en la consola">
+  Abre las herramientas de desarrollo (<kbd>F12</kbd>), ve a la pestaña **Console** y escribe:
+
+  ```
+  new URL('https://www.ejemplo.pe:8443/tienda?color=rojo#opiniones')
+  ```
+
+  El navegador te muestra cada parte por separado: `protocol`, `hostname`, `port`, `pathname`, `search` y `hash`. Es el mismo trabajo que hace al pulsar Enter.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="url-orden"
+    pregunta="Ordena las partes de una URL de izquierda a derecha."
+    elementos={['Esquema (https)', 'Host (www.ejemplo.pe)', 'Puerto (:8443)', 'Ruta (/tienda)', 'Consulta (?color=rojo)', 'Fragmento (#opiniones)']}
+    explicacion="Esquema, host, puerto, ruta, consulta y fragmento: de lo más general (con quién hablar) a lo más específico (a qué parte de la página saltar)."
+  />
+  <Opciones
+    id="url-fragmento"
+    pregunta="¿Cuál de estas partes de la URL no se envía nunca al servidor?"
+    opciones={['La ruta', 'La consulta', 'El fragmento (lo que va después de #)', 'El host']}
+    correcta={2}
+    explicacion="El fragmento se queda en el navegador: sirve para saltar a una sección de la página cuando ya llegó. Ni el servidor ni nadie en el camino lo ve."
+  />
+  <Escribe
+    id="url-puerto"
+    pregunta="En <code>https://www.ejemplo.pe/</code> no aparece el puerto. ¿A qué puerto se conecta el navegador?"
+    respuestas={['443']}
+    ejemplo="Un número"
+    pistas={['Cada esquema tiene un puerto por defecto.', 'Para http es el 80. Para https, otro.']}
+    explicacion="Con <code>https</code>, si no se escribe el puerto, se usa el <b>443</b>. Con <code>http</code>, el 80."
+  />
+  <Opciones
+    id="url-arroba"
+    pregunta="Te llega un enlace: <code>https://www.mibanco.pe@seguro-login.net/acceso</code>. ¿A qué sitio te llevaría?"
+    opciones={['A www.mibanco.pe', 'A seguro-login.net', 'A los dos', 'A ninguno: no es una URL válida']}
+    correcta={1}
+    pistas={['Lo que va antes de la @ son datos de acceso.']}
+    explicacion="Lo que va antes de la <code>@</code> se interpreta como usuario. El host real es <b>seguro-login.net</b>: un truco clásico de phishing."
+  />
+</Ejercicios>

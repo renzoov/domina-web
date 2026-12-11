@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import EnObras from '../components/EnObras.astro';
+import { LINEAS } from '../data/temario';
+---
+<Base titulo="Puertos y códigos · domina.web" descripcion="Referencia rápida de los puertos más usados, los códigos de estado de HTTP y las cabeceras que vas a ver en las lecciones.">
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/puertos-y-codigos" />
+  <EnObras etiqueta="Para el camino" titulo="Puertos y códigos" texto="Referencia rápida de los puertos más usados, los códigos de estado de HTTP y las cabeceras que vas a ver en las lecciones." />
+</Base>

@@ -1,0 +1,111 @@
+---
+// Simulador de TTL: un resolvedor con su caché. Haces que alguien pregunte, adelantas el reloj
+// y cambias la IP en el autoritativo, para ver cuándo se usa la copia y cuándo se sale a preguntar.
+---
+<figure class="ttl" data-ttl data-pagefind-ignore>
+  <figcaption class="etiqueta">El reloj del TTL</figcaption>
+  <div class="t-fila">
+    <label for="ttl-sel">TTL del registro</label>
+    <select id="ttl-sel" data-sel>
+      <option value="60">60 s (1 minuto)</option>
+      <option value="300" selected>300 s (5 minutos)</option>
+      <option value="3600">3600 s (1 hora)</option>
+      <option value="86400">86 400 s (1 día)</option>
+    </select>
+    <span class="t-reloj">Reloj: <b data-reloj>00:00:00</b></span>
+  </div>
+  <div class="t-estado">
+    <p><span>Caché del resolvedor</span><b data-cache>vacía</b></p>
+    <p><span>Autoritativo de ejemplo.pe</span><b data-aut>93.184.215.14</b></p>
+  </div>
+  <div class="t-botones">
+    <button type="button" class="t-btn t-prim" data-accion="pregunta">Alguien pregunta</button>
+    <button type="button" class="t-btn" data-avanza="60">+1 min</button>
+    <button type="button" class="t-btn" data-avanza="600">+10 min</button>
+    <button type="button" class="t-btn" data-avanza="3600">+1 hora</button>
+    <button type="button" class="t-btn t-cambia" data-accion="cambia">El dueño cambia la IP</button>
+    <button type="button" class="t-btn t-reinicia" data-accion="reinicia">Reiniciar</button>
+  </div>
+  <ol class="t-log" data-log aria-live="polite"></ol>
+  <p class="t-cuenta" data-cuenta></p>
+</figure>
+<script>
+  const IPS = ['93.184.215.14', '203.0.113.50', '198.51.100.7'];
+  const hora = (s: number) => [s / 3600, (s % 3600) / 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
+  document.querySelectorAll<HTMLElement>('[data-ttl]').forEach((f) => {
+    const $ = (s: string) => f.querySelector<HTMLElement>(s)!;
+    const sel = f.querySelector<HTMLSelectElement>('[data-sel]')!;
+    let reloj = 0, ipAut = 0, preguntas = 0, alAut = 0;
+    let cache: { ip: number; vence: number } | null = null;
+    const log = (html: string, clase = '') => {
+      const li = document.createElement('li');
+      li.className = clase;
+      li.innerHTML = `<span>${hora(reloj)}</span> ${html}`;
+      $('[data-log]').prepend(li);
+      while ($('[data-log]').children.length > 6) $('[data-log]').lastElementChild!.remove();
+    };
+    const pintar = () => {
+      $('[data-reloj]').textContent = hora(reloj);
+      $('[data-aut]').textContent = IPS[ipAut];
+      if (cache && cache.vence > reloj) {
+        const vieja = cache.ip !== ipAut;
+        $('[data-cache]').innerHTML = `${IPS[cache.ip]}${vieja ? ' <em>(vieja)</em>' : ''} · quedan ${cache.vence - reloj} s`;
+      } else $('[data-cache]').textContent = cache ? 'vencida (se borra)' : 'vacía';
+      $('[data-cuenta]').textContent = preguntas
+        ? `De ${preguntas} ${preguntas === 1 ? 'pregunta' : 'preguntas'}, ${alAut} ${alAut === 1 ? 'llegó' : 'llegaron'} al autoritativo. Las demás las contestó la caché.`
+        : 'Pulsa «Alguien pregunta» para empezar.';
+    };
+    f.addEventListener('click', (ev) => {
+      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      if (b.dataset.avanza) { reloj += Number(b.dataset.avanza); log(`pasan ${Number(b.dataset.avanza) / 60} min`, 't-tiempo'); }
+      const a = b.dataset.accion;
+      if (a === 'pregunta') {
+        preguntas++;
+        if (cache && cache.vence > reloj) {
+          const vieja = cache.ip !== ipAut;
+          log(`desde la caché: <b>${IPS[cache.ip]}</b> en unos 10 ms${vieja ? ' · <em>¡es la IP vieja!</em>' : ''}`, vieja ? 't-vieja' : 't-hit');
+        } else {
+          alAut++;
+          cache = { ip: ipAut, vence: reloj + Number(sel.value) };
+          log(`no la tiene: pregunta al autoritativo (unos 90 ms) y guarda <b>${IPS[ipAut]}</b> por ${sel.value} s`, 't-miss');
+        }
+      }
+      if (a === 'cambia') { ipAut = (ipAut + 1) % IPS.length; log(`el dueño cambia la IP a <b>${IPS[ipAut]}</b> en su autoritativo`, 't-cambio'); }
+      if (a === 'reinicia') { reloj = 0; ipAut = 0; preguntas = 0; alAut = 0; cache = null; $('[data-log]').replaceChildren(); }
+      pintar();
+    });
+    sel.addEventListener('change', () => { log(`el TTL pasa a ${sel.value} s (vale para las próximas respuestas)`, 't-tiempo'); pintar(); });
+    pintar();
+  });
+</script>
+<style>
+  .ttl { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .t-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; }
+  label, .t-reloj { font: 400 0.8rem var(--mono); color: var(--tenue); }
+  .t-reloj { margin-left: auto; }
+  .t-reloj b { color: var(--l3); font-weight: 600; font-size: 1rem; }
+  select { min-height: 42px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto); font: 400 15px var(--mono); }
+  .t-estado { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+  .t-estado p { margin: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--borde); background: var(--hondo); display: grid; gap: 4px; }
+  .t-estado span { font: 400 0.74rem var(--mono); color: var(--tenue); }
+  .t-estado b { font: 600 0.95rem var(--mono); color: var(--texto); }
+  .t-estado :global(em) { color: #ff9f43; font-style: normal; }
+  .t-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .t-btn { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto); font: 600 0.88rem/1 var(--texto-fuente); cursor: pointer; }
+  .t-btn:hover, .t-btn:focus-visible { border-color: var(--l2); }
+  .t-prim { background: var(--l2); border-color: var(--l2); color: #021a1e; }
+  .t-cambia { border-color: #ff9f43; color: #ffc48a; }
+  .t-reinicia { margin-left: auto; }
+  .t-log { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; min-height: 2em; }
+  .t-log :global(li) { padding: 8px 12px; border-radius: 8px; border-left: 3px solid var(--borde-2); background: rgba(7, 3, 15, 0.6); color: var(--cuerpo); font-size: 0.92rem; }
+  .t-log :global(li span) { font: 400 0.78rem var(--mono); color: var(--tenue); margin-right: 6px; }
+  .t-log :global(li b) { font-family: var(--mono); color: var(--texto); font-weight: 600; }
+  .t-log :global(.t-hit) { border-left-color: #5cf2a6; }
+  .t-log :global(.t-miss) { border-left-color: #3ef0ff; }
+  .t-log :global(.t-vieja) { border-left-color: #ff9f43; }
+  .t-log :global(.t-vieja em) { color: #ff9f43; font-style: normal; font-weight: 600; }
+  .t-log :global(.t-cambio) { border-left-color: #ff4fd8; }
+  .t-log :global(.t-tiempo) { opacity: 0.8; }
+  .t-cuenta { margin: 12px 0 0; color: var(--cuerpo); font-size: 0.93rem; }
+</style>

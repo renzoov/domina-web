@@ -1,0 +1,6 @@
+---
+// Detective: una pista visual (cascada, cabeceras, un error) y encontrar la causa entre varias.
+import Opciones from './Opciones.astro';
+interface Props { id: string; pregunta: string; opciones: string[]; correcta: number; explicacion: string; pistas?: string[] }
+---
+<Opciones {...Astro.props} etiqueta="Ejercicio · detective"><slot name="figura" slot="figura" /></Opciones>

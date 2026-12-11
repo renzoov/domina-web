@@ -1,0 +1,97 @@
+---
+titulo: 'Fin del tramo: DNS'
+linea: viaje
+tramo: dns
+tema: fin-del-tramo
+minutos: 15
+reto: true
+resumen: 'Reto del tramo 3: misiones para acortar la consulta DNS en fibra, móvil y satélite, y casos de jerarquía, TTL, registros, DNS cifrado, DNSSEC y dominios.'
+intro: 'Ya sabes cómo un nombre se vuelve una IP, dónde se guarda la respuesta y quién puede falsificarla. En las <b>misiones</b> vas a usar las cachés del DNS para acortar el viaje en tres conexiones distintas. Después vienen los casos, como los que aparecen cuando una web «no carga».'
+guia:
+  titulo: Cómo funcionan las misiones
+  texto: 'Cambia los interruptores hasta que todos los objetivos tengan <b>✓</b> y pulsa <b>Comprobar la misión</b>. Ojo con el satélite: ahí no todas las cachés sirven igual.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Mision from '../../../../components/ejercicios/Mision.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Las misiones" enLinea>
+  <Mision
+    id="reto3-fibra"
+    titulo="Bajar de 300 sin tocar el protocolo"
+    enunciado="Con fibra y HTTP/2, la página tarda 363 ms porque el resolvedor recorre el árbol entero. Consigue que esté en pantalla en menos de 300 ms tocando solo el DNS."
+    interruptores={['dns']}
+    objetivos={[{ tipo: 'totalMax', ms: 300 }]}
+    solucion={{ dns: 'resolvedor' }}
+    pistas={['El recorrido completo del árbol suma unos 90 ms. ¿Quién podría ahorrárselo?']}
+    explicacion="Con la respuesta en la caché del <b>resolvedor</b> baja a 273 ms; si la recuerda el <b>navegador</b>, a 263 ms. Lo que se ahorra es el recorrido por la raíz, el TLD y el autoritativo."
+  />
+  <Mision
+    id="reto3-satelite"
+    titulo="El DNS por satélite"
+    escenario={{ red: 'satelite', dns: 'resolvedor' }}
+    enunciado="Con internet satelital geoestacionario, el resolvedor ya tiene la IP guardada, pero averiguarla todavía tarda unos 600 ms. Haz que tome menos de 100 ms."
+    interruptores={['dns', 'transporte']}
+    objetivos={[{ tipo: 'dnsMax', ms: 100 }]}
+    solucion={{ dns: 'navegador' }}
+    pistas={['El resolvedor está del otro lado del satélite. ¿Qué caché está antes del satélite?', 'Cambiar el protocolo no afecta al DNS.']}
+    explicacion="Con satélite, ir hasta el resolvedor ya cuesta una subida y una bajada al espacio. Solo la caché de tu propio equipo (el <b>navegador</b>) se ahorra ese viaje: 0 ms."
+  />
+  <Mision
+    id="reto3-movil"
+    titulo="En el celular"
+    escenario={{ red: 'movil' }}
+    enunciado="Con 4G, la página tarda 550 ms. Consigue menos de 420 ms, sin renunciar al candado."
+    interruptores={['dns', 'transporte', 'https']}
+    objetivos={[{ tipo: 'totalMax', ms: 420 }, { tipo: 'cifrado' }]}
+    solucion={{ dns: 'navegador' }}
+    pistas={['En móvil, cada ida y vuelta es cara. Combina el DNS con el protocolo si hace falta.']}
+    explicacion="Con la IP en el navegador baja a 408 ms; con el resolvedor y HTTP/3, a 366 ms. Quitar HTTPS no vale: el objetivo pide cifrado."
+  />
+</Ejercicios>
+
+## Los casos
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Ordena
+    id="reto3-orden"
+    pregunta="Tu navegador no sabe la IP de <code>tienda.ejemplo.pe</code> y tu resolvedor tampoco. Ordena las preguntas que salen hacia afuera de tu casa."
+    elementos={['Tu equipo pregunta al resolvedor', 'El resolvedor pregunta a la raíz', 'El resolvedor pregunta a los servidores de .pe', 'El resolvedor pregunta al autoritativo de ejemplo.pe', 'El resolvedor responde a tu equipo']}
+    explicacion="Una pregunta recursiva y tres iterativas, bajando por el árbol. En la práctica, el resolvedor ya suele saber quién maneja <code>.pe</code> y se salta la raíz."
+  />
+  <Detective
+    id="reto3-nxdomain"
+    pregunta="Una persona escribe en el navegador la dirección de tu web y le sale este error. Tu web funciona para todos los demás. ¿Qué miras primero?"
+    opciones={['El certificado HTTPS', 'Cómo escribió el nombre: NXDOMAIN significa que ese nombre no existe en el DNS', 'La velocidad de su internet', 'Los registros MX']}
+    correcta={1}
+    pistas={['NX viene del inglés «non-existent», que no existe.']}
+    explicacion="<b>NXDOMAIN</b> es la respuesta del DNS cuando el nombre no existe. Si para los demás funciona, lo más probable es un error de tipeo, o una caché negativa si el subdominio es nuevo."
+  >
+    <p slot="figura" class="ej-barra">No se puede acceder a este sitio · DNS_PROBE_FINISHED_NXDOMAIN</p>
+  </Detective>
+  <Escribe
+    id="reto3-ttl"
+    pregunta="Vas a mudar tu web mañana y quieres que el cambio llegue a todos en como mucho 5 minutos. ¿Qué TTL, en segundos, pondrías hoy en el registro A?"
+    respuestas={['300', '300 s', '300 segundos']}
+    ejemplo="Un número de segundos"
+    pistas={['5 minutos son 5 × 60 segundos.']}
+    explicacion="<b>300 segundos</b>. Hay que bajarlo con tiempo, al menos lo que duraba el TTL anterior, para que las cachés ya tengan la versión con TTL corto cuando hagas el cambio."
+  />
+  <Opciones
+    id="reto3-correo"
+    pregunta="Tu web carga bien, pero no te llega ningún correo a <code>@tudominio.pe</code>. ¿Qué registro revisas primero?"
+    opciones={['A', 'AAAA', 'MX', 'CAA']}
+    correcta={2}
+    explicacion="El correo se entrega a los servidores del registro <b>MX</b>. La web usa el A; que una funcione no dice nada de la otra."
+  />
+  <Opciones
+    id="reto3-protege"
+    pregunta="¿Qué te protege de alguien que lee tus consultas DNS en el Wi-Fi de un café, y qué de un resolvedor engañado con una respuesta falsa?"
+    opciones={['DNSSEC de las dos cosas', 'El DNS cifrado (DoH, DoT o DoQ) del que lee; DNSSEC de la respuesta falsa', 'HTTPS de las dos cosas', 'DNSSEC del que lee; el DNS cifrado de la respuesta falsa']}
+    correcta={1}
+    explicacion="El DNS cifrado da <b>privacidad</b> en el camino; DNSSEC da <b>autenticidad</b> a la respuesta. Son complementarios."
+  />
+</Ejercicios>

@@ -1,0 +1,28 @@
+---
+// Encapsulación: cada capa mete lo de la de arriba en un sobre propio, con su etiqueta.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Tu navegador quiere pedir la página. Lo que quiere decir es solo esto: <b>«dame <code>/</code>»</b>. Son los <b>datos</b>.',
+  'La capa de <b>aplicación</b> (HTTP) lo escribe con sus reglas: el método, la dirección y unas cabeceras, como <code>Host: www.ejemplo.pe</code>.',
+  'La capa de <b>transporte</b> (TCP) lo mete en un sobre con dos números de <b>puerto</b>: de qué programa sale (por ejemplo el 51 234) y a cuál va (el 443, el de HTTPS). Además lo numera, para poder reordenarlo si llega desordenado.',
+  'La capa de <b>internet</b> (IP) lo mete en otro sobre con la <b>IP de origen y la de destino</b>. Es lo único que miran los routers del camino.',
+  'La capa de <b>enlace</b> (Wi-Fi o cable) lo mete en un último sobre con las direcciones <b>MAC</b> de tu equipo y de tu router: sirve solo para el primer salto, dentro de tu casa.',
+  'En tu router se abre el sobre de enlace, se lee la IP de destino y se pone <b>un sobre de enlace nuevo</b> para el siguiente salto. Los sobres de adentro viajan intactos hasta el servidor, que los abre en orden inverso.',
+];
+---
+<Ilustracion titulo="Encapsulación: sobres dentro de sobres" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un mensaje dentro de cuatro sobres: HTTP, TCP, IP y Wi-Fi, cada uno con su etiqueta.">
+    <g data-desde="4" data-hasta="4"><rect x="40" y="30" width="640" height="240" rx="10" fill="rgba(255,228,92,0.06)" stroke="#ffe45c" stroke-width="1.6"/><text x="56" y="54" class="e-t" fill="#ffe45c">ENLACE · Wi-Fi</text><text x="664" y="54" class="e-c" text-anchor="end">MAC tuya → MAC del router</text></g>
+    <g data-desde="5"><rect x="40" y="30" width="640" height="240" rx="10" fill="rgba(255,228,92,0.06)" stroke="#ffe45c" stroke-width="1.6" stroke-dasharray="7 4"/><text x="56" y="54" class="e-t" fill="#ffe45c">ENLACE NUEVO · fibra del proveedor</text><text x="664" y="54" class="e-c" text-anchor="end">MAC del router → MAC del siguiente</text></g>
+    <g data-desde="3"><rect x="70" y="68" width="580" height="186" rx="8" fill="rgba(62,240,255,0.06)" stroke="#3ef0ff" stroke-width="1.6"/><text x="86" y="92" class="e-t" fill="#3ef0ff">INTERNET · IP</text><text x="634" y="92" class="e-c" text-anchor="end">192.168.1.20 → 93.184.215.14</text></g>
+    <g data-desde="2"><rect x="100" y="106" width="520" height="132" rx="8" fill="rgba(255,79,216,0.07)" stroke="#ff4fd8" stroke-width="1.6"/><text x="116" y="130" class="e-t" fill="#ff4fd8">TRANSPORTE · TCP</text><text x="604" y="130" class="e-c" text-anchor="end">puerto 51234 → 443 · n.º 1</text></g>
+    <g data-desde="1"><rect x="130" y="144" width="460" height="78" rx="8" fill="rgba(92,242,166,0.07)" stroke="#5cf2a6" stroke-width="1.6"/><text x="146" y="166" class="e-t" fill="#5cf2a6">APLICACIÓN · HTTP</text><text x="146" y="188" class="e-c">GET / HTTP/1.1</text><text x="146" y="206" class="e-c">Host: www.ejemplo.pe</text></g>
+    <g data-desde="0"><rect x="400" y="174" width="170" height="36" rx="6" fill="#1b1034" stroke="rgba(214,160,255,0.5)"/><text x="485" y="197" class="e-d" text-anchor="middle">«dame /»</text></g>
+  </svg>
+</Ilustracion>
+
+<style>
+  .e-t { font: 600 13px var(--mono); letter-spacing: 0.06em; }
+  .e-c { font: 400 12px var(--mono); fill: var(--cuerpo); }
+  .e-d { font: 700 15px var(--titulo); fill: var(--texto); }
+</style>

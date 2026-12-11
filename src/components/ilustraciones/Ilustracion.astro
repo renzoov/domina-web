@@ -1,0 +1,67 @@
+---
+// Ilustración animada con pasos escritos a mano. Dentro del SVG, cada elemento con data-desde="n"
+// aparece en el paso n (desde 0) y, si tiene data-hasta="m", desaparece después del paso m.
+interface Props { titulo: string; pasos: string[]; alto?: boolean }
+const { titulo, pasos } = Astro.props;
+---
+<figure class="ilus" data-ilus data-pagefind-ignore>
+  <figcaption class="i-cab"><span class="etiqueta">{titulo}</span><span class="i-cuenta" data-i-cuenta>1 / {pasos.length}</span></figcaption>
+  <div class="i-lienzo" data-i-lienzo tabindex="0" aria-label="Dibujo de la ilustración"><slot /></div>
+  <p class="i-desliza" aria-hidden="true">Desliza el dibujo hacia los lados →</p>
+  <div class="i-textos">{pasos.map((p, i) => <p class="i-texto" data-i-texto hidden={i > 0} set:html={p} />)}</div>
+  <div class="i-controles">
+    <button type="button" class="i-btn" data-i-ant disabled>‹ Anterior</button>
+    <button type="button" class="i-btn i-sig" data-i-sig>Siguiente ›</button>
+  </div>
+</figure>
+
+<script>
+  import { gsap } from 'gsap';
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-ilus]').forEach((f) => {
+    const textos = [...f.querySelectorAll<HTMLElement>('[data-i-texto]')];
+    const piezas = [...f.querySelectorAll<SVGElement>('[data-desde]')];
+    const ant = f.querySelector<HTMLButtonElement>('[data-i-ant]')!, sig = f.querySelector<HTMLButtonElement>('[data-i-sig]')!;
+    let k = 0;
+    const ver = (el: SVGElement, n: number) => Number(el.dataset.desde) <= n && (el.dataset.hasta === undefined || n <= Number(el.dataset.hasta));
+    const pintar = (animar: boolean) => {
+      textos.forEach((t, i) => { t.hidden = i !== k; });
+      piezas.forEach((el) => {
+        const on = ver(el, k), antes = el.style.opacity !== '0' && el.style.opacity !== '';
+        if (!animar || reducido) { el.style.opacity = on ? '1' : '0'; return; }
+        if (on && !antes) gsap.fromTo(el, { opacity: 0, y: Number(el.dataset.y ?? 10) }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' });
+        else if (!on && antes) gsap.to(el, { opacity: 0, duration: 0.3 });
+      });
+      f.querySelector('[data-i-cuenta]')!.textContent = `${k + 1} / ${textos.length}`;
+      ant.disabled = k === 0; sig.disabled = k === textos.length - 1;
+      f.dataset.paso = String(k);
+    };
+    ant.addEventListener('click', () => { k--; pintar(true); });
+    sig.addEventListener('click', () => { k++; pintar(true); });
+    pintar(false);
+  });
+</script>
+
+<style>
+  .ilus { margin: 26px 0; padding: 16px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .i-cab { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .i-cuenta { font: 400 0.8rem/1 var(--mono); color: var(--tenue); }
+  .i-lienzo { border-radius: 10px; border: 1px solid var(--borde); background: rgba(7, 3, 15, 0.6); }
+  .i-lienzo :global(svg) { display: block; width: 100%; height: auto; }
+  /* En pantallas angostas el dibujo no se encoge hasta volverse ilegible: se desplaza a lo ancho */
+  .ilus { container-type: inline-size; }
+  .i-desliza { display: none; margin: 6px 2px 0; font: 400 0.75rem/1.3 var(--mono); color: var(--tenue); }
+  @container (max-width: 560px) {
+    .i-lienzo { overflow-x: auto; overscroll-behavior-x: contain; }
+    .i-lienzo :global(svg) { width: 620px; max-width: none; }
+    .i-desliza { display: block; }
+  }
+  .i-lienzo :global([data-desde]) { opacity: 0; }
+  .i-textos { min-height: 4.8em; margin: 12px 2px; color: var(--cuerpo); }
+  .i-texto { margin: 0; }
+  .i-texto :global(b) { color: var(--texto); }
+  .i-controles { display: flex; gap: 8px; }
+  .i-btn { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto); font: 600 0.9rem/1 var(--texto-fuente); cursor: pointer; }
+  .i-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .i-sig { margin-left: auto; background: var(--l1); border-color: var(--l1); color: #1a0218; }
+</style>

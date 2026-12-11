@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import EnObras from '../components/EnObras.astro';
+import { LINEAS } from '../data/temario';
+---
+<Base titulo="Glosario · domina.web" descripcion="Cada término del curso, con su nombre en inglés, su traducción y una explicación corta. Las lecciones enlazan aquí la primera vez que lo usan.">
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/glosario" />
+  <EnObras etiqueta="Para el camino" titulo="Glosario" texto="Cada término del curso, con su nombre en inglés, su traducción y una explicación corta. Las lecciones enlazan aquí la primera vez que lo usan." />
+</Base>

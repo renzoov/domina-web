@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import EnObras from '../components/EnObras.astro';
+import { LINEAS } from '../data/temario';
+---
+<Base titulo="Socorro: mi web no carga · domina.web" descripcion="Del síntoma a la causa: qué capa falla cuando una página no carga, tarda o muestra un error, y cómo comprobarlo.">
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/socorro" />
+  <EnObras etiqueta="Para el camino" titulo="Socorro: mi web no carga" texto="Del síntoma a la causa: qué capa falla cuando una página no carga, tarda o muestra un error, y cómo comprobarlo." />
+</Base>

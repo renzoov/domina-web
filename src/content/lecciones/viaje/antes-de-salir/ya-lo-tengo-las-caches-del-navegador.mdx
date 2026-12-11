@@ -1,0 +1,115 @@
+---
+titulo: '¿Ya lo tengo? Las cachés del navegador'
+linea: viaje
+tramo: antes-de-salir
+tema: ya-lo-tengo-las-caches-del-navegador
+minutos: 12
+resumen: 'Las cachés del navegador (bfcache, memoria, service worker y disco), en qué orden se consultan, cómo decide el servidor cuánto vale una copia con Cache-Control y qué es un 304.'
+intro: 'La petición más rápida es la que no se hace. Antes de salir a internet, tu navegador revisa si ya tiene una copia de lo que le pides. Tiene varias <b>cachés</b>, una dentro de otra, y si encuentra la copia en cualquiera de ellas, el viaje se acorta o directamente no ocurre.'
+guia:
+  titulo: Qué mirar en la ilustración y en el mapa
+  texto: 'En la ilustración, las cachés aparecen de la <b>más rápida</b> a la <b>más lenta</b>. En el mapa, activa «Tiene la página» y mira cuánto se acorta el viaje.'
+---
+import CachesNavegador from '../../../../components/ilustraciones/CachesNavegador.astro';
+import Visualizador from '../../../../components/Visualizador.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<CachesNavegador />
+
+## Las cuatro cachés
+
+| Caché | Qué guarda | Cuánto dura | En Network |
+| --- | --- | --- | --- |
+| **bfcache** | La página entera, congelada, al irte de ella | Unos minutos, mientras no la cierres | «Back/forward cache used» |
+| **Memoria** | Archivos que la pestaña usó hace poco | Lo que dura la pestaña | `(memory cache)` |
+| **Service worker** | Lo que el propio sitio decide guardar | Lo que el sitio decida | `(ServiceWorker)` |
+| **Disco** (caché HTTP) | Copias de las respuestas | Lo que diga el servidor | `(disk cache)` |
+
+El navegador las consulta en ese orden. En cuanto encuentra una copia **fresca** (válida), la usa y no sale a la red.
+
+<Visualizador id="viz-caches" escenario={{ dns: 'navegador' }} interruptores={['cacheNavegador', 'dns']} secuencia={false} />
+
+## Fresca o vencida: quién decide
+
+Las copias no valen para siempre. El que decide cuánto valen es el **servidor**, con la cabecera `Cache-Control` en su respuesta:
+
+- `Cache-Control: max-age=3600`: la copia es fresca durante una hora. Mientras tanto, el navegador la usa sin preguntar.
+- `Cache-Control: no-cache`: guárdala, pero **pregunta siempre** antes de usarla.
+- `Cache-Control: no-store`: no la guardes nunca (típico de páginas con datos privados, como tu cuenta del banco).
+
+## Una copia vencida no se tira: se pregunta
+
+Cuando una copia se vence, el navegador no la descarta de una. Le pregunta al servidor: «tengo esta versión, ¿cambió?». Para eso usa una etiqueta que el servidor le dio la primera vez, el **ETag** (una especie de huella del archivo):
+
+```
+GET /estilos.css
+If-None-Match: "a1b2c3"
+```
+
+Si el archivo no cambió, el servidor responde **`304 Not Modified`**: una respuesta cortísima, sin el archivo. El navegador vuelve a usar su copia. Hubo viaje, pero casi no se descargó nada.
+
+<Analogia titulo="La refrigeradora y el mercado">
+  Antes de ir al mercado, miras la refrigeradora. Si hay leche y no está vencida, la usas. Si está por vencer, llamas al mercado: «¿la leche de hoy es la misma que la que tengo?». Si te dicen que sí, no vas. Solo vas si no tienes, o si cambió.
+  <Fragment slot="rompe">
+    En tu cocina decides tú cuándo vence la leche. En la web, la fecha la pone el **servidor** con `Cache-Control`, y tu navegador la obedece. Y una copia vencida no se pudre: se puede volver a usar con un simple 304.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Recargar no es lo mismo que volver a entrar">
+  Al **recargar** (<kbd>F5</kbd>), el navegador vuelve a preguntarle al servidor por la página principal aunque su copia sea fresca: si no cambió, verás un `304`. Los demás archivos (estilos, imágenes) los toma de la caché si siguen frescos. Con una **recarga forzada** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, o <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> en Mac) ignora las cachés y vuelve a bajar todo. Y si entras por un enlace o escribes la dirección, usa las copias frescas sin preguntar.
+</Nota>
+
+<BajoElCapo titulo="La caché está dividida por sitio">
+  Antes, si dos sitios usaban la misma fuente o la misma biblioteca desde el mismo servidor, el navegador la bajaba una vez y la compartía. Pero eso permitía espiar: un sitio podía medir cuánto tardaba algo en cargar y adivinar si ya habías visitado otro sitio. Por eso los navegadores **dividieron la caché por sitio**: Safari fue el primero, y Chrome y Firefox lo hicieron en 2020 y 2021. Así, la misma fuente se guarda una vez por cada sitio que la usa. Se pierde algo de velocidad, pero se gana privacidad.
+</BajoElCapo>
+
+<Miralo titulo="Las cachés en acción">
+  1. Abre **Network** (<kbd>F12</kbd>) en cualquier sitio que visites seguido y recarga con <kbd>F5</kbd>.
+  2. Mira la columna **Size**: verás `(memory cache)` y `(disk cache)`. La primera fila, la de la página, puede tener status `304`.
+  3. Marca **Disable cache** y recarga: ahora todo se baja de nuevo y la cifra de **transferred** (transferido), abajo, sube.
+  4. Haz clic en un archivo y abre **Headers**: busca `cache-control` y `etag` en la respuesta.
+  5. Por último, ve a otra página del sitio y pulsa **Atrás**. En la pestaña **Application**, en la sección **Back/forward cache**, puedes comprobar si la página se restauró desde la bfcache.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="cache-orden"
+    pregunta="Al pedir un archivo, ¿en qué orden lo busca el navegador?"
+    elementos={['Caché de memoria', 'Service worker', 'Caché de disco (HTTP)', 'La red']}
+    pistas={['De lo más rápido a lo más lento.']}
+    explicacion="Primero la memoria (lo más rápido), después el service worker del sitio, después el disco y, si nada sirve, la red."
+  />
+  <Opciones
+    id="cache-304"
+    pregunta="¿Qué significa una respuesta <code>304 Not Modified</code>?"
+    opciones={['Que el archivo no existe', 'Que el archivo no cambió: el navegador puede usar su copia', 'Que el servidor está caído', 'Que el archivo se movió a otra dirección']}
+    correcta={1}
+    explicacion="El navegador preguntó «¿cambió?» y el servidor respondió que no. Se usa la copia guardada, y la respuesta casi no pesa."
+  />
+  <Opciones
+    id="cache-quien"
+    pregunta="¿Quién decide cuánto tiempo es fresca una copia en la caché de disco?"
+    opciones={['El navegador, al azar', 'El servidor, con la cabecera Cache-Control', 'Tu proveedor de internet', 'El DNS']}
+    correcta={1}
+    explicacion="El servidor manda <code>Cache-Control</code> (por ejemplo, <code>max-age=3600</code>) y el navegador la obedece."
+  />
+  <Detective
+    id="cache-detective"
+    pregunta="Subiste una versión nueva del CSS de tu web, pero tus visitantes siguen viendo los estilos viejos durante horas. Mira la respuesta que daba tu servidor. ¿Por qué pasa?"
+    opciones={['El servidor no guardó el archivo nuevo', 'Los navegadores tenían una copia fresca por un día y no preguntaron por la nueva', 'El CSS tiene un error', 'Los visitantes tienen internet lento']}
+    correcta={1}
+    pistas={['86 400 segundos son un día.']}
+    explicacion="Con <code>max-age=86400</code>, la copia es fresca por un día: el navegador la usa sin preguntar. Por eso los sitios cambian el nombre del archivo en cada versión (<code>estilos.v2.css</code>): un nombre nuevo no está en ninguna caché."
+  >
+    <pre slot="figura">HTTP/2 200
+content-type: text/css
+cache-control: max-age=86400</pre>
+  </Detective>
+</Ejercicios>

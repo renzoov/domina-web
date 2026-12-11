@@ -1,0 +1,18 @@
+---
+// Bajo el capó: plegable opcional con el detalle técnico. Saltárselo no deja huecos.
+interface Props { titulo: string }
+const { titulo } = Astro.props;
+---
+<details class="recuadro capo">
+  <summary class="r-titulo"><span class="r-tipo">Bajo el capó</span> {titulo}</summary>
+  <div class="r-cuerpo"><slot /></div>
+</details>
+
+<style>
+  .capo { --c: var(--l1); }
+  summary { cursor: pointer; list-style: none; margin: 0 !important; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ' ▸'; color: var(--tenue); }
+  .capo[open] summary::after { content: ' ▾'; }
+  .capo[open] summary { margin-bottom: 8px !important; }
+</style>

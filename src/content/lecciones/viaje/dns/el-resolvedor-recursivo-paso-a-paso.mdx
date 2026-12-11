@@ -1,0 +1,109 @@
+---
+titulo: 'El resolvedor recursivo, paso a paso'
+linea: viaje
+tramo: dns
+tema: el-resolvedor-recursivo-paso-a-paso
+minutos: 11
+resumen: 'Quién hace el trabajo de recorrer el árbol del DNS: el resolvedor recursivo. Las preguntas que hace, cuánto tardan y por qué tu equipo solo hace una.'
+intro: 'Tu navegador no recorre el árbol del DNS: le hace <b>una sola pregunta</b> a un ayudante, el <b>resolvedor recursivo</b>, y espera. El resolvedor es el que va de la raíz al TLD y del TLD al autoritativo. En esta lección lo sigues paso a paso, con los milisegundos de cada pregunta.'
+guia:
+  titulo: Qué mirar en el mapa
+  texto: 'Avanza con <b>Siguiente</b> y mira la secuencia: solo una flecha sale de tu navegador. Después cambia «¿Quién ya sabe la IP?» a <b>El resolvedor</b> y compara.'
+---
+import Visualizador from '../../../../components/Visualizador.astro';
+import Cascada from '../../../../components/ilustraciones/Cascada.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Mision from '../../../../components/ejercicios/Mision.astro';
+
+<Visualizador id="viz-resolvedor" interruptores={['dns', 'red']} inicio="Pulsa <b>Siguiente</b> para seguir la consulta DNS. Fíjate en quién le pregunta a quién." />
+
+## Dos clases de pregunta
+
+En una consulta DNS hay dos maneras de preguntar:
+
+- **Recursiva**: «dame la respuesta final, haz lo que haga falta». Es la que hace tu equipo al resolvedor. El resolvedor no puede contestar con una referencia: tiene que volver con la IP o con un error.
+- **Iterativa**: «dime lo que sepas». Es la que hace el resolvedor a la raíz, al TLD y al autoritativo. Cada uno contesta lo que sabe, aunque sea solo «pregúntale a otro».
+
+Por eso el resolvedor se llama **recursivo**: hace todas las preguntas iterativas por ti. Tu equipo solo tiene un pequeño **resolvedor auxiliar** (*stub resolver*), que lo único que sabe hacer es pasarle la pregunta al recursivo y esperar.
+
+## ¿Quién es tu resolvedor?
+
+Tu equipo lo recibe automáticamente al conectarse a una red, junto con su IP. Casi siempre es el de tu **proveedor de internet**, pero puedes cambiarlo por uno **público**:
+
+| Resolvedor | IPv4 | De quién es |
+| --- | --- | --- |
+| Cloudflare | `1.1.1.1` | Cloudflare |
+| Google Public DNS | `8.8.8.8` | Google |
+| Quad9 | `9.9.9.9` | Una fundación sin fines de lucro que bloquea dominios maliciosos |
+
+Al elegir resolvedor eliges a quién le cuentas qué sitios visitas, como verás en la lección de DNS cifrado.
+
+<Analogia titulo="El bibliotecario">
+  Le preguntas al bibliotecario por un libro. Él va al catálogo general, que lo manda a una sala; en la sala, un estante; en el estante, el libro. Tú esperaste en el mostrador e hiciste una sola pregunta. El bibliotecario hizo todo el recorrido.
+  <Fragment slot="rompe">
+    Un bibliotecario atiende a pocas personas y olvida el recorrido. El resolvedor de tu proveedor atiende a **miles de clientes** y guarda cada respuesta: si tu vecino buscó el mismo sitio hace un minuto, tu respuesta sale al instante, sin recorrido. Prueba el interruptor «El resolvedor» en el mapa.
+  </Fragment>
+</Analogia>
+
+## Cuánto cuesta cada paso
+
+Compara las dos cascadas. En la primera, el resolvedor no sabe nada y recorre el árbol entero; en la segunda, ya tenía la respuesta guardada:
+
+<Cascada titulo="Resolución completa" escenario={{ dns: 'vacia' }} />
+<Cascada titulo="El resolvedor ya la sabía" escenario={{ dns: 'resolvedor' }} />
+
+Con fibra, el recorrido completo suma unos **90 ms** solo de DNS, antes de que salga el primer paquete hacia la página. En la práctica casi nunca se recorre todo: los servidores de los TLD populares están en la caché de cualquier resolvedor, así que lo normal es una o dos preguntas.
+
+<BajoElCapo titulo="El resolvedor también pregunta por las referencias">
+  Cuando `.pe` dice «pregúntale a `ns1.proveedor-dns.net`», el resolvedor necesita **la IP de ese servidor**, y para eso puede tener que hacer otra resolución entera. Para evitar el círculo vicioso cuando el servidor está dentro del mismo dominio (por ejemplo, `ns1.ejemplo.pe` para `ejemplo.pe`), el TLD manda junto con la referencia la IP del servidor. A esos datos de ayuda se les llama **registros glue** (de pegamento).
+</BajoElCapo>
+
+<Nota titulo="El DNS va por UDP">
+  Las consultas DNS normales viajan en un solo paquete **UDP**, sin abrir conexión: una pregunta, una respuesta. Si la respuesta es muy grande, o el paquete se pierde, se reintenta o se pasa a TCP. Verás UDP en el tramo 6.
+</Nota>
+
+<Miralo titulo="Mira la consulta en la cascada">
+  Abre **Network** (<kbd>F12</kbd>), marca **Disable cache** y entra a un sitio que no hayas visitado hoy. Pasa el mouse sobre la barra de la cascada de la primera fila: la parte **DNS Lookup** es el tiempo de esta lección. Recarga: la segunda vez, ese tramo desaparece o casi no se ve, porque la IP ya estaba guardada.
+
+  <Fragment slot="terminal">
+    En macOS y Linux, `dig +trace` hace el recorrido completo desde la raíz, como un resolvedor, y muestra cada referencia:
+
+    ```
+    dig +trace example.com
+    ```
+
+    En Windows puedes ver quién es tu resolvedor con `ipconfig /all` (busca **Servidores DNS**).
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="rec-orden"
+    pregunta="El resolvedor no sabe nada de <code>www.ejemplo.pe</code>. Ordena lo que pasa."
+    elementos={['Tu equipo le pregunta al resolvedor', 'El resolvedor le pregunta a un servidor raíz', 'El resolvedor le pregunta a los servidores de .pe', 'El resolvedor le pregunta al autoritativo de ejemplo.pe', 'El resolvedor guarda la IP y te la devuelve']}
+    explicacion="Una pregunta recursiva de tu equipo y tres iterativas del resolvedor, bajando por el árbol. Al final guarda la respuesta para el próximo que pregunte."
+  />
+  <Opciones
+    id="rec-cuantas"
+    pregunta="En una resolución completa, ¿cuántas preguntas DNS manda tu equipo?"
+    opciones={['Una: al resolvedor', 'Tres: raíz, TLD y autoritativo', 'Cuatro', 'Ninguna']}
+    correcta={0}
+    explicacion="Tu equipo hace una sola pregunta recursiva. Las demás las hace el resolvedor."
+  />
+  <Mision
+    id="rec-rapido"
+    titulo="Que el resolvedor ya sepa"
+    enunciado="Estás con fibra y quieres que averiguar la IP tome menos de 50 ms, pero tu navegador no la tiene guardada."
+    interruptores={['dns']}
+    objetivos={[{ tipo: 'dnsMax', ms: 50 }]}
+    solucion={{ dns: 'resolvedor' }}
+    pistas={['¿Quién, además de tu navegador, podría tener la respuesta guardada?']}
+    explicacion="Si el <b>resolvedor</b> la tiene en su caché, contesta en unos 10 ms con fibra, sin recorrer el árbol."
+  />
+</Ejercicios>

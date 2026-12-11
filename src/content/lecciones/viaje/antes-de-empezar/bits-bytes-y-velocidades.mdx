@@ -1,0 +1,98 @@
+---
+titulo: Bits, bytes y velocidades
+linea: viaje
+tramo: antes-de-empezar
+tema: bits-bytes-y-velocidades
+minutos: 10
+resumen: 'Qué es un bit y qué es un byte, por qué la velocidad se mide en megabits y los archivos en megabytes, y cómo calcular cuánto tarda de verdad una descarga.'
+intro: 'Tu plan dice «200 megas», pero al descargar un archivo el navegador marca «25 MB/s». ¿Te están estafando? No: son dos unidades distintas que se escriben casi igual. Esta lección te deja hacer la cuenta tú mismo.'
+guia:
+  titulo: Qué mirar en la calculadora
+  texto: 'Cambia el <b>tamaño</b>, la <b>velocidad</b> y la <b>latencia</b>. Con archivos chicos, fíjate qué pesa más en el tiempo total: casi nunca son los megas.'
+---
+import Calculadora from '../../../../components/ilustraciones/Calculadora.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+## Bit y byte
+
+- Un **bit** es la unidad más chica de información: un 0 o un 1. Por los cables viaja como un pulso de luz o de electricidad que está o no está.
+- Un **byte** son **8 bits** juntos. Con 8 bits hay 256 combinaciones, suficientes para una letra, un número chico o un pedacito de color de una imagen.
+
+La convención para escribirlos es la clave: **b minúscula es bit, B mayúscula es byte**. Así, `Mb` son megabits y `MB` son megabytes: ocho veces más.
+
+## Por qué hay dos medidas
+
+Las **velocidades** de red se miden en **bits por segundo**, porque así funciona el cable: manda bits uno detrás de otro. Los **archivos** se miden en **bytes**, porque así los guarda tu disco.
+
+| Lo que ves | Qué significa |
+| --- | --- |
+| Plan de **100 Mbps** | 100 millones de **bits** por segundo |
+| Descarga a **12,5 MB/s** | 12,5 millones de **bytes** por segundo: es lo mismo que 100 Mbps |
+| Foto de **3 MB** | 24 millones de bits |
+| Película de **2 GB** | 16 000 millones de bits |
+
+La regla rápida: **divide los Mbps entre 8** y tienes los MB/s como mucho. Un plan de 200 megas baja, como máximo, unos 25 MB por segundo. En la práctica algo menos, porque cada paquete lleva sus etiquetas y siempre se pierde un poco en el camino.
+
+<Calculadora />
+
+<Analogia titulo="Contar en granos o en tazas">
+  Los bits son granos de arroz y los bytes, tazas de ocho granos. La red cuenta en granos por segundo porque los manda de a uno; el disco cuenta en tazas porque así los guarda. El arroz es el mismo; solo cambia la unidad.
+  <Fragment slot="rompe">
+    Una taza siempre tiene 8 granos, pero en informática los prefijos tienen su lío: un **kilo** a veces vale 1000 y a veces 1024. Mira el recuadro de abajo.
+  </Fragment>
+</Analogia>
+
+## Velocidad no es lo mismo que rapidez
+
+La calculadora suma la **latencia**: lo que tarda en llegar la primera respuesta. Con un archivo grande, la latencia casi no se nota. Con una página web, que son muchos archivos chicos y muchas idas y vueltas, la latencia pesa más que los megas. Es la idea central de la lección «Latencia y ancho de banda» del tramo 1.
+
+Prueba en la calculadora: un archivo de **50 KB** con 300 Mbps y 40 ms de latencia. Pasar a 600 Mbps casi no cambia nada; bajar la latencia a 10 ms, sí.
+
+<Nota titulo="Las velocidades «hasta»">
+  Los planes suelen decir «**hasta** 200 Mbps». Es el máximo de tu conexión con tu proveedor, no la velocidad garantizada con cualquier servidor del mundo. Si el servidor está lejos, está saturado o tu Wi-Fi es débil, vas a bajar más lento aunque el plan sea rápido.
+</Nota>
+
+<BajoElCapo titulo="¿1 KB son 1000 o 1024 bytes?">
+  Depende de quién lo diga. Las redes y los fabricantes de discos usan prefijos decimales: 1 kB = 1000 bytes, 1 MB = 1 000 000. Pero los sistemas operativos, por tradición, a veces cuentan de a 1024: por eso un disco de «1 TB» aparece en Windows como unos 931 GB. Para evitar la confusión existen los prefijos binarios: **KiB** (1024 bytes), **MiB** y **GiB**. Linux y macOS suelen usar los decimales; Windows, los binarios con el nombre de los decimales.
+</BajoElCapo>
+
+<Miralo titulo="Mide tu velocidad">
+  Busca «test de velocidad» en tu buscador, o entra a un sitio de pruebas de velocidad, y fíjate en los tres números que te da:
+  1. **Bajada** (*download*), en Mbps: cuánto puedes recibir por segundo.
+  2. **Subida** (*upload*), en Mbps: cuánto puedes mandar. Suele ser menor, salvo en fibra simétrica.
+  3. **Ping** o **latencia**, en ms: cuánto tarda una ida y vuelta.
+
+  Ahora divide tu bajada entre 8 y anótalo: es la velocidad máxima en MB/s que deberías ver al descargar un archivo grande.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="bb-unidades"
+    pregunta="¿Cuál es la diferencia entre 100 Mb y 100 MB?"
+    opciones={['Ninguna, son lo mismo', '100 MB es ocho veces más que 100 Mb', '100 Mb es ocho veces más que 100 MB', '100 MB es mil veces más que 100 Mb']}
+    correcta={1}
+    explicacion="B mayúscula es byte y b minúscula es bit. Un byte son 8 bits, así que 100 megabytes son 800 megabits."
+  />
+  <Escribe
+    id="bb-dividir"
+    pregunta="Tu plan es de <b>400 Mbps</b>. ¿A cuántos <b>MB/s</b>, como máximo, podrías descargar un archivo? Escribe solo el número."
+    respuestas={['50', '50 MB/s', '50mb/s', '50 mb/s']}
+    ejemplo="Por ejemplo: 12,5"
+    pistas={['Un byte son 8 bits.', 'Divide los megabits por segundo entre 8.']}
+    explicacion="400 Mbps ÷ 8 = <b>50 MB/s</b>. Es el máximo teórico; en la práctica será un poco menos."
+  />
+  <Opciones
+    id="bb-que-pesa"
+    pregunta="Una página pesa 80 KB. Tienes 500 Mbps de bajada, pero el servidor está lejos y la latencia es de 200 ms. ¿Qué pesa más en lo que tarda en llegar?"
+    opciones={['El ancho de banda: 80 KB es mucho', 'La latencia: la transferencia tarda poco más de 1 ms y la espera, 200', 'Las dos pesan exactamente igual', 'Ninguna: depende solo del navegador']}
+    correcta={1}
+    pistas={['Prueba esos números en la calculadora.']}
+    explicacion="80 KB son 640 000 bits; a 500 Mbps se transfieren en poco más de 1 ms. La espera de 200 ms domina. Con archivos chicos, la latencia manda."
+  />
+</Ejercicios>

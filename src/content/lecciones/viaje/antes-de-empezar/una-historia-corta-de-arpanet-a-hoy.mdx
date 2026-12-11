@@ -1,0 +1,82 @@
+---
+titulo: 'Una historia corta: de ARPANET a hoy'
+linea: viaje
+tramo: antes-de-empezar
+tema: una-historia-corta-de-arpanet-a-hoy
+minutos: 10
+resumen: 'Cómo pasamos de cuatro computadoras conectadas en 1969 a unos 6000 millones de personas en línea: ARPANET, TCP/IP, el DNS, la web del CERN, los celulares y HTTP/3.'
+intro: 'Internet no nació de golpe ni la inventó una sola persona. Es una suma de ideas de cinco décadas, y muchas de las piezas que vas a estudiar en este curso tienen su historia: el DNS existe porque nadie quería recordar números, HTTPS se volvió normal porque los certificados se hicieron gratis. Esta lección te da el contexto en diez paradas.'
+guia:
+  titulo: Qué mirar en la línea de tiempo
+  texto: 'Los rombos <b>celestes</b> son hitos de internet; los <b>rosados</b>, de la web. Fíjate cuántos años hubo de internet antes de que existiera la primera página.'
+---
+import Historia from '../../../../components/ilustraciones/Historia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Historia />
+
+## Primero, una red para investigar
+
+**ARPANET** nació a fines de los años 60, financiada por una agencia de investigación del Departamento de Defensa de Estados Unidos, para conectar computadoras de universidades y compartir recursos caros. Su gran idea fue la **conmutación de paquetes**: partir la información en pedazos que viajan por separado y se vuelven a armar al llegar, en vez de reservar una línea entera para cada conversación, como hacía el teléfono.
+
+El problema vino después: aparecieron otras redes, cada una con sus reglas, que no se entendían entre sí. **TCP/IP** resolvió eso: un idioma común para conectar redes distintas. Cuando ARPANET lo adoptó en 1983, nació internet tal como la conocemos.
+
+## Después, la web
+
+Durante veinte años, internet sirvió para el correo, para pasar archivos y para conectarse a computadoras lejanas, todo con comandos de texto. En 1989, **Tim Berners-Lee**, que trabajaba en el CERN, propuso una forma de enlazar documentos entre sí. Inventó las tres piezas que todavía usamos: la **URL**, el **HTML** y **HTTP**. La web no reemplazó a internet: se montó encima.
+
+La decisión clave llegó en 1993: el CERN liberó la web **sin patentes ni cobros**. Cualquiera podía hacer un navegador o un servidor sin pedir permiso. Ese mismo año, el navegador Mosaic mostró imágenes junto al texto, y la web dejó de ser cosa de científicos.
+
+<AntesYAhora titulo="Quién se conecta">
+  <Fragment slot="antes">A mediados de los años 90, internet era cosa de universidades, empresas y unos pocos hogares con módem telefónico. El módem hacía ruido al conectarse y ocupaba la línea: mientras navegabas, nadie podía llamar a tu casa.</Fragment>
+  <Fragment slot="ahora">Según la Unión Internacional de Telecomunicaciones, en 2025 unos **6000 millones** de personas usaban internet: el 74 % de la población mundial. La brecha sigue siendo grande: en los países de ingresos altos se conecta el 94 %, y en los de ingresos bajos, el 23 %.</Fragment>
+</AntesYAhora>
+
+## Lo que cambió en este siglo
+
+- **Los celulares** pusieron internet en el bolsillo y obligaron a que las páginas funcionen en pantallas chicas y con conexiones móviles, con más latencia.
+- **HTTPS para todos**: con certificados gratuitos desde 2015, cifrar dejó de ser un lujo. Hoy es lo normal.
+- **Protocolos más rápidos**: HTTP/2 (2015) y HTTP/3 sobre QUIC (2022) se ahorran idas y vueltas, porque la latencia, no el ancho de banda, se volvió el cuello de botella.
+- **La nube y las CDN**: los sitios grandes ya no viven en un servidor, sino repartidos por el mundo, cerca de quien los visita.
+
+<Nota titulo="El mito de la guerra nuclear">
+  Se suele decir que ARPANET se diseñó para sobrevivir a una guerra nuclear. Es una exageración: el objetivo principal era compartir computadoras entre investigadores. La idea de una red resistente a ataques existía en esa época, en otros estudios, y la conmutación de paquetes tenía esa ventaja. Pero no fue la razón para construir ARPANET.
+</Nota>
+
+<BajoElCapo titulo="¿Por qué internet tiene problemas de seguridad?">
+  Porque se diseñó entre personas que se conocían y confiaban unas en otras. Los protocolos originales no cifraban nada ni comprobaban quién era quién: el correo podía decir que venía de cualquiera, y cualquier router del camino podía leer lo que pasaba. Gran parte de la historia reciente (HTTPS, DNSSEC, el correo con firmas) consiste en agregar seguridad a piezas que no la traían. Lo verás en el tramo 7 y en la línea de Protocolos.
+</BajoElCapo>
+
+<Miralo titulo="La primera página web">
+  El CERN mantiene una copia de la primera página web en `info.cern.ch`. Ábrela: es texto con enlaces, sin colores ni imágenes. Ahora abre **Network** (<kbd>F12</kbd>), recarga y compara cuántas peticiones hace esa página con las que hace cualquier sitio actual.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="hist-orden"
+    pregunta="Ordena estos hitos del más antiguo al más reciente."
+    elementos={['ARPANET manda su primer mensaje', 'ARPANET adopta TCP/IP', 'Tim Berners-Lee propone la web', 'El CERN libera la web sin patentes', 'Se publica HTTP/3']}
+    pistas={['La web llegó cuando internet ya tenía años.']}
+    explicacion="1969 el primer mensaje, 1983 TCP/IP, 1989 la propuesta de la web, 1993 la web libre y 2022 HTTP/3."
+  />
+  <Opciones
+    id="hist-que-invento"
+    pregunta="¿Qué inventó Tim Berners-Lee?"
+    opciones={['Internet', 'El protocolo TCP/IP', 'La web: las URL, el HTML y HTTP', 'El correo electrónico']}
+    correcta={2}
+    explicacion="Berners-Lee inventó la web, que funciona encima de internet. Internet ya existía desde hacía años, gracias a TCP/IP."
+  />
+  <Opciones
+    id="hist-gratis"
+    pregunta="¿Por qué fue tan importante que el CERN liberara la web en 1993?"
+    opciones={['Porque así la web se volvió más rápida', 'Porque cualquiera pudo crear navegadores y servidores sin pagar ni pedir permiso', 'Porque así internet llegó a los celulares', 'Porque así nació el DNS']}
+    correcta={1}
+    explicacion="Sin patentes ni cobros, cualquiera pudo construir sobre la web. Eso explica en buena parte por qué se impuso sobre otros sistemas de la época."
+  />
+</Ejercicios>

@@ -1,0 +1,109 @@
+---
+titulo: 'Dominios: quién manda'
+linea: viaje
+tramo: dns
+tema: dominios-quien-manda
+minutos: 10
+resumen: 'Quién decide sobre un nombre de dominio: ICANN e IANA, el registro de cada TLD, el registrador donde lo compras, tú como registrante y quien aloja tus registros DNS.'
+intro: 'Cuando «compras un dominio», en realidad firmas un alquiler con varias capas de intermediarios. Saber quién es quién te sirve para algo muy práctico: saber a quién reclamar cuando algo falla, y no perder tu dominio por un descuido.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Baja la escalera nivel por nivel. En el último paso, fíjate en que los <b>registros DNS</b> pueden estar en una empresa distinta de donde compraste el dominio.'
+---
+import QuienManda from '../../../../components/ilustraciones/QuienManda.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<QuienManda />
+
+## Los cinco papeles
+
+| Papel | Qué hace | Ejemplo |
+| --- | --- | --- |
+| **ICANN / IANA** | Coordinan la raíz y qué TLD existen | Aprobar un TLD nuevo como `.lat` |
+| **Registro** | Lleva la lista oficial de un TLD y opera sus servidores | NIC.pe para `.pe`, Verisign para `.com` |
+| **Registrador** | Te vende el dominio y lo anota en el registro | La empresa donde lo buscas y pagas |
+| **Registrante** | El titular del dominio | Tú, o tu empresa |
+| **Proveedor de DNS** | Aloja los servidores autoritativos con tus registros | Tu registrador, tu hosting o un servicio de DNS |
+
+Con algunos dominios de país, el registro también vende directamente, sin registrador de por medio.
+
+## Alquilar, no comprar
+
+Un dominio se registra por un plazo, de uno a diez años, y se **renueva**. Si no renuevas a tiempo:
+
+1. El dominio **vence** y deja de funcionar: tu web y tu correo dejan de responder.
+2. Hay un período de gracia en el que todavía puedes recuperarlo, a veces pagando un recargo.
+3. Después se **libera**, y cualquiera puede registrarlo. Hay empresas que vigilan los dominios que vencen para quedarse con los que tienen visitas.
+
+Activa la renovación automática y mantén al día el correo de contacto del registrador: ahí llegan los avisos.
+
+<Analogia titulo="Un departamento en alquiler">
+  El municipio (ICANN) define los barrios. La administración de cada edificio (el registro) lleva la lista de quién ocupa cada departamento. Una inmobiliaria (el registrador) te alquila uno. Tú vives ahí (el registrante) y eliges quién te trae la correspondencia (el proveedor de DNS).
+  <Fragment slot="rompe">
+    Si te mudas de departamento, pierdes la dirección. Con un dominio puedes **cambiar de inmobiliaria** (transferir de registrador) y de cartero (de proveedor de DNS) sin perder el nombre. La dirección es tuya mientras pagues el alquiler.
+  </Fragment>
+</Analogia>
+
+## Quién está detrás de un dominio
+
+Los datos del titular de un dominio se pueden consultar en una base pública. Durante décadas se hizo con el protocolo **WHOIS**; hoy, para los dominios genéricos, lo reemplaza **RDAP**, que da los mismos datos en un formato más ordenado. En la mayoría de los dominios, los datos personales del titular aparecen ocultos por privacidad, pero siempre verás el registrador, las fechas de alta y de vencimiento, y los servidores NS.
+
+<AntesYAhora titulo="Cuántas terminaciones hay">
+  <Fragment slot="antes">Durante años hubo un puñado de TLD genéricos (`.com`, `.net`, `.org`, `.edu`, `.gov`, `.mil`, `.int`) más los de país. Conseguir un buen nombre en `.com` era cada vez más difícil.</Fragment>
+  <Fragment slot="ahora">Desde 2013, ICANN aprobó más de mil TLD nuevos: genéricos como `.app` o `.shop`, geográficos como `.lat` o `.berlin`, y de marcas, que solo usa su propia empresa.</Fragment>
+</AntesYAhora>
+
+<Nota titulo="IP y dominios no los reparte el mismo">
+  Los dominios los coordina ICANN. Las **direcciones IP**, en cambio, las reparte IANA a cinco registros regionales; el de América Latina y el Caribe es **LACNIC**, con sede en Montevideo. Lo verás en el tramo «Quién gobierna internet».
+</Nota>
+
+<BajoElCapo titulo="El candado del registro">
+  Robar un dominio es un ataque real: si alguien entra a tu cuenta del registrador, puede transferirlo o cambiar los NS y desviar tu web y tu correo. Por eso los registradores ofrecen un **bloqueo de transferencia** (*transfer lock*), que viene activo por defecto, y piden un **código de autorización** para transferir. Activa también la verificación en dos pasos en tu cuenta del registrador.
+</BajoElCapo>
+
+<Miralo titulo="Consulta un dominio">
+  Busca en tu buscador «consulta RDAP» o «whois» y escribe un dominio que conozcas. Fíjate en:
+  1. El **registrador**.
+  2. Las fechas de **creación** y **vencimiento**.
+  3. Los **servidores de nombres** (NS): ¿son del mismo registrador o de otra empresa?
+
+  Para dominios `.pe`, la consulta está en el sitio de NIC.pe.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="dom-orden"
+    pregunta="Ordena los papeles, desde el que coordina todo hasta ti."
+    elementos={['ICANN e IANA', 'El registro del TLD', 'El registrador', 'Tú, el registrante']}
+    explicacion="ICANN e IANA coordinan; el registro lleva la lista del TLD; el registrador te vende el dominio; y tú eres el titular."
+  />
+  <Opciones
+    id="dom-vence"
+    pregunta="Olvidaste renovar tu dominio y venció hace un mes. ¿Qué pasa con tu web y tu correo?"
+    opciones={['Siguen funcionando hasta que alguien más lo compre', 'Dejan de funcionar, y si no lo recuperas a tiempo otra persona podrá registrarlo', 'Nada: los dominios son para siempre', 'Se pasan solos a otro dominio']}
+    correcta={1}
+    explicacion="Un dominio vencido deja de resolver. Hay un período para recuperarlo; después se libera y cualquiera puede quedárselo."
+  />
+  <Detective
+    id="dom-detective"
+    pregunta="Compraste <code>mitienda.pe</code> en un registrador, pero cambias los registros A en el panel del registrador y la web no cambia. Consultas el dominio. ¿Qué pasa?"
+    opciones={['El registrador está caído', 'Los NS apuntan a otro proveedor de DNS: tus registros se leen allí, no en el panel del registrador', 'Hay que esperar un año', 'El dominio no es tuyo']}
+    correcta={1}
+    pistas={['¿Quiénes son los autoritativos del dominio?']}
+    explicacion="Los resolvedores preguntan a los servidores que dicen los <b>NS</b>. Si apuntan a otro proveedor, ahí es donde tienes que cambiar los registros."
+  >
+    <pre slot="figura">Dominio:     mitienda.pe
+Registrador: Registrador Ejemplo S.A.C.
+Vence:       2027-08-14
+NS:          ana.ns.otro-dns.net
+             bob.ns.otro-dns.net</pre>
+  </Detective>
+</Ejercicios>

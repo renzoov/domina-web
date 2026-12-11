@@ -1,0 +1,50 @@
+---
+// Dominios: quién manda. De ICANN e IANA al registro del TLD, al registrador donde lo compras,
+// a ti como dueño y a quien aloja tus registros DNS (que puede ser otra empresa).
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Arriba están <b>ICANN</b> e <b>IANA</b>: coordinan la raíz del DNS y deciden qué TLD existen y quién los maneja. No venden dominios.',
+  'Cada TLD tiene un <b>registro</b> (<i>registry</i>), que lleva la lista oficial de sus dominios y opera sus servidores. <code>.pe</code> lo administra NIC.pe, de la Red Científica Peruana; <code>.com</code>, la empresa Verisign.',
+  'Tú no le compras al registro, sino a un <b>registrador</b> (<i>registrar</i>): la empresa donde buscas y pagas el dominio. El registrador lo anota en el registro a tu nombre.',
+  'Tú eres el <b>registrante</b>: no compras el dominio para siempre, lo <b>alquilas</b> por uno o varios años. Si no lo renuevas, vence y otra persona puede quedárselo.',
+  'Aparte está quien <b>aloja tus registros DNS</b>: los servidores autoritativos, que dicen la IP de tu web o adónde va tu correo. Puede ser tu registrador o cualquier otra empresa: tú eliges con los registros NS.',
+];
+const NIVELES = [
+  { x: 30, y: 24, w: 240, titulo: 'ICANN · IANA', sub: 'coordinan la raíz y los TLD', color: '#ff4fd8' },
+  { x: 130, y: 94, w: 270, titulo: 'Registro', sub: '.pe: NIC.pe · .com: Verisign', color: '#3ef0ff' },
+  { x: 230, y: 164, w: 250, titulo: 'Registrador', sub: 'donde compras el dominio', color: '#c56cf0' },
+  { x: 330, y: 234, w: 220, titulo: 'Tú (registrante)', sub: 'lo alquilas por años', color: '#ffe45c' },
+];
+---
+<Ilustracion titulo="Quién manda en un dominio" pasos={PASOS}>
+  <svg viewBox="0 0 720 330" role="img" aria-label="Una escalera: ICANN e IANA, el registro del TLD, el registrador y tú; aparte, quien aloja tus registros DNS.">
+    {NIVELES.map((n, i) => (
+      <g data-desde={i}>
+        <rect x={n.x} y={n.y} width={n.w} height="54" rx="10" fill="rgba(13,7,32,0.9)" stroke={n.color} />
+        <text x={n.x + 16} y={n.y + 23} class="q-t" fill={n.color}>{n.titulo}</text>
+        <text x={n.x + 16} y={n.y + 42} class="q-s">{n.sub}</text>
+        {i > 0 && <path d={`M${n.x - 40},${n.y - 16} V${n.y + 27} H${n.x - 4}`} stroke="rgba(214,160,255,0.45)" stroke-width="1.4" fill="none" marker-end="url(#q-f)" />}
+      </g>
+    ))}
+    <g data-desde="3">
+      <rect x="330" y="296" width="220" height="24" rx="6" fill="rgba(255,122,142,0.08)" stroke="#ff7a8e" stroke-dasharray="4 4" />
+      <text x="440" y="313" class="q-s" text-anchor="middle" fill="#ff7a8e">vence si no renuevas</text>
+    </g>
+    <g data-desde="4">
+      <rect x="570" y="100" width="130" height="80" rx="10" fill="rgba(92,242,166,0.07)" stroke="#5cf2a6" />
+      <text x="635" y="128" class="q-t" text-anchor="middle" fill="#5cf2a6">DNS</text>
+      <text x="635" y="148" class="q-s" text-anchor="middle">autoritativos</text>
+      <text x="635" y="166" class="q-s" text-anchor="middle">(A, MX, TXT…)</text>
+      <path d="M550,258 C620,250 640,220 636,184" stroke="#5cf2a6" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#q-v)" />
+      <text x="640" y="290" class="q-s" text-anchor="middle" fill="#5cf2a6">NS: tú eliges</text>
+    </g>
+    <defs>
+      <marker id="q-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2b6e9" /></marker>
+      <marker id="q-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5cf2a6" /></marker>
+    </defs>
+  </svg>
+</Ilustracion>
+<style>
+  .q-t { font: 700 15px var(--titulo); }
+  .q-s { font: 400 12px var(--mono); fill: var(--cuerpo); }
+</style>

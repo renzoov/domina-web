@@ -1,0 +1,55 @@
+---
+// DNS cifrado: qué ve alguien en la red (por ejemplo, el Wi-Fi de un café) con DNS clásico,
+// DoT, DoH y DoQ. Y lo que sigue viendo el resolvedor, que es quien contesta.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Con el <b>DNS clásico</b>, la pregunta viaja sin cifrar, por UDP al puerto <b>53</b>. Cualquiera en tu red, por ejemplo en el Wi-Fi de un café, puede leer qué nombres consultas.',
+  'Y no solo leer: también podría <b>contestar antes</b> que el resolvedor con una IP falsa y mandarte a otro servidor. El DNS clásico no tiene forma de notarlo.',
+  '<b>DoT</b> (<i>DNS over TLS</i>, DNS sobre TLS) mete las preguntas en un túnel cifrado con TLS, en el puerto <b>853</b>. El que mira ya no lee los nombres, pero sí ve que estás usando DNS cifrado.',
+  '<b>DoH</b> (<i>DNS over HTTPS</i>, DNS sobre HTTPS) manda las preguntas como peticiones HTTPS, en el puerto <b>443</b>. Se mezclan con el resto de tu navegación: no se distinguen de una página web.',
+  '<b>DoQ</b> (<i>DNS over QUIC</i>, DNS sobre QUIC) usa QUIC en el puerto <b>853</b>: cifrado como DoT, pero sobre UDP y con menos idas y vueltas al conectarse.',
+  'Ojo: el cifrado protege el <b>camino</b>, no el destino. El <b>resolvedor</b> sigue viendo todo lo que preguntas, así que importa en quién confías. Y quien mira la red todavía ve a qué IP te conectas después.',
+];
+const FILAS = [
+  { y: 80, desde: 0, nombre: 'DNS clásico', puerto: 'UDP 53', ve: '¿www.ejemplo.pe?', color: '#ff7a8e', cifrado: false },
+  { y: 148, desde: 2, nombre: 'DoT', puerto: 'TCP 853', ve: 'DNS cifrado (por el puerto)', color: '#3ef0ff', cifrado: true },
+  { y: 216, desde: 3, nombre: 'DoH', puerto: 'TCP 443', ve: 'parece una página web', color: '#5cf2a6', cifrado: true },
+  { y: 284, desde: 4, nombre: 'DoQ', puerto: 'UDP 853', ve: 'DNS cifrado (por el puerto)', color: '#c56cf0', cifrado: true },
+];
+---
+<Ilustracion titulo="Lo que se ve en la red" pasos={PASOS}>
+  <svg viewBox="0 0 720 330" role="img" aria-label="Cuatro formas de mandar consultas DNS y lo que ve alguien que mira la red en cada una.">
+    <text x="170" y="28" class="d-c" text-anchor="middle">Tu equipo</text>
+    <text x="400" y="28" class="d-c" text-anchor="middle">Alguien en la red</text>
+    <text x="640" y="28" class="d-c" text-anchor="middle">Resolvedor</text>
+    <path d="M400,40 V310" stroke="rgba(255,159,67,0.35)" stroke-dasharray="3 5" />
+    {FILAS.map((f) => (
+      <g data-desde={f.desde}>
+        <text x="20" y={f.y - 4} class="d-n" fill={f.color}>{f.nombre}</text>
+        <text x="20" y={f.y + 14} class="d-s">{f.puerto}</text>
+        {f.cifrado && <rect x="130" y={f.y - 12} width="450" height="24" rx="12" fill={f.color} opacity="0.13" stroke={f.color} stroke-opacity="0.5" />}
+        <path d={`M140,${f.y} H576`} stroke={f.color} stroke-width="2" stroke-dasharray={f.cifrado ? '' : '6 4'} marker-end={`url(#d-${f.nombre.replace(/\W/g, '')})`} />
+        <rect x="300" y={f.y - 38} width="200" height="20" rx="5" fill="#0d0720" />
+        <text x="400" y={f.y - 24} class="d-s" text-anchor="middle" fill={f.cifrado ? 'var(--cuerpo)' : '#ff7a8e'}>ve: {f.ve}</text>
+        <rect x="596" y={f.y - 14} width="88" height="28" rx="7" fill="#120a26" stroke="rgba(214,160,255,0.5)" />
+        <text x="640" y={f.y + 4} class="d-s" text-anchor="middle">{f.cifrado ? 'descifra' : 'lee'}</text>
+      </g>
+    ))}
+    <g data-desde="1" data-hasta="1">
+      <path d="M400,96 C400,112 300,112 150,100" stroke="#ff9f43" stroke-width="2" fill="none" marker-end="url(#d-falsa)" />
+      <text x="270" y="124" class="d-s" text-anchor="middle" fill="#ff9f43">IP falsa, antes que la verdadera</text>
+    </g>
+    <g data-desde="5">
+      <rect x="590" y="40" width="100" height="262" rx="12" fill="none" stroke="#ffe45c" stroke-dasharray="5 4" />
+      <text x="640" y="320" class="d-s" text-anchor="middle" fill="#ffe45c">ve todo</text>
+    </g>
+    <defs>
+      {[['DNSclsico', '#ff7a8e'], ['DoT', '#3ef0ff'], ['DoH', '#5cf2a6'], ['DoQ', '#c56cf0'], ['falsa', '#ff9f43']].map(([id, c]) => <marker id={`d-${id}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill={c} /></marker>)}
+    </defs>
+  </svg>
+</Ilustracion>
+<style>
+  .d-c { font: 700 14px var(--titulo); fill: var(--texto); }
+  .d-n { font: 700 14px var(--titulo); }
+  .d-s { font: 400 11.5px var(--mono); fill: var(--cuerpo); }
+</style>

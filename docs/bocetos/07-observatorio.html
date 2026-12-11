@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 07 · Observatorio · domina-web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600;700&family=Geist+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Observatorio: los servidores son estrellas y el viaje es una constelación que se dibuja. */
+  :root {
+    --fondo: #070912; --superficie: #0d1020; --superficie-2: #141830; --hundido: rgba(0, 0, 8, 0.4);
+    --borde: rgba(200, 210, 255, 0.1); --borde-fuerte: rgba(200, 210, 255, 0.2);
+    --texto: #eef0fa; --texto-2: #b3b8d4; --texto-3: #7b81a3;
+    --l1: #f4c46b; --l2: #8fb8ff; --l3: #e59bd6; --acento: var(--l1); --sobre-acento: #1a1204;
+    --ok: #8de0b6; --mal: #ff9a92;
+    --c-analogia: #8fb8ff; --c-antes: #f4c46b; --c-miralo: #8de0b6; --c-capo: #e59bd6;
+    --fuente-titulo: 'Instrument Serif', serif; --fuente-texto: 'Inter', sans-serif; --fuente-mono: 'Geist Mono', monospace;
+    --peso-titulo: 400; --titulo-espaciado: 0; --radio: 16px;
+    --mapa-fondo: radial-gradient(ellipse at 60% 30%, #141a3a 0%, #070912 70%);
+    --mapa-enlace: rgba(200, 210, 255, 0.14); --mapa-nodo: #f4f1e6; --mapa-nodo-borde: #f4f1e6;
+  }
+  body { background: radial-gradient(ellipse at 70% -10%, #19204a 0%, #070912 50%); background-attachment: fixed; }
+  h1 { font-size: clamp(2.6rem, 4.2vw, 3.8rem); font-weight: 400; }
+  h1::first-letter { font-style: italic; color: var(--acento); }
+  h2 { font-size: 2rem; font-weight: 400; }
+  .practica-caja h2 { font-size: 1.8rem; }
+  .enlace { stroke-width: 1; }
+  .ruta { stroke-width: 1.6; }
+  .nodo-forma { filter: drop-shadow(0 0 6px rgba(255, 245, 220, 0.8)); }
+  .nodo.activo .nodo-forma { fill: var(--l1); stroke: var(--l1); }
+  .nodo-nombre { font-family: 'Instrument Serif', serif; font-size: 19px; font-weight: 400; }
+  .estrella { fill: #fff; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'constelacion', trazo: 'recta', nodo: 'estrella', paquete: 'punto', lema: 'Las estrellas de la web',
+    despues({ capaFondo, el, gsap, reducido }) {
+      let s = 7;
+      const azar = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 110; i++) {
+        const e = el('circle', { class: 'estrella', cx: (azar() * 800).toFixed(1), cy: (azar() * 370).toFixed(1), r: (0.4 + azar() * 1.2).toFixed(2), opacity: (0.2 + azar() * 0.6).toFixed(2) }, capaFondo);
+        if (!reducido && i % 3 === 0) gsap.to(e, { opacity: 0.05, duration: 1 + azar() * 2.5, yoyo: true, repeat: -1, delay: azar() * 2 });
+      }
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

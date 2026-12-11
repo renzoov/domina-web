@@ -1,0 +1,53 @@
+---
+// Anatomía de una URL: cada parte es un botón que, al pulsarlo, se ilumina y se explica.
+const PARTES = [
+  ['esquema', 'https', '://', '#5cf2a6', 'El <b>esquema</b> dice con qué protocolo hablar. <code>https</code> es HTTP cifrado; otros son <code>http</code>, <code>mailto</code> o <code>ftp</code>.'],
+  ['usuario', 'ana:secreto', '@', '#c2b6e9', 'Los <b>datos de acceso</b> (usuario y contraseña). Casi nadie los usa ya en la web, y los navegadores avisan cuando los ven, porque se usaban para engañar: <code>https://banco.pe@otro.sitio</code> en realidad va a <code>otro.sitio</code>.'],
+  ['host', 'www.ejemplo.pe', ':', '#ff4fd8', 'El <b>host</b> (anfitrión): el nombre del servidor. Es lo que el DNS traduce a una IP. No distingue mayúsculas: <code>WWW.Ejemplo.PE</code> es el mismo sitio.'],
+  ['puerto', '8443', '', '#ffe45c', 'El <b>puerto</b>: en qué «puerta» del servidor tocar. Casi siempre se omite, porque hay uno por defecto: 443 para https y 80 para http.'],
+  ['ruta', '/tienda/zapatos', '', '#3ef0ff', 'La <b>ruta</b> (path): qué recurso quieres dentro del sitio. Parece una carpeta, pero el servidor puede interpretarla como quiera. Aquí sí importan las mayúsculas.'],
+  ['consulta', '?color=rojo&talla=40', '', '#ff9f43', 'La <b>consulta</b> (query): datos extra en pares <code>nombre=valor</code>, separados con <code>&</code>. Los usan los buscadores, los filtros de una tienda o las campañas de publicidad.'],
+  ['fragmento', '#opiniones', '', '#c56cf0', 'El <b>fragmento</b>: un lugar dentro de la página. Es la única parte que <b>nunca viaja al servidor</b>: la usa solo tu navegador para saltar a esa sección.'],
+] as const;
+---
+<figure class="url" data-url-anatomia data-pagefind-ignore>
+  <figcaption class="etiqueta">Toca cada parte de la URL</figcaption>
+  <p class="barra" role="group" aria-label="Partes de la URL">
+    {PARTES.map(([id, txt, sep, c], i) => (
+      <><button type="button" data-parte={id} style={`--c:${c}`} aria-pressed={i === 0 ? 'true' : 'false'}>{txt}</button>{sep && <span class="sep">{sep}</span>}</>
+    ))}
+  </p>
+  <div class="exp" aria-live="polite">
+    {PARTES.map(([id, , , c, texto], i) => (
+      <p data-exp={id} hidden={i > 0} style={`--c:${c}`}><span class="nom">{id}</span> <span set:html={texto} /></p>
+    ))}
+  </div>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-url-anatomia]').forEach((f) => {
+    const botones = [...f.querySelectorAll<HTMLButtonElement>('[data-parte]')];
+    const activar = (b: HTMLButtonElement) => {
+      botones.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      f.querySelectorAll<HTMLElement>('[data-exp]').forEach((p) => { p.hidden = p.dataset.exp !== b.dataset.parte; });
+    };
+    botones.forEach((b, i) => {
+      b.addEventListener('click', () => activar(b));
+      b.addEventListener('keydown', (e) => {
+        const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (k) { e.preventDefault(); const n = botones[(i + k + botones.length) % botones.length]; n.focus(); activar(n); }
+      });
+    });
+  });
+</script>
+<style>
+  .url { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .barra { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--borde-2); background: var(--hondo); font: 400 1rem/2 var(--mono); color: var(--tenue); overflow-wrap: anywhere; }
+  .barra button { font: inherit; color: var(--c); background: none; border: 0; border-bottom: 2px solid color-mix(in srgb, var(--c) 40%, transparent); padding: 2px 1px; cursor: pointer; border-radius: 3px 3px 0 0; }
+  .barra button:hover { background: color-mix(in srgb, var(--c) 10%, transparent); }
+  .barra button[aria-pressed='true'] { background: color-mix(in srgb, var(--c) 20%, transparent); border-bottom-color: var(--c); color: var(--texto); }
+  .sep { color: var(--tenue); }
+  .exp { min-height: 5.5em; margin-top: 12px; }
+  .exp p { margin: 0; color: var(--cuerpo); }
+  .exp :global(b) { color: var(--texto); }
+  .nom { display: inline-block; margin-right: 4px; padding: 1px 8px; border-radius: 4px; background: var(--c); color: #12051f; font: 600 0.72rem/1.6 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
+</style>

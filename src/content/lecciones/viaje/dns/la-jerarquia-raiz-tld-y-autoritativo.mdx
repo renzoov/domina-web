@@ -1,0 +1,121 @@
+---
+titulo: 'La jerarquía: raíz, TLD y autoritativo'
+linea: viaje
+tramo: dns
+tema: la-jerarquia-raiz-tld-y-autoritativo
+minutos: 10
+resumen: 'Cómo está organizado el DNS: un árbol con la raíz arriba, los dominios de primer nivel debajo y los servidores autoritativos de cada dominio, unidos por delegaciones.'
+intro: 'Si nadie tiene la libreta completa, ¿cómo se encuentra una IP? Porque el DNS está ordenado como un <b>árbol</b>, y cada rama sabe a quién le toca la siguiente. Entender ese árbol es entender por qué una consulta DNS puede necesitar varias preguntas.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Primero, cómo se lee el nombre. Después, el árbol nivel por nivel. En el último paso, fíjate en las flechas de <b>delegación</b>.'
+---
+import Jerarquia from '../../../../components/ilustraciones/Jerarquia.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Jerarquia />
+
+## Un nombre se lee al revés
+
+En `www.ejemplo.pe`, lo más general está a la **derecha** y lo más particular, a la izquierda. Cada parte separada por puntos es una **etiqueta**, y cada una es un nivel del árbol:
+
+| Nivel | En el ejemplo | Quién lo maneja |
+| --- | --- | --- |
+| **Raíz** | el punto final invisible | 13 identidades de servidores raíz, coordinadas por IANA |
+| **TLD** | `pe` | El registro de `.pe` |
+| **Dominio** | `ejemplo` | El dueño de `ejemplo.pe` |
+| **Subdominio** | `www` | El mismo dueño, como quiera |
+
+## Los tres tipos de servidor
+
+- Los **servidores raíz** saben qué servidores manejan cada TLD. Nada más. Si les preguntas por `www.ejemplo.pe`, te contestan: «no sé, pero pregúntale a los de `.pe`».
+- Los servidores de cada **TLD** saben qué servidores manejan cada dominio de su terminación. Los de `.pe` contestan: «pregúntale a los de `ejemplo.pe`».
+- Los servidores **autoritativos** de un dominio tienen la **respuesta oficial**: «`www.ejemplo.pe` es `93.184.215.14`».
+
+Esa respuesta de «no sé, pero pregúntale a…» se llama **referencia** (*referral*), y el acto de pasarle un pedazo del árbol a otro se llama **delegación**. Gracias a ella, cada servidor guarda poca información y nadie es responsable de todo.
+
+<Analogia titulo="Preguntar por una dirección en otro país">
+  Quieres encontrar a alguien en Arequipa. En el aeropuerto internacional te dicen: «para Perú, vaya al mostrador de vuelos nacionales». Ahí te dicen: «para Arequipa, hable con la municipalidad». Y en la municipalidad tienen el dato exacto. Nadie sabe todo, pero cada uno sabe a quién mandarte.
+  <Fragment slot="rompe">
+    Tú no te perderías, porque haces el recorrido una vez. En el DNS, el que pregunta **guarda** cada respuesta intermedia: la próxima vez que necesite algo de `.pe`, ya sabe a quién ir sin volver a la raíz. Lo verás en la lección de cachés.
+  </Fragment>
+</Analogia>
+
+## Tipos de TLD
+
+- **De país** (*ccTLD*): dos letras, como `.pe`, `.mx`, `.ar` o `.es`. Cada país decide sus reglas: algunos exigen tener domicilio allí.
+- **Genéricos** (*gTLD*): `.com`, `.org`, `.net` y, desde 2013, cientos de nuevos, como `.app`, `.dev`, `.shop` o `.lat`.
+- **Patrocinados o restringidos**: `.edu`, `.gov`, `.mil`, para tipos de organización concretos.
+
+Algunos países usan **segundo nivel** para ordenar: en Perú existen `.com.pe`, `.edu.pe`, `.gob.pe` y `.org.pe`, además de `.pe` a secas.
+
+<BajoElCapo titulo="¿Solo 13 servidores raíz?">
+  Hay **13 identidades**, nombradas de `a.root-servers.net` a `m.root-servers.net` y manejadas por 12 organizaciones distintas. Pero cada identidad no es una máquina: son cientos de copias repartidas por el mundo que comparten la misma IP, gracias a una técnica llamada **anycast**. Tu consulta llega a la copia más cercana. Hay copias en Lima y en muchas otras ciudades de Latinoamérica.
+</BajoElCapo>
+
+<Nota titulo="El punto final existe">
+  Si escribes `ejemplo.pe.` con el punto al final, es el nombre **completo**, con la raíz incluida. Los navegadores lo aceptan, aunque casi nadie lo usa. En la configuración de servidores DNS, olvidar ese punto es un error clásico: sin él, el nombre se toma como relativo y se le pega el dominio detrás.
+</Nota>
+
+<Miralo titulo="Recorre el árbol">
+  Puedes ver los servidores de cada nivel. Pregunta por los servidores de nombres (`NS`) de un TLD y de un dominio:
+
+  <Fragment slot="windows">
+    ```
+    nslookup -type=NS pe
+    nslookup -type=NS example.com
+    ```
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    dig NS pe +short
+    dig NS example.com +short
+    ```
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    dig NS pe +short
+    dig NS example.com +short
+    ```
+  </Fragment>
+
+  La primera te da los servidores del TLD `.pe`; la segunda, los autoritativos de `example.com`.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="jer-orden"
+    pregunta="Ordena los niveles del árbol del DNS, de arriba hacia abajo."
+    elementos={['La raíz (.)', 'El TLD (pe)', 'El dominio (ejemplo.pe)', 'El subdominio (www.ejemplo.pe)']}
+    explicacion="Raíz, TLD, dominio y subdominio. En el nombre escrito aparecen al revés: de derecha a izquierda."
+  />
+  <Opciones
+    id="jer-raiz"
+    pregunta="Un servidor raíz recibe la pregunta «¿cuál es la IP de www.ejemplo.pe?». ¿Qué contesta?"
+    opciones={['La IP de www.ejemplo.pe', 'Qué servidores manejan .pe', 'Que el nombre no existe', 'La IP del resolvedor']}
+    correcta={1}
+    explicacion="La raíz no sabe IP de sitios. Da una <b>referencia</b>: los servidores del TLD <code>.pe</code>, que saben un poco más."
+  />
+  <Escribe
+    id="jer-tld"
+    pregunta="¿Cuál es el TLD de <code>correo.universidad.edu.pe</code>? Escríbelo sin el punto."
+    respuestas={['pe', '.pe']}
+    ejemplo="Por ejemplo: com"
+    pistas={['El TLD es la última etiqueta, la de más a la derecha.']}
+    explicacion="El TLD es <b>pe</b>. <code>edu.pe</code> es un segundo nivel que usa Perú para ordenar sus dominios."
+  />
+  <Opciones
+    id="jer-autoritativo"
+    pregunta="¿Quién tiene la respuesta oficial sobre <code>www.ejemplo.pe</code>?"
+    opciones={['Los servidores raíz', 'Los servidores de .pe', 'Los servidores autoritativos de ejemplo.pe', 'Tu router']}
+    correcta={2}
+    explicacion="Los autoritativos de <code>ejemplo.pe</code> son los que maneja su dueño: ahí está la respuesta oficial. Los demás solo saben a quién preguntar."
+  />
+</Ejercicios>

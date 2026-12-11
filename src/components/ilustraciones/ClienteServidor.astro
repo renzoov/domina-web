@@ -1,0 +1,48 @@
+---
+// Cliente y servidor: quién pide y quién responde, y cómo un mismo equipo puede ser las dos cosas.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'El <b>cliente</b> es el programa que <b>pide</b>. Cuando navegas, tu navegador es el cliente: toma la iniciativa y empieza la conversación.',
+  'El <b>servidor</b> es el programa que <b>espera</b> pedidos y los <b>responde</b>. Está siempre encendido, escuchando en un puerto conocido (el 443 para HTTPS).',
+  'La conversación es siempre así: <b>petición</b> del cliente, <b>respuesta</b> del servidor. El servidor nunca te habla primero en HTTP clásico.',
+  'Un servidor atiende a <b>muchos clientes a la vez</b>: miles de navegadores pueden estar pidiendo la misma página en el mismo segundo.',
+  'Ojo: «cliente» y «servidor» son <b>papeles</b>, no tipos de máquina. Tu laptop puede ser servidor si corres un programa que escuche pedidos, y un servidor puede ser cliente cuando le pide datos a otro (por ejemplo, a su base de datos).',
+];
+---
+<Ilustracion titulo="Cliente y servidor" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un cliente envía una petición a un servidor y recibe una respuesta; el servidor atiende a varios clientes.">
+    <g data-desde="0">
+      <rect x="40" y="110" width="140" height="80" rx="10" fill="rgba(255,79,216,0.08)" stroke="#ff4fd8" stroke-width="1.6" />
+      <text x="110" y="145" class="cs-n" text-anchor="middle">Cliente</text>
+      <text x="110" y="166" class="cs-t" text-anchor="middle">tu navegador</text>
+    </g>
+    <g data-desde="1">
+      <rect x="540" y="100" width="140" height="100" rx="10" fill="rgba(62,240,255,0.08)" stroke="#3ef0ff" stroke-width="1.6" />
+      <text x="610" y="140" class="cs-n" text-anchor="middle">Servidor</text>
+      <text x="610" y="161" class="cs-t" text-anchor="middle">escucha en el 443</text>
+      <circle cx="610" cy="182" r="4" fill="#5cf2a6"><animate attributeName="opacity" values="1;0.2;1" dur="1.6s" repeatCount="indefinite" /></circle>
+    </g>
+    <g data-desde="2">
+      <path d="M190,135 H530" stroke="#ff4fd8" stroke-width="2" marker-end="url(#cs-f1)" />
+      <text x="360" y="126" class="cs-m" text-anchor="middle" fill="#ff4fd8">petición: GET /</text>
+      <path d="M530,170 H190" stroke="#3ef0ff" stroke-width="2" marker-end="url(#cs-f2)" />
+      <text x="360" y="192" class="cs-m" text-anchor="middle" fill="#3ef0ff">respuesta: 200 OK + la página</text>
+    </g>
+    <g data-desde="3">
+      {[[60, 30], [60, 226], [300, 30], [300, 226]].map(([x, y]) => (
+        <g><rect x={x} y={y} width="96" height="34" rx="8" fill="rgba(255,79,216,0.06)" stroke="rgba(255,79,216,0.6)" /><text x={x + 48} y={y + 22} class="cs-t" text-anchor="middle">otro cliente</text>
+        <path d={`M${x + 96},${y + 17} L540,${y < 100 ? 112 : 190}`} stroke="rgba(255,79,216,0.35)" stroke-dasharray="4 4" /></g>
+      ))}
+    </g>
+    <g data-desde="4"><text x="360" y="290" class="cs-t" text-anchor="middle" fill="#ffe45c">son papeles: el mismo equipo puede ser cliente y servidor</text></g>
+    <defs>
+      <marker id="cs-f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff4fd8" /></marker>
+      <marker id="cs-f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3ef0ff" /></marker>
+    </defs>
+  </svg>
+</Ilustracion>
+<style>
+  .cs-n { font: 700 17px var(--titulo); fill: var(--texto); }
+  .cs-t { font: 400 12px var(--mono); fill: var(--cuerpo); }
+  .cs-m { font: 600 13px var(--mono); }
+</style>

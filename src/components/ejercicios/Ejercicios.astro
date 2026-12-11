@@ -1,0 +1,218 @@
+---
+// Panel «¡A practicar!»: agrupa los ejercicios de la lección y los muestra de uno en uno, con pasos
+// numerados arriba. En pantallas anchas la página lo lleva a la columna derecha (fijo, con su scroll).
+// En los retos va dentro del texto (en línea), porque las misiones necesitan ancho.
+interface Props { titulo?: string; enLinea?: boolean }
+const { titulo = '¡A practicar!', enLinea = false } = Astro.props;
+// En los retos puede haber varios paneles: cada uno con su id, sacado del título
+const base = enLinea ? titulo.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'practica';
+---
+<section class:list={['practica', { 'en-linea': enLinea }]} id={base} data-pagefind-ignore aria-labelledby={`${base}-titulo`} data-practica>
+  <header class="pr-cab">
+    <div>
+      <h2 id={`${base}-titulo`}>{titulo}</h2>
+      <p class="pr-sub">Tu progreso se guarda en este navegador.</p>
+    </div>
+    <p class="pr-cuenta" data-cuenta aria-live="polite"></p>
+  </header>
+  <div class="pr-pasos" role="tablist" aria-label="Ejercicios" data-pasos></div>
+  <div class="pr-retos" data-retos><slot /></div>
+  <nav class="pr-mover" aria-label="Cambiar de ejercicio" data-pr-mover hidden>
+    <p class="pr-aviso" data-aviso aria-live="polite"></p>
+    <div class="pr-botones">
+      <button type="button" class="pr-btn" data-anterior>‹ Anterior</button>
+      <button type="button" class="pr-btn pr-btn-sig" data-siguiente-ej>Siguiente ›</button>
+    </div>
+  </nav>
+</section>
+
+<script>
+  import { iniciarEjercicios, ejercicioResuelto } from '../../scripts/ejercicios';
+  iniciarEjercicios();
+
+  document.querySelectorAll<HTMLElement>('[data-practica]').forEach((el) => {
+    const retos = [...el.querySelectorAll<HTMLElement>('[data-retos] [data-ejercicio]')];
+    if (!retos.length) return;
+    const pasos = el.querySelector<HTMLElement>('[data-pasos]')!;
+    const cuenta = el.querySelector<HTMLElement>('[data-cuenta]')!;
+    const aviso = el.querySelector<HTMLElement>('[data-aviso]')!;
+    const anterior = el.querySelector<HTMLButtonElement>('[data-anterior]')!;
+    const siguiente = el.querySelector<HTMLButtonElement>('[data-siguiente-ej]')!;
+    const resuelto = (k: number) => ejercicioResuelto(retos[k].dataset.ejercicio!);
+    // Se avanza hasta el primero sin resolver: no se puede saltar ejercicios
+    const tope = () => { const k = retos.findIndex((_, i) => !resuelto(i)); return k < 0 ? retos.length - 1 : k; };
+    let activo = 0;
+
+    const botones = retos.map((r, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pr-paso';
+      b.id = `${r.id}-tab`;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-controls', r.id);
+      b.innerHTML = `<span class="n">${i + 1}</span><span class="v" aria-hidden="true">✓</span>`;
+      b.addEventListener('click', () => activar(i, true));
+      r.setAttribute('role', 'tabpanel');
+      r.setAttribute('aria-labelledby', b.id);
+      pasos.append(b);
+      return b;
+    });
+
+    function activar(i: number, foco = false) {
+      if (i < 0 || i >= retos.length || i > tope()) return;
+      activo = i;
+      retos.forEach((r, k) => { r.hidden = k !== activo; });
+      botones.forEach((b, k) => { b.setAttribute('aria-selected', String(k === activo)); b.tabIndex = k === activo ? 0 : -1; });
+      pintar();
+      if (foco) botones[activo].focus();
+    }
+
+    function pintar() {
+      const t = tope();
+      let n = 0;
+      retos.forEach((_, k) => {
+        const ok = resuelto(k);
+        if (ok) n++;
+        botones[k].classList.toggle('hecho', ok);
+        botones[k].setAttribute('aria-label', `Ejercicio ${k + 1}${ok ? ', resuelto' : ''}`);
+        botones[k].disabled = k > t;
+      });
+      cuenta.textContent = `${n}/${retos.length} resueltos`;
+      cuenta.classList.toggle('completo', n === retos.length);
+      const ultimo = activo === retos.length - 1;
+      const listo = resuelto(activo);
+      anterior.hidden = activo === 0;
+      siguiente.hidden = ultimo;
+      siguiente.disabled = !listo;
+      aviso.textContent = n === retos.length && ultimo ? '¡Completaste todos los ejercicios!'
+        : !listo ? 'Resuelve este ejercicio para pasar al siguiente.'
+        : !ultimo ? '¡Bien! Ya puedes pasar al siguiente.' : '';
+      aviso.classList.toggle('listo', listo);
+    }
+
+    pasos.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); activar(activo + 1, true); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); activar(activo - 1, true); }
+    });
+    anterior.addEventListener('click', () => activar(activo - 1));
+    siguiente.addEventListener('click', () => activar(activo + 1));
+    document.addEventListener('domina:progreso', pintar);
+
+    activar(tope());
+    el.querySelector<HTMLElement>("[data-pr-mover]")!.hidden = false;
+    pasos.hidden = retos.length < 2;
+    el.classList.add('lista');
+  });
+</script>
+
+<style is:global>
+  /* Recuadro teñido con borde fino, en verde */
+  .practica { background: rgba(92, 242, 166, 0.05); border: 1px solid rgba(92, 242, 166, 0.35); border-radius: var(--radio); padding: 18px 20px 20px; }
+  .pr-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .practica .pr-cab h2 { margin: 0 !important; font-size: 1.7rem !important; line-height: 1; color: var(--texto); }
+  .pr-sub { margin: 6px 0 0; font-size: 0.8rem; color: var(--tenue); }
+  .pr-cuenta { margin: 0; font: 400 0.8rem/1 var(--mono); color: var(--tenue); white-space: nowrap; padding-top: 6px; }
+  .pr-cuenta.completo { color: var(--ok); }
+  .pr-pasos { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
+  .pr-pasos[hidden] { display: none; }
+  .practica:not(.lista) .pr-pasos { min-height: 40px; }
+  .practica:not(.lista) [data-ejercicio] ~ [data-ejercicio] { display: none; }
+  .pr-paso { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--l1); background: var(--hondo); color: var(--texto); font: 600 0.9rem/1 var(--mono); cursor: pointer; display: grid; place-items: center; }
+  .pr-paso .v { display: none; }
+  .pr-paso.hecho { background: var(--ok); border-color: var(--ok); color: #04130b; }
+  .pr-paso.hecho .n { display: none; }
+  .pr-paso.hecho .v { display: block; }
+  .pr-paso[aria-selected="true"] { box-shadow: 0 0 0 3px var(--hondo), 0 0 0 5px var(--texto); }
+  .pr-paso:disabled { border-color: var(--borde-2); color: var(--tenue); cursor: not-allowed; }
+  .pr-mover { margin-top: 14px; display: grid; gap: 10px; }
+  .pr-mover[hidden] { display: none; }
+  .pr-aviso { margin: 0; font-size: 0.82rem; color: var(--tenue); }
+  .pr-aviso.listo { color: var(--ok); }
+  .pr-botones { display: flex; gap: 10px; }
+  .pr-btn { min-height: 42px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--borde-2); background: transparent; color: var(--texto); font: 600 0.9rem/1 var(--texto-fuente); cursor: pointer; }
+  .pr-btn[hidden] { display: none; }
+  .pr-btn-sig { margin-left: auto; background: var(--l1); border-color: var(--l1); color: #1a0218; }
+  .pr-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .ejercicio { background: var(--hondo); border: 1px solid var(--borde-2); border-radius: 10px; padding: 16px; margin: 12px 0 0; container-type: inline-size; }
+  .ejercicio[hidden] { display: none; }
+  .ejercicio.resuelto { border-color: var(--ok); }
+  .ej-tipo { margin: 0; font: 600 0.72rem/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--l2); }
+  .ej-pregunta { margin: 8px 0 12px; font-weight: 600; color: var(--texto); }
+  .ej-figura { margin-bottom: 12px; overflow-x: auto; }
+  .ej-opciones { display: grid; gap: 8px; }
+  .ej-opcion { min-height: 44px; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto); font: 400 0.95rem/1.4 var(--texto-fuente); cursor: pointer; text-align: left; }
+  .ej-opcion:hover:not(:disabled) { border-color: var(--l2); }
+  .ej-opcion:disabled { cursor: default; }
+  .ej-opcion.acierto { border-color: var(--ok); background: rgba(92, 242, 166, 0.12); }
+  .ej-opcion.fallo { border-color: var(--mal); background: rgba(255, 122, 142, 0.1); opacity: 0.8; }
+  .ej-comprobar { margin-top: 12px; min-height: 42px; padding: 0 18px; border-radius: 8px; border: 0; background: var(--l1); color: #1a0218; font: 700 0.92rem/1 var(--texto-fuente); cursor: pointer; }
+  .resuelto .ej-comprobar { opacity: 0.5; cursor: default; }
+  .ej-pistas { margin-top: 10px; }
+  .ej-pista-btn { background: none; border: 0; padding: 6px 0; color: var(--l2); font: 400 0.85rem var(--mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .ej-pista { color: var(--cuerpo); font-size: 0.9rem; margin: 4px 0 0; }
+  .ej-pista b { color: var(--l3); }
+  .ej-resultado { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--borde-2); color: var(--cuerpo); font-size: 0.95rem; }
+  .ej-resultado p { margin: 4px 0; }
+  .ej-veredicto { font: 700 1.05rem/1.2 var(--titulo); }
+  .ej-veredicto.bien { color: var(--ok); }
+  .ej-veredicto.mal { color: var(--mal); }
+
+  /* Una barra de direcciones dibujada, para las figuras de los ejercicios */
+  .ej-barra { margin: 0; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); font: 400 0.95rem var(--mono); color: var(--texto); overflow-wrap: anywhere; }
+
+  /* Escribe */
+  .ej-escribe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ej-escribe input { flex: 1 1 220px; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto); font: 400 16px var(--mono); }
+  .ej-escribe input:focus { outline: 2px solid var(--l2); outline-offset: 1px; }
+  .ej-escribe .ej-comprobar { margin-top: 0; min-height: 44px; }
+  .resuelto .ej-escribe input { border-color: var(--ok); }
+
+  /* Ordena */
+  .ej-orden { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; touch-action: none; }
+  .ej-orden li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--borde-2); background: var(--superficie-2); }
+  .ej-orden li.arrastrando { border-color: var(--l1); box-shadow: 0 0 16px rgba(255, 79, 216, 0.35); }
+  .ej-orden li.mal-puesto { border-color: var(--mal); }
+  .resuelto .ej-orden li { border-color: var(--ok); }
+  .ej-orden .asa { cursor: grab; color: var(--tenue); font-size: 1.1rem; padding: 4px; user-select: none; }
+  .ej-orden .txt { flex: 1; font-size: 0.93rem; }
+  .ej-orden .mover { display: flex; gap: 4px; }
+  .ej-orden .mover button { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--borde-2); background: var(--hondo); color: var(--cuerpo); cursor: pointer; }
+  .ej-orden .mover button:disabled { opacity: 0.3; }
+
+  /* Sé el paquete */
+  .ej-ronda { margin: 0 0 10px; color: var(--cuerpo); }
+  .ej-ronda small { font-family: var(--mono); color: var(--tenue); margin-left: 6px; }
+  .ej-mapa { border-radius: 8px; border: 1px solid var(--borde); background: rgba(13, 7, 32, 0.95); }
+  .ej-mapa svg { display: block; width: 100%; height: auto; }
+  .ej-mapa .forma-alto { display: none; }
+  @container (max-width: 520px) { .ej-mapa .forma-ancho { display: none; } .ej-mapa .forma-alto { display: block; } .ej-mapa .forma-alto svg { max-width: 340px; margin: 0 auto; } }
+  .ej-mapa .m-enlace { fill: none; stroke: rgba(62, 240, 255, 0.32); stroke-width: 2; stroke-dasharray: 6 5; }
+  .ej-mapa .m-cota, .ej-mapa .m-cota-t, .ej-mapa .m-ruta { display: none; }
+  .ej-mapa .m-paquete { fill: var(--l3); filter: drop-shadow(0 0 8px #ffe45c); pointer-events: none; }
+  .ej-mapa .m-nodo { cursor: pointer; outline: none; }
+  .ej-mapa .m-nodo rect { fill: #120926; stroke: rgba(62, 240, 255, 0.6); stroke-width: 1.4; }
+  .ej-mapa .m-nodo:hover rect, .ej-mapa .m-nodo:focus-visible rect { stroke: var(--l3); stroke-width: 2.4; }
+  .ej-mapa .m-nodo.origen rect { stroke: var(--l1); fill: #2a0f3d; }
+  .ej-mapa .m-nodo.fallo rect { stroke: var(--mal); }
+  .ej-mapa .m-abr { font: 600 13px var(--mono); fill: var(--l2); text-anchor: middle; pointer-events: none; }
+  .ej-mapa .m-nombre { font: 700 14px var(--titulo); fill: var(--texto); text-anchor: middle; pointer-events: none; }
+  .ej-mapa .m-sub { font: 400 11px var(--mono); fill: var(--tenue); text-anchor: middle; pointer-events: none; }
+
+  /* Misión */
+  .ej-objetivos { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+  .ej-objetivos li { display: flex; gap: 8px; align-items: baseline; font-size: 0.93rem; color: var(--cuerpo); }
+  .ej-objetivos li::before { content: '○'; color: var(--tenue); }
+  .ej-objetivos li.cumplido { color: var(--texto); }
+  .ej-objetivos li.cumplido::before { content: '✓'; color: var(--ok); }
+  .ej-ints { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 10px; border-radius: 8px; background: rgba(255, 79, 216, 0.05); border: 1px solid rgba(255, 79, 216, 0.25); }
+  .ej-ints .int { display: grid; gap: 4px; }
+  .ej-ints .int-t { font: 400 0.7rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--tenue); }
+  .ej-ints .int-op { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--borde-2); border-radius: 10px; overflow: hidden; background: var(--hondo); }
+  .ej-ints .int-op button { border: 0; background: none; color: var(--cuerpo); font: 400 0.82rem/1 var(--texto-fuente); padding: 7px 11px; min-height: 34px; cursor: pointer; }
+  .ej-ints .int-op button + button { border-left: 1px solid var(--borde); }
+  .ej-ints .int-op button[aria-checked="true"] { background: var(--l1); color: #1a0218; font-weight: 700; }
+  .ej-ints .int-op button:disabled:not([aria-checked="true"]) { opacity: 0.35; cursor: not-allowed; }
+  .ej-total { margin: 12px 0 0; font-size: 0.92rem; color: var(--cuerpo); }
+  .ej-total b { font-family: var(--mono); color: var(--l3); }
+</style>

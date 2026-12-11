@@ -1,0 +1,110 @@
+---
+titulo: 'Caracteres raros: percent-encoding y punycode'
+linea: viaje
+tramo: antes-de-salir
+tema: caracteres-raros-percent-encoding-y-punycode
+minutos: 11
+resumen: 'Por qué las URL no pueden llevar espacios, tildes ni ñ tal cual, cómo se codifican con percent-encoding en la ruta y la consulta, y cómo se escriben los dominios con ñ gracias a punycode.'
+intro: 'Las URL nacieron con un alfabeto muy chico: letras sin tilde, números y unos pocos signos. Pero tú escribes «año», «¿qué?» o un dominio con ñ, y funciona. Eso es porque el navegador, antes de salir, <b>traduce</b> esos caracteres a algo que la red entienda. Hay dos traducciones distintas, según la parte de la URL.'
+guia:
+  titulo: Qué mirar en el codificador
+  texto: 'Escribe a la izquierda algo con espacios, tildes o signos, y a la derecha un dominio con ñ. Debajo verás de dónde sale cada <code>%XX</code>.'
+---
+import Codificador from '../../../../components/ilustraciones/Codificador.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Codificador />
+
+## Percent-encoding: para la ruta y la consulta
+
+Las URL solo pueden llevar, tal cual, un grupo chico de caracteres ASCII: letras sin tilde, números y unos pocos signos como `-`, `_`, `.` y `~`. Algunos signos tienen además un **significado especial**: `/` separa la ruta, `?` empieza la consulta, `&` separa los pares, `#` empieza el fragmento.
+
+Todo lo demás se escribe con **percent-encoding** (codificación por porcentaje): cada byte se reemplaza por un `%` y dos cifras hexadecimales.
+
+| Escribes | Viaja como | Por qué |
+| --- | --- | --- |
+| espacio | `%20` | Las URL no llevan espacios |
+| `ñ` | `%C3%B1` | En UTF-8, la ñ ocupa dos bytes: C3 y B1 |
+| `é` | `%C3%A9` | Igual: dos bytes |
+| `€` | `%E2%82%AC` | Tres bytes |
+| `&` | `%26` | Para que no se confunda con el separador de la consulta |
+| `%` | `%25` | El propio signo de porcentaje también se codifica |
+
+Así, buscar «año 2026» manda `?q=a%C3%B1o%202026`. El servidor recibe eso y lo **decodifica** para volver al texto original.
+
+## Punycode: para el nombre del dominio
+
+El **host** tiene sus propias reglas. El DNS nació para nombres con letras sin tilde, números y guiones. Para permitir dominios como `ñandú.pe`, se inventaron los **IDN** (*Internationalized Domain Names*, dominios internacionalizados) y una codificación llamada **punycode**:
+
+- `ñandú.pe` viaja como `xn--and-6ma2c.pe`
+- `münchen.de` viaja como `xn--mnchen-3ya.de`
+- `пример.рф` viaja como `xn--e1afmkfd.xn--p1ai`
+
+El prefijo `xn--` avisa: «esto es punycode». El navegador te muestra el nombre bonito, pero al DNS le pregunta por la versión `xn--`.
+
+<Analogia titulo="Escribir con el alfabeto del telégrafo">
+  Imagina un telégrafo que solo conoce letras sin tilde. Para mandar «año», acuerdas un código: «a, [ene-con-tilde], o». Del otro lado, alguien con la misma tabla lo vuelve a escribir bien. Percent-encoding y punycode son dos tablas así, una para cada parte de la URL.
+  <Fragment slot="rompe">
+    El telegrafista codifica todo el mensaje de la misma forma. En una URL hay **dos tablas** según la parte: el host usa punycode y la ruta y la consulta usan percent-encoding. Mezclarlas (escribir `%C3%B1` en un dominio) no funciona.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El espacio a veces es un +">
+  En la consulta de los formularios (por ejemplo, `?q=mejores+pizzas`) verás el espacio escrito como `+`. Es una variante antigua, propia de los formularios HTML. En la ruta, el espacio siempre es `%20`, y un `+` es un `+`.
+</Nota>
+
+## Un riesgo: letras que se parecen
+
+Con punycode aparecen trampas. La «а» cirílica y la «a» latina se ven idénticas, pero son caracteres distintos. Alguien podría registrar `bаnco.com` con una «а» cirílica, que viaja como un `xn--…` totalmente diferente al banco real. Se llama **ataque homográfico**.
+
+Por eso los navegadores, cuando un dominio mezcla alfabetos de forma sospechosa, te muestran la versión `xn--` en la barra, en lugar del nombre bonito. Si ves un `xn--` donde esperabas un nombre conocido, desconfía.
+
+<BajoElCapo titulo="¿Por qué UTF-8?">
+  Para codificar una letra como bytes hace falta acordar una tabla. La que se usa hoy en casi toda la web es **UTF-8**: las letras sin tilde ocupan 1 byte (igual que en ASCII, que es más antiguo), las letras con tilde y la ñ ocupan 2, la mayoría de los caracteres de otros alfabetos ocupan 2 o 3, y los emoji, 4. Por eso `€` se vuelve `%E2%82%AC`: son sus tres bytes en UTF-8.
+</BajoElCapo>
+
+<Miralo titulo="Copia una URL con tildes">
+  Busca en tu buscador algo con tilde o ñ, por ejemplo «canción del año». Ahora haz clic en la barra, copia la dirección y pégala en un bloc de notas: verás los `%C3%B3` y los `%C3%B1` que la barra te escondía. En la consulta, el espacio puede aparecer como `+` o como `%20`, según el buscador.
+</Miralo>
+
+<Ejercicios>
+  <Escribe
+    id="pct-espacio"
+    pregunta="En la ruta de una URL, ¿cómo se escribe un espacio con percent-encoding?"
+    respuestas={['%20']}
+    ejemplo="Algo como %XX"
+    pistas={['Es un % y dos cifras hexadecimales.', 'El espacio es el carácter 32 en ASCII, que en hexadecimal es 20.']}
+    explicacion="El espacio es <code>%20</code>. En la consulta de algunos formularios también se escribe <code>+</code>."
+  />
+  <Opciones
+    id="pct-dos"
+    pregunta="¿Por qué la <code>ñ</code> se codifica como <code>%C3%B1</code>, con dos porcentajes?"
+    opciones={['Porque es una letra muy rara', 'Porque en UTF-8 la ñ ocupa dos bytes, y cada byte se escribe como %XX', 'Porque los navegadores la duplican por seguridad', 'Porque la ñ es en realidad dos letras']}
+    correcta={1}
+    explicacion="Percent-encoding trabaja con bytes. En UTF-8, la ñ ocupa dos bytes (C3 y B1), así que se escribe <code>%C3%B1</code>."
+  />
+  <Opciones
+    id="puny-que"
+    pregunta="Ves en la barra un dominio que empieza con <code>xn--</code>. ¿Qué significa?"
+    opciones={['Que el sitio es peligroso, siempre', 'Que es un dominio internacionalizado escrito en punycode', 'Que el sitio no tiene HTTPS', 'Que el servidor está caído']}
+    correcta={1}
+    explicacion="<code>xn--</code> es el prefijo de punycode: el nombre real tiene caracteres fuera de ASCII. Si esperabas un nombre conocido sin tildes, desconfía: podría ser un ataque homográfico."
+  />
+  <Detective
+    id="pct-detective"
+    pregunta="Una tienda tiene un buscador interno. Al buscar <code>café & té</code>, solo aparecen resultados de «café». Mira la URL que genera. ¿Qué falla?"
+    opciones={['El servidor no sabe qué es el té', 'El & no está codificado: el servidor lo toma como separador y cree que «té» es otro parámetro', 'Falta el https', 'La tilde de café rompe la búsqueda']}
+    correcta={1}
+    pistas={['¿Qué significa el & en una consulta?']}
+    explicacion="El <code>&</code> separa pares en la consulta. Sin codificar, el servidor lee <code>q=café </code> y un parámetro suelto <code> té</code>. Bien codificado, sería <code>q=caf%C3%A9%20%26%20t%C3%A9</code>."
+  >
+    <p slot="figura" class="ej-barra">tienda.pe/buscar?q=café & té</p>
+  </Detective>
+</Ejercicios>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pie de página de domina.web: alternativas</title>
+<meta name="claude:search" content="Bocetos oscuros del pie de página de un curso web: diez diseños para la línea que abre el pie y diez para la firma del autor. Cada opción se ve montada en un pie completo, con su número, para comparar y elegir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=Space+Grotesk:wght@500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fondo:#0b0617;--sup:#140b27;--borde:rgba(214,160,255,.13);--borde2:rgba(214,160,255,.26);--texto:#f4edff;--cuerpo:#c6b8e8;--tenue:#9a8cc2;--l1:#ff4fd8;--l2:#3ef0ff;--l3:#ffe45c;--mono:'IBM Plex Mono',monospace;--tit:'Space Grotesk',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse 120% 60% at 50% -10%,#2c0d4d 0%,var(--fondo) 55%) fixed,var(--fondo);color:var(--cuerpo);font:16px/1.55 'IBM Plex Sans',sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:40px 20px 80px}
+h1{font:700 clamp(32px,5vw,48px)/1.05 var(--tit);color:var(--texto);margin:0 0 10px}
+h2{font:700 30px/1.1 var(--tit);color:var(--texto);margin:56px 0 6px}
+.intro{max-width:68ch;margin:0}
+.op{margin-top:22px;border:1px solid var(--borde2);border-radius:14px;background:rgba(7,3,15,.7);overflow:hidden}
+.op>header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--borde)}
+.op>header b{font:700 20px/1 var(--tit);color:var(--l2)}
+.op>header strong{color:var(--texto);font-weight:600}
+.op>header span{font-size:14px;color:var(--tenue)}
+.pie{padding:26px 26px 24px}
+.lema{margin:0;font:400 13.5px/1.5 var(--mono);color:var(--tenue)}
+.lema b{color:var(--texto);font-weight:600}.lema i{font-style:normal;color:var(--l1)}
+.fila{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px 30px;margin-top:16px}
+.autor{display:flex;align-items:center;gap:12px;margin:12px 0 0;font:400 13.5px var(--mono);color:var(--tenue)}
+.gh{width:22px;height:22px;fill:var(--cuerpo)}
+.enl{display:flex;gap:20px;flex-wrap:wrap}.enl a{font:600 15px var(--mono);color:var(--l2);text-underline-offset:4px}
+.firma-base{font:600 15px var(--mono);color:var(--texto)}
+.sep{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ===== Líneas ===== */
+/* P1 traza del paquete */
+.p1{position:relative;height:34px}
+.p1::before{content:'';position:absolute;left:0;right:0;top:16px;border-top:2px dashed rgba(62,240,255,.35)}
+.p1 .pk{position:absolute;top:10px;width:14px;height:14px;background:var(--l3);transform:rotate(45deg);box-shadow:0 0 12px var(--l3);animation:viaje 7s linear infinite}
+.p1 .h{position:absolute;top:0;font:400 11px var(--mono);color:var(--tenue);transform:translateX(-50%)}
+.p1 .h::after{content:'';position:absolute;left:50%;top:14px;width:8px;height:8px;margin-left:-4px;border:2px solid var(--l2);background:var(--fondo);border-radius:2px}
+@keyframes viaje{from{left:0}to{left:calc(100% - 14px)}}
+/* P2 cascada */
+.p2{display:grid;gap:3px}
+.p2 i{display:block;height:5px;border-radius:3px;opacity:.85}
+/* P3 osciloscopio */
+.p3 svg{display:block;width:100%;height:40px}
+.p3 path{fill:none;stroke:var(--l1);stroke-width:2;filter:drop-shadow(0 0 4px var(--l1))}
+/* P4 fibra con pulsos */
+.p4{position:relative;height:12px;border-radius:6px;background:rgba(62,240,255,.08);border:1px solid rgba(62,240,255,.3);overflow:hidden}
+.p4 i{position:absolute;top:3px;height:4px;width:70px;border-radius:2px;animation:pulso 4s linear infinite}
+@keyframes pulso{from{left:-80px}to{left:100%}}
+/* P5 respuesta HTTP */
+.p5{display:flex;align-items:center;gap:14px;font:400 13px var(--mono);color:var(--tenue)}
+.p5::before,.p5::after{content:'';flex:1;border-top:1px solid var(--borde2)}
+.p5 b{color:var(--l3);font-weight:600}.p5 em{font-style:normal;color:var(--l2)}
+/* P6 ping */
+.p6{display:flex;align-items:flex-end;gap:3px;height:36px;border-bottom:1px solid var(--borde2)}
+.p6 i{flex:1;border-radius:2px 2px 0 0;background:linear-gradient(to top,rgba(62,240,255,.15),rgba(62,240,255,.6))}
+.p6 i.alto{background:linear-gradient(to top,rgba(255,79,216,.2),var(--l1))}
+/* P7 capas que convergen */
+.p7 svg{display:block;width:100%;height:46px}
+.p7 path{fill:none;stroke-width:1.6}
+/* P8 traceroute en ángulo recto */
+.p8 svg{display:block;width:100%;height:50px}
+/* P9 barra de carga */
+.p9{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;font:400 12px var(--mono);color:var(--tenue)}
+.p9 div{height:6px;border-radius:3px;background:rgba(214,160,255,.12);overflow:hidden}
+.p9 div i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--l1),var(--l2));transform-origin:left;animation:carga 3.6s ease-out infinite}
+.p9 b{color:var(--l3)}
+@keyframes carga{0%{transform:scaleX(0)}70%,100%{transform:scaleX(1)}}
+/* P10 bytes */
+.p10{font:400 13px/1 var(--mono);letter-spacing:.12em;white-space:nowrap;overflow:hidden;color:var(--tenue);-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);padding:6px 0;border-block:1px solid var(--borde)}
+.p10 span{color:var(--l2)}
+
+/* ===== Firmas ===== */
+.f1{font:700 22px/1 var(--tit);background:linear-gradient(90deg,var(--l1),var(--l2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.f2{font:400 15px var(--mono);color:var(--cuerpo)}.f2 b{color:var(--l2);font-weight:600}.f2 em{font-style:normal;color:var(--texto)}
+.f2 i{display:inline-block;width:9px;height:17px;background:var(--l1);vertical-align:-3px;margin-left:3px;animation:cursor 1s steps(1) infinite}
+@keyframes cursor{50%{opacity:0}}
+.f3{font:600 17px var(--mono);color:var(--texto);padding:4px 12px;border:1.5px solid var(--l1);border-radius:6px;box-shadow:0 0 12px rgba(255,79,216,.45),inset 0 0 10px rgba(255,79,216,.25);text-shadow:0 0 8px rgba(255,79,216,.8)}
+.f4{font:400 14px var(--mono);color:var(--tenue)}.f4 b{color:var(--l2);font-weight:600}.f4 em{font-style:normal;color:var(--l3)}
+.f5{font:600 30px/1 'Caveat',cursive;color:var(--texto);position:relative;padding-bottom:4px}
+.f5::after{content:'';position:absolute;left:0;right:-6px;bottom:-2px;height:2px;background:var(--l1);border-radius:2px;transform:rotate(-2deg)}
+.f6{font:600 16px var(--mono);color:var(--l2)}.f6 b{color:var(--texto);font-weight:600}
+.f7{display:inline-flex;align-items:center;gap:10px;font:600 16px var(--mono);color:var(--texto)}
+.f7 i{width:10px;height:10px;background:var(--l3);transform:rotate(45deg);box-shadow:0 0 10px var(--l3)}
+.f7 span{border-bottom:2px dashed rgba(62,240,255,.5);padding-bottom:3px}
+.f8{position:relative;font:700 19px var(--tit);color:var(--texto);padding-bottom:12px}
+.f8 svg{position:absolute;left:0;bottom:-4px;width:100%;height:14px;overflow:visible}
+.f8 path{fill:none;stroke:var(--l2);stroke-width:1.8;filter:drop-shadow(0 0 3px var(--l2))}
+.f9{display:inline-flex;gap:3px}
+.f9 kbd{display:grid;place-items:center;min-width:24px;height:28px;padding:0 5px;border:1px solid var(--borde2);border-bottom-width:3px;border-radius:5px;font:600 14px var(--mono);color:var(--texto);background:transparent}
+.f9 kbd:first-child{border-color:var(--l1);color:var(--l1)}
+.f10{font:700 21px var(--tit);color:var(--texto);text-shadow:-2px 0 rgba(255,79,216,.85),2px 0 rgba(62,240,255,.85);letter-spacing:.01em}
+
+/* ===== Nuevas, animadas ===== */
+.op>header .nueva{font:600 11px var(--mono);color:#1a0218;background:var(--l3);padding:2px 7px;border-radius:4px}
+/* P11 saludo TCP */
+.p11{position:relative;height:44px}
+.p11 .ex{position:absolute;top:10px;font:600 11px var(--mono);color:var(--tenue)}
+.p11 .ex::before{content:'';display:block;width:14px;height:14px;margin:0 auto 4px;border:2px solid var(--l2);border-radius:3px}
+.p11 .ex.d{right:0}
+.p11 .msg{position:absolute;top:2px;font:600 11px var(--mono);white-space:nowrap;opacity:0;animation:saludo 6s linear infinite}
+.p11 .msg::after{content:'';display:block;height:2px;margin-top:3px;background:currentColor;box-shadow:0 0 6px currentColor}
+.p11 .m1{color:var(--l2);animation-name:ida}.p11 .m2{color:var(--l1);animation-name:vuelta;animation-delay:2s}.p11 .m3{color:var(--l3);animation-name:ida;animation-delay:4s}
+.p11 .riel{position:absolute;left:30px;right:30px;top:17px;border-top:1px dashed var(--borde2)}
+@keyframes ida{0%{left:4%;opacity:0}5%{opacity:1}30%{left:88%;opacity:1}33%,100%{left:88%;opacity:0}}
+@keyframes vuelta{0%{left:88%;opacity:0}5%{opacity:1}30%{left:4%;opacity:1}33%,100%{left:4%;opacity:0}}
+/* P12 sonar */
+.p12{position:relative;height:40px;display:flex;align-items:center}
+.p12::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--borde2)}
+.p12 i{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border:2px solid var(--l2);border-radius:50%;animation:sonar 3s ease-out infinite}
+.p12 i:nth-child(2){animation-delay:1s}.p12 i:nth-child(3){animation-delay:2s}
+.p12 b{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;background:var(--l2);border-radius:50%;box-shadow:0 0 12px var(--l2)}
+@keyframes sonar{from{transform:scale(1);opacity:1}to{transform:scale(9) scaleY(.35);opacity:0}}
+/* P13 luces del router */
+.p13{display:flex;gap:6px;justify-content:space-between;padding:8px 10px;border:1px solid var(--borde2);border-radius:8px;background:rgba(18,9,38,.7)}
+.p13 i{width:7px;height:7px;border-radius:50%;background:#2a1f45;animation:led 1.4s steps(1) infinite}
+@keyframes led{0%,100%{background:#2a1f45;box-shadow:none}50%{background:var(--c);box-shadow:0 0 8px var(--c)}}
+/* P14 URL que se escribe */
+.p14{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:999px;border:1px solid var(--borde2);background:rgba(18,9,38,.7);font:400 14px var(--mono);color:var(--texto)}
+.p14 .url{flex:1;white-space:nowrap;overflow:hidden}
+.p14 .url::after{content:'';display:inline-block;width:8px;height:16px;margin-left:2px;vertical-align:-3px;background:var(--l1);animation:cursor 1s steps(1) infinite}
+.p14 kbd{font:600 11px var(--mono);padding:4px 8px;border:1px solid var(--borde2);border-bottom-width:3px;border-radius:5px;color:var(--tenue);transition:.15s}
+.p14 kbd.pulsada{color:#1a0218;background:var(--l1);border-color:var(--l1);transform:translateY(2px);border-bottom-width:1px}
+/* P15 satélite */
+.p15 svg{display:block;width:100%;height:60px;overflow:visible}
+.p15 .arco{fill:none;stroke:var(--borde2);stroke-dasharray:4 6}
+.p15 .sat{fill:var(--l3);filter:drop-shadow(0 0 6px var(--l3))}
+/* P16 tablero de códigos */
+.p16{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.p16 .cel{display:flex;gap:2px}
+.p16 .cel span{display:grid;place-items:center;width:20px;height:28px;border-radius:3px;background:#120926;border:1px solid var(--borde);font:600 15px var(--mono);color:var(--l3);position:relative}
+.p16 .cel span::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(0,0,0,.6)}
+.p16 .cel span.gira{animation:flap .18s ease-in}
+.p16 small{font:400 11px var(--mono);color:var(--tenue);margin-left:6px}
+@keyframes flap{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+/* P17 píxeles */
+.p17{display:grid;grid-template-columns:repeat(60,minmax(0,1fr));gap:2px}
+.p17 i{aspect-ratio:1;border-radius:1px;background:#1b1034;animation:pixel 4s linear infinite}
+@keyframes pixel{0%{background:#1b1034}8%,60%{background:var(--c);box-shadow:0 0 6px var(--c)}75%,100%{background:#1b1034;box-shadow:none}}
+/* P18 paquetes que se reordenan */
+.p18{position:relative;height:34px;border-bottom:1px dashed var(--borde2)}
+.p18 b{position:absolute;top:2px;width:44px;height:26px;display:grid;place-items:center;border-radius:5px;border:1.5px solid var(--l2);background:#120926;font:600 12px var(--mono);color:var(--l2);transition:left 1s cubic-bezier(.6,0,.2,1)}
+.p18 b.ok{border-color:var(--ok, #5cf2a6);color:#5cf2a6}
+.p18 small{position:absolute;right:0;top:8px;font:400 11px var(--mono);color:var(--tenue)}
+/* P19 circuito que se dibuja */
+.p19 svg{display:block;width:100%;height:46px}
+.p19 path{fill:none;stroke:var(--l2);stroke-width:2;stroke-dasharray:1600;stroke-dashoffset:1600;animation:dibuja 5s ease-in-out infinite;filter:drop-shadow(0 0 3px var(--l2))}
+.p19 path.r{stroke:var(--l1);filter:drop-shadow(0 0 3px var(--l1));animation-delay:.6s}
+@keyframes dibuja{0%{stroke-dashoffset:1600}45%,70%{stroke-dashoffset:0}100%{stroke-dashoffset:-1600}}
+/* P20 sobres que viajan */
+.p20{position:relative;height:36px;border-bottom:1px solid var(--borde2)}
+.p20 svg{position:absolute;top:4px;width:34px;height:24px;animation:sobre 8s linear infinite}
+.p20 rect{fill:#120926;stroke:var(--c);stroke-width:1.6}.p20 path{fill:none;stroke:var(--c);stroke-width:1.6}
+@keyframes sobre{from{left:-40px}to{left:100%}}
+
+/* F11 se escribe */
+.f11{font:600 17px var(--mono);color:var(--texto)}
+.f11::after{content:'';display:inline-block;width:9px;height:18px;margin-left:2px;vertical-align:-3px;background:var(--l2);animation:cursor 1s steps(1) infinite}
+/* F12 descifrado */
+.f12{font:600 17px var(--mono);color:var(--l2);letter-spacing:.04em}
+.f12 .ya{color:var(--texto)}
+/* F13 tubo de neón que se enciende */
+.f13{font:700 22px var(--tit);color:#ffd6f6;text-shadow:0 0 4px var(--l1),0 0 12px var(--l1),0 0 26px var(--l1);animation:parpadeo 4s linear infinite}
+@keyframes parpadeo{0%,18%,22%,25%,53%,57%,100%{opacity:1}20%,24%,55%{opacity:.25;text-shadow:none}}
+/* F14 brillo que cruza */
+.f14{font:700 21px var(--tit);background:linear-gradient(100deg,var(--cuerpo) 0 40%,#fff 50%,var(--cuerpo) 60% 100%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 3s linear infinite}
+@keyframes brillo{from{background-position:100% 0}to{background-position:-150% 0}}
+/* F15 paquete en órbita */
+.f15{position:relative;display:inline-block;font:600 17px var(--mono);color:var(--texto);padding:6px 14px}
+.f15 i{position:absolute;inset:0;border:1px dashed var(--borde2);border-radius:999px}
+.f15 b{position:absolute;width:8px;height:8px;background:var(--l3);transform:rotate(45deg);box-shadow:0 0 8px var(--l3);offset-path:inset(0 round 999px);animation:orbita 4s linear infinite}
+@keyframes orbita{from{offset-distance:0%}to{offset-distance:100%}}
+/* F16 ola de letras */
+.f16{display:inline-flex;font:700 20px var(--tit);color:var(--texto)}
+.f16 span{display:inline-block;animation:ola 2.4s ease-in-out infinite}
+@keyframes ola{0%,40%,100%{transform:none;color:var(--texto)}20%{transform:translateY(-6px);color:var(--l2)}}
+/* F17 subrayado que carga */
+.f17{position:relative;font:600 17px var(--mono);color:var(--texto);padding-bottom:6px}
+.f17::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:100%;border-radius:2px;background:linear-gradient(90deg,var(--l1),var(--l2),var(--l3));transform-origin:left;animation:subraya 3s ease-in-out infinite}
+@keyframes subraya{0%{transform:scaleX(0)}45%,60%{transform:scaleX(1);transform-origin:left}61%{transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
+/* F18 nombre e IP */
+.f18{display:inline-grid;font:600 17px var(--mono);height:24px;overflow:hidden;vertical-align:middle}
+.f18 span{grid-area:1/1;animation:dns 5s ease-in-out infinite}
+.f18 span:last-child{color:var(--l3);animation-delay:-2.5s}
+@keyframes dns{0%,40%{transform:translateY(0);opacity:1}50%,90%{transform:translateY(-110%);opacity:0}91%{transform:translateY(110%);opacity:0}100%{transform:translateY(0);opacity:1}}
+.f18 span:first-child{color:var(--texto)}
+/* F19 tablero de letras */
+.f19{display:inline-flex;gap:2px}
+.f19 span{display:grid;place-items:center;width:19px;height:26px;border-radius:3px;background:#120926;border:1px solid var(--borde);font:600 15px var(--mono);color:var(--texto);position:relative}
+.f19 span::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(0,0,0,.6)}
+.f19 span.gira{animation:flap .16s ease-in}
+/* F20 contorno de colores */
+.f20{font:700 24px var(--tit);color:transparent;-webkit-text-stroke:1.2px var(--l1);animation:trazo 4s linear infinite}
+@keyframes trazo{0%,100%{-webkit-text-stroke-color:var(--l1)}33%{-webkit-text-stroke-color:var(--l2)}66%{-webkit-text-stroke-color:var(--l3)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>El pie de página, con diseño propio</h1>
+  <p class="intro">Arriba van diez líneas nuevas para abrir el pie, todas sacadas de lo que enseña el curso: paquetes, cascadas, señales y capas. Abajo, diez maneras de mostrar «@renzoov» sin el cartel de fondo. Elige una de cada grupo por su número; por ejemplo, «P3 y F2». Las que tienen la marca <b style="color:#ffe45c">nueva</b> son la segunda tanda, todas animadas.</p>
+
+  <h2>La línea que abre el pie</h2>
+  <div id="lineas"></div>
+
+  <h2>La firma «Creado por»</h2>
+  <div id="firmas"></div>
+</main>
+
+<script>
+{
+const GH = '<svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+const LEMA = '<p class="lema"><b>domina<i>.</i>web</b> · Cómo funciona la web, de Enter al píxel. En español, gratis y paso a paso. Tu progreso se guarda solo en este navegador.</p>';
+const ENL = '<nav class="enl"><a href="#lineas">Línea El viaje</a><a href="#firmas">Reportar un problema</a></nav>';
+
+// Ondas para P3 y F8 (se dibujan con puntos, sin librerías)
+const onda = (w, h, amp, desde, hasta, k) => { let d = `M0,${h / 2}`; for (let x = 0; x <= w; x += 4) { const t = x < desde || x > hasta ? 0 : Math.sin(((x - desde) / (hasta - desde)) * Math.PI); d += ` L${x},${(h / 2 + Math.sin(x / k) * amp * t).toFixed(1)}`; } return d; };
+const fases = [['#9a8cc2', 0, 2], ['#3ef0ff', 2, 28], ['#ff9f43', 28, 42], ['#c56cf0', 42, 56], ['#5cf2a6', 56, 64], ['#5cf2a6', 64, 75], ['#3e8eff', 75, 84], ['#ff4fd8', 84, 100]];
+const pings = [22, 30, 26, 18, 34, 28, 24, 31, 27, 70, 29, 25, 20, 33, 26, 23, 30, 28, 22, 26, 31, 24, 19, 27, 35, 28, 25, 29, 21, 26, 30, 24, 27, 32, 23, 28, 25, 22, 29, 26];
+const capas = ['#5cf2a6', '#ff4fd8', '#3ef0ff', '#ffe45c'];
+
+const LINEAS = [
+  ['P1', 'Traza del paquete', 'El rombo amarillo del mapa recorre el pie saltando de router en router, con los milisegundos de cada salto.',
+    `<div class="p1"><span class="pk"></span>${['0 ms', '4 ms', '12 ms', '48 ms', '104 ms', '363 ms'].map((t, i) => `<span class="h" style="left:${4 + i * 18.4}%">${t}</span>`).join('')}</div>`],
+  ['P2', 'Cascada de la carga', 'Las barras de la pestaña Network en escalera: DNS, conexión, TLS, petición, espera, descarga y dibujo.',
+    `<div class="p2">${fases.map(([c, a, b]) => `<i style="margin-left:${a}%;width:${b - a}%;background:${c};box-shadow:0 0 8px ${c}66"></i>`).join('')}</div>`],
+  ['P3', 'Osciloscopio', 'La misma onda del selector de líneas: plana en los bordes y vibrando en el centro.',
+    `<div class="p3"><svg viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="${onda(1200, 40, 15, 300, 900, 9)}"/></svg></div>`],
+  ['P4', 'Fibra con pulsos', 'Un cable de fibra por donde pasan destellos de luz de los tres colores, como en el fondo de la web.',
+    `<div class="p4">${capas.slice(1).concat(['#ff4fd8']).map((c, i) => `<i style="background:${c};box-shadow:0 0 10px ${c};animation-delay:${-i * 1.3}s"></i>`).join('')}</div>`],
+  ['P5', 'Fin de la respuesta', 'Una línea de respuesta HTTP que cierra la página, centrada entre dos filetes.',
+    `<div class="p5"><span><b>HTTP/2 200</b> · <em>content-type:</em> text/html · fin del documento</span></div>`],
+  ['P6', 'Gráfico de ping', 'Barras de latencia como las de un monitor de red; una se dispara, como pasa de verdad.',
+    `<div class="p6">${pings.map((v) => `<i class="${v > 50 ? 'alto' : ''}" style="height:${v / 0.7 / 1.4}%"></i>`).join('')}</div>`],
+  ['P7', 'Las cuatro capas', 'Cuatro hilos, uno por capa de TCP/IP, que se juntan en el centro como sobres dentro de sobres y se vuelven a abrir.',
+    `<div class="p7"><svg viewBox="0 0 1200 46" preserveAspectRatio="none">${capas.map((c, i) => `<path stroke="${c}" d="M0,${8 + i * 10} C300,${8 + i * 10} 450,${20 + i * 2} 600,${20 + i * 2} S900,${8 + i * 10} 1200,${8 + i * 10}"/>`).join('')}</svg></div>`],
+  ['P8', 'Ruta en ángulo recto', 'El camino del mapa del viaje, con esquinas de 90 grados y los saltos numerados como en un traceroute.',
+    `<div class="p8"><svg viewBox="0 0 1200 50" preserveAspectRatio="none"><path d="M10,36 H230 V14 H520 V36 H760 V14 H1000 V36 H1190" fill="none" stroke="rgba(62,240,255,.6)" stroke-width="2"/>${[10, 230, 520, 760, 1000, 1190].map((x, i) => `<rect x="${x - 6}" y="${(i % 2 ? 14 : 36) - 6}" width="12" height="12" rx="2" fill="#0b0617" stroke="${i === 5 ? '#ff4fd8' : '#3ef0ff'}" stroke-width="2"/>`).join('')}</svg></div>`],
+  ['P9', 'Página lista', 'Una barra de carga que se llena y termina con el tiempo total del viaje.',
+    `<div class="p9"><div><i></i></div><span>página lista en <b>363 ms</b></span></div>`],
+  ['P10', 'Los bytes del viaje', 'La petición «GET / HTTP/1.1» escrita en hexadecimal, como la verías en una captura de red, que se desvanece en los bordes.',
+    `<div class="p10">${'47 45 54 20 2f 20 48 54 54 50 2f 31 2e 31 0d 0a 48 6f 73 74 3a 20 77 77 77 2e 65 6a 65 6d 70 6c 6f 2e 70 65 0d 0a 0d 0a'.split(' ').map((b, i) => i % 7 === 3 ? `<span>${b}</span>` : b).join(' ')} · 32 30 30 20 4f 4b</div>`],
+['P11', 'Saludo de TCP', 'SYN, SYN-ACK y ACK van y vienen entre tu equipo y el servidor, uno detrás de otro.',
+    `<div class="p11"><span class="ex">tú</span><span class="riel"></span><span class="msg m1">SYN →</span><span class="msg m2">← SYN-ACK</span><span class="msg m3">ACK →</span><span class="ex d">srv</span></div>`, 1],
+  ['P12', 'Sonar', 'Un ping que sale del centro en ondas, como un radar que busca al servidor.',
+    `<div class="p12"><i></i><i></i><i></i><b></b></div>`, 1],
+  ['P13', 'Luces del router', 'La fila de luces de un router de casa, parpadeando a su ritmo cuando pasan datos.',
+    `<div class="p13">${Array.from({ length: 48 }, (_, i) => `<i style="--c:${['#5cf2a6', '#3ef0ff', '#ff4fd8', '#ffe45c'][i % 4]};animation-delay:${-((i * 37) % 23) / 10}s;animation-duration:${0.6 + ((i * 13) % 9) / 6}s"></i>`).join('')}</div>`, 1],
+  ['P14', 'La barra de direcciones', 'Una dirección que se escribe letra a letra y se «envía» con Enter: el inicio de todo el viaje.',
+    `<div class="p14"><span class="url" data-url></span><kbd data-enter>Enter ⏎</kbd></div>`, 1],
+  ['P15', 'Satélite', 'Un satélite cruza en arco de una punta a otra del pie, como la conexión más lenta del curso.',
+    `<div class="p15"><svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path class="arco" d="M10,55 Q600,-40 1190,55"/><rect x="0" y="50" width="20" height="8" rx="2" fill="#3ef0ff"/><rect x="1180" y="50" width="20" height="8" rx="2" fill="#ff4fd8"/><circle class="sat" r="6"><animateMotion dur="6s" repeatCount="indefinite" path="M10,55 Q600,-40 1190,55"/></circle></svg></div>`, 1],
+  ['P16', 'Tablero de códigos', 'Un tablero de aeropuerto que va cambiando los códigos de respuesta: 200, 301, 304, 404, 503…',
+    `<div class="p16">${[0, 1, 2, 3].map(() => `<div class="cel-g"><div class="cel" data-flap></div></div>`).join('')}</div>`, 1],
+  ['P17', 'Del byte al píxel', 'Una fila de píxeles que se van pintando de izquierda a derecha, como el navegador al dibujar.',
+    `<div class="p17">${Array.from({ length: 60 }, (_, i) => `<i style="--c:${i < 20 ? '#ff4fd8' : i < 40 ? '#3ef0ff' : '#ffe45c'};animation-delay:${i * 0.03}s"></i>`).join('')}</div>`, 1],
+  ['P18', 'Paquetes desordenados', 'Los paquetes llegan desordenados y TCP los pone en su lugar, como hace de verdad.',
+    `<div class="p18" data-orden>${[1, 2, 3, 4, 5].map((n) => `<b data-n="${n}">#${n}</b>`).join('')}<small data-orden-txt></small></div>`, 1],
+  ['P19', 'Circuito que se dibuja', 'Dos pistas de circuito que se trazan solas y se borran, una celeste y una rosa.',
+    `<div class="p19"><svg viewBox="0 0 1200 46" preserveAspectRatio="none"><path d="M0,14 H260 L280,32 H560 L580,14 H900 L920,32 H1200"/><path class="r" d="M0,32 H180 L200,14 H440 L460,32 H760 L780,14 H1060 L1080,32 H1200"/></svg></div>`, 1],
+  ['P20', 'Sobres en camino', 'Sobres de colores, uno por capa, que cruzan el pie uno detrás de otro.',
+    `<div class="p20">${['#5cf2a6', '#ff4fd8', '#3ef0ff', '#ffe45c'].map((c, i) => `<svg viewBox="0 0 34 24" style="--c:${c};animation-delay:${-i * 2}s"><rect x="1" y="1" width="32" height="22" rx="3"/><path d="M1,2 L17,14 L33,2"/></svg>`).join('')}</div>`, 1],
+];
+
+const FIRMAS = [
+  ['F1', 'Degradado', 'El nombre con el mismo degradado rosa a celeste de los títulos de las lecciones.', '<span class="f1">@renzoov</span>'],
+  ['F2', 'Línea de comandos', 'Como un prompt de terminal, con el cursor parpadeando.', '<span class="f2"><b>renzoov</b>@domina<em>:~$</em><i></i></span>'],
+  ['F3', 'Neón de contorno', 'Solo un borde rosa que brilla, sin relleno: el nombre se ilumina como un letrero.', '<span class="f3">@renzoov</span>'],
+  ['F4', 'Cabecera HTTP', 'La firma como si fuera una cabecera más de la respuesta.', '<span class="f4"><b>x-creado-por:</b> <em>@renzoov</em></span>'],
+  ['F5', 'Firma a mano', 'Letra manuscrita, como una firma de verdad, con un trazo rosa debajo.', '<span class="f5">renzoov</span>'],
+  ['F6', 'Etiqueta HTML', 'El nombre escrito como una etiqueta de HTML.', '<span class="f6">&lt;<b>renzoov</b> /&gt;</span>'],
+  ['F7', 'El paquete', 'El rombo amarillo del mapa delante del nombre, con la ruta punteada debajo.', '<span class="f7"><i></i><span>@renzoov</span></span>'],
+  ['F8', 'Con onda', 'El nombre sobre una pequeña onda celeste, la del osciloscopio.', `<span class="f8">@renzoov<svg viewBox="0 0 120 14" preserveAspectRatio="none"><path d="${onda(120, 14, 5, 0, 120, 3)}"/></svg></span>`],
+  ['F9', 'Teclas', 'Cada letra en una tecla de contorno, como la tecla Enter del logo; la arroba en rosa.', `<span class="f9">${'@renzoov'.split('').map((c) => `<kbd>${c}</kbd>`).join('')}</span>`],
+  ['F10', 'Desfase RGB', 'Las letras con un leve desfase rosa y celeste, como una pantalla que se está dibujando.', '<span class="f10">@renzoov</span>'],
+['F11', 'Se escribe sola', 'El nombre aparece letra a letra, como si alguien lo tecleara, y vuelve a empezar.', '<span class="f11" data-teclea="@renzoov"></span>', 1],
+  ['F12', 'Descifrado', 'Caracteres al azar que se van ordenando hasta formar el nombre, como un mensaje cifrado que se abre.', '<span class="f12" data-descifra="@renzoov"></span>', 1],
+  ['F13', 'Tubo de neón', 'El nombre brilla en rosa y de vez en cuando parpadea, como un letrero de neón de verdad.', '<span class="f13">@renzoov</span>', 1],
+  ['F14', 'Destello', 'Un brillo blanco cruza el nombre de lado a lado, cada pocos segundos.', '<span class="f14">@renzoov</span>', 1],
+  ['F15', 'Paquete en órbita', 'El rombo amarillo da vueltas alrededor del nombre, por una ruta punteada.', '<span class="f15"><i></i><b></b>@renzoov</span>', 1],
+  ['F16', 'Ola', 'Las letras saltan una tras otra y se encienden en celeste al pasar.', `<span class="f16">${'@renzoov'.split('').map((c, i) => `<span style="animation-delay:${i * 0.1}s">${c}</span>`).join('')}</span>`, 1],
+  ['F17', 'Subrayado que carga', 'Una línea con los tres colores se llena debajo del nombre y se vacía, como una carga.', '<span class="f17">@renzoov</span>', 1],
+  ['F18', 'Nombre e IP', 'El nombre y una dirección IP se turnan, como el DNS que traduce uno en otro.', '<span class="f18"><span>@renzoov</span><span>192.0.2.42</span></span>', 1],
+  ['F19', 'Tablero de letras', 'Las letras giran como en un tablero de aeropuerto hasta formar el nombre.', '<span class="f19" data-flap-nombre="@renzoov"></span>', 1],
+  ['F20', 'Contorno de colores', 'Solo el contorno de las letras, que va pasando por los tres colores de la web.', '<span class="f20">@renzoov</span>', 1],
+];
+
+const tarjeta = ([n, t, d, , nueva], cuerpo) => `<section class="op" id="op-${n.toLowerCase()}"><header><b>${n}</b>${nueva ? '<span class="nueva">nueva</span>' : ''}<strong>${t}</strong><span>${d}</span></header><div class="pie">${cuerpo}</div></section>`;
+const primero = (xs) => [...xs.filter((o) => o[4]), ...xs.filter((o) => !o[4])];
+document.getElementById('lineas').innerHTML = primero(LINEAS).map((o) => tarjeta(o, `<div class="sep">${o[3]}</div><div class="fila"><div>${LEMA}<p class="autor">Creado por <span class="firma-base">@renzoov</span> ${GH}</p></div>${ENL}</div>`)).join('');
+document.getElementById('firmas').innerHTML = primero(FIRMAS).map((o) => tarjeta(o, `<div class="fila"><div>${LEMA}<p class="autor">Creado por ${o[3]} ${GH}</p></div>${ENL}</div>`)).join('');
+
+// ---- Animaciones con script ----
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const azar = '!#$%&*+<>?/=ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789';
+// P14: la URL se escribe y se pulsa Enter
+document.querySelectorAll('[data-url]').forEach((u) => {
+  const k = u.parentElement.querySelector('[data-enter]'); const url = 'https://www.ejemplo.pe/'; let i = 0;
+  if (quieto) { u.textContent = url; return; }
+  const paso = () => {
+    if (i <= url.length) { u.textContent = url.slice(0, i++); setTimeout(paso, 90); }
+    else { k.classList.add('pulsada'); setTimeout(() => { k.classList.remove('pulsada'); i = 0; setTimeout(paso, 700); }, 900); }
+  };
+  paso();
+});
+// P16 y F19: tableros que giran
+const girar = (el, texto) => {
+  const celdas = [...el.children];
+  celdas.forEach((c, i) => {
+    let n = quieto ? 0 : 4 + i * 2;
+    const t = () => { c.classList.remove('gira'); void c.offsetWidth; c.classList.add('gira'); c.textContent = n-- > 0 ? azar[(Math.random() * azar.length) | 0] : texto[i]; if (n >= 0) setTimeout(t, 70); };
+    t();
+  });
+};
+const CODIGOS = [['200', 'OK'], ['301', 'MOVIDA'], ['304', 'SIN CAMBIOS'], ['404', 'NO ESTÁ'], ['503', 'NO DISPONIBLE'], ['204', 'VACÍA'], ['418', 'TETERA'], ['302', 'ENCONTRADA']];
+document.querySelectorAll('[data-flap]').forEach((el, k) => {
+  el.innerHTML = '<span></span><span></span><span></span>';
+  const nota = document.createElement('small'); el.after(nota);
+  let j = k;
+  const ciclo = () => { const [c, t] = CODIGOS[j % CODIGOS.length]; j += 4; girar(el, c); setTimeout(() => { nota.textContent = t; }, 400); };
+  ciclo(); if (!quieto) setInterval(ciclo, 3200 + k * 300);
+});
+document.querySelectorAll('[data-flap-nombre]').forEach((el) => {
+  const t = el.dataset.flapNombre; el.innerHTML = t.split('').map(() => '<span></span>').join('');
+  girar(el, t); if (!quieto) setInterval(() => girar(el, t), 5000);
+});
+// P18: los paquetes llegan desordenados y se ordenan
+document.querySelectorAll('[data-orden]').forEach((el) => {
+  const bs = [...el.querySelectorAll('b')]; const txt = el.querySelector('[data-orden-txt]');
+  const poner = (orden) => orden.forEach((n, pos) => { bs[n - 1].style.left = `calc(${pos} * 56px)`; });
+  const ciclo = () => {
+    bs.forEach((b) => b.classList.remove('ok')); poner([3, 1, 5, 2, 4]); txt.textContent = 'llegaron desordenados';
+    setTimeout(() => { poner([1, 2, 3, 4, 5]); txt.textContent = 'TCP los reordena'; }, 1600);
+    setTimeout(() => { bs.forEach((b) => b.classList.add('ok')); txt.textContent = 'listos: en orden'; }, 2700);
+  };
+  ciclo(); if (!quieto) setInterval(ciclo, 5000);
+});
+// F11: se escribe sola
+document.querySelectorAll('[data-teclea]').forEach((el) => {
+  const t = el.dataset.teclea; let i = 0, borrando = false;
+  if (quieto) { el.textContent = t; return; }
+  const paso = () => {
+    el.textContent = t.slice(0, i);
+    if (!borrando && i === t.length) { borrando = true; return setTimeout(paso, 2200); }
+    if (borrando && i === 0) { borrando = false; return setTimeout(paso, 500); }
+    i += borrando ? -1 : 1; setTimeout(paso, borrando ? 50 : 130);
+  };
+  paso();
+});
+// F12: descifrado
+document.querySelectorAll('[data-descifra]').forEach((el) => {
+  const t = el.dataset.descifra;
+  const ciclo = () => {
+    let f = 0;
+    const paso = () => {
+      const fijas = Math.floor(f / 3);
+      el.innerHTML = `<span class="ya">${t.slice(0, fijas)}</span>` + t.slice(fijas).split('').map(() => azar[(Math.random() * azar.length) | 0]).join('');
+      if (fijas < t.length) { f++; setTimeout(paso, 45); }
+    };
+    paso();
+  };
+  if (quieto) el.textContent = t; else { ciclo(); setInterval(ciclo, 4500); }
+});
+}
+</script>
+</body>
+</html>

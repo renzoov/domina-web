@@ -1,0 +1,106 @@
+---
+titulo: Para qué existe el DNS
+linea: viaje
+tramo: dns
+tema: para-que-existe-el-dns
+minutos: 9
+resumen: 'Por qué la red necesita traducir nombres a números, cómo se hacía antes del DNS con un solo archivo, y por qué un nombre y una IP no son lo mismo.'
+intro: 'Tu navegador ya leyó la URL, revisó sus cachés y no encontró la página. Ahora tiene que salir a la red, pero tiene un problema: sabe el <b>nombre</b> del sitio y los paquetes solo viajan con <b>números</b>. El <b>DNS</b> es el sistema que traduce uno en otro, y casi todo lo que haces en internet empieza con una consulta DNS.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Avanza paso a paso. Fíjate en el problema del <b>archivo único</b> y en cómo el DNS lo resuelve <b>repartiendo</b> el trabajo.'
+---
+import NombreIp from '../../../../components/ilustraciones/NombreIp.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<NombreIp />
+
+## Nombres para personas, números para la red
+
+Cada equipo conectado a internet tiene una **dirección IP**: `93.184.215.14` en IPv4, o algo como `2001:db8::14` en IPv6. Los routers solo entienden eso; con la IP saben por dónde mandar cada paquete.
+
+Pero nadie quiere recordar números. Por eso existen los **nombres de dominio**, como `ejemplo.pe`. El **DNS** (*Domain Name System*, sistema de nombres de dominio) es la pieza que, cuando le das un nombre, te devuelve la IP. A eso se le llama **resolver** un nombre.
+
+## Más que comodidad
+
+El DNS no solo te ahorra memorizar números. Separar el nombre de la IP tiene ventajas que usas todos los días sin saberlo:
+
+- **Cambiar de servidor sin cambiar de nombre.** Si una tienda se muda a otro proveedor, cambia la IP en el DNS y tú sigues escribiendo lo mismo.
+- **Varios servidores para un nombre.** Un sitio grande puede dar IP distintas según desde dónde preguntes, para mandarte al servidor más cercano. Lo verás en la línea de Infraestructura, en el tramo de CDN.
+- **Muchos nombres en un servidor.** Cientos de sitios pequeños pueden compartir una misma IP; el servidor sabe cuál quieres por el nombre que pides.
+- **Más que páginas.** El DNS también dice adónde va el correo de un dominio, qué certificados se pueden emitir para él y mucho más. Lo verás en la lección de tipos de registro.
+
+<Analogia titulo="Los contactos de tu celular">
+  Tú buscas «Mamá» en tus contactos y el celular marca el número. No te sabes el número, y si ella cambia de chip, actualizas el contacto y sigues buscando «Mamá». El DNS es la agenda de contactos de internet.
+  <Fragment slot="rompe">
+    Tu agenda está en tu celular y la escribes tú. La del DNS no la tiene nadie completa: está **repartida** entre millones de servidores, y cada dueño de un dominio escribe solo su parte. Para encontrar un número hay que preguntar a varios, como verás en las próximas lecciones.
+  </Fragment>
+</Analogia>
+
+<AntesYAhora titulo="La libreta de todos">
+  <Fragment slot="antes">Hasta comienzos de los años 80, todos los nombres de la red estaban en un único archivo, `HOSTS.TXT`, que mantenía un instituto en Stanford. Para agregar una máquina había que pedirlo, y cada computadora descargaba el archivo entero de vez en cuando.</Fragment>
+  <Fragment slot="ahora">El DNS, propuesto en 1983, repartió el trabajo: cada organización maneja sus propios nombres en sus propios servidores. Hoy hay cientos de millones de dominios registrados y nadie necesita la lista completa.</Fragment>
+</AntesYAhora>
+
+<BajoElCapo titulo="El archivo hosts sigue ahí">
+  Tu equipo todavía tiene un pariente de aquella libreta: el archivo **hosts** (en Windows, `C:\Windows\System32\drivers\etc\hosts`; en macOS y Linux, `/etc/hosts`). Si escribes ahí `127.0.0.1 ejemplo.pe`, tu equipo usará esa IP sin preguntarle al DNS. Lo usan los programadores para probar sitios, y también algunos programas maliciosos para desviar nombres, por eso conviene revisarlo si algo raro pasa.
+</BajoElCapo>
+
+<Nota titulo="Sin DNS, «no hay internet»">
+  Cuando el DNS falla, todo parece caído, aunque tu conexión funcione: el navegador no sabe adónde ir. El error típico es `DNS_PROBE_FINISHED_NXDOMAIN` o «No se encontró la dirección IP del servidor». Lo verás en «Socorro: mi web no carga».
+</Nota>
+
+<Miralo titulo="Pregunta tú mismo una IP">
+  Abre una terminal y pregúntale al DNS por la IP de un dominio. El comando `nslookup` existe en Windows, macOS y Linux:
+
+  ```
+  nslookup example.com
+  ```
+
+  En la respuesta verás primero quién te contestó (tu resolvedor, en la línea `Server`) y después las direcciones (`Address`). Puede aparecer más de una, y en IPv4 y en IPv6.
+
+  <Fragment slot="terminal">
+    En macOS y Linux también tienes `dig`, que da más detalle:
+
+    ```
+    dig example.com
+    ```
+
+    La parte `ANSWER SECTION` tiene la respuesta: el nombre, un número (el TTL, que verás pronto), el tipo `A` y la IP.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="dns1-que-hace"
+    pregunta="¿Qué hace el DNS?"
+    opciones={['Cifra la conexión con el servidor', 'Traduce nombres de dominio a direcciones IP', 'Guarda las páginas para que carguen más rápido', 'Le da una IP a tu equipo cuando te conectas']}
+    correcta={1}
+    explicacion="El DNS resuelve nombres: le das <code>ejemplo.pe</code> y te devuelve su IP. Darle una IP a tu equipo es trabajo de otro protocolo, DHCP, que verás en el tramo 4."
+  />
+  <Opciones
+    id="dns1-mudanza"
+    pregunta="Una tienda en línea se muda a otro proveedor de servidores. ¿Qué tienen que hacer sus clientes para seguir entrando?"
+    opciones={['Aprender la IP nueva', 'Nada: la tienda cambia la IP en el DNS y el nombre sigue igual', 'Borrar el historial del navegador', 'Cambiar de proveedor de internet']}
+    correcta={1}
+    explicacion="Esa es una de las grandes ventajas del DNS: el nombre no depende del servidor. La tienda actualiza su registro y todos siguen escribiendo lo mismo."
+  />
+  <Detective
+    id="dns1-detective"
+    pregunta="En tu laptop, <code>ejemplo.pe</code> abre una página rara, pero en tu celular, con la misma red, abre la correcta. Encuentras esta línea en un archivo de tu laptop. ¿Qué pasa?"
+    opciones={['El sitio está caído', 'El archivo hosts de la laptop desvía el nombre a otra IP sin preguntar al DNS', 'El celular tiene otro DNS mejor', 'La laptop no tiene internet']}
+    correcta={1}
+    pistas={['¿Qué archivo consulta tu equipo antes de preguntarle al DNS?']}
+    explicacion="El archivo <b>hosts</b> tiene prioridad sobre el DNS en ese equipo. Alguien (un programa o una persona) agregó esa línea. Borrándola, la laptop vuelve a preguntar al DNS."
+  >
+    <pre slot="figura"># C:\Windows\System32\drivers\etc\hosts
+203.0.113.99   ejemplo.pe</pre>
+  </Detective>
+</Ejercicios>

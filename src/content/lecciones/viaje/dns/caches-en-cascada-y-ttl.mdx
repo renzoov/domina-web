@@ -1,0 +1,120 @@
+---
+titulo: Cachés en cascada y TTL
+linea: viaje
+tramo: dns
+tema: caches-en-cascada-y-ttl
+minutos: 11
+resumen: 'Dónde se guardan las respuestas DNS (navegador, sistema operativo, router y resolvedor), cuánto duran según el TTL y por qué un cambio de IP no llega a todos a la vez.'
+intro: 'Si cada visita recorriera el árbol del DNS, internet sería mucho más lenta y los servidores raíz no darían abasto. Por eso cada respuesta se <b>guarda</b> en varios lugares a la vez, uno detrás de otro. Cuánto tiempo se guarda lo decide un número que viene en cada respuesta: el <b>TTL</b>.'
+guia:
+  titulo: Qué mirar en el simulador
+  texto: 'Pulsa <b>Alguien pregunta</b> varias veces, adelanta el reloj y vuelve a preguntar. Después pulsa <b>El dueño cambia la IP</b> y mira qué contesta la caché.'
+---
+import Ttl from '../../../../components/ilustraciones/Ttl.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## Una caché detrás de otra
+
+Antes de que una consulta llegue a la raíz, pasa por varias cachés. En cuanto una tiene la respuesta, la consulta se detiene ahí:
+
+1. **El navegador** guarda las IP de los sitios que visitaste hace poco, por unos minutos.
+2. **El sistema operativo** tiene su propia caché, que comparten todos los programas del equipo.
+3. **El router** de tu casa muchas veces hace de pequeño resolvedor y guarda respuestas para todos los equipos de la red.
+4. **El resolvedor recursivo** guarda las respuestas de todos sus clientes. Es la caché más grande y la que más trabajo ahorra.
+
+Y el resolvedor no solo guarda la respuesta final: también recuerda **quién maneja `.pe`** y quién maneja `ejemplo.pe`. Por eso, en la práctica, casi nunca le pregunta a la raíz.
+
+## El TTL: la fecha de vencimiento
+
+Cada respuesta DNS trae un **TTL** (*Time To Live*, tiempo de vida), en segundos. Lo pone el dueño del dominio en su servidor autoritativo y significa: «puedes guardar esta respuesta durante tantos segundos».
+
+<Ttl />
+
+Elegir el TTL es un equilibrio:
+
+| TTL | A favor | En contra |
+| --- | --- | --- |
+| **Largo** (horas o un día) | Menos consultas y respuestas más rápidas | Un cambio de IP tarda en llegar a todos |
+| **Corto** (un minuto) | Los cambios llegan casi al instante | Muchas más consultas al autoritativo |
+
+Valores de 5 minutos a 1 hora son comunes para las páginas. Antes de una mudanza planeada, los administradores **bajan el TTL** unos días antes, hacen el cambio y después lo vuelven a subir.
+
+<Analogia titulo="El precio en la pizarra">
+  Una bodega anota en una pizarra el precio del pan que le dio el panadero, con una nota: «válido hasta las 6». Hasta esa hora, si preguntas, te dicen el precio de la pizarra sin llamar al panadero. A las 6 lo borran y, cuando alguien pregunte, vuelven a llamar.
+  <Fragment slot="rompe">
+    Si el panadero sube el precio a las 3, la bodega seguirá diciendo el precio viejo hasta las 6: no tiene forma de enterarse. El DNS funciona igual: **no hay aviso de cambio**. Cada caché sigue con su copia hasta que vence su TTL.
+  </Fragment>
+</Analogia>
+
+## La famosa «propagación»
+
+Cuando alguien cambia la IP de un dominio, se suele decir que «el DNS tarda en propagarse». En realidad nada viaja ni se propaga: cada caché del mundo tiene su copia con su propio reloj y la va soltando a medida que vence. Por eso, durante un rato, algunas personas ven el sitio nuevo y otras el viejo. Cuanto más largo era el TTL, más dura esa mezcla.
+
+<Nota titulo="También se guarda el «no existe»">
+  Si preguntas por un nombre que no existe, la respuesta `NXDOMAIN` («no existe ese dominio») también se guarda un tiempo. Si creas un subdominio justo después de que alguien lo consultó, esa persona puede seguir viendo «no existe» por un rato. A esto se le llama **caché negativa**.
+</Nota>
+
+<BajoElCapo titulo="El TTL baja en cada caché">
+  Si el autoritativo dice 3600 segundos y el resolvedor guarda la respuesta, cuando te la pase 10 minutos después te dirá que quedan **3000**, no 3600. Así, la copia de tu equipo vence al mismo tiempo que la del resolvedor, y no se alarga el tiempo total. Lo puedes ver si haces dos veces la misma consulta con `dig`: el TTL baja.
+</BajoElCapo>
+
+<Miralo titulo="Vacía las cachés">
+  En Chrome y Edge, entra a `chrome://net-internals/#dns` y pulsa **Clear host cache** para vaciar la caché DNS del navegador.
+
+  <Fragment slot="windows">
+    Para ver y vaciar la caché del sistema:
+
+    ```
+    ipconfig /displaydns
+    ipconfig /flushdns
+    ```
+  </Fragment>
+  <Fragment slot="mac">
+    Para vaciar la caché del sistema (pide tu contraseña):
+
+    ```
+    sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+    ```
+  </Fragment>
+  <Fragment slot="linux">
+    En las distribuciones con systemd-resolved:
+
+    ```
+    resolvectl statistics
+    resolvectl flush-caches
+    ```
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="ttl-orden"
+    pregunta="Ordena las cachés DNS en el orden en que se consultan, desde tu navegador."
+    elementos={['Caché del navegador', 'Caché del sistema operativo', 'El router de tu casa', 'El resolvedor recursivo']}
+    explicacion="De lo más cercano a lo más lejano: navegador, sistema, router y resolvedor. Si ninguno la tiene, el resolvedor recorre el árbol."
+  />
+  <Opciones
+    id="ttl-que-es"
+    pregunta="Una respuesta DNS trae un TTL de 300. ¿Qué significa?"
+    opciones={['Que el servidor está a 300 km', 'Que se puede guardar en caché durante 300 segundos', 'Que la consulta tardó 300 ms', 'Que hay 300 servidores con esa IP']}
+    correcta={1}
+    explicacion="El TTL dice cuántos segundos se puede guardar la respuesta. 300 segundos son 5 minutos."
+  />
+  <Detective
+    id="ttl-detective"
+    pregunta="Mudaste tu web a un servidor nuevo hace 2 horas. Tú ya ves la versión nueva, pero un cliente sigue viendo la vieja. Este era tu registro antes del cambio. ¿Qué pasa?"
+    opciones={['El servidor nuevo no funciona', 'El resolvedor del cliente guardó la IP vieja por 86 400 segundos (un día) y todavía no vence', 'El cliente no tiene internet', 'Hay que pagarle al registrador para que propague']}
+    correcta={1}
+    pistas={['86 400 segundos son 24 horas.']}
+    explicacion="Con un TTL de un día, las cachés que guardaron la IP vieja la usarán hasta 24 horas. La próxima vez, baja el TTL unos días antes de mudarte."
+  >
+    <pre slot="figura">www.mitienda.pe.   86400   IN   A   198.51.100.20</pre>
+  </Detective>
+</Ejercicios>

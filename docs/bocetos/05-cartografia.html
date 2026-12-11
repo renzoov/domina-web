@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 05 · Cartografía nocturna · domina-web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Cartografía nocturna: un mapa de senderos. Curvas de nivel, rutas punteadas y coordenadas. */
+  :root {
+    --fondo: #14120e; --superficie: #1c1915; --superficie-2: #25211b; --hundido: rgba(6, 4, 0, 0.35);
+    --borde: rgba(236, 222, 196, 0.11); --borde-fuerte: rgba(236, 222, 196, 0.22);
+    --texto: #eee5d3; --texto-2: #c0b39a; --texto-3: #8b806c;
+    --l1: #ff8a3d; --l2: #6fc3df; --l3: #d7c45a; --acento: var(--l1); --sobre-acento: #1e0d01;
+    --ok: #9dd68a; --mal: #ff8a76;
+    --c-analogia: #6fc3df; --c-antes: #d7c45a; --c-miralo: #9dd68a; --c-capo: #e69ac0;
+    --fuente-titulo: 'Bricolage Grotesque', sans-serif; --fuente-texto: 'Public Sans', sans-serif; --fuente-mono: 'DM Mono', monospace;
+    --peso-titulo: 800; --radio: 8px;
+    --mapa-fondo: #17150f; --mapa-enlace: rgba(236, 222, 196, 0.2); --mapa-nodo: #1c1915; --mapa-nodo-borde: #c0b39a;
+  }
+  .enlace { stroke-dasharray: 2 6; stroke-linecap: round; stroke-width: 2.4; }
+  .ruta { stroke-dasharray: 3 7; }
+  .nivel { fill: none; stroke: rgba(236, 222, 196, 0.07); stroke-width: 1.2; }
+  .coord { font-family: var(--fuente-mono); font-size: 10px; fill: #6d6454; }
+  .nodo-forma { stroke-width: 2; }
+  .nodo-icono { fill: var(--l1); }
+  .secciones::before { background: repeating-linear-gradient(var(--acento) 0 4px, transparent 4px 9px); opacity: 0.8; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'escalera', trazo: 'curva', nodo: 'circulo', paquete: 'punto', lema: 'Mapa de la web',
+    despues({ capaFondo, el, gsap, reducido }) {
+      const centros = [[150, 90], [620, 250], [380, 320]];
+      for (const [cx, cy] of centros) {
+        for (let r = 1; r <= 7; r++) {
+          const pts = [];
+          for (let a = 0; a < 360; a += 20) {
+            const rad = (a * Math.PI) / 180, k = r * 22 * (1 + 0.18 * Math.sin(rad * 3 + r));
+            pts.push(`${(cx + Math.cos(rad) * k * 1.4).toFixed(1)},${(cy + Math.sin(rad) * k).toFixed(1)}`);
+          }
+          el('polygon', { class: 'nivel', points: pts.join(' ') }, capaFondo);
+        }
+      }
+      const coords = [['12°02′S', 14, 360], ['77°01′O', 740, 16]];
+      for (const [t, x, y] of coords) { const e = el('text', { class: 'coord', x, y }, capaFondo); e.textContent = t; }
+      const rosa = el('g', { transform: 'translate(752,320)' }, capaFondo);
+      el('path', { d: 'M0,-22 L5,0 L0,22 L-5,0 Z', fill: 'rgba(255,138,61,0.55)' }, rosa);
+      el('circle', { r: 26, fill: 'none', stroke: 'rgba(236,222,196,0.15)' }, rosa);
+      const n = el('text', { class: 'coord', y: -30, 'text-anchor': 'middle' }, rosa); n.textContent = 'N';
+      if (!reducido) gsap.to('.enlace', { strokeDashoffset: -32, duration: 2.5, repeat: -1, ease: 'none' });
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

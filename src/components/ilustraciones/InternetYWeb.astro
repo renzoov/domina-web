@@ -1,0 +1,42 @@
+---
+// Internet es la red de redes; la web es uno de los servicios que funcionan encima.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Empieza por las redes: la de tu casa, la de una universidad, la de una empresa, la de tu proveedor de celular. Cada una funciona sola.',
+  '<b>Internet</b> es lo que pasa cuando esas redes se conectan entre sí y se ponen de acuerdo en un idioma común, el protocolo <b>IP</b>. Es una red de redes: cables, routers y acuerdos.',
+  'Sobre esa red funcionan muchos <b>servicios</b> distintos. Cada uno tiene sus propias reglas: el correo, las videollamadas, los juegos en línea, la transferencia de archivos…',
+  'Y uno de esos servicios es la <b>web</b>: páginas que se piden con <b>HTTP</b>, tienen una <b>URL</b> y se enlazan entre sí. Es la más famosa, pero no es la única.',
+  'Por eso una app de mensajería puede funcionar aunque no abras ningún navegador: usa internet, pero no necesariamente la web. Muchas apps, eso sí, hablan HTTP por dentro.',
+];
+const REDES = [[90, 220, 'tu casa'], [250, 250, 'universidad'], [420, 215, 'empresa'], [580, 250, 'celular']] as const;
+const SERVICIOS = [[34, 'Correo', '#ffe45c', 2], [166, 'Videollamadas', '#ffe45c', 2], [298, 'Juegos', '#ffe45c', 2], [430, 'Archivos', '#ffe45c', 2], [570, 'La web', '#ff4fd8', 3]] as const;
+---
+<Ilustracion titulo="Internet y la web" pasos={PASOS}>
+  <svg viewBox="0 0 720 340" role="img" aria-label="Cuatro redes unidas forman internet; encima, varios servicios, y uno de ellos es la web.">
+    {REDES.map(([x, y, n]) => (
+      <g data-desde="0">
+        <circle cx={x} cy={y} r="34" fill="rgba(62,240,255,0.07)" stroke="#3ef0ff" stroke-width="1.5" />
+        {[-14, 0, 14].map((d) => <circle cx={x + d} cy={y - 4 + (d === 0 ? -8 : 4)} r="5" fill="#3ef0ff" />)}
+        <text x={x} y={y + 52} class="iw-t" text-anchor="middle">{n}</text>
+      </g>
+    ))}
+    <g data-desde="1">
+      <path d="M124,220 L216,250 M284,250 L386,215 M454,215 L546,250 M124,226 C250,300 450,300 546,256" fill="none" stroke="#c6b8e8" stroke-width="2" stroke-dasharray="6 5" />
+      <rect x="30" y="150" width="660" height="176" rx="16" fill="none" stroke="rgba(62,240,255,0.5)" stroke-width="1.4" />
+      <text x="44" y="172" class="iw-r">INTERNET · la red de redes (IP)</text>
+    </g>
+    {SERVICIOS.map(([x, n, c, paso]) => (
+      <g data-desde={String(paso)}>
+        <rect x={x} y="40" width={n === 'La web' ? 100 : 118} height="46" rx="10" fill={`${c}1a`} stroke={c} stroke-width={n === 'La web' ? 2.4 : 1.4} />
+        <text x={x + (n === 'La web' ? 50 : 59)} y="69" class="iw-s" text-anchor="middle" fill={c}>{n}</text>
+        <path d={`M${x + 50},86 V146`} stroke={c} stroke-opacity="0.5" stroke-dasharray="3 4" />
+      </g>
+    ))}
+    <g data-desde="4"><text x="360" y="122" class="iw-t" text-anchor="middle">todos usan internet · solo uno es la web</text></g>
+  </svg>
+</Ilustracion>
+<style>
+  .iw-t { font: 400 12px var(--mono); fill: var(--cuerpo); }
+  .iw-r { font: 600 12px var(--mono); fill: #3ef0ff; letter-spacing: 0.06em; }
+  .iw-s { font: 700 14px var(--titulo); }
+</style>

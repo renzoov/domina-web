@@ -1,0 +1,41 @@
+---
+// Fondo de toda la web (F1 «Plano con pulsos»): la cuadrícula del mapa del viaje, con pistas en ángulo
+// recto por las que corren pulsos de luz. Va fijo detrás de todo y no recibe clics.
+const PISTAS = [
+  'M0,200 H440 V600 H1040 V360 H1600',
+  'M240,900 V760 H1320 V80 H1600',
+  'M0,480 H180 V120 H800 V0',
+  'M1600,660 H1440 V900',
+  'M600,900 V820 H900 V520 H1180',
+];
+const COLORES = ['#ff4fd8', '#3ef0ff', '#ffe45c'];
+---
+<svg class="fondo-plano" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="fp-fina" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0 H0 V20" fill="none" stroke="rgba(62,240,255,0.018)" /></pattern>
+    <pattern id="fp-gruesa" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0 H0 V100" fill="none" stroke="rgba(62,240,255,0.03)" /></pattern>
+    <filter id="fp-brillo" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#fp-fina)" />
+  <rect width="1600" height="900" fill="url(#fp-gruesa)" />
+  {PISTAS.map((d) => <path d={d} fill="none" stroke="rgba(214,160,255,0.04)" stroke-width="1.6" />)}
+  {PISTAS.map((d, i) => <path class="fp-pulso" d={d} fill="none" stroke={COLORES[i % 3]} stroke-width="1.6" stroke-linecap="round" filter="url(#fp-brillo)" opacity="0" />)}
+</svg>
+
+<script>
+  import { gsap } from 'gsap';
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<SVGPathElement>('.fp-pulso').forEach((luz, i) => {
+    const largo = luz.getTotalLength();
+    luz.setAttribute('stroke-dasharray', `60 ${largo + 60}`);
+    luz.setAttribute('stroke-dashoffset', reducido ? String(-largo / 2) : '60');
+    luz.setAttribute('opacity', '0.22');
+    if (!reducido) gsap.to(luz, { attr: { 'stroke-dashoffset': -largo }, duration: 12 + i * 2, delay: i * 2, repeat: -1, repeatDelay: 3 + i * 2, ease: 'none' });
+  });
+</script>
+
+<style>
+  .fondo-plano { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+</style>

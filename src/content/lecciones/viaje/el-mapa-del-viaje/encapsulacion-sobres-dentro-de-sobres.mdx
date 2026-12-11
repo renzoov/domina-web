@@ -1,0 +1,89 @@
+---
+titulo: 'Encapsulación: sobres dentro de sobres'
+linea: viaje
+tramo: el-mapa-del-viaje
+tema: encapsulacion-sobres-dentro-de-sobres
+minutos: 10
+resumen: 'Cómo cada capa envuelve los datos de la de arriba con su propia etiqueta (cabecera), qué lee cada aparato del camino y por qué en cada salto se cambia el sobre de afuera.'
+intro: 'Ya sabes que hay capas. Pero ¿cómo viaja algo por cuatro capas a la vez? Con <b>sobres</b>: cada capa mete lo que le da la de arriba dentro de un sobre propio, con su etiqueta. Al otro lado se abren en orden inverso. A eso se le llama <b>encapsulación</b>.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Cada paso agrega un sobre <b>alrededor</b> del anterior, con su color y su etiqueta. Fíjate qué dice cada etiqueta: puertos, IP, direcciones MAC.'
+---
+import Encapsulacion from '../../../../components/ilustraciones/Encapsulacion.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Encapsulacion />
+
+## Cada capa pone su etiqueta
+
+Al bajar por las capas, cada una agrega al principio una **cabecera** (*header*): los datos que necesita para hacer su trabajo.
+
+1. **Aplicación (HTTP):** la petición en sí, con su método (`GET`), la ruta (`/`) y sus cabeceras, como `Host: www.ejemplo.pe`.
+2. **Transporte (TCP):** el **puerto de origen** y el **puerto de destino** (qué programa manda y cuál recibe; el 443 es el de HTTPS) y un **número de secuencia** para reordenar los pedazos.
+3. **Internet (IP):** la **IP de origen** y la **IP de destino**.
+4. **Enlace (Wi-Fi o Ethernet):** la **dirección MAC** de tu equipo y la de tu router, que solo sirven dentro de tu red.
+
+Cada capa tiene un nombre para su «sobre con lo de adentro»: lo de TCP es un **segmento**, lo de IP un **paquete** y lo del enlace una **trama** (*frame*). En el día a día, a todo se le dice «paquete».
+
+## Quién abre qué
+
+Aquí está la gracia: **cada aparato del camino solo abre los sobres que necesita**.
+
+- Tu **router** y cada router de internet abren el sobre de **enlace**, leen la **IP de destino**, deciden el siguiente salto y ponen un **sobre de enlace nuevo** para ese salto. El sobre de IP sigue (casi) intacto.
+- Solo el **servidor** abre todos: el de IP («es para mí»), el de TCP («es para el programa del puerto 443»), el cifrado de TLS y, por fin, la petición HTTP.
+
+Por eso el sobre de enlace cambia en cada salto, y los de adentro llegan de punta a punta.
+
+<Analogia titulo="Matrioskas">
+  Como las muñecas rusas: la petición es la muñeca más chica, y cada capa la mete dentro de una más grande. El servidor las va abriendo hasta llegar a la del centro.
+  <Fragment slot="rompe">
+    Las matrioskas no cambian por el camino. Los sobres sí: la de afuera (el enlace) **se cambia en cada salto**. Y tu router, por ser la puerta de una red privada, hace algo más: **reescribe la IP de origen** del sobre de IP, poniendo la IP pública de tu casa. Eso se llama NAT y lo verás en el tramo 4.
+  </Fragment>
+</Analogia>
+
+<BajoElCapo titulo="Cuánto pesan las etiquetas">
+  Las cabeceras ocupan lugar. En una red típica:
+
+  | Cabecera | Tamaño habitual |
+  | --- | --- |
+  | Ethernet | 14 bytes (más 4 al final para detectar errores) |
+  | IPv4 | 20 bytes (IPv6: 40) |
+  | TCP | 20 bytes, o 32 con las opciones habituales |
+
+  Una trama Ethernet lleva, como mucho, **1500 bytes** de carga: es la **MTU** (*maximum transmission unit*). Restando las cabeceras de IP y TCP, quedan unos **1460 bytes** de datos por paquete. Por eso una página de 60 KB viaja en más de 40 paquetes, y por eso un plan de 100 Mbps nunca te da 12,5 MB/s exactos de archivo útil.
+</BajoElCapo>
+
+<Miralo titulo="Las cabeceras de una petición">
+  En la pestaña **Network**, haz clic en la primera fila (el documento) y abre **Headers** (Encabezados). Lo que ves ahí son las cabeceras de **HTTP**, la capa de aplicación: `:authority` o `Host`, `user-agent`, `accept`… Las de TCP, IP y Wi-Fi no aparecen: el navegador se las deja al sistema operativo. Para verlas hace falta un programa que capture el tráfico, como **Wireshark**.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="encapsulacion-orden"
+    pregunta="Ordena los sobres de una petición, del de afuera hacia el de adentro."
+    elementos={['Enlace (MAC de tu equipo y de tu router)', 'IP (IP de origen y de destino)', 'TCP (puertos y número de secuencia)', 'HTTP (GET / y sus cabeceras)']}
+    pistas={['El de afuera es el último que se pone y el primero que se quita.']}
+    explicacion="El de afuera es el enlace, que se cambia en cada salto. Adentro va IP, adentro de IP va TCP y, en el centro, la petición HTTP."
+  />
+  <Opciones
+    id="encapsulacion-cambia"
+    pregunta="El paquete pasa por diez routers hasta el servidor. ¿Qué sobre se cambia en cada salto?"
+    opciones={['El de HTTP', 'El de TCP', 'El de IP', 'El de enlace']}
+    correcta={3}
+    explicacion="El sobre de enlace, con sus direcciones MAC, solo sirve para un salto: cada router lo quita, lee la IP de destino y pone uno nuevo para el siguiente tramo."
+  />
+  <Opciones
+    id="encapsulacion-puerto"
+    pregunta="En el servidor llegan paquetes para la web, para el correo y para una conexión SSH. ¿Qué etiqueta dice a qué programa va cada uno?"
+    opciones={['La dirección MAC', 'La IP de destino', 'El puerto de destino, en la cabecera de TCP', 'La cabecera Host de HTTP']}
+    correcta={2}
+    pistas={['La IP te lleva hasta la máquina; dentro de la máquina hay muchos programas.']}
+    explicacion="La IP lleva el paquete hasta la máquina; el <b>puerto</b>, en la cabecera de transporte, lo lleva hasta el programa: el 443 para HTTPS, el 25 para el correo entre servidores, el 22 para SSH."
+  />
+</Ejercicios>

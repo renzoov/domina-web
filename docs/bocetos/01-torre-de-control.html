@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 01 · Torre de control · domina-web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Torre de control: una pantalla de radar nocturna. Ámbar sobre azul petróleo. */
+  :root {
+    --fondo: #081017; --superficie: #0d1821; --superficie-2: #13222e; --hundido: rgba(0, 8, 14, 0.45);
+    --borde: rgba(120, 200, 220, 0.12); --borde-fuerte: rgba(120, 200, 220, 0.24);
+    --texto: #e4eef2; --texto-2: #a8bcc6; --texto-3: #6f8794;
+    --l1: #ffb547; --l2: #4fd1e8; --l3: #ff7aa8; --acento: var(--l1); --sobre-acento: #1a1002;
+    --ok: #6fe0a0; --mal: #ff8873;
+    --c-analogia: #4fd1e8; --c-antes: #ffb547; --c-miralo: #6fe0a0; --c-capo: #ff7aa8;
+    --fuente-titulo: 'Space Grotesk', sans-serif; --fuente-texto: 'IBM Plex Sans', sans-serif; --fuente-mono: 'JetBrains Mono', monospace;
+    --radio: 12px; --mapa-fondo: radial-gradient(circle at 50% 50%, #0f2230 0%, #07121a 70%);
+    --mapa-enlace: rgba(79, 209, 232, 0.22); --mapa-nodo: #0c1b25; --mapa-nodo-borde: rgba(79, 209, 232, 0.45);
+  }
+  body { background-image: radial-gradient(rgba(79, 209, 232, 0.07) 1px, transparent 1px); background-size: 22px 22px; }
+  .nodo-icono { fill: var(--l2); }
+  .reloj b { text-shadow: 0 0 18px rgba(255, 181, 71, 0.45); }
+  .radar-anillo { fill: none; stroke: rgba(79, 209, 232, 0.12); }
+  .radar-barrido { fill: url(#barrido); }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'anillo', trazo: 'recta', nodo: 'circulo', paquete: 'anillo', lema: 'La web por dentro',
+    despues({ svg, pos, capaFondo, el, gsap, reducido }) {
+      const { x, y } = pos.res;
+      const defs = el('defs', {}, svg);
+      const g = el('radialGradient', { id: 'barrido', cx: x, cy: y, r: 300, gradientUnits: 'userSpaceOnUse' }, defs);
+      el('stop', { offset: '0', 'stop-color': '#4fd1e8', 'stop-opacity': '0.28' }, g);
+      el('stop', { offset: '1', 'stop-color': '#4fd1e8', 'stop-opacity': '0' }, g);
+      for (const r of [70, 140, 210, 280]) el('circle', { class: 'radar-anillo', cx: x, cy: y, r }, capaFondo);
+      const a = (45 * Math.PI) / 180;
+      const barrido = el('path', { class: 'radar-barrido', d: `M${x},${y} L${x + 300},${y} A300,300 0 0,1 ${x + 300 * Math.cos(a)},${y + 300 * Math.sin(a)} Z` }, capaFondo);
+      if (!reducido) gsap.to(barrido, { rotation: 360, svgOrigin: `${x} ${y}`, duration: 6, repeat: -1, ease: 'none' });
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

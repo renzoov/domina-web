@@ -1,0 +1,110 @@
+---
+titulo: Latencia y ancho de banda
+linea: viaje
+tramo: el-mapa-del-viaje
+tema: latencia-y-ancho-de-banda
+minutos: 10
+resumen: 'Qué es la latencia, qué es el ancho de banda y por qué, para cargar una página, la latencia suele pesar más que los megas que contratas.'
+intro: 'Cuando alguien dice que su internet «es rápido», suele hablar de los <b>megas</b>: el ancho de banda. Pero lo que más se nota al abrir una página es otra cosa, la <b>latencia</b>: cuánto tarda un mensaje en ir y volver. Son dos medidas distintas, y entender la diferencia explica la mitad de los trucos para que la web cargue rápido.'
+guia:
+  titulo: Qué mirar en el mapa
+  texto: 'Cambia <b>Tu conexión</b> entre fibra, móvil y satélite y fíjate en el <b>reloj</b>: el número de pasos no cambia, pero cada ida y vuelta se vuelve más cara.'
+---
+import Visualizador from '../../../../components/Visualizador.astro';
+import Latencia from '../../../../components/ilustraciones/Latencia.astro';
+import Cascada from '../../../../components/ilustraciones/Cascada.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Latencia />
+
+## Dos medidas distintas
+
+- La **latencia** (*latency*) es el tiempo que tarda un dato en llegar de un punto a otro. Se mide en **milisegundos** (ms). Casi siempre se habla del tiempo de ida y vuelta, el **RTT** (*round-trip time*): lo que tarda un mensaje en ir y su respuesta en volver.
+- El **ancho de banda** (*bandwidth*) es cuántos datos pasan por segundo. Se mide en **megabits por segundo** (Mbps). Es lo que anuncian los planes de internet: «300 megas».
+
+Una no depende de la otra. Puedes tener mucho ancho de banda y mucha latencia (un satélite lejano), o poco ancho de banda y poca latencia (una conexión modesta, pero cerca del servidor).
+
+## La luz tiene un límite
+
+La latencia tiene un piso que ninguna tecnología puede bajar: la **velocidad de la luz**. Por la fibra óptica, la luz avanza a unos 200 000 km por segundo, alrededor de dos tercios de su velocidad en el vacío. Eso son **5 ms por cada 1000 km**.
+
+De Lima a un servidor en Miami hay unos 4200 km en línea recta: solo la ida son 21 ms, y la ida y vuelta, más de 40. En la práctica es más, porque los cables no van en línea recta y cada router del camino suma un poco.
+
+<Visualizador id="viz-latencia" escenario={{ dns: 'resolvedor' }} interruptores={['red', 'transporte']} secuencia={false} />
+
+## Por qué una página sufre más con la latencia
+
+Mira el mapa: para traer una página hacen falta **varias idas y vueltas** antes del primer byte: la consulta DNS, el saludo de TCP, el de TLS y por fin la petición. Cada una paga la latencia completa, y ninguna puede empezar antes de que termine la anterior.
+
+En cambio, el HTML de una página pesa poco: decenas de kilobytes. Con fibra, descargarlo es cuestión de milisegundos. Por eso, pasado cierto punto, **duplicar los megas casi no acelera la carga de una página**, pero acortar la distancia o ahorrarse idas y vueltas sí. Media web moderna está pensada para eso: las CDN acercan el contenido, HTTP/3 se ahorra un viaje y las cachés se ahorran todos.
+
+Compara las dos cascadas: la misma página, con fibra y con un satélite geoestacionario.
+
+<Cascada titulo="Con fibra" escenario={{ dns: 'resolvedor' }} />
+<Cascada titulo="Con satélite geoestacionario" escenario={{ dns: 'resolvedor', red: 'satelite' }} />
+
+<Analogia titulo="Una autopista">
+  El ancho de banda es la cantidad de **carriles** y la latencia, el **largo** del viaje. Con más carriles pasan más autos a la vez, pero cada auto tarda lo mismo en llegar. Si tienes que hacer cuatro viajes de ida y vuelta, uno detrás del otro, te importa más que la ciudad esté cerca que el número de carriles.
+  <Fragment slot="rompe">
+    En una autopista, cuando hay mucho tráfico, todos van más lentos. En internet pasa algo parecido (la congestión), pero los datos no esperan en fila como autos: los routers **descartan paquetes** cuando se llenan, y TCP tiene que notarlo y reenviarlos. Lo verás en el tramo 6.
+  </Fragment>
+</Analogia>
+
+<AntesYAhora titulo="Internet por satélite">
+  <Fragment slot="antes">El internet satelital usaba satélites **geoestacionarios**, a unos 36 000 km de altura. Cada mensaje sube y baja esa distancia, y la ida y vuelta pasa fácilmente de **600 ms**. Servía para descargar, pero navegar se sentía muy lento.</Fragment>
+  <Fragment slot="ahora">Las constelaciones de **órbita baja**, como Starlink, vuelan a unos 550 km. La latencia baja a unas **decenas de milisegundos**, parecida a la de una conexión de casa. El interruptor «Satélite» del mapa simula el geoestacionario, el caso extremo.</Fragment>
+</AntesYAhora>
+
+<BajoElCapo titulo="Mbps no es MB/s">
+  Los planes de internet se miden en **megabits** por segundo (Mbps, con *b* minúscula) y los archivos, en **megabytes** (MB, con *B* mayúscula). Un byte son 8 bits, así que un plan de 100 Mbps descarga, como mucho, unos **12,5 MB por segundo**. En la práctica algo menos, porque cada paquete lleva sus etiquetas, como verás en la lección de encapsulación.
+
+  Hay una tercera medida que se confunde con estas dos: el **jitter**, cuánto varía la latencia de un paquete a otro. Importa poco para cargar una página, pero mucho en una videollamada.
+</BajoElCapo>
+
+<Miralo titulo="Mide tu latencia">
+  En la pestaña **Network** de las herramientas de desarrollo, el menú **No throttling** (sin limitación) deja simular conexiones lentas, como **Slow 4G**. Recarga una página con esa opción y mira cómo crecen las barras de la cascada: el navegador agrega latencia y recorta el ancho de banda a propósito.
+
+  <Fragment slot="terminal">
+    El comando `ping` mide la latencia de ida y vuelta hasta un servidor. Funciona igual en Windows, macOS y Linux (en macOS y Linux sigue hasta que pulses <kbd>Ctrl</kbd>+<kbd>C</kbd>):
+
+    ```
+    ping example.com
+    ```
+
+    Cada línea de la respuesta termina con algo como `tiempo=24ms` (o `time=24 ms`): esa es tu latencia hasta ese servidor.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="latencia-que-es"
+    pregunta="¿Qué mide la latencia?"
+    opciones={['Cuántos datos pasan por segundo', 'Cuánto tarda un dato en llegar de un punto a otro', 'Cuántos megas tiene tu plan', 'Cuántos paquetes se pierden']}
+    correcta={1}
+    explicacion="La latencia es tiempo: cuánto tarda un dato en llegar. Lo que pasa por segundo es el ancho de banda."
+  />
+  <Opciones
+    id="latencia-megas"
+    pregunta="Pasas de 300 a 600 megas de fibra. ¿Cuánto más rápido carga una página web típica?"
+    opciones={['El doble de rápido', 'Casi igual: la carga depende sobre todo de las idas y vueltas', 'Más lento, porque hay más datos', 'Cuatro veces más rápido']}
+    correcta={1}
+    pistas={['El HTML de una página pesa unas decenas de kilobytes.', '¿Más carriles hacen más corto el viaje?']}
+    explicacion="Con fibra, descargar el HTML ya tarda muy poco. Lo que domina es la latencia de las idas y vueltas (DNS, TCP, TLS, la petición), y eso no cambia con más megas. Donde sí se nota el doble de ancho de banda es al bajar archivos grandes o ver video."
+  />
+  <Detective
+    id="latencia-detective"
+    pregunta="Una amiga dice que su internet «tiene muchos megas», pero las páginas le tardan casi tres segundos en aparecer. Mira su cascada: ¿cuál es la causa más probable?"
+    opciones={['Su plan tiene pocos megas', 'Cada ida y vuelta tarda muchísimo: tiene mucha latencia, como con un satélite geoestacionario', 'El servidor tarda mucho en armar la página', 'El navegador tarda en dibujar']}
+    correcta={1}
+    pistas={['Compara las barras de la conexión, el TLS y la petición con la de dibujar.', 'Todas las barras que son una ida y vuelta son enormes, y la de la descarga no tanto.']}
+    explicacion="Todas las fases que son un viaje (DNS, conexión, TLS, petición) duran cientos de milisegundos, mientras que el dibujo no cambia. Eso es latencia, no falta de ancho de banda: es el perfil típico de un satélite geoestacionario."
+  >
+    <Cascada slot="figura" titulo="La cascada de tu amiga" escenario={{ dns: 'resolvedor', red: 'satelite' }} />
+  </Detective>
+</Ejercicios>
