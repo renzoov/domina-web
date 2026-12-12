@@ -76,6 +76,19 @@ const estaciones = [
         ¿Viste un error en esta {d.reto ? 'página' : 'lección'}? <a href={urlReporte} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="solo-lector"> (se abre en otra pestaña)</span></a> y lo corrijo.
       </p>
 
+      {!d.reto && (
+        <label class="marcar" data-pagefind-ignore>
+          <input type="checkbox" data-check-leida />
+          <span class="l-rombo" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4" /></svg>
+          </span>
+          <span class="l-texto">
+            <span class="l-titulo"><span class="l-no">Marcar como leída</span><span class="l-si">Lección leída</span></span>
+            <span class="l-sub">Tramo {t.n} · <b data-l-cuenta>0</b>/{t.lecciones.length} lecciones leídas</span>
+          </span>
+        </label>
+      )}
+
       <nav data-pagefind-ignore class="vecinas" aria-label="Lecciones vecinas">
         {anterior ? (
           <a href={anterior.ruta} class="vecina ant" rel="prev">
@@ -126,12 +139,23 @@ const estaciones = [
 </Base>
 
 <script>
-  import { marcarVisitada, visitadas } from '../../../scripts/progreso';
+  import { leidas, marcarLeida, marcarVisitada } from '../../../scripts/progreso';
   const main = document.querySelector<HTMLElement>('main[data-ruta]');
-  if (main) marcarVisitada(main.dataset.ruta!);
-  // Rombos del cartel: rellenos los de las lecciones ya visitadas
-  const vistas = visitadas();
-  document.querySelectorAll<HTMLElement>('.cartel [data-estacion]').forEach((e) => e.classList.toggle('visitada', vistas.has(e.dataset.estacion!)));
+  const aqui = main?.dataset.ruta ?? '';
+  if (aqui) marcarVisitada(aqui);
+  const check = document.querySelector<HTMLInputElement>('[data-check-leida]');
+  // Rombos del cartel rellenos y contador del check: las lecciones marcadas como leídas del tramo
+  const pintar = () => {
+    const ya = leidas();
+    const rombos = [...document.querySelectorAll<HTMLElement>('.cartel [data-estacion]')];
+    rombos.forEach((e) => e.classList.toggle('leida', ya.has(e.dataset.estacion!)));
+    if (check) check.checked = ya.has(aqui);
+    const cuenta = document.querySelector<HTMLElement>('[data-l-cuenta]');
+    if (cuenta) cuenta.textContent = String(rombos.filter((e) => !e.closest('.reto') && ya.has(e.dataset.estacion!)).length);
+  };
+  pintar();
+  check?.addEventListener('change', () => marcarLeida(aqui, check.checked));
+  document.addEventListener('domina:progreso', pintar);
 </script>
 
 <style>
@@ -140,10 +164,10 @@ const estaciones = [
   .lado-practica { align-self: stretch; min-width: 0; }
   .lado-practica:not(.con-practica) { display: none; }
   .lado-practica :global(.practica) { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  @media (max-width: 1439px) { .leccion { grid-template-columns: minmax(0, 1fr); } .texto { max-width: 880px; margin-inline: auto; width: 100%; } }
+  @media (max-width: 1439px) { .leccion { grid-template-columns: minmax(0, 1fr); } .texto { max-width: 880px; width: 100%; } }
   .texto :global(.practica) { margin-top: 44px; }
 
-  /* Cartel C2 «Estaciones del tramo»: la lección actual es el rombo amarillo; las visitadas, rellenas */
+  /* Cartel C2 «Estaciones del tramo»: la lección actual es el rombo amarillo; las leídas, rellenas */
   .cartel { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font: 600 0.8rem/1.2 var(--mono); color: var(--texto); }
   .c-donde { color: var(--l2); }
   .c-via { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; }
@@ -156,9 +180,9 @@ const estaciones = [
     border: 2px solid var(--l2); background: var(--fondo); transition: transform 0.15s, box-shadow 0.15s;
   }
   .c-via a:hover::before, .c-via a:focus-visible::before { transform: rotate(45deg) scale(1.3); box-shadow: 0 0 8px var(--l2); }
-  .c-via .visitada::before { background: var(--l2); }
+  .c-via .leida::before { background: var(--l2); }
   .c-via li.reto > *::before { border-color: var(--l3); }
-  .c-via li.reto > .visitada::before { background: var(--l3); }
+  .c-via li.reto > .leida::before { background: var(--l3); }
   .c-via li.aqui > span::before { width: 13px; height: 13px; border-color: var(--l3); background: var(--l3); box-shadow: 0 0 10px var(--l3); }
   .c-leccion { color: var(--texto); }
   .c-min { font-weight: 400; color: var(--tenue); }
@@ -193,6 +217,32 @@ const estaciones = [
   .reporte { margin: 48px 0 0; padding-top: 18px; border-top: 1px dashed var(--borde-2); max-width: var(--medida); font: 400 0.86rem/1.5 var(--mono); color: var(--tenue); }
   .reporte a { color: var(--texto); font-weight: 600; text-underline-offset: 4px; }
   .reporte a:hover { color: var(--l2); }
+  /* Check «Marcar como leída»: un rombo como los del cartel y el menú, que se rellena al marcarlo */
+  .marcar {
+    position: relative; display: flex; align-items: center; gap: 16px; margin-top: 28px; padding: 16px 20px; border-radius: 12px; cursor: pointer;
+    border: 1px dashed rgba(62, 240, 255, 0.45); background: rgba(62, 240, 255, 0.04);
+    transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+  }
+  .marcar:hover { border-color: var(--l2); background: rgba(62, 240, 255, 0.08); }
+  .marcar input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .marcar:has(input:focus-visible) { outline: 2px solid var(--l3); outline-offset: 3px; }
+  .l-rombo { flex: none; display: grid; place-items: center; width: 34px; height: 34px; }
+  .l-rombo::before {
+    content: ''; grid-area: 1 / 1; width: 22px; height: 22px; transform: rotate(45deg); border-radius: 3px;
+    border: 2px solid var(--l2); background: var(--fondo); transition: background-color 0.2s, box-shadow 0.2s, transform 0.25s;
+  }
+  .l-rombo svg { grid-area: 1 / 1; position: relative; width: 16px; height: 16px; fill: none; stroke: #04131a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset 0.25s 0.05s; }
+  .l-texto { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .l-titulo { font: 700 1.05rem/1.25 var(--titulo); color: var(--texto); }
+  .l-sub { font: 400 0.78rem/1.3 var(--mono); color: var(--tenue); }
+  .l-sub b { color: var(--l2); font-weight: 600; }
+  .l-si { display: none; }
+  .marcar:has(input:checked) { border-style: solid; border-color: var(--l2); background: rgba(62, 240, 255, 0.1); box-shadow: 0 0 22px rgba(62, 240, 255, 0.16); }
+  .marcar:has(input:checked) .l-rombo::before { background: var(--l2); box-shadow: 0 0 12px var(--l2); transform: rotate(45deg) scale(1.08); }
+  .marcar:has(input:checked) .l-rombo svg { stroke-dashoffset: 0; }
+  .marcar:has(input:checked) .l-no { display: none; }
+  .marcar:has(input:checked) .l-si { display: inline; color: var(--l2); }
+  @media (prefers-reduced-motion: reduce) { .marcar, .l-rombo::before, .l-rombo svg { transition: none; } }
   .vecinas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
   .vecina { display: flex; flex-direction: column; gap: 4px; min-height: 84px; justify-content: center; padding: 14px 18px; border-radius: 12px; text-decoration: none; color: var(--texto); background: var(--superficie); border: 1px solid var(--borde-2); }
   .vecina.sig { text-align: right; border-color: color-mix(in srgb, var(--linea) 55%, transparent); background: color-mix(in srgb, var(--linea) 8%, var(--fondo)); }

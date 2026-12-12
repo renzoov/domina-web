@@ -60,25 +60,31 @@ const total = totalLecciones(l);
     </ul>
   </nav>
   <script is:inline>
-    // En línea para que las marcas de visitadas estén desde el primer pintado
-    try {
-      var p = JSON.parse(localStorage.getItem('domina-web:progreso:v1') || 'null');
-      var vistas = p && Array.isArray(p.visitadas) ? p.visitadas : [];
-      document.querySelectorAll('.parada[data-ruta]').forEach(function (el) {
-        // La lección abierta cuenta como leída: la página la marca apenas carga
-        if (vistas.indexOf(el.dataset.ruta) >= 0 || el.classList.contains('aqui')) el.classList.add('visitada');
-      });
-      // Contadores de lecciones leídas (sin contar el reto), por tramo y de toda la línea
-      var linea = 0;
-      document.querySelectorAll('.estacion[data-tramo]').forEach(function (est) {
-        var n = est.querySelectorAll('.parada.visitada:not(.reto)').length;
-        linea += n;
-        est.querySelector('[data-leidas]').textContent = n;
-        if (n > 0 && n === Number(est.dataset.total)) est.classList.add('completa');
-      });
-      var cl = document.querySelector('[data-leidas-linea]');
-      if (cl) cl.textContent = linea;
-    } catch (e) {}
+    // En línea para que las marcas y los contadores estén desde el primer pintado.
+    // Leídas = lecciones marcadas con el check del final de cada lección (el reto no cuenta).
+    (function () {
+      function pintar() {
+        var leidas = [];
+        try {
+          var p = JSON.parse(localStorage.getItem('domina-web:progreso:v1') || 'null');
+          leidas = p && Array.isArray(p.leidas) ? p.leidas : [];
+        } catch (e) {}
+        document.querySelectorAll('.parada[data-ruta]').forEach(function (el) {
+          el.classList.toggle('leida', leidas.indexOf(el.dataset.ruta) >= 0);
+        });
+        var linea = 0;
+        document.querySelectorAll('.estacion[data-tramo]').forEach(function (est) {
+          var n = est.querySelectorAll('.parada.leida:not(.reto)').length;
+          linea += n;
+          est.querySelector('[data-leidas]').textContent = n;
+          est.classList.toggle('completa', n > 0 && n === Number(est.dataset.total));
+        });
+        var cl = document.querySelector('[data-leidas-linea]');
+        if (cl) cl.textContent = linea;
+      }
+      pintar();
+      document.addEventListener('domina:progreso', pintar);
+    })();
   </script>
 </div>
 
@@ -122,7 +128,7 @@ const total = totalLecciones(l);
   .actual .punto { background: var(--linea); box-shadow: 0 0 10px var(--linea); }
 
   /* Lecciones del tramo: un ramal celeste con un rombo chico por lección, como el cartel de la lección.
-     Celeste = lección, relleno = visitada, amarillo = donde estás, borde amarillo = el reto, punteado = próximamente */
+     Celeste = lección, relleno y ✓ = leída, amarillo = donde estás, borde amarillo = el reto, punteado = próximamente */
   .paradas { list-style: none; margin: 4px 0 8px; padding: 0 0 0 26px; display: grid; gap: 3px; font-size: 0.86rem; position: relative; }
   .paradas::before { content: ''; position: absolute; left: 13px; top: 10px; bottom: 12px; width: 1px; background: rgba(62, 240, 255, 0.35); }
   .parada { position: relative; }
@@ -131,16 +137,16 @@ const total = totalLecciones(l);
     border: 1.5px solid var(--l2); background: var(--fondo); transition: transform 0.15s, box-shadow 0.15s;
   }
   .parada:has(a:hover)::before { transform: rotate(45deg) scale(1.25); box-shadow: 0 0 6px var(--l2); }
-  .parada.visitada::before { background: var(--l2); }
+  .parada.leida::before { background: var(--l2); }
   .parada:has(.proxima)::before { border-style: dashed; border-color: rgba(62, 240, 255, 0.5); }
   .parada.reto::before { border-color: var(--l3); border-style: solid; }
-  .parada.reto.visitada::before { background: var(--l3); }
+  .parada.reto.leida::before { background: var(--l3); }
   .parada.aqui::before { left: -18px; top: 8px; width: 9px; height: 9px; border-color: var(--l3); background: var(--l3); box-shadow: 0 0 8px var(--l3); }
   .parada a, .parada .proxima { display: block; padding: 3px 8px; border-radius: 6px; line-height: 1.4; }
   .parada a { color: var(--cuerpo); text-decoration: none; }
   .parada a:hover { color: var(--texto); background: rgba(214, 160, 255, 0.07); }
   .parada.aqui a { color: var(--texto); background: color-mix(in srgb, var(--linea) 16%, transparent); font-weight: 600; }
-  .parada.visitada:not(.aqui) a::after { content: ' ✓'; color: var(--ok); }
+  .parada.leida a::after { content: ' ✓'; color: var(--ok); }
   .proxima { color: var(--tenue); opacity: 0.9; }
   .reto a, .reto .proxima { font-style: italic; color: var(--l3); }
   .reto .proxima { opacity: 0.85; }

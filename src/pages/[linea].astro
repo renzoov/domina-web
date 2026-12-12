@@ -32,7 +32,7 @@ const total = totalLecciones(l);
     </header>
     <div class="progreso">
       <span class="barra-prog"><i data-barra-linea></i></span>
-      <span><b data-vistas-linea>0</b> de {total} lecciones vistas</span>
+      <span><b data-vistas-linea>0</b> de {total} lecciones leídas</span>
     </div>
 
     <ol class="ruta">
@@ -70,9 +70,9 @@ const total = totalLecciones(l);
 </Base>
 
 <script>
-  import { visitadas } from '../scripts/progreso';
-  // Progreso guardado en este navegador: lecciones vistas, tramos completos y el tramo en curso (abierto)
-  const vistas = visitadas();
+  import { leidas } from '../scripts/progreso';
+  // Progreso guardado en este navegador: lecciones leídas (marcadas con el check), tramos completos y el tramo en curso (abierto)
+  const vistas = leidas();
   let totalVistas = 0, totalLinea = 0, abierto = false;
   document.querySelectorAll<HTMLElement>('.ruta .estacion').forEach((est) => {
     const total = Number(est.dataset.total);
@@ -97,7 +97,8 @@ const total = totalLecciones(l);
 </script>
 
 <style>
-  .temario { container-type: inline-size; width: 100%; max-width: 1180px; margin-inline: auto; padding: 0 var(--margen) 48px; outline: none; }
+  /* Alineado a la izquierda, junto al menú, como las lecciones */
+  .temario { container-type: inline-size; width: 100%; max-width: 1180px; padding: 0 var(--margen) 48px; outline: none; }
   .cab { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; align-items: end; padding: clamp(20px, 4cqi, 40px) 0 18px; }
   h1 { font-size: clamp(2.3rem, 6cqi, 3.6rem); color: var(--linea); text-shadow: 0 0 28px color-mix(in srgb, var(--linea) 45%, transparent); margin-top: 8px; }
   .texto { color: var(--cuerpo); max-width: 62ch; margin: 12px 0 0; font-size: clamp(1rem, 1.7cqi, 1.1rem); }

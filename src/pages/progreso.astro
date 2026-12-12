@@ -21,9 +21,9 @@ import { LINEAS, totalLecciones } from '../data/temario';
 </Base>
 
 <script>
-  import { borrarProgreso, visitadas } from '../scripts/progreso';
+  import { borrarProgreso, leidas } from '../scripts/progreso';
   const pintar = () => {
-    const v = [...visitadas()];
+    const v = [...leidas()];
     document.querySelectorAll<HTMLElement>('[data-linea]').forEach((li) => {
       const n = v.filter((r) => r.startsWith(`/${li.dataset.linea}/`)).length;
       li.querySelector('b')!.textContent = String(n);
