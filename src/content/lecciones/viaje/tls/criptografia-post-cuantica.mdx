@@ -1,0 +1,80 @@
+---
+titulo: Criptografía post-cuántica
+linea: viaje
+tramo: tls
+tema: criptografia-post-cuantica
+minutos: 9
+resumen: 'Qué amenaza representan las computadoras cuánticas para HTTPS, por qué el riesgo empieza hoy, y cómo los navegadores ya usan un acuerdo de claves híbrido con ML-KEM.'
+intro: 'Puede que estés usando criptografía post-cuántica en este mismo momento sin saberlo. Desde 2024, los navegadores principales mezclan un algoritmo nuevo en el acuerdo de claves de TLS, pensado para resistir a computadoras que todavía no existen. ¿Por qué tanto apuro por un peligro futuro?'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'En el paso 2, fíjate en cuándo se graba el tráfico y cuándo se descifraría. En el último, compara el tamaño de los dos ClientHello.'
+---
+import Cuantico from '../../../../components/ilustraciones/Cuantico.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Cuantico />
+
+## Qué rompería una computadora cuántica
+
+Una computadora cuántica lo bastante grande podría resolver rápido los problemas matemáticos en los que se basan el **acuerdo de claves** y las **firmas** actuales (RSA y curvas elípticas), con un método conocido desde 1994, el algoritmo de Shor. El cifrado **simétrico** (AES) y las huellas aguantan mucho mejor: basta con usar claves un poco más largas.
+
+Las computadoras cuánticas de hoy son todavía muy pequeñas para eso. Nadie sabe con certeza cuándo habrá una capaz; las estimaciones van de una a varias décadas.
+
+## Por qué empezar ya
+
+Por el ataque de **guardar ahora, descifrar después**. Lo que se graba hoy podría descifrarse cuando exista la máquina. Por eso se empezó por el **acuerdo de claves**, que protege la confidencialidad del tráfico. Las **firmas** de los certificados pueden esperar más: una firma falsa solo sirve en el momento de la conexión, no se puede usar contra tráfico pasado.
+
+## La solución híbrida
+
+En 2024, el instituto de estándares de Estados Unidos (NIST) publicó **ML-KEM** (antes llamado Kyber), un mecanismo de acuerdo de claves basado en otro tipo de problema matemático, que no se sabe resolver ni con computadoras cuánticas.
+
+Como ML-KEM es nuevo, nadie quiere apostarlo todo a él. Por eso TLS usa un acuerdo **híbrido**, **X25519MLKEM768**: los dos algoritmos a la vez. Si mañana se descubre una falla en ML-KEM, la conexión sigue protegida por X25519 como hasta ahora. Chrome, Firefox y Safari ya lo usan por defecto, y una parte grande del tráfico HTTPS del mundo ya es post-cuántico.
+
+<Analogia titulo="Dos cerraduras en la misma puerta">
+  Instalas una cerradura nueva, de un modelo que promete resistir herramientas del futuro, pero no quitas la vieja, que lleva décadas probada. Un ladrón tendría que abrir las dos.
+  <Fragment slot="rompe">
+    Dos cerraduras pesan lo mismo que una más grande. En TLS, la parte post-cuántica ocupa **mucho más**: unos 1200 bytes frente a 32. El ClientHello crece hasta ocupar más de un paquete, y algunos equipos de red mal programados, que esperaban un saludo chico, cortaban la conexión.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Los certificados vienen después">
+  Los certificados todavía usan firmas clásicas. Las firmas post-cuánticas (como ML-DSA) son mucho más grandes, y una cadena con varias firmas haría el saludo bastante más pesado. Se está buscando cómo incorporarlas sin agregar demasiados bytes a cada conexión.
+</Nota>
+
+<BajoElCapo titulo="La agilidad criptográfica">
+  La migración post-cuántica es posible porque TLS **negocia** los algoritmos: el cliente ofrece una lista y el servidor elige. Agregar uno nuevo no rompe nada para quien no lo conoce. A esto se le llama **agilidad criptográfica**, y es una lección de diseño: un protocolo que puede cambiar de algoritmo sin cambiar de versión sobrevive décadas.
+</BajoElCapo>
+
+<Miralo titulo="¿Tu conexión es post-cuántica?">
+  En Chrome, abre DevTools (<kbd>F12</kbd>), pestaña **Security**, y mira la línea de la conexión. Si el intercambio de claves dice **X25519MLKEM768**, esa conexión usa el acuerdo híbrido. Prueba con varios sitios grandes: casi todos lo usan. Uno que diga solo **X25519** todavía no lo soporta.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="pqc-riesgo"
+    pregunta="Si todavía no existe una computadora cuántica capaz de romper TLS, ¿por qué se cambia ya el acuerdo de claves?"
+    opciones={['Por moda', 'Porque alguien puede grabar el tráfico hoy y descifrarlo cuando exista esa computadora', 'Porque el actual es lento', 'Porque las CA lo exigen']}
+    correcta={1}
+    explicacion="El ataque de «guardar ahora, descifrar después» convierte un riesgo futuro en uno actual para los datos que deben seguir secretos."
+  />
+  <Opciones
+    id="pqc-hibrido"
+    pregunta="¿Por qué los navegadores usan un acuerdo híbrido (X25519 + ML-KEM) y no solo ML-KEM?"
+    opciones={['Porque ML-KEM es lento', 'Porque ML-KEM es nuevo: si apareciera una falla, X25519 sigue protegiendo', 'Porque es obligatorio por ley', 'Para que el saludo sea más chico']}
+    correcta={1}
+    explicacion="Con el híbrido, un atacante tendría que romper los dos. Es una forma prudente de adoptar algo nuevo."
+  />
+  <Opciones
+    id="pqc-aes"
+    pregunta="¿Qué parte de HTTPS resiste mejor a las computadoras cuánticas, con pocos cambios?"
+    opciones={['El acuerdo de claves con curvas elípticas', 'Las firmas RSA', 'El cifrado simétrico (AES), usando claves algo más largas', 'Ninguna']}
+    correcta={2}
+    explicacion="El algoritmo de Shor rompe RSA y las curvas elípticas. Contra el cifrado simétrico, una computadora cuántica solo da una ventaja que se compensa con claves más largas."
+  />
+</Ejercicios>

@@ -1,0 +1,97 @@
+---
+titulo: Virtual hosts
+linea: viaje
+tramo: el-servidor
+tema: virtual-hosts
+minutos: 8
+resumen: 'Cómo un solo servidor, con una sola IP, aloja cientos de sitios: la cabecera Host, el SNI y los bloques server de Nginx.'
+intro: 'Haz la cuenta: hay cientos de millones de sitios web y muchas menos direcciones IPv4. La mayoría de los sitios <b>comparten</b> IP con otros. Cuando llega una petición, ¿cómo sabe el servidor cuál de sus sitios quieres? Con dos pistas que ya conoces.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en las dos decisiones: una durante el saludo de TLS y otra al leer la petición.'
+---
+import Vhosts from '../../../../components/ilustraciones/Vhosts.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Vhosts />
+
+## Dos pistas
+
+1. **SNI**, en el ClientHello de TLS (tramo 7): el nombre del sitio llega antes de cifrar, y el servidor lo usa para elegir **qué certificado** mostrar.
+2. **Host**, en la petición HTTP (tramo 8): ya dentro del canal cifrado, el servidor lo usa para elegir **qué contenido** servir.
+
+Cada sitio configurado así es un **virtual host**: un sitio «virtual» dentro de un servidor real. En Nginx se escribe así:
+
+```
+server {
+  listen 443 ssl;
+  server_name panaderia.ejemplo www.panaderia.ejemplo;
+  root /srv/panaderia;
+}
+```
+
+## El sitio por defecto
+
+Si llega una petición con un `Host` que no coincide con ninguno, el servidor usa uno **por defecto** (en Nginx, el primero o el marcado como `default_server`). Por eso, si entras a un servidor compartido por su IP, a veces ves un sitio que no esperabas, o una página de bienvenida.
+
+<Analogia titulo="Un edificio de oficinas">
+  Todas las empresas del edificio comparten la misma dirección de calle. Lo que separa una carta de otra es la línea «Piso 7, Estudio Rivas». El portero mira esa línea y la sube al piso correcto.
+  <Fragment slot="rompe">
+    En el edificio, cada empresa tiene su propia oficina. En un servidor compartido, los sitios suelen compartir **todo**: el mismo procesador, la misma memoria, a veces el mismo programa. Si un sitio vecino recibe una avalancha de visitas, el tuyo se pone lento.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Antes, una IP por sitio con HTTPS">
+  Hasta que todos los navegadores soportaron SNI (alrededor de 2016, cuando Windows XP dejó de usarse), un sitio con HTTPS necesitaba su propia IP: el servidor no sabía qué certificado mostrar antes de que llegara el Host, que ya iba cifrado. SNI resolvió el problema.
+</Nota>
+
+<BajoElCapo titulo="Las CDN, a escala gigante">
+  Una CDN atiende millones de sitios con las mismas IP, repartidas por el mundo. Es el mismo mecanismo de SNI y Host, llevado al extremo. Por eso, en el tramo 3, al buscar la IP de dos sitios muy distintos, a veces aparecía la misma.
+</BajoElCapo>
+
+<Miralo titulo="Elige el sitio a mano">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://example.com/ -H "Host: example.com"
+    curl -sI --resolve example.com:443:IP https://example.com/
+    ```
+
+    La opción `--resolve` conecta a la IP que tú digas pero manda el nombre que tú digas, en SNI y en Host. Así se prueba un sitio en un servidor nuevo antes de cambiar el DNS.
+  </Fragment>
+
+  En el navegador no se puede elegir el Host: siempre es el de la barra de direcciones.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="vh-host"
+    pregunta="Dos sitios distintos tienen la misma IP. ¿Con qué elige el servidor qué página devolver?"
+    opciones={['Con el puerto', 'Con la cabecera Host de la petición', 'Con la IP del visitante', 'Al azar']}
+    correcta={1}
+    explicacion="La cabecera Host dice a qué sitio va la petición. El SNI, antes, sirvió para elegir el certificado."
+  />
+  <Opciones
+    id="vh-sni"
+    pregunta="¿Por qué hace falta el SNI, si ya existe la cabecera Host?"
+    opciones={['No hace falta', 'Porque el certificado se elige durante el saludo de TLS, antes de que llegue la petición HTTP con el Host', 'Porque Host no existe en HTTPS', 'Para la caché']}
+    correcta={1}
+    explicacion="El certificado se muestra en el saludo, cuando la petición todavía no viajó. El SNI adelanta el nombre."
+  />
+  <Detective
+    id="vh-detective"
+    pregunta="Configuraste un sitio nuevo, <code>tienda.ejemplo</code>, en tu servidor. Pero al entrar ves la página de otro sitio tuyo, <code>blog.ejemplo</code>. Miras la configuración. ¿Qué pasa?"
+    opciones={['El DNS apunta mal', 'El bloque del sitio nuevo no está activo o tiene mal el server_name, y el servidor usa el sitio por defecto', 'El certificado venció', 'Falta compresión']}
+    correcta={1}
+    pistas={['¿Qué hace el servidor cuando ningún server_name coincide?']}
+    explicacion="Si ningún virtual host coincide con el Host, responde el sitio por defecto. Aquí el bloque de la tienda tiene el nombre mal escrito."
+  >
+    <pre slot="figura">server &#123; listen 443 ssl default_server; server_name blog.ejemplo; … &#125;
+server &#123; listen 443 ssl; server_name tineda.ejemplo; … &#125;</pre>
+  </Detective>
+</Ejercicios>

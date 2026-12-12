@@ -1,0 +1,43 @@
+---
+// El handshake de TLS 1.3: una sola ida y vuelta. El cliente adivina el método de acuerdo de
+// claves y manda su parte de entrada; el servidor responde con la suya y todo lo demás ya va cifrado.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Recién abierta la conexión TCP, el navegador manda el <b>ClientHello</b>: qué versiones y cifrados acepta, el nombre del sitio (<b>SNI</b>), qué protocolo quiere hablar después (<b>ALPN</b>: h2 o http/1.1) y, de entrada, <b>su parte del acuerdo de claves</b> (<i>key share</i>).',
+  'El servidor responde con el <b>ServerHello</b>: elige el cifrado y manda <b>su parte</b> del acuerdo. Desde este momento, los dos pueden calcular las claves: todo lo que sigue ya va <b>cifrado</b>.',
+  'En el mismo viaje, cifrado, manda su <b>certificado</b>, una <b>firma</b> que prueba que tiene la clave privada (<i>CertificateVerify</i>) y un <b>Finished</b> que resume todo el saludo, para detectar si alguien lo alteró.',
+  'El navegador verifica la cadena y la firma, manda su propio <b>Finished</b> y, en el mismo paquete, la primera petición <b>HTTP</b>. Todo el saludo costó <b>una ida y vuelta</b>; en TLS 1.2 eran dos.',
+];
+---
+<Ilustracion titulo="El handshake de TLS 1.3" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Diagrama de tiempo: ClientHello con key share, ServerHello con certificado cifrado y Finished, y Finished del cliente con la petición HTTP.">
+    <text x="110" y="30" class="it" text-anchor="middle">Navegador</text>
+    <text x="610" y="30" class="it" text-anchor="middle">Servidor</text>
+    <path d="M110,44 V290 M610,44 V290" stroke="rgba(214,160,255,0.45)" stroke-width="2" />
+    <g data-desde="0">
+      <path d="M112,64 L606,94" stroke="#3ef0ff" stroke-width="2" marker-end="url(#hs-c)" />
+      <text x="360" y="62" class="is" text-anchor="middle" fill="#3ef0ff">ClientHello</text>
+      <text x="360" y="100" class="ix" text-anchor="middle">versiones · cifrados · SNI · ALPN · key share</text>
+    </g>
+    <g data-desde="1">
+      <path d="M608,118 L114,150" stroke="#ff4fd8" stroke-width="2" marker-end="url(#hs-r)" />
+      <text x="360" y="120" class="is" text-anchor="middle" fill="#ff4fd8">ServerHello + key share</text>
+      <text x="630" y="122" class="ix" fill="#5cf2a6">claves</text>
+      <text x="630" y="136" class="ix" fill="#5cf2a6">listas</text>
+    </g>
+    <g data-desde="2">
+      <rect x="250" y="156" width="230" height="44" rx="8" fill="rgba(92,242,166,0.08)" stroke="#5cf2a6" stroke-dasharray="4 3" />
+      <text x="365" y="174" class="ix" text-anchor="middle" fill="#5cf2a6">🔒 certificado · firma · Finished</text>
+      <text x="365" y="190" class="ix" text-anchor="middle">(cifrado, en el mismo viaje)</text>
+    </g>
+    <g data-desde="3">
+      <path d="M112,222 L606,252" stroke="#5cf2a6" stroke-width="2.4" marker-end="url(#hs-v)" />
+      <text x="360" y="222" class="is" text-anchor="middle" fill="#5cf2a6">🔒 Finished + GET /</text>
+      <path d="M86,64 V150" stroke="#ffe45c" stroke-width="2" />
+      <text x="78" y="104" class="ix" text-anchor="end" fill="#ffe45c">1 ida</text>
+      <text x="78" y="118" class="ix" text-anchor="end" fill="#ffe45c">y vuelta</text>
+    </g>
+    <Flechas id="hs" />
+  </svg>
+</Ilustracion>

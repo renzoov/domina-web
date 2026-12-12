@@ -1,0 +1,89 @@
+---
+titulo: Leer una cascada (waterfall)
+linea: viaje
+tramo: del-byte-al-pixel
+tema: leer-una-cascada-waterfall
+minutos: 10
+resumen: 'Cómo leer el gráfico de cascada de la pestaña Network: las fases de cada petición, los patrones que delatan problemas y cómo usarlo para acelerar una página.'
+intro: 'La cascada (<i>waterfall</i>) es el gráfico donde se ve todo el viaje que hiciste en este curso, a la vez, para cada archivo: DNS, conexión, TLS, espera del servidor, descarga. Si sabes leerla, sabes por qué una página es lenta.'
+guia:
+  titulo: Qué mirar en la cascada
+  texto: 'Haz clic en cada fila. Busca las barras más largas y los huecos: ahí está el tiempo perdido.'
+---
+import LeerCascada from '../../../../components/ilustraciones/LeerCascada.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<LeerCascada />
+
+## Las fases de cada barra
+
+| Fase | Qué es | Lo viste en |
+| --- | --- | --- |
+| **En cola** | Esperando turno: prioridad baja o conexiones ocupadas | Este tramo |
+| **DNS** | Buscar la IP del dominio | Tramo 3 |
+| **Conexión** | El saludo de TCP (o de QUIC) | Tramo 6 |
+| **TLS** | El saludo de TLS | Tramo 7 |
+| **Espera (TTFB)** | Petición enviada, esperando el primer byte | Tramo 9 |
+| **Descarga** | Llegan los bytes de la respuesta | Tramo 8 |
+
+## Patrones para reconocer
+
+- **Escalera**: cada archivo empieza cuando termina el anterior. Son descubrimientos tardíos (el CSS que importa otro CSS, que pide una fuente). Se arregla con `preload` o poniendo los recursos en el HTML.
+- **DNS, conexión y TLS en muchas filas**: demasiados dominios distintos. Cada uno paga su saludo.
+- **Espera larga en la primera fila**: el servidor tarda en armar el HTML. Todo lo demás espera detrás.
+- **Descarga larga**: archivos pesados. Comprimir, achicar imágenes, partir el JavaScript.
+- **Mucho «en cola»**: demasiados archivos compitiendo, o prioridades mal puestas.
+
+<Analogia titulo="El diagrama de una obra">
+  En una obra hay un diagrama con cada tarea en una fila: cimientos, paredes, techo, pintura. Se ve qué tarea espera a cuál, y dónde un retraso frena todo lo demás.
+  <Fragment slot="rompe">
+    En una obra, el diagrama se hace antes, como plan. La cascada se hace **después**: es el registro de lo que pasó en esa carga, con esa red. Recarga la página y será distinta: con caché, muchas filas desaparecen.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Las líneas verticales">
+  En la cascada de DevTools hay dos líneas verticales: una azul, cuando el HTML terminó de analizarse (`DOMContentLoaded`), y una roja, cuando terminó de cargar todo, imágenes incluidas (`load`). Lo que está a la izquierda de la azul es lo que frenó la página.
+</Nota>
+
+<BajoElCapo titulo="WebPageTest">
+  Además de DevTools, hay herramientas que cargan tu página desde otras ciudades, con celulares y redes reales simuladas, y te dan la cascada completa, una película de cómo se fue pintando y las Core Web Vitals. Sirven para ver tu sitio como lo ve alguien en otro país o con una red lenta, sin salir de tu casa.
+</BajoElCapo>
+
+<Miralo titulo="Tu propia cascada">
+  En la pestaña **Network**, marca **Disable cache** y recarga. La última columna, **Waterfall**, es la cascada. Pasa el mouse por una barra para ver sus fases con tiempos. Después cambia la red a **Slow 4G** (en el menú de limitación) y vuelve a recargar: los patrones se ven mucho más claros con una red lenta.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cas-escalera"
+    pregunta="En la cascada, cada archivo empieza justo cuando termina el anterior, como una escalera. ¿Qué indica?"
+    opciones={['Que la red es muy rápida', 'Descubrimientos tardíos: cada recurso se encuentra recién al leer el anterior', 'Que todo está en caché', 'Que el servidor usa HTTP/3']}
+    correcta={1}
+    explicacion="Una escalera es una cadena de dependencias. Con <code>preload</code> o poniendo los recursos directo en el HTML, se piden en paralelo."
+  />
+  <Opciones
+    id="cas-espera"
+    pregunta="La primera fila (el HTML) tiene una barra de <b>espera</b> de 1,2 segundos. ¿Dónde está el problema?"
+    opciones={['En el navegador', 'En el servidor: tarda en empezar a responder', 'En el DNS', 'En las imágenes']}
+    correcta={1}
+    explicacion="La espera es el TTFB: el servidor (la aplicación, la base de datos) tarda en mandar el primer byte."
+  />
+  <Detective
+    id="cas-detective"
+    pregunta="En esta cascada, ¿qué cambio ahorraría más tiempo?"
+    opciones={['Comprimir el HTML', 'Servir la fuente desde el mismo dominio (o precargarla con preconnect y preload): hoy paga DNS, conexión y TLS y se descubre al final', 'Pasar a HTTP/1.1', 'Agregar más imágenes']}
+    correcta={1}
+    pistas={['¿Qué fila tiene fases que las demás no tienen?', '¿Cuándo empieza esa fila?']}
+    explicacion="La fuente se descubre tarde y además paga 110 ms de saludos con otro dominio. Servirla desde el propio dominio y precargarla la adelanta mucho."
+  >
+    <pre slot="figura">index.html           DNS 30 · conexión 40 · TLS 40 · espera 150 · descarga 30
+estilos.css                                     espera 50 · descarga 20
+fonts.ejemplo/x.woff2  (empieza a los 370 ms) DNS 30 · conexión 40 · TLS 40 · espera 40</pre>
+  </Detective>
+</Ejercicios>

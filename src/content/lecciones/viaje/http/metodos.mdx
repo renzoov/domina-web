@@ -1,0 +1,100 @@
+---
+titulo: Métodos
+linea: viaje
+tramo: http
+tema: metodos
+minutos: 9
+resumen: 'Qué dice el método de una petición: GET, POST, PUT, PATCH, DELETE, HEAD y OPTIONS, y qué significan «seguro» e «idempotente».'
+intro: 'La primera palabra de una petición es el <b>método</b>: el verbo. Dice qué quieres hacer con el recurso: leerlo, crear algo, cambiarlo o borrarlo. Al pulsar Enter, tu navegador siempre usa el mismo: <code>GET</code>. Pero hay otros, y cada uno tiene reglas.'
+guia:
+  titulo: Qué mirar en el explorador
+  texto: 'Elige cada método y fíjate en dos cosas: si cambia algo en el servidor y si repetirlo da el mismo resultado.'
+---
+import Explorador from '../../../../components/ilustraciones/Explorador.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+export const METODOS = [
+  { nombre: 'Leer', fichas: [
+    { clave: 'GET', texto: '<b>Trae</b> un recurso. Es el de los enlaces, la barra de direcciones y casi todo lo que carga una página. No debe cambiar nada en el servidor. Se puede guardar en caché.', ejemplo: 'GET /productos/42 HTTP/1.1\nHost: www.ejemplo.pe' },
+    { clave: 'HEAD', texto: 'Igual que GET, pero el servidor devuelve <b>solo las cabeceras</b>, sin el cuerpo. Sirve para saber si algo existe, cuánto pesa o si cambió, sin descargarlo.', ejemplo: 'HEAD /video.mp4 HTTP/1.1\n\n← 200 OK\n← Content-Length: 734003200' },
+    { clave: 'OPTIONS', texto: 'Pregunta qué se puede hacer con un recurso. Los navegadores lo mandan solos antes de ciertas peticiones a otros sitios (la «verificación previa» de CORS).', ejemplo: 'OPTIONS /api/pedidos HTTP/1.1\nOrigin: https://tienda.ejemplo\n\n← 204 No Content\n← Allow: GET, POST' },
+  ] },
+  { nombre: 'Cambiar', fichas: [
+    { clave: 'POST', texto: '<b>Envía</b> datos para que el servidor haga algo: crear un pedido, iniciar sesión, publicar un comentario. Los datos van en el cuerpo. Repetirlo puede repetir la acción.', ejemplo: 'POST /pedidos HTTP/1.1\nContent-Type: application/json\n\n{"producto": 42, "cantidad": 1}' },
+    { clave: 'PUT', texto: '<b>Reemplaza</b> el recurso entero por lo que mandas (o lo crea en esa ruta). Repetirlo deja el mismo resultado: el recurso queda igual.', ejemplo: 'PUT /perfil/ana HTTP/1.1\nContent-Type: application/json\n\n{"nombre": "Ana", "ciudad": "Lima"}' },
+    { clave: 'PATCH', texto: '<b>Cambia una parte</b> del recurso, sin mandarlo entero.', ejemplo: 'PATCH /perfil/ana HTTP/1.1\nContent-Type: application/json\n\n{"ciudad": "Cusco"}' },
+    { clave: 'DELETE', texto: '<b>Borra</b> el recurso. Repetirlo no borra nada más: la segunda vez ya no existe.', ejemplo: 'DELETE /pedidos/1803 HTTP/1.1\n\n← 204 No Content' },
+  ] },
+];
+
+<Explorador titulo="Los métodos de HTTP" grupos={METODOS} />
+
+## Seguro e idempotente
+
+Dos propiedades ordenan a los métodos:
+
+- **Seguro**: no cambia nada en el servidor. GET, HEAD y OPTIONS son seguros. Por eso el navegador puede precargarlos, guardarlos en caché o repetirlos sin preguntar.
+- **Idempotente**: hacerlo una vez o diez veces deja el servidor igual. GET, HEAD, PUT y DELETE lo son. **POST no**: diez POST pueden crear diez pedidos.
+
+| Método | Seguro | Idempotente | Lleva cuerpo |
+| --- | --- | --- | --- |
+| GET | Sí | Sí | No |
+| HEAD | Sí | Sí | No |
+| POST | No | No | Sí |
+| PUT | No | Sí | Sí |
+| PATCH | No | No (en general) | Sí |
+| DELETE | No | Sí | Normalmente no |
+
+<Analogia titulo="Los botones de un ascensor">
+  Apretar el botón del piso 5 varias veces es idempotente: el ascensor va al 5 una vez. Mirar el panel para ver en qué piso está es seguro: no cambia nada. Echar una moneda en una máquina no es ninguna de las dos: cada moneda cuenta.
+  <Fragment slot="rompe">
+    El ascensor obedece las reglas por sí solo. En HTTP, que un método sea seguro o idempotente es una **promesa** que tiene que cumplir quien programa el servidor. Si alguien hace que un GET borre cosas, el protocolo no lo impide, y algo como una precarga del navegador puede borrar datos sin querer.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Por qué el navegador pregunta «¿reenviar el formulario?»">
+  Si recargas una página que llegó después de un POST, el navegador te avisa: repetir un POST podría repetir la compra o el comentario. Por eso los sitios bien hechos, después de un POST, redirigen a una página normal con GET (el patrón «POST, redirección, GET»).
+</Nota>
+
+<BajoElCapo titulo="Los formularios HTML solo saben GET y POST">
+  Un `<form>` de HTML solo puede usar `method="get"` o `method="post"`. Con GET, los datos van en la URL (`/buscar?q=gatos`), así que sirve para búsquedas que se pueden compartir. Con POST, van en el cuerpo. PUT, PATCH y DELETE se usan desde JavaScript, con `fetch`, sobre todo para hablar con **API**.
+</BajoElCapo>
+
+<Miralo titulo="Los métodos de una página">
+  En la pestaña **Network**, haz clic derecho en los encabezados de la tabla y activa la columna **Method**. Carga una página normal: casi todo será `GET`. Después inicia sesión en algún sitio o manda un formulario y busca el `POST`. En sitios que usan API, verás también `OPTIONS` antes de algunas peticiones.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="met-idem"
+    pregunta="¿Cuál de estos métodos NO es idempotente?"
+    opciones={['GET', 'PUT', 'DELETE', 'POST']}
+    correcta={3}
+    explicacion="Repetir un POST puede repetir la acción, por ejemplo, crear dos pedidos. GET, PUT y DELETE dejan el servidor igual aunque se repitan."
+  />
+  <Opciones
+    id="met-head"
+    pregunta="Quieres saber cuánto pesa un video antes de descargarlo. ¿Qué método usas?"
+    opciones={['GET', 'HEAD', 'POST', 'DELETE']}
+    correcta={1}
+    explicacion="HEAD devuelve las cabeceras (incluido <code>Content-Length</code>) sin el cuerpo."
+  />
+  <Detective
+    id="met-detective"
+    pregunta="Una tienda tenía en cada pedido un enlace «Cancelar» que hacía <code>GET /pedidos/1803/cancelar</code>. Un día, muchos pedidos aparecieron cancelados sin que nadie hiciera clic. En el registro del servidor ves esto. ¿Qué pasó?"
+    opciones={['Un ataque de BGP', 'Un programa que recorre enlaces (un buscador o una precarga) siguió los GET, y como el GET cambiaba datos, canceló pedidos', 'Un error de DNS', 'Los clientes se arrepintieron']}
+    correcta={1}
+    pistas={['¿Qué promete un GET?', 'Mira quién hizo las peticiones.']}
+    explicacion="Un GET tiene que ser seguro. Los programas que siguen enlaces (buscadores, antivirus, precargas) asumen que pueden hacer GET sin consecuencias. Cancelar debería ser un POST o un DELETE."
+  >
+    <pre slot="figura">GET /pedidos/1803/cancelar   200   User-Agent: ExampleBot/2.1
+GET /pedidos/1804/cancelar   200   User-Agent: ExampleBot/2.1
+GET /pedidos/1805/cancelar   200   User-Agent: ExampleBot/2.1</pre>
+  </Detective>
+</Ejercicios>

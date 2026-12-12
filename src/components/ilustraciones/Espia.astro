@@ -1,0 +1,42 @@
+---
+// Por qué cifrar: lo que ve alguien en el camino (el Wi-Fi del café, el proveedor) con HTTP y con HTTPS.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Estás en el Wi-Fi de un café y entras a tu banco. Entre tu equipo y el servidor hay muchos intermediarios: el router del café, tu proveedor, los routers de tránsito. Cualquiera de ellos puede mirar los paquetes que pasan.',
+  'Con <b>HTTP</b>, todo viaja a la vista: la página que pides, tu usuario, tu contraseña, las cookies. Quien mira lo lee tal cual.',
+  'Y no solo puede leer: también puede <b>cambiar</b> la respuesta sin que lo notes. Hubo proveedores que metían publicidad en páginas ajenas, y redes que inyectaban código malicioso.',
+  'Con <b>HTTPS</b>, el contenido viaja cifrado: el intermediario ve ruido. Todavía ve <b>con quién</b> hablas (la IP y, casi siempre, el nombre del sitio) y <b>cuánto</b> se transfiere, pero no <b>qué</b>.',
+];
+---
+<Ilustracion titulo="Lo que ve alguien en el camino" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tu equipo, un intermediario que mira y el servidor del banco. Con HTTP ve y cambia todo; con HTTPS ve solo con quién hablas.">
+    <rect x="20" y="40" width="130" height="60" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="85" y="76" class="it" text-anchor="middle">Tu equipo</text>
+    <rect x="570" y="40" width="130" height="60" rx="12" class="caja" stroke="#ff4fd8" />
+    <text x="635" y="68" class="it" text-anchor="middle">Banco</text>
+    <text x="635" y="86" class="ix" text-anchor="middle">93.184.215.14</text>
+    <path d="M150,70 H570" class="il" />
+    <circle cx="360" cy="70" r="22" fill="#120a26" stroke="#ffe45c" />
+    <circle cx="352" cy="68" r="4" fill="#ffe45c" /><circle cx="368" cy="68" r="4" fill="#ffe45c" />
+    <text x="360" y="112" class="ix" text-anchor="middle" fill="#ffe45c">intermediario</text>
+    <g data-desde="1" data-hasta="2">
+      <rect x="200" y="140" width="320" height="104" rx="10" fill="rgba(255,122,142,0.08)" stroke="#ff7a8e" />
+      <text x="216" y="164" class="is" fill="#ff7a8e">HTTP · ve todo</text>
+      <text x="216" y="186" class="ix" fill="#f4edff">POST /login</text>
+      <text x="216" y="204" class="ix" fill="#f4edff">usuario=ana&amp;clave=gato123</text>
+      <text x="216" y="222" class="ix" fill="#f4edff">Cookie: sesion=8f2c…</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <text x="360" y="272" class="is" text-anchor="middle" fill="#ff7a8e">y puede cambiar la respuesta</text>
+    </g>
+    <g data-desde="3">
+      <rect x="140" y="140" width="440" height="128" rx="10" fill="rgba(92,242,166,0.06)" stroke="#5cf2a6" />
+      <text x="156" y="164" class="is" fill="#5cf2a6">HTTPS · ve solo esto</text>
+      <text x="156" y="188" class="ix">IP: 93.184.215.14</text>
+      <text x="156" y="206" class="ix">nombre: banco.ejemplo (por el SNI)</text>
+      <text x="156" y="224" class="ix">tamaños y horarios de los paquetes</text>
+      <text x="156" y="250" class="ix" fill="#c2b6e9">contenido:</text>
+      <text x="236" y="250" class="ix" fill="#5cf2a6">x9#Lq2@vR7!kP0…</text>
+    </g>
+  </svg>
+</Ilustracion>

@@ -1,0 +1,54 @@
+---
+// Criptografía post-cuántica: «guardar ahora, descifrar después», y el acuerdo híbrido
+// (X25519 + ML-KEM) que ya usan los navegadores.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'El acuerdo de claves que usa HTTPS hoy se basa en problemas matemáticos que una computadora normal tardaría miles de millones de años en resolver. Una <b>computadora cuántica</b> grande podría resolverlos rápido. Todavía no existe una así.',
+  'Pero hay un riesgo que ya empezó: alguien puede <b>guardar hoy</b> tu tráfico cifrado y <b>descifrarlo dentro de unos años</b>, cuando tenga esa computadora. Para datos que deben seguir secretos mucho tiempo, el problema es actual.',
+  'Por eso los navegadores ya usan un acuerdo <b>híbrido</b>: el clásico (X25519) <b>y</b> uno post-cuántico (ML-KEM, estandarizado en 2024). La clave final mezcla los dos: para romperla habría que romper ambos.',
+  'El costo: la parte post-cuántica es mucho más grande. El key share del ClientHello pasa de 32 bytes a unos 1200, y el ClientHello ya no entra en un solo paquete. Funciona, pero algunos equipos de red viejos se confundieron al principio.',
+];
+---
+<Ilustracion titulo="Criptografía post-cuántica" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un espía guarda tráfico cifrado hoy para descifrarlo en el futuro; el acuerdo híbrido combina X25519 y ML-KEM.">
+    <g data-desde="0" data-hasta="1">
+      <rect x="30" y="60" width="200" height="70" rx="12" class="caja" />
+      <text x="130" y="92" class="it" text-anchor="middle">Tráfico de hoy</text>
+      <text x="130" y="112" class="ix" text-anchor="middle" fill="#5cf2a6">🔒 cifrado</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <path d="M236,95 H330" stroke="#ffe45c" stroke-width="2" marker-end="url(#pq2-a)" />
+      <rect x="340" y="60" width="150" height="70" rx="12" fill="rgba(255,228,92,0.06)" stroke="#ffe45c" stroke-dasharray="5 4" />
+      <text x="415" y="92" class="is" text-anchor="middle" fill="#ffe45c">guardado</text>
+      <text x="415" y="110" class="ix" text-anchor="middle">esperando…</text>
+      <path d="M496,95 H570" stroke="#ff7a8e" stroke-width="2" marker-end="url(#pq2-m)" />
+      <rect x="580" y="60" width="120" height="70" rx="12" fill="rgba(255,122,142,0.08)" stroke="#ff7a8e" />
+      <text x="640" y="92" class="is" text-anchor="middle" fill="#ff7a8e">en 10 años</text>
+      <text x="640" y="110" class="ix" text-anchor="middle">¿descifrado?</text>
+      <text x="360" y="190" class="is" text-anchor="middle" fill="#ffe45c">guardar ahora, descifrar después</text>
+    </g>
+    <g data-desde="2">
+      <rect x="40" y="40" width="250" height="56" rx="10" class="caja" stroke="#3ef0ff" />
+      <text x="165" y="66" class="is" text-anchor="middle" fill="#3ef0ff">X25519 (clásico)</text>
+      <text x="165" y="84" class="ix" text-anchor="middle">key share: 32 bytes</text>
+      <rect x="40" y="110" width="250" height="56" rx="10" class="caja" stroke="#c56cf0" />
+      <text x="165" y="136" class="is" text-anchor="middle" fill="#e6c2ff">ML-KEM-768 (post-cuántico)</text>
+      <text x="165" y="154" class="ix" text-anchor="middle">key share: ~1200 bytes</text>
+      <path d="M296,68 C350,68 350,104 400,104 M296,138 C350,138 350,104 400,104" stroke="#5cf2a6" stroke-width="2" fill="none" />
+      <rect x="410" y="78" width="250" height="56" rx="10" fill="rgba(92,242,166,0.08)" stroke="#5cf2a6" />
+      <text x="535" y="102" class="is" text-anchor="middle" fill="#5cf2a6">clave de la sesión</text>
+      <text x="535" y="120" class="ix" text-anchor="middle">hay que romper los dos</text>
+    </g>
+    <g data-desde="3">
+      <text x="40" y="214" class="ix">ClientHello sin post-cuántico</text>
+      <rect x="250" y="202" width="70" height="18" rx="4" fill="#3ef0ff" opacity="0.8" />
+      <text x="40" y="250" class="ix">ClientHello híbrido</text>
+      <rect x="250" y="238" width="70" height="18" rx="4" fill="#3ef0ff" opacity="0.8" />
+      <rect x="322" y="238" width="290" height="18" rx="4" fill="#c56cf0" opacity="0.7" />
+      <path d="M560,228 V266" stroke="#ffe45c" stroke-dasharray="3 3" />
+      <text x="566" y="280" class="ix" fill="#ffe45c">~1 paquete</text>
+    </g>
+    <Flechas id="pq2" />
+  </svg>
+</Ilustracion>

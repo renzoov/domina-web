@@ -1,0 +1,38 @@
+---
+// preconnect, preload y 103 Early Hints sobre una línea de tiempo: cuánto antes empieza la
+// descarga de la fuente cuando el navegador se entera antes.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  '<b>Sin pistas</b>: el navegador recibe el HTML, lo lee, encuentra el CSS, lo descarga, lo lee, y recién ahí descubre que necesita una fuente de <code>fonts.ejemplo</code>: conexión nueva (DNS, TCP, TLS) y descarga. La fuente llega tarde.',
+  'Con <code>&lt;link rel="preconnect" href="https://fonts.ejemplo"&gt;</code> en el <code>&lt;head&gt;</code>, el navegador abre la conexión a ese dominio <b>en cuanto lee el HTML</b>, en paralelo. Cuando descubre la fuente, la conexión ya está lista.',
+  'Con <code>&lt;link rel="preload" href="…/titulo.woff2" as="font"&gt;</code> va más allá: <b>descarga</b> la fuente de inmediato, sin esperar a leer el CSS.',
+  'Con <b>103 Early Hints</b>, el servidor manda esas mismas pistas <b>antes</b> del HTML, mientras todavía lo está armando. El navegador aprovecha el tiempo de espera del servidor para conectar y descargar.',
+];
+const X = (ms: number) => 160 + ms * 0.95;
+// Cada fila: [desde, hasta] en ms de HTML, CSS, conexión al otro dominio y fuente
+const FILAS = [
+  { y: 74, t: 'sin pistas', d: 0, html: [0, 120], css: [120, 220], con: [220, 360], fue: [360, 440] },
+  { y: 134, t: 'preconnect', d: 1, html: [0, 120], css: [120, 220], con: [20, 160], fue: [220, 300] },
+  { y: 194, t: 'preload', d: 2, html: [0, 120], css: [120, 220], con: [20, 160], fue: [160, 240] },
+  { y: 254, t: '103 + preload', d: 3, html: [0, 120], css: [120, 220], con: [-80, 40], fue: [40, 120] },
+];
+const LEYENDA = [['HTML', '#3ef0ff'], ['CSS', '#ff4fd8'], ['conexión a fonts.ejemplo', '#8f84b8'], ['fuente', '#ffe45c']] as const;
+const ancho = (r: number[]) => X(r[1]) - X(r[0]);
+---
+<Ilustracion titulo="Avisar antes" pasos={PASOS}>
+  <svg viewBox="0 0 720 290" role="img" aria-label="Cuatro líneas de tiempo: sin pistas la fuente termina a los 440 ms; con preconnect a los 300; con preload a los 240; con 103 Early Hints a los 120.">
+    {LEYENDA.map(([n, c], i) => <g><rect x={20 + [0, 90, 170, 400][i]} y="14" width="12" height="12" rx="3" fill={c} /><text x={38 + [0, 90, 170, 400][i]} y="24" class="ix">{n}</text></g>)}
+    <path d={`M${X(0)},44 V280`} stroke="rgba(214,160,255,0.35)" stroke-dasharray="3 4" />
+    <text x={X(0) + 6} y="54" class="ix">llega el HTML</text>
+    {FILAS.map((f) => (
+      <g data-desde={f.d}>
+        <text x="20" y={f.y + 9} class="is">{f.t}</text>
+        <rect x={X(f.html[0])} y={f.y} width={ancho(f.html) - 2} height="10" rx="3" fill="#3ef0ff" opacity="0.85" />
+        <rect x={X(f.css[0])} y={f.y} width={ancho(f.css)} height="10" rx="3" fill="#ff4fd8" opacity="0.85" />
+        <rect x={X(f.con[0])} y={f.y + 16} width={ancho(f.con) - 2} height="10" rx="3" fill="#8f84b8" opacity="0.8" />
+        <rect x={X(f.fue[0])} y={f.y + 16} width={ancho(f.fue)} height="10" rx="3" fill="#ffe45c" opacity="0.9" />
+        <text x={X(f.fue[1]) + 8} y={f.y + 25} class="ix" fill="#ffe45c">{f.fue[1]} ms</text>
+      </g>
+    ))}
+  </svg>
+</Ilustracion>

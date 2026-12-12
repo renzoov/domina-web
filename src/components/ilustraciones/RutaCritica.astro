@@ -1,0 +1,49 @@
+---
+// Ruta crítica de renderizado: DOM + CSSOM → árbol de renderizado → layout → pintado → composición.
+// El CSS bloquea el pintado; el JavaScript sin defer bloquea el análisis.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Con el HTML, el navegador arma el <b>DOM</b>. Con el CSS, arma el <b>CSSOM</b>: el árbol de estilos. No puede pintar nada hasta tener los dos: el <b>CSS bloquea el pintado</b>, para no mostrar la página sin estilos y que después «salte».',
+  'Une los dos en el <b>árbol de renderizado</b>: solo lo que se ve, cada cosa con su estilo. Lo que tiene <code>display: none</code> no entra.',
+  'En el <b>layout</b> (diseño) calcula la posición y el tamaño exactos de cada caja según el ancho de la pantalla. Después <b>pinta</b>: rellena los píxeles de textos, colores, bordes e imágenes, por capas. Y la <b>composición</b> junta las capas en la pantalla.',
+  'Un <code>&lt;script&gt;</code> normal en el <code>&lt;head&gt;</code> <b>detiene el análisis</b> del HTML hasta descargarse y ejecutarse, porque podría cambiar el DOM. Con <code>defer</code> o <code>async</code>, se descarga en paralelo y no frena. Todo lo que bloquea es la <b>ruta crítica</b>: lo que hay que acortar para ver la página antes.',
+];
+const ETAPAS = [['DOM', 70, '#5cf2a6'], ['CSSOM', 150, '#ff4fd8']] as const;
+---
+<Ilustracion titulo="Ruta crítica de renderizado" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="DOM y CSSOM se unen en el árbol de renderizado, que pasa por layout, pintado y composición; un script sin defer bloquea el análisis.">
+    {ETAPAS.map(([t, y, c]) => (
+      <g>
+        <rect x="20" y={y - 22} width="110" height="44" rx="10" class="caja" stroke={c} />
+        <text x="75" y={y + 5} class="is" text-anchor="middle" fill={c}>{t}</text>
+      </g>
+    ))}
+    <text x="75" y="198" class="ix" text-anchor="middle" fill="#ff4fd8">el CSS bloquea</text>
+    <text x="75" y="212" class="ix" text-anchor="middle" fill="#ff4fd8">el pintado</text>
+    <g data-desde="1">
+      <path d="M134,70 L196,106 M134,150 L196,114" stroke="#3ef0ff" stroke-width="1.6" fill="none" />
+      <rect x="200" y="88" width="120" height="44" rx="10" class="caja" stroke="#3ef0ff" />
+      <text x="260" y="108" class="is" text-anchor="middle" fill="#3ef0ff">árbol de</text>
+      <text x="260" y="124" class="is" text-anchor="middle" fill="#3ef0ff">renderizado</text>
+    </g>
+    <g data-desde="2">
+      {[['Layout', 346], ['Pintado', 466], ['Composición', 586]].map(([t, x], i) => (
+        <g>
+          <path d={`M${Number(x) - 16},110 H${Number(x) - 4}`} stroke="#ffe45c" stroke-width="1.6" marker-end="url(#rc-a)" />
+          <rect x={x} y="88" width={i === 2 ? 114 : 100} height="44" rx="10" class="caja" stroke="#ffe45c" />
+          <text x={Number(x) + (i === 2 ? 57 : 50)} y="115" class="is" text-anchor="middle" fill="#ffe45c">{t}</text>
+        </g>
+      ))}
+      <text x="525" y="156" class="ix" text-anchor="middle">posiciones → píxeles → pantalla</text>
+    </g>
+    <g data-desde="3">
+      <rect x="200" y="200" width="500" height="80" rx="12" fill="rgba(255,122,142,0.06)" stroke="#ff7a8e" stroke-dasharray="5 4" />
+      <text x="216" y="224" class="is" fill="#ff7a8e">&lt;script src="app.js"&gt;</text>
+      <text x="216" y="242" class="ix">detiene el análisis del HTML hasta ejecutarse</text>
+      <text x="216" y="266" class="is" fill="#5cf2a6">&lt;script src="app.js" defer&gt;</text>
+      <text x="470" y="266" class="ix">no frena: corre al final</text>
+    </g>
+    <Flechas id="rc" />
+  </svg>
+</Ilustracion>

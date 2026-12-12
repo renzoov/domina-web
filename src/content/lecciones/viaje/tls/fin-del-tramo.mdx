@@ -1,0 +1,79 @@
+---
+titulo: 'Fin del tramo: TLS'
+linea: viaje
+tramo: tls
+tema: fin-del-tramo
+minutos: 12
+reto: true
+resumen: 'Reto del tramo 7: misiones para poner el candado sin perder velocidad y casos de certificados, cadenas, ACME, SNI y errores.'
+intro: 'El candado cuesta: un saludo más. En las <b>misiones</b> vas a ponerlo sin que la página se vuelva más lenta. Después vienen los casos: certificados, cadenas, nombres y errores, como los que aparecen en la vida real.'
+guia:
+  titulo: Cómo funcionan las misiones
+  texto: 'Cambia los interruptores hasta que todos los objetivos tengan <b>✓</b> y pulsa <b>Comprobar la misión</b>.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Mision from '../../../../components/ejercicios/Mision.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejercicios titulo="Las misiones" enLinea>
+  <Mision
+    id="reto7-candado"
+    titulo="Candado sin vuelta extra"
+    escenario={{ https: false }}
+    enunciado="La página va sin cifrar, en dos idas y vueltas. Ponle el candado sin pasar de dos idas y vueltas."
+    interruptores={['https', 'transporte']}
+    objetivos={[{ tipo: 'cifrado' }, { tipo: 'idasYVueltasMax', n: 2 }]}
+    solucion={{ https: true, transporte: 'quic' }}
+    pistas={['Con TCP, el saludo de TLS suma una ida y vuelta.', '¿Qué transporte hace los dos saludos a la vez?']}
+    explicacion="Con HTTPS sobre TCP serían tres idas y vueltas. Con QUIC, el saludo de transporte y el de TLS 1.3 van juntos: dos, con candado."
+  />
+  <Mision
+    id="reto7-satelite"
+    titulo="Cifrar por satélite"
+    escenario={{ red: 'satelite', https: false }}
+    enunciado="Por satélite, la página sin cifrar tarda 2101 ms. Ponle el candado sin pasar de 2150 ms."
+    interruptores={['dns', 'https', 'transporte']}
+    objetivos={[{ tipo: 'cifrado' }, { tipo: 'totalMax', ms: 2150 }]}
+    solucion={{ https: true, transporte: 'quic' }}
+    pistas={['Con HTTPS sobre TCP sube a 2745 ms: el saludo de TLS cuesta más de medio segundo.', 'Hay dos formas de compensarlo.']}
+    explicacion="Con QUIC, el cifrado no agrega idas y vueltas (2101 ms). Otra solución: HTTPS sobre TCP con la IP ya en el navegador (2053 ms)."
+  />
+</Ejercicios>
+
+## Los casos
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Ordena
+    id="reto7-orden"
+    pregunta="Ordena lo que pasa desde que el navegador recibe el certificado hasta que muestra la página."
+    elementos={['Comprueba que el nombre coincide y que no está vencido', 'Verifica las firmas de la cadena hasta una raíz de su almacén', 'Comprueba la firma del saludo hecha con la clave privada', 'Manda su Finished y la petición HTTP, cifrada']}
+    explicacion="Primero el certificado y su cadena, después la prueba de que el servidor tiene la clave privada, y recién entonces pide la página."
+  />
+  <Detective
+    id="reto7-cadena"
+    pregunta="Tu sitio funciona en tu computadora, pero algunos celulares muestran «autoridad desconocida». Revisas lo que manda tu servidor. ¿Qué falta?"
+    opciones={['La raíz', 'El certificado intermedio: el servidor solo manda el del sitio', 'Un registro CAA', 'HSTS']}
+    correcta={1}
+    pistas={['¿Cuántos certificados manda el servidor?', 'Algunos navegadores de escritorio completan la cadena solos; otros no.']}
+    explicacion="Sin el intermedio, la cadena no llega a ninguna raíz. Algunos navegadores lo buscan solos o lo tienen guardado, otros no. Hay que configurar el servidor con la cadena completa."
+  >
+    <pre slot="figura">Certificados enviados por el servidor: 1
+  0  www.misitio.pe   (emisor: CA Intermedia R7)</pre>
+  </Detective>
+  <Opciones
+    id="reto7-renovar"
+    pregunta="Tu certificado lo compras e instalas a mano una vez al año. ¿Qué cambia con las nuevas reglas de vigencia?"
+    opciones={['Nada', 'Ya no se puede: el máximo es de 200 días y bajará a 47, así que conviene automatizar con ACME', 'Solo cambia el precio', 'Hay que usar HTTP/3']}
+    correcta={1}
+    explicacion="Con 200 días ya no alcanza un certificado por año, y en 2029 habría que renovar cada mes y medio. La salida es la renovación automática."
+  />
+  <Opciones
+    id="reto7-sni"
+    pregunta="Con HTTPS y DNS cifrado, pero sin ECH, ¿qué dato le permite a tu proveedor saber qué sitio visitas dentro de una CDN?"
+    opciones={['La ruta de la página', 'El SNI del ClientHello', 'Tus cookies', 'El certificado del sitio, que va sin cifrar en TLS 1.3']}
+    correcta={1}
+    explicacion="El SNI va a la vista en el ClientHello. En TLS 1.3 el certificado ya va cifrado, y la ruta y las cookies también."
+  />
+</Ejercicios>

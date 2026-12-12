@@ -1,0 +1,38 @@
+---
+// Redirecciones encadenadas: cada 301 es una ida y vuelta más (y a veces una conexión nueva).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Escribes <code>ejemplo.pe</code>. Sin HSTS, el navegador prueba primero <code>http://ejemplo.pe/</code>.',
+  'El servidor responde <b>301</b> con la cabecera <code>Location: https://ejemplo.pe/</code>: «esto se mudó, ve allá». El navegador abre una conexión nueva, con TLS, y vuelve a pedir.',
+  'Pero el sitio prefiere el nombre con <code>www</code>: otra vez <b>301</b>, ahora a <code>https://www.ejemplo.pe/</code>. Otro nombre, así que otra consulta DNS y otra conexión.',
+  'Recién la tercera petición devuelve <b>200</b> con la página. Dos redirecciones costaron varias idas y vueltas antes de ver nada. Lo ideal: enlazar directo a la dirección final, y usar HSTS.',
+];
+const FILAS = [
+  { y: 50, url: 'http://ejemplo.pe/', cod: '301', c: '#ffe45c' },
+  { y: 110, url: 'https://ejemplo.pe/', cod: '301', c: '#ffe45c' },
+  { y: 170, url: 'https://www.ejemplo.pe/', cod: '200', c: '#5cf2a6' },
+];
+---
+<Ilustracion titulo="Una cadena de redirecciones" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tres peticiones: http a https con 301, ejemplo.pe a www con 301, y finalmente 200 con la página.">
+    {FILAS.map((f, i) => (
+      <g data-desde={i === 0 ? 0 : i}>
+        <rect x="20" y={f.y} width="270" height="40" rx="8" class="caja" />
+        <text x="34" y={f.y + 25} class="is">GET {f.url}</text>
+        <path d={`M296,${f.y + 20} H440`} stroke="#3ef0ff" stroke-width="1.8" marker-end="url(#rd-c)" />
+        <g data-desde={i === 0 ? 1 : i === 1 ? 2 : 3}>
+          <rect x="450" y={f.y} width="250" height="40" rx="8" class="caja" stroke={f.c} />
+          <text x="464" y={f.y + 18} class="is" fill={f.c}>{f.cod} {f.cod === '200' ? 'OK' : 'Moved Permanently'}</text>
+          <text x="464" y={f.y + 33} class="ix">{i === 0 ? 'Location: https://ejemplo.pe/' : i === 1 ? 'Location: https://www.ejemplo.pe/' : 'el HTML de la página'}</text>
+          {i < 2 && <path d={`M575,${f.y + 44} C575,${f.y + 56} 155,${f.y + 46} 155,${f.y + 56}`} stroke={f.c} stroke-width="1.4" fill="none" stroke-dasharray="4 3" marker-end="url(#rd-a)" />}
+        </g>
+      </g>
+    ))}
+    <g data-desde="3">
+      <text x="20" y="250" class="is" fill="#ff7a8e">2 redirecciones = 2 viajes más, una conexión TLS nueva y otra consulta DNS</text>
+      <text x="20" y="274" class="ix">mejor: enlazar directo a https://www.ejemplo.pe/ y usar HSTS</text>
+    </g>
+    <Flechas id="rd" />
+  </svg>
+</Ilustracion>

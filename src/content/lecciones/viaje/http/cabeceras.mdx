@@ -1,0 +1,110 @@
+---
+titulo: Cabeceras
+linea: viaje
+tramo: http
+tema: cabeceras
+minutos: 10
+resumen: 'Para qué sirven las cabeceras HTTP: las de la petición, las de la respuesta, las de caché y las de seguridad, con las más importantes explicadas.'
+intro: 'Entre la primera línea y el cuerpo van las <b>cabeceras</b>: decenas de pares <code>Nombre: valor</code> que cuentan todo lo demás. Qué formatos entiende el navegador, en qué idioma lo quieres, cuánto tiempo guardar la respuesta, qué puede hacer la página. Casi todo el comportamiento de la web se controla con cabeceras.'
+guia:
+  titulo: Qué mirar en el explorador
+  texto: 'Recorre los cuatro grupos. Fíjate en qué cabeceras manda el <b>navegador</b> y cuáles el <b>servidor</b>.'
+---
+import Explorador from '../../../../components/ilustraciones/Explorador.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+export const CABECERAS = [
+  { nombre: 'De la petición', fichas: [
+    { clave: 'Host', texto: 'A qué sitio va la petición. Obligatoria: un mismo servidor puede alojar cientos de sitios, y así sabe cuál quieres (lo verás en el tramo 9, con los virtual hosts).', ejemplo: 'Host: www.ejemplo.pe' },
+    { clave: 'User-Agent', texto: 'Qué navegador y sistema hace la petición. Es un texto largo y lleno de nombres históricos, por compatibilidad.', ejemplo: 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) …' },
+    { clave: 'Accept', texto: 'Qué formatos entiende el navegador, en orden de preferencia. El servidor puede elegir según esto (negociación de contenido).', ejemplo: 'Accept: text/html,application/xhtml+xml,image/avif,image/webp,*/*;q=0.8' },
+    { clave: 'Accept-Language', texto: 'En qué idiomas prefieres la respuesta, según la configuración de tu navegador.', ejemplo: 'Accept-Language: es-PE,es;q=0.9,en;q=0.8' },
+    { clave: 'Accept-Encoding', texto: 'Qué compresiones sabe descomprimir el navegador. Lo verás en la lección de compresión.', ejemplo: 'Accept-Encoding: gzip, deflate, br, zstd' },
+    { clave: 'Referer', texto: 'Desde qué página llegaste (así, con la falta de ortografía de la especificación original). Hoy suele mandarse recortada, solo con el dominio.', ejemplo: 'Referer: https://www.buscador.ejemplo/' },
+  ] },
+  { nombre: 'De la respuesta', fichas: [
+    { clave: 'Content-Type', texto: 'Qué es el cuerpo: HTML, una imagen PNG, JSON… El navegador decide qué hacer con la respuesta según esto.', ejemplo: 'Content-Type: text/html; charset=utf-8' },
+    { clave: 'Content-Length', texto: 'Cuántos bytes tiene el cuerpo.', ejemplo: 'Content-Length: 5120' },
+    { clave: 'Content-Encoding', texto: 'Con qué se comprimió el cuerpo, para que el navegador lo descomprima.', ejemplo: 'Content-Encoding: br' },
+    { clave: 'Location', texto: 'Adónde ir, en las redirecciones (301, 302…) y después de crear algo (201).', ejemplo: 'Location: https://www.ejemplo.pe/' },
+    { clave: 'Set-Cookie', texto: 'Le pide al navegador que guarde una cookie. Lo verás en la lección de cookies.', ejemplo: 'Set-Cookie: sesion=8f2c; Secure; HttpOnly; SameSite=Lax' },
+  ] },
+  { nombre: 'De caché', fichas: [
+    { clave: 'Cache-Control', texto: 'Cuánto tiempo y quién puede guardar la respuesta. <code>max-age=3600</code>: una hora. <code>no-store</code>: no guardar nunca. Es la cabecera de caché más importante.', ejemplo: 'Cache-Control: public, max-age=31536000, immutable' },
+    { clave: 'ETag', texto: 'Una huella de la versión del archivo. El navegador la manda de vuelta en <code>If-None-Match</code> para preguntar «¿cambió?».', ejemplo: 'ETag: "a3f9c2"' },
+    { clave: 'Last-Modified', texto: 'Cuándo cambió el archivo por última vez. Se revalida con <code>If-Modified-Since</code>.', ejemplo: 'Last-Modified: Wed, 10 Dec 2026 14:00:00 GMT' },
+    { clave: 'Vary', texto: 'De qué cabeceras de la petición depende la respuesta. Así una caché no le da la versión en inglés a alguien que la pidió en español.', ejemplo: 'Vary: Accept-Encoding, Accept-Language' },
+  ] },
+  { nombre: 'De seguridad', fichas: [
+    { clave: 'Strict-Transport-Security', texto: 'HSTS: «durante este tiempo, usa siempre HTTPS conmigo». Lo viste en el tramo 2.', ejemplo: 'Strict-Transport-Security: max-age=63072000; includeSubDomains' },
+    { clave: 'Content-Security-Policy', texto: 'Qué puede cargar y ejecutar la página: de qué dominios scripts, imágenes, estilos. Frena muchos ataques de inyección de código.', ejemplo: "Content-Security-Policy: default-src 'self'; img-src 'self' https://cdn.ejemplo" },
+    { clave: 'X-Content-Type-Options', texto: 'Con <code>nosniff</code>, el navegador no intenta adivinar el tipo de un archivo: confía en el <code>Content-Type</code>.', ejemplo: 'X-Content-Type-Options: nosniff' },
+    { clave: 'Access-Control-Allow-Origin', texto: 'CORS: qué otros sitios pueden leer esta respuesta desde su JavaScript.', ejemplo: 'Access-Control-Allow-Origin: https://tienda.ejemplo' },
+  ] },
+];
+
+<Explorador titulo="Cabeceras importantes" grupos={CABECERAS} />
+
+## Cómo son
+
+- El nombre **no distingue mayúsculas**: `Content-Type` y `content-type` son lo mismo. En HTTP/2 y HTTP/3 se escriben siempre en minúscula.
+- Puede haber cabeceras **propias**: un sitio puede inventar las suyas. Antes se marcaban con `X-` delante; ya no se recomienda, pero quedan muchas.
+- Son **texto**, y se mandan en cada petición. Por eso HTTP/2 y HTTP/3 las comprimen: las mismas cabeceras repetidas en cada pedido no se vuelven a mandar enteras.
+
+## La negociación de contenido
+
+Con `Accept`, `Accept-Language` y `Accept-Encoding`, el navegador dice qué prefiere, y el servidor elige la mejor versión que tenga: la imagen en AVIF en vez de JPEG, la página en español, el archivo comprimido con Brotli. Una misma URL puede devolver respuestas distintas a navegadores distintos.
+
+<Analogia titulo="La etiqueta de un paquete">
+  El paquete trae, además de la dirección, etiquetas: «frágil», «este lado arriba», «contiene líquidos», «entregar antes del viernes». No son el contenido, pero dicen cómo tratarlo.
+  <Fragment slot="rompe">
+    Las etiquetas de un paquete las pone solo quien lo manda. En HTTP, el que **recibe** también pone las suyas en su pedido: «mándamelo en español», «sé abrir paquetes comprimidos con Brotli». Es una negociación, no un aviso.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Las cabeceras también te identifican">
+  `User-Agent`, `Accept-Language` y otras cabeceras, juntas, dicen bastante de tu equipo. Combinadas con otros datos sirven para reconocerte sin cookies (*fingerprinting*). Por eso los navegadores recortan cada vez más lo que mandan por defecto.
+</Nota>
+
+<BajoElCapo titulo="Las seudocabeceras de HTTP/2 y 3">
+  En HTTP/2 y HTTP/3 no hay línea de petición. El método, la ruta y el sitio viajan como cabeceras especiales que empiezan con dos puntos: `:method: GET`, `:path: /productos`, `:authority: www.ejemplo.pe`, `:scheme: https`. Y la respuesta lleva `:status: 200`. Por eso, en DevTools, a veces ves estas «seudocabeceras».
+</BajoElCapo>
+
+<Miralo titulo="Las cabeceras de una página">
+  En la pestaña **Network**, haz clic en el primer pedido y abre **Headers**: verás tres secciones, **General**, **Response Headers** y **Request Headers**. Busca `content-type`, `cache-control` y `content-encoding` en la respuesta, y `accept-language` en la petición. Cambia el idioma de tu navegador y vuelve a mirar.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cab-host"
+    pregunta="¿Para qué sirve la cabecera <code>Host</code>?"
+    opciones={['Para indicar la IP del cliente', 'Para decir a qué sitio va la petición, porque un servidor puede alojar muchos', 'Para cifrar la petición', 'Para la caché']}
+    correcta={1}
+    explicacion="Con Host, un mismo servidor (una misma IP) sabe a cuál de sus sitios va dirigida la petición."
+  />
+  <Opciones
+    id="cab-tipo"
+    pregunta="¿Qué cabecera le dice al navegador que el cuerpo es HTML y no una imagen?"
+    opciones={['Accept', 'Content-Type', 'Content-Length', 'Host']}
+    correcta={1}
+    explicacion="<code>Content-Type</code> dice qué es el cuerpo. <code>Accept</code> es lo que el navegador dice que entiende, en la petición."
+  />
+  <Detective
+    id="cab-detective"
+    pregunta="Subiste una versión nueva de <code>estilos.css</code>, pero tus visitantes siguen viendo los estilos viejos durante días. Miras la respuesta del archivo. ¿Por qué?"
+    opciones={['El servidor está caído', 'La cabecera dice que el archivo se puede guardar un año sin preguntar, y el nombre no cambió', 'Falta Content-Type', 'El DNS tarda en actualizarse']}
+    correcta={1}
+    pistas={['¿Cuántos segundos son 31 536 000?', 'Con <code>immutable</code>, el navegador ni siquiera revalida.']}
+    explicacion="<code>max-age=31536000</code> es un año. Los navegadores usan su copia sin preguntar. La solución habitual: cambiar el nombre del archivo en cada versión (<code>estilos.a3f9c2.css</code>), como hace el tramo 2 con las cachés."
+  >
+    <pre slot="figura">GET /estilos.css
+← 200 OK
+← Cache-Control: public, max-age=31536000, immutable</pre>
+  </Detective>
+</Ejercicios>

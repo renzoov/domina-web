@@ -1,0 +1,107 @@
+---
+titulo: preload, preconnect y 103 Early Hints
+linea: viaje
+tramo: del-byte-al-pixel
+tema: preload-preconnect-y-103-early-hints
+minutos: 9
+resumen: 'Cómo avisarle al navegador lo que va a necesitar antes de que lo descubra: preconnect, dns-prefetch, preload, fetchpriority y el código 103 Early Hints.'
+intro: 'El navegador descubre los recursos a medida que lee: el HTML le dice que hay un CSS, el CSS le dice que hay una fuente. Cada descubrimiento tardío es tiempo perdido. Pero tú sabes de antemano lo que la página va a necesitar, y puedes <b>avisarle</b>.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Mira cuándo termina de llegar la fuente (la barra amarilla) en cada fila.'
+---
+import Pistas from '../../../../components/ilustraciones/Pistas.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Pistas />
+
+## Las pistas
+
+| Pista | Qué hace | Cuándo usarla |
+| --- | --- | --- |
+| `dns-prefetch` | Solo consulta el DNS de un dominio | Dominios que quizás se usen |
+| `preconnect` | DNS + TCP + TLS a un dominio | Uno o dos dominios que seguro se usan pronto |
+| `preload` | Descarga un archivo ya, con alta prioridad | Algo crítico que se descubre tarde: fuentes, la imagen principal |
+| `fetchpriority="high"` | Sube la prioridad de un recurso que ya está en el HTML | La imagen más grande de la pantalla |
+
+Se escriben en el `<head>`:
+
+```
+<link rel="preconnect" href="https://fonts.ejemplo" crossorigin>
+<link rel="preload" href="/fuentes/titulo.woff2" as="font" type="font/woff2" crossorigin>
+```
+
+Esta misma página usa `preload` para sus fuentes: así no ves el texto cambiar de tipografía al cargar.
+
+## 103 Early Hints
+
+Mientras la aplicación arma el HTML (el TTFB del tramo anterior), la conexión está ociosa. Con el código **103**, el servidor manda **primero** una respuesta provisional solo con pistas, y después la respuesta real:
+
+```
+HTTP/2 103
+link: </estilos.css>; rel=preload; as=style
+link: <https://fonts.ejemplo>; rel=preconnect
+
+HTTP/2 200
+content-type: text/html
+…
+```
+
+El navegador aprovecha la espera del servidor para ir pidiendo el CSS y abrir la conexión a las fuentes. Chrome y Firefox lo soportan, y las CDN más grandes pueden generarlo solas.
+
+<Analogia titulo="Llamar al restaurante antes de salir">
+  Si llamas antes de salir de casa, cuando llegas la mesa está lista y quizás la entrada ya está servida. Si no avisas, llegas, esperas mesa y recién ahí pides.
+  <Fragment slot="rompe">
+    Avisar al restaurante no cuesta nada. Las pistas sí: cada `preload` compite por la conexión con lo demás. Si precargas diez cosas, nada es prioritario, y lo importante puede llegar **más tarde** que sin pistas. Úsalas para dos o tres recursos, no más.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Un preload que no se usa">
+  Si precargas algo y la página no lo usa en los primeros segundos, el navegador avisa en la consola: «The resource … was preloaded using link preload but not used within a few seconds». Es descarga desperdiciada. Revisa la consola después de agregar pistas.
+</Nota>
+
+<BajoElCapo titulo="Por qué las fuentes son el caso clásico">
+  Una fuente se descubre tarde: el navegador tiene que descargar el HTML, después el CSS, leerlo, armar el árbol de renderizado, y recién al ver que un texto usa esa fuente la pide. Y además, si viene de otro dominio, necesita una conexión nueva. Por eso las fuentes son las candidatas número uno para `preload`, y servirlas desde el propio dominio ahorra la conexión.
+</BajoElCapo>
+
+<Miralo titulo="Las pistas de una página">
+  En DevTools, pestaña **Elements**, busca en el `<head>` las etiquetas `<link rel="preload">` y `<link rel="preconnect">`. En la pestaña **Network**, activa la columna **Priority**: verás `Highest`, `High`, `Low`. Los recursos precargados empiezan antes en la cascada. Si un sitio usa 103, en el primer pedido verás la respuesta provisional en **Headers**.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="pis-pre"
+    pregunta="La página usa una fuente de otro dominio, que el navegador descubre tarde. ¿Qué pista adelanta la conexión a ese dominio sin descargar nada todavía?"
+    opciones={['preload', 'preconnect', 'fetchpriority', 'dns-prefetch']}
+    correcta={1}
+    explicacion="<code>preconnect</code> hace DNS, TCP y TLS por adelantado. <code>dns-prefetch</code> solo haría el DNS."
+  />
+  <Opciones
+    id="pis-103"
+    pregunta="¿Qué aprovecha el código <b>103 Early Hints</b>?"
+    opciones={['El tiempo que el navegador tarda en dibujar', 'El tiempo que el servidor tarda en armar el HTML: manda las pistas antes de la respuesta real', 'El tiempo de la consulta DNS', 'El tiempo del saludo de TCP']}
+    correcta={1}
+    explicacion="Mientras la aplicación trabaja, la conexión estaría ociosa. Con 103, el navegador ya empieza a pedir lo que va a necesitar."
+  />
+  <Detective
+    id="pis-detective"
+    pregunta="Para «acelerar» la página, alguien agregó estas líneas al <code>&lt;head&gt;</code>. Desde entonces, la imagen principal aparece más tarde. ¿Por qué?"
+    opciones={['El preload no existe', 'Precargar todo hace que todo compita: la imagen principal pierde prioridad frente a recursos que no eran urgentes', 'Falta HTTPS', 'Las fuentes no se pueden precargar']}
+    correcta={1}
+    pistas={['Si todo es prioritario, ¿qué es prioritario?']}
+    explicacion="Las pistas sirven para dos o tres recursos críticos. Aquí se precargan cosas que no se usan arriba de la pantalla, y le roban ancho de banda a la imagen principal."
+  >
+    <pre slot="figura">&lt;link rel="preload" href="/fuentes/a.woff2" as="font" crossorigin&gt;
+&lt;link rel="preload" href="/fuentes/b.woff2" as="font" crossorigin&gt;
+&lt;link rel="preload" href="/fuentes/c.woff2" as="font" crossorigin&gt;
+&lt;link rel="preload" href="/js/chat.js" as="script"&gt;
+&lt;link rel="preload" href="/js/analitica.js" as="script"&gt;
+&lt;link rel="preload" href="/img/pie-de-pagina.avif" as="image"&gt;</pre>
+  </Detective>
+</Ejercicios>

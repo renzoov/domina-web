@@ -1,0 +1,103 @@
+---
+titulo: Criptografía en tres ideas
+linea: viaje
+tramo: tls
+tema: criptografia-en-tres-ideas
+minutos: 11
+resumen: 'Lo mínimo de criptografía para entender HTTPS: cifrado simétrico, claves pública y privada con firmas, acuerdo de claves y funciones hash.'
+intro: 'No hace falta saber matemáticas para entender TLS. Alcanza con tres ideas (y una herramienta de apoyo, la huella). Con ellas se arma todo: cómo dos equipos que nunca se vieron acuerdan una clave secreta delante de todos, y cómo sabe tu navegador que el servidor es el verdadero.'
+guia:
+  titulo: Qué mirar
+  texto: 'En la ilustración, fíjate en qué viaja por el camino en cada idea y qué <b>nunca</b> viaja. Después juega con la huella: cambia una sola letra.'
+---
+import Claves from '../../../../components/ilustraciones/Claves.astro';
+import Huella from '../../../../components/ilustraciones/Huella.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Claves />
+
+## Idea 1: una clave que cierra y abre
+
+En el **cifrado simétrico**, la misma clave cifra y descifra. Los algoritmos actuales, como **AES** y **ChaCha20**, son rapidísimos: los procesadores modernos tienen instrucciones especiales para AES y cifran gigabytes por segundo. Por eso todos los datos de una conexión HTTPS van con cifrado simétrico.
+
+Su problema es el de siempre: las dos puntas necesitan la misma clave, y no pueden mandarla por el camino sin protección.
+
+## Idea 2: un par de claves
+
+En la **criptografía asimétrica**, cada uno tiene dos claves relacionadas: la **pública**, que reparte a todos, y la **privada**, que guarda. Sirve sobre todo para **firmar**: el servidor firma con su privada, y cualquiera puede comprobar la firma con la pública. Nadie que no tenga la privada puede producir una firma válida.
+
+## Idea 3: acordar un secreto en público
+
+El **acuerdo de claves** (la familia Diffie-Hellman, de 1976) permite que dos equipos lleguen al mismo secreto intercambiando solo valores públicos. Es lo que resuelve el problema de la idea 1. En TLS 1.3, el acuerdo se hace de nuevo en cada conexión con valores descartables, así que, aunque mañana alguien robe la clave privada del servidor, no podrá descifrar las conversaciones grabadas hoy. A esa propiedad se le llama **secreto hacia adelante** (*forward secrecy*).
+
+<Analogia titulo="Un candado abierto por correo">
+  Para la idea 2, imagina que repartes candados abiertos con tu nombre: cualquiera puede cerrar una caja con uno, pero solo tú tienes la llave. Para firmar es al revés: solo tú puedes poner tu sello, y todos conocen su forma para comprobarlo.
+  <Fragment slot="rompe">
+    Un candado se puede forzar con tiempo y herramientas. Las claves modernas no: con los algoritmos actuales y el tamaño adecuado, probar todas las combinaciones llevaría más tiempo que la edad del universo. Los ataques reales casi nunca rompen la matemática: roban la clave privada o engañan a alguien.
+  </Fragment>
+</Analogia>
+
+## La herramienta de apoyo: la huella
+
+Una **función hash** convierte cualquier texto, de cualquier tamaño, en una **huella** de tamaño fijo. Tiene tres propiedades: siempre da lo mismo para el mismo texto, un cambio mínimo cambia toda la huella, y no se puede volver de la huella al texto. Se usa para firmar (se firma la huella, no el documento entero) y para comprobar que nada cambió.
+
+<Huella />
+
+<Nota titulo="Las contraseñas no se guardan, se guardan sus huellas">
+  Un sitio bien hecho no guarda tu contraseña: guarda una huella de ella (con funciones especiales, lentas a propósito, como Argon2 o bcrypt). Cuando inicias sesión, calcula la huella de lo que escribiste y la compara. Si le roban la base de datos, no tienen las contraseñas.
+</Nota>
+
+<BajoElCapo titulo="RSA y las curvas elípticas">
+  Durante décadas, el algoritmo asimétrico más usado fue **RSA**, basado en lo difícil que es factorizar números enormes. Hoy se prefieren las **curvas elípticas** (como X25519 para el acuerdo y ECDSA o Ed25519 para firmas): dan la misma seguridad con claves mucho más cortas. Una clave de curva elíptica de 256 bits equivale, más o menos, a una RSA de 3072.
+</BajoElCapo>
+
+<Miralo titulo="Calcula una huella en tu terminal">
+  <Fragment slot="windows">
+    ```
+    certutil -hashfile archivo.zip SHA256
+    ```
+
+    En PowerShell también puedes usar `Get-FileHash archivo.zip`.
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    shasum -a 256 archivo.zip
+    ```
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    sha256sum archivo.zip
+    ```
+  </Fragment>
+
+  Muchas páginas de descarga publican la huella SHA-256 de sus archivos: si coincide con la tuya, el archivo llegó intacto.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cri-datos"
+    pregunta="¿Qué tipo de cifrado protege los datos de la página en una conexión HTTPS?"
+    opciones={['Asimétrico, con la clave pública del servidor', 'Simétrico, con una clave acordada en el saludo', 'Ninguno: solo se firman', 'Una función hash']}
+    correcta={1}
+    explicacion="El acuerdo de claves produce una clave de sesión, y con ella el cifrado simétrico (AES o ChaCha20) protege todos los datos. Es mucho más rápido."
+  />
+  <Opciones
+    id="cri-firma"
+    pregunta="El servidor firma un mensaje con su clave privada. ¿Quién puede comprobar esa firma?"
+    opciones={['Solo el servidor', 'Cualquiera que tenga su clave pública', 'Solo la autoridad de certificación', 'Nadie']}
+    correcta={1}
+    explicacion="La firma se verifica con la clave pública, que es de todos. Pero solo quien tiene la privada puede producirla."
+  />
+  <Opciones
+    id="cri-hash"
+    pregunta="¿Cuál de estas es una propiedad de una buena función hash?"
+    opciones={['Se puede recuperar el texto a partir de la huella', 'Un cambio mínimo en el texto cambia casi toda la huella', 'La huella es más larga cuanto más largo es el texto', 'Da huellas distintas cada vez para el mismo texto']}
+    correcta={1}
+    explicacion="Una huella tiene tamaño fijo, siempre es la misma para el mismo texto, no se puede invertir y cambia por completo con cualquier cambio."
+  />
+</Ejercicios>

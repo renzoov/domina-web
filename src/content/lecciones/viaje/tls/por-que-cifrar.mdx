@@ -1,0 +1,89 @@
+---
+titulo: Por qué cifrar
+linea: viaje
+tramo: tls
+tema: por-que-cifrar
+minutos: 9
+resumen: 'Qué puede ver y cambiar alguien en el camino cuando una web va sin cifrar, qué protege HTTPS (confidencialidad, integridad y autenticidad) y qué no oculta.'
+intro: 'La conexión TCP ya está abierta. Si la página es <code>http://</code>, el pedido sale ahora mismo, tal cual, a la vista de todos los equipos del camino. Si es <code>https://</code>, antes hay un paso más: el saludo de <b>TLS</b>, que pone el candado. En este tramo vas a ver qué protege ese candado y cómo funciona.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara lo que ve el intermediario con HTTP (paso 2) y con HTTPS (paso 4). Fíjate en lo que <b>sigue viendo</b> aunque haya candado.'
+---
+import Espia from '../../../../components/ilustraciones/Espia.astro';
+import Visualizador from '../../../../components/Visualizador.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Espia />
+
+## Las tres cosas que da TLS
+
+**TLS** (*Transport Layer Security*, seguridad de la capa de transporte) es el protocolo que pone la «S» de HTTPS. Garantiza tres cosas:
+
+1. **Confidencialidad**: nadie en el camino puede leer lo que mandas ni lo que recibes.
+2. **Integridad**: nadie puede cambiar los datos sin que se note. Si un byte se altera, la conexión lo detecta y se corta.
+3. **Autenticidad**: hablas con el servidor de verdad, no con alguien que se hace pasar por él. Lo prueba un **certificado**.
+
+Las tres hacen falta. Cifrar sin autenticar no sirve de mucho: tendrías una conversación secreta… con el impostor.
+
+<Visualizador id="viz-tls" interruptores={['https']} inicio="Pulsa <b>Siguiente</b> y mira el contenido del pedido <b>GET</b>. Después apaga HTTPS y compáralo." />
+
+<Analogia titulo="Una carta en un sobre sellado">
+  HTTP es una postal: el cartero y cualquiera que la toque puede leerla y hasta tachar algo. HTTPS es una carta en un sobre lacrado con el sello del remitente: nadie la lee, si alguien la abre se nota, y el sello prueba quién la mandó.
+  <Fragment slot="rompe">
+    El sobre todavía lleva escrita la dirección y se ve qué tan gordo es. Con HTTPS pasa igual: el intermediario sigue viendo **a qué servidor** vas (la IP y, casi siempre, el nombre) y **cuántos datos** van y vienen. Solo el contenido queda oculto.
+  </Fragment>
+</Analogia>
+
+<AntesYAhora titulo="De la excepción a la norma">
+  <Fragment slot="antes">Hasta mediados de la década de 2010, HTTPS se usaba casi solo para bancos y formularios de pago. Los certificados costaban dinero y configurarlos era complicado.</Fragment>
+  <Fragment slot="ahora">Con los certificados gratuitos y automáticos (lo verás con Let's Encrypt) y la presión de los navegadores, que marcan como «No seguro» las páginas HTTP, más del 90 % de las páginas que se cargan en Chrome van cifradas.</Fragment>
+</AntesYAhora>
+
+<Nota titulo="HTTPS no significa «sitio confiable»">
+  El candado dice que la conexión es privada y que hablas con el dueño de ese dominio. No dice que el dueño sea honesto. Una página de estafa también puede tener candado: revisa siempre el nombre del dominio.
+</Nota>
+
+<BajoElCapo titulo="El nombre: SSL y TLS">
+  El protocolo original se llamaba **SSL** y lo creó Netscape en los años 90. Cuando pasó a manos de la IETF se renombró **TLS**. Las versiones de SSL y TLS 1.0 y 1.1 están retiradas por inseguras; hoy se usan TLS 1.2 y, sobre todo, **TLS 1.3**, de 2018. Mucha gente todavía dice «certificado SSL» por costumbre.
+</BajoElCapo>
+
+<Miralo titulo="Mira la conexión de un sitio">
+  1. Entra a cualquier sitio con `https://` y haz clic en el icono que está a la izquierda de la dirección.
+  2. Busca **La conexión es segura** (o parecido) y después la opción para ver el **certificado**.
+  3. En DevTools (<kbd>F12</kbd>), la pestaña **Security** (Seguridad) en Chrome muestra la versión de TLS y el cifrado: por ejemplo, `TLS 1.3`, `X25519MLKEM768` y `AES_128_GCM`.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cif-tres"
+    pregunta="¿Cuál de estas cosas NO garantiza TLS?"
+    opciones={['Que nadie lea los datos en el camino', 'Que nadie los cambie sin que se note', 'Que el servidor sea el dueño del dominio', 'Que el sitio sea honesto y no una estafa']}
+    correcta={3}
+    explicacion="TLS da confidencialidad, integridad y autenticidad del dominio. Que el dueño sea honesto es otra cosa: una estafa también puede tener candado."
+  />
+  <Opciones
+    id="cif-ve"
+    pregunta="Con HTTPS, ¿qué puede seguir viendo tu proveedor de internet?"
+    opciones={['Tu contraseña', 'Las páginas exactas que lees dentro del sitio', 'A qué servidor te conectas y cuántos datos transfieres', 'Nada en absoluto']}
+    correcta={2}
+    explicacion="El contenido y la ruta (<code>/cuenta/movimientos</code>) van cifrados. La IP, normalmente el nombre del sitio y el volumen de datos siguen visibles."
+  />
+  <Detective
+    id="cif-detective"
+    pregunta="En el Wi-Fi de un hotel, al entrar a una web de noticias con <code>http://</code>, aparece un anuncio que nunca viste en ese sitio. En casa no aparece. ¿Qué está pasando?"
+    opciones={['La web cambió su diseño', 'La red del hotel modifica las páginas HTTP en el camino para meter publicidad', 'Tu navegador tiene un virus', 'El DNS está caído']}
+    correcta={1}
+    pistas={['Solo pasa en esa red y con http://.', 'Sin cifrado, ¿quién puede cambiar la respuesta?']}
+    explicacion="Sin HTTPS no hay integridad: cualquier equipo del camino puede cambiar la respuesta. Con HTTPS, la red del hotel no podría tocar la página."
+  >
+    <p slot="figura" class="ej-barra">http://noticias.ejemplo/  ·  No seguro</p>
+  </Detective>
+</Ejercicios>

@@ -1,0 +1,52 @@
+---
+// Errores de certificado: elige un problema y mira qué código muestra el navegador, qué significa
+// y qué puedes hacer. La pantalla de error es genérica, no copia la de ningún navegador.
+const CASOS = [
+  { k: 'vencido', b: 'Certificado vencido', codigo: 'NET::ERR_CERT_DATE_INVALID', titulo: 'El certificado venció', que: 'La fecha de hoy está fuera del período de validez del certificado. Casi siempre, el sitio no lo renovó a tiempo.', hacer: 'Si eres visitante, avisa al sitio y no sigas adelante. Si es tu sitio, renueva el certificado y automatiza la renovación (ACME).' },
+  { k: 'nombre', b: 'Nombre que no coincide', codigo: 'NET::ERR_CERT_COMMON_NAME_INVALID', titulo: 'El certificado es de otro sitio', que: 'El certificado es válido, pero para otro nombre: por ejemplo, es de <code>ejemplo.pe</code> y entraste a <code>www.ejemplo.pe</code>, o la IP es de un servidor que aloja otros sitios.', hacer: 'Revisa que escribiste bien la dirección. Si es tu sitio, incluye todos los nombres en el certificado (también el que lleva <code>www</code>).' },
+  { k: 'autoridad', b: 'Autoridad desconocida', codigo: 'NET::ERR_CERT_AUTHORITY_INVALID', titulo: 'Nadie de confianza firmó este certificado', que: 'La cadena no llega a ninguna raíz del almacén de confianza: puede ser un certificado <b>autofirmado</b>, uno al que le falta el intermedio, o alguien en el medio interceptando la conexión.', hacer: 'En una red pública, no sigas: podría ser un ataque. Si es tu sitio, configura la cadena completa (certificado + intermedio).' },
+  { k: 'reloj', b: 'Reloj del equipo mal', codigo: 'NET::ERR_CERT_DATE_INVALID', titulo: 'Tu reloj no está en la fecha correcta', que: 'Todos los sitios dan error a la vez. El problema no son ellos: es que la fecha de <b>tu</b> equipo está mal (por ejemplo, en 2019), y para tu navegador todos los certificados parecen vencidos o futuros.', hacer: 'Activa la fecha y hora automáticas en tu sistema. El error desaparece en todos los sitios.' },
+];
+---
+<figure class="ec" data-ec data-pagefind-ignore>
+  <figcaption class="etiqueta">Simulador de errores de certificado</figcaption>
+  <div class="ec-botones" role="radiogroup" aria-label="Elige un problema">
+    {CASOS.map((c, i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-caso={c.k}>{c.b}</button>)}
+  </div>
+  {CASOS.map((c, i) => (
+    <div class="ec-caso" data-panel={c.k} hidden={i !== 0}>
+      <div class="ec-pantalla">
+        <p class="ec-ico" aria-hidden="true">⚠</p>
+        <p class="ec-tit">Advertencia: la conexión no es segura</p>
+        <p class="ec-sub">El navegador no pudo comprobar que este servidor sea de verdad <b>www.ejemplo.pe</b>.</p>
+        <p class="ec-cod">{c.codigo}</p>
+      </div>
+      <h4 set:html={c.titulo} />
+      <p><b>Qué pasa:</b> <Fragment set:html={c.que} /></p>
+      <p><b>Qué hacer:</b> <Fragment set:html={c.hacer} /></p>
+    </div>
+  ))}
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ec]').forEach((f) => {
+    f.querySelectorAll<HTMLButtonElement>('[data-caso]').forEach((b) => b.addEventListener('click', () => {
+      f.querySelectorAll('[data-caso]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      f.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.caso));
+    }));
+  });
+</script>
+<style>
+  .ec { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .ec-botones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .ec-botones button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.86rem/1 var(--texto-fuente); cursor: pointer; }
+  .ec-botones button[aria-checked='true'] { border-color: var(--mal); background: rgba(255, 122, 142, 0.12); color: var(--mal); }
+  .ec-pantalla { margin-top: 14px; padding: 18px 20px; border-radius: 12px; background: #1b0d14; border: 1px solid rgba(255, 122, 142, 0.45); }
+  .ec-pantalla p { margin: 0; }
+  .ec-ico { font-size: 1.6rem; color: var(--mal); }
+  .ec-tit { margin-top: 6px !important; font: 700 1.2rem var(--titulo); color: var(--texto); }
+  .ec-sub { margin-top: 6px !important; color: var(--cuerpo); font-size: 0.93rem; }
+  .ec-cod { margin-top: 12px !important; font: 400 0.8rem var(--mono); color: var(--tenue); }
+  h4 { margin: 16px 0 6px; font: 700 1.02rem var(--titulo); color: var(--texto); }
+  .ec-caso > p { margin: 6px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+  .ec-caso > p b { color: var(--texto); }
+</style>

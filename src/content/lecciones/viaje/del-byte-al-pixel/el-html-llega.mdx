@@ -1,0 +1,76 @@
+---
+titulo: El HTML llega
+linea: viaje
+tramo: del-byte-al-pixel
+tema: el-html-llega
+minutos: 9
+resumen: 'Qué hace el navegador con los primeros bytes de HTML: decodificar, reconocer etiquetas, armar el DOM mientras sigue llegando, y descubrir el resto de los recursos con el escáner de precarga.'
+intro: 'Vuelta al principio: tu navegador está esperando, y por fin llegan los primeros bytes de la respuesta. Desde aquí empieza el último tramo del viaje, el que transforma texto en una página que puedes ver y tocar. Y empieza antes de que termine de llegar.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en que todo pasa <b>a la vez</b>: mientras llegan pedazos, se arma el árbol y ya se piden otros archivos.'
+---
+import Parseo from '../../../../components/ilustraciones/Parseo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Parseo />
+
+## Del texto al DOM
+
+1. **Bytes a caracteres**: con el `charset` de la cabecera `Content-Type` (casi siempre UTF-8).
+2. **Caracteres a etiquetas**: el analizador reconoce `<head>`, `<p>`, `<img>`, sus atributos y el texto entre ellas.
+3. **Etiquetas a nodos**: cada etiqueta se vuelve un nodo del **DOM**, un árbol en memoria. `<html>` es la raíz, `<head>` y `<body>` sus hijos, y así.
+
+El DOM es lo que el navegador entiende como «la página». Cuando JavaScript cambia algo (agrega un elemento, cambia un texto), cambia el DOM, no el HTML que llegó.
+
+## El HTML perdona
+
+Si falta cerrar una etiqueta o están mal anidadas, el navegador no se rinde: el estándar HTML define exactamente cómo **arreglar** cada error, y todos los navegadores lo hacen igual. Por eso una página con errores se ve, aunque no siempre como esperabas.
+
+<Analogia titulo="Leer un libro mientras lo imprimen">
+  Imagina leer un libro a medida que sale de la imprenta, página por página. No esperas al libro entero: vas leyendo, y en el índice ves qué capítulos vienen, así puedes ir pidiendo los mapas del apéndice.
+  <Fragment slot="rompe">
+    Al leer, si encuentras una nota, la lees y sigues. El navegador, si encuentra un `<script>` normal, **tiene que detenerse**: el script podría cambiar todo lo que viene después. Lo verás en la ruta crítica.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El escáner de precarga">
+  Mientras el analizador principal está detenido (por ejemplo, ejecutando un script), un segundo lector más simple sigue leyendo el HTML por adelantado, solo para encontrar `<link>`, `<script>` e `<img>` y pedirlos ya. Es una de las optimizaciones más importantes de los navegadores, y la razón por la que conviene que los recursos importantes estén **escritos en el HTML**, no agregados después por JavaScript.
+</Nota>
+
+<BajoElCapo titulo="Por qué los primeros 14 KB importan">
+  Como viste en el tramo 6, TCP arranca con una ventana chica: en la primera ida y vuelta, el servidor solo puede mandar unos 14 KB. Si el `<head>` con los CSS importantes entra en esos primeros 14 KB, el navegador puede empezar a pedirlos una vuelta antes. Por eso se recomienda que lo esencial vaya al principio del HTML.
+</BajoElCapo>
+
+<Miralo titulo="El DOM y el HTML">
+  Haz clic derecho en una página y elige **Ver código fuente**: es el HTML que llegó. Después abre DevTools, pestaña **Elements**: es el DOM, ya armado y quizás cambiado por JavaScript. En muchos sitios modernos son bastante distintos. En la pestaña **Network**, mira en qué orden empiezan las descargas: varias arrancan apenas llega el HTML.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="htm-orden"
+    pregunta="Ordena lo que hace el navegador con el HTML."
+    elementos={['Recibe bytes', 'Los convierte en caracteres con el charset', 'Reconoce etiquetas', 'Arma el árbol DOM']}
+    explicacion="Bytes, caracteres, etiquetas, nodos. Y todo en flujo, mientras siguen llegando datos."
+  />
+  <Opciones
+    id="htm-dom"
+    pregunta="¿Qué es el DOM?"
+    opciones={['El archivo HTML tal como llegó', 'El árbol en memoria que representa la página, y que JavaScript puede cambiar', 'Un tipo de servidor', 'Una cabecera HTTP']}
+    correcta={1}
+    explicacion="El DOM es la página como la entiende el navegador. Si un script lo cambia, la pantalla cambia, aunque el HTML original siga igual."
+  />
+  <Opciones
+    id="htm-escaner"
+    pregunta="¿Por qué conviene que la imagen principal esté en el HTML con <code>&lt;img&gt;</code> y no agregada después con JavaScript?"
+    opciones={['Porque JavaScript no puede mostrar imágenes', 'Porque el escáner de precarga la encuentra y la pide enseguida; si la agrega un script, se descubre mucho más tarde', 'Porque pesa menos', 'Por seguridad']}
+    correcta={1}
+    explicacion="El escáner de precarga solo ve lo que está escrito en el HTML. Lo que agrega JavaScript se descubre recién cuando el script corre."
+  />
+</Ejercicios>

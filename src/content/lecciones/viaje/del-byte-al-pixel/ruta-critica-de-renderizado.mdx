@@ -1,0 +1,85 @@
+---
+titulo: Ruta crítica de renderizado
+linea: viaje
+tramo: del-byte-al-pixel
+tema: ruta-critica-de-renderizado
+minutos: 10
+resumen: 'Los pasos entre el HTML y los píxeles: DOM, CSSOM, árbol de renderizado, layout, pintado y composición, y qué recursos bloquean el camino.'
+intro: 'El navegador tiene el DOM. Pero un árbol en memoria no es una pantalla. Faltan los estilos, calcular dónde va cada cosa y pintar los píxeles. A esa serie de pasos se le llama <b>ruta crítica de renderizado</b>, y todo lo que la frena es lo que hace esperar una pantalla en blanco.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en qué recursos <b>bloquean</b>: el CSS frena el pintado; el script sin <code>defer</code>, el análisis del HTML.'
+---
+import RutaCritica from '../../../../components/ilustraciones/RutaCritica.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<RutaCritica />
+
+## Los pasos
+
+1. **DOM**: el árbol del HTML.
+2. **CSSOM**: el árbol de los estilos, a partir de todos los CSS.
+3. **Árbol de renderizado**: los nodos visibles, cada uno con su estilo final.
+4. **Layout**: la posición y el tamaño de cada caja, según el ancho de la pantalla.
+5. **Pintado**: los píxeles de cada capa: textos, fondos, bordes, imágenes.
+6. **Composición**: las capas se juntan en la imagen final, a menudo con ayuda de la tarjeta gráfica.
+
+## Qué bloquea
+
+- **El CSS bloquea el pintado.** Sin él, el navegador mostraría la página sin estilos y después todo saltaría. Prefiere esperar. Por eso conviene que el CSS esencial sea chico, o venga dentro del HTML.
+- **Los scripts normales bloquean el análisis.** Un `<script src>` sin atributos detiene la lectura del HTML hasta descargarse y ejecutarse.
+
+| Script | Se descarga | Se ejecuta | Bloquea el HTML |
+| --- | --- | --- | --- |
+| `<script>` | Al encontrarlo | Enseguida | Sí |
+| `<script defer>` | En paralelo | Al terminar el HTML, en orden | No |
+| `<script async>` | En paralelo | Apenas llega, en cualquier orden | Solo mientras se ejecuta |
+| `<script type="module">` | En paralelo | Como `defer` | No |
+
+<Analogia titulo="Armar una vitrina">
+  Antes de abrir la tienda: tienes los productos (el DOM) y el diseño de la vitrina (el CSS). Decides qué va a la vista, mides dónde va cada cosa, la pintas y la iluminas. Recién entonces levantas la cortina.
+  <Fragment slot="rompe">
+    La vitrina se arma una vez. En el navegador, cada cambio puede repetir pasos: si un script cambia el tamaño de un elemento, hay que volver a calcular el layout y repintar. Por eso las animaciones fluidas usan propiedades como `transform` y `opacity`, que solo tocan la composición.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El primer pintado">
+  El momento en que aparece el primer texto o la primera imagen se llama **FCP** (*First Contentful Paint*). Todo lo que está en la ruta crítica (el HTML, el CSS que bloquea, los scripts sin `defer`) lo retrasa. Acortarla es lo que más acelera la sensación de carga.
+</Nota>
+
+<BajoElCapo titulo="60 cuadros por segundo">
+  Para que algo se mueva suave, la pantalla se redibuja unas 60 veces por segundo (o más, en pantallas rápidas): cada cuadro tiene unos 16 milisegundos. Si un script ocupa el navegador más tiempo, se pierden cuadros y la página se «traba». A una tarea que ocupa más de 50 ms seguidos se la llama **tarea larga**, y es la gran enemiga de la siguiente lección.
+</BajoElCapo>
+
+<Miralo titulo="Míralo pintar">
+  En DevTools, pestaña **Performance**, pulsa el botón de recargar y grabar. Verás una línea de tiempo con el análisis del HTML (azul), los scripts (amarillo), el layout y el pintado (violeta y verde), y capturas de la pantalla en cada momento. En la pestaña **Network**, con el filtro **JS**, mira qué scripts tienen `defer` o `async` en el panel **Elements**.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="rut-orden"
+    pregunta="Ordena los pasos de la ruta crítica de renderizado."
+    elementos={['DOM y CSSOM', 'Árbol de renderizado', 'Layout', 'Pintado', 'Composición']}
+    explicacion="Primero los dos árboles, después se unen, se calculan las posiciones, se pintan los píxeles y se juntan las capas."
+  />
+  <Opciones
+    id="rut-css"
+    pregunta="¿Por qué el navegador no pinta nada hasta tener el CSS?"
+    opciones={['Porque no sabe leer HTML sin CSS', 'Para no mostrar la página sin estilos y que después todo salte', 'Porque el CSS trae las imágenes', 'Por seguridad']}
+    correcta={1}
+    explicacion="Pintar sin estilos y repintar después sería peor: un destello feo y saltos de contenido."
+  />
+  <Opciones
+    id="rut-defer"
+    pregunta="Tienes un script grande en el <code>&lt;head&gt;</code> que no es necesario para ver la página. ¿Qué atributo le pones para que no frene el HTML y se ejecute en orden al final?"
+    opciones={['async', 'defer', 'preload', 'crossorigin']}
+    correcta={1}
+    explicacion="<code>defer</code> descarga en paralelo y ejecuta cuando el HTML terminó, respetando el orden. <code>async</code> también descarga en paralelo, pero se ejecuta apenas llega, en cualquier orden."
+  />
+</Ejercicios>

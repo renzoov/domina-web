@@ -1,0 +1,73 @@
+---
+// Criptografía en tres ideas: cifrado simétrico (una clave), asimétrico (pública y privada) y
+// acuerdo de claves (cada lado aporta una parte y los dos llegan al mismo secreto sin enviarlo).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  '<b>Cifrado simétrico</b>: una sola clave cierra y abre. Es muy rápido, y es el que cifra todos los datos de una conexión HTTPS (por ejemplo, AES o ChaCha20). El problema: ¿cómo le haces llegar la clave al otro sin que nadie la vea?',
+  '<b>Criptografía asimétrica</b>: cada uno tiene un par de claves. La <b>pública</b> se reparte a cualquiera; la <b>privada</b> no sale nunca de su dueño. Lo que se firma con la privada, cualquiera lo puede verificar con la pública. Así el servidor demuestra que es quien dice ser.',
+  '<b>Acuerdo de claves</b>: cada lado inventa un número secreto y manda solo una parte pública derivada de él. Con su secreto y la parte del otro, los dos calculan <b>el mismo</b> valor. Quien mira el camino ve las dos partes públicas, pero no puede calcularlo.',
+  'HTTPS usa las tres: el <b>acuerdo</b> produce la clave de la sesión, la <b>firma</b> demuestra que el servidor es el verdadero, y el cifrado <b>simétrico</b> protege todos los datos que vienen después.',
+];
+---
+<Ilustracion titulo="Criptografía en tres ideas" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tres esquemas: una clave compartida, un par de claves pública y privada, y dos partes públicas que producen el mismo secreto.">
+    <g data-desde="0" data-hasta="0">
+      <rect x="40" y="110" width="140" height="70" rx="12" class="caja" />
+      <text x="110" y="150" class="it" text-anchor="middle">«hola»</text>
+      <path d="M190,145 H300" stroke="#ffe45c" stroke-width="2" marker-end="url(#cl-a)" />
+      <text x="245" y="134" class="ix" text-anchor="middle" fill="#ffe45c">clave K</text>
+      <rect x="310" y="110" width="140" height="70" rx="12" class="caja" stroke="#ffe45c" />
+      <text x="380" y="150" class="is" text-anchor="middle" fill="#ffe45c">7f#a9Q…</text>
+      <path d="M460,145 H570" stroke="#ffe45c" stroke-width="2" marker-end="url(#cl-a)" />
+      <text x="515" y="134" class="ix" text-anchor="middle" fill="#ffe45c">la misma K</text>
+      <rect x="580" y="110" width="120" height="70" rx="12" class="caja" />
+      <text x="640" y="150" class="it" text-anchor="middle">«hola»</text>
+      <text x="360" y="230" class="is" text-anchor="middle" fill="#ff7a8e">¿cómo llega K al otro lado sin que la vean?</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <rect x="60" y="70" width="220" height="150" rx="14" class="caja" stroke="#ff4fd8" />
+      <text x="170" y="98" class="it" text-anchor="middle">Servidor</text>
+      <rect x="84" y="118" width="172" height="34" rx="8" fill="rgba(255,79,216,0.12)" stroke="#ff4fd8" />
+      <text x="170" y="140" class="is" text-anchor="middle" fill="#ff4fd8">privada · no sale nunca</text>
+      <rect x="84" y="166" width="172" height="34" rx="8" fill="rgba(62,240,255,0.1)" stroke="#3ef0ff" />
+      <text x="170" y="188" class="is" text-anchor="middle" fill="#3ef0ff">pública · para todos</text>
+      <path d="M290,140 H430" stroke="#ff4fd8" stroke-width="2" marker-end="url(#cl-r)" />
+      <text x="360" y="128" class="ix" text-anchor="middle" fill="#ff4fd8">firma con la privada</text>
+      <path d="M290,186 H430" stroke="#3ef0ff" stroke-width="2" marker-end="url(#cl-c)" />
+      <text x="360" y="208" class="ix" text-anchor="middle" fill="#3ef0ff">reparte la pública</text>
+      <rect x="440" y="110" width="220" height="100" rx="14" class="caja" />
+      <text x="550" y="146" class="it" text-anchor="middle">Navegador</text>
+      <text x="550" y="170" class="ix" text-anchor="middle">verifica la firma</text>
+      <text x="550" y="186" class="ix" text-anchor="middle">con la pública: ✓</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <rect x="40" y="60" width="200" height="90" rx="14" class="caja" stroke="#c56cf0" />
+      <text x="140" y="88" class="it" text-anchor="middle">Navegador</text>
+      <text x="140" y="110" class="ix" text-anchor="middle">secreto: a</text>
+      <text x="140" y="128" class="ix" text-anchor="middle" fill="#3ef0ff">manda: A</text>
+      <rect x="480" y="60" width="200" height="90" rx="14" class="caja" stroke="#ff4fd8" />
+      <text x="580" y="88" class="it" text-anchor="middle">Servidor</text>
+      <text x="580" y="110" class="ix" text-anchor="middle">secreto: b</text>
+      <text x="580" y="128" class="ix" text-anchor="middle" fill="#3ef0ff">manda: B</text>
+      <path d="M250,92 H470" stroke="#3ef0ff" stroke-width="1.8" marker-end="url(#cl-c)" />
+      <path d="M470,122 H250" stroke="#3ef0ff" stroke-width="1.8" marker-end="url(#cl-c)" />
+      <text x="360" y="84" class="ix" text-anchor="middle" fill="#3ef0ff">A</text>
+      <text x="360" y="140" class="ix" text-anchor="middle" fill="#3ef0ff">B</text>
+      <text x="140" y="188" class="is" text-anchor="middle" fill="#5cf2a6">a + B → S</text>
+      <text x="580" y="188" class="is" text-anchor="middle" fill="#5cf2a6">b + A → S</text>
+      <text x="360" y="230" class="is" text-anchor="middle" fill="#5cf2a6">el mismo secreto S, sin enviarlo nunca</text>
+      <text x="360" y="252" class="ix" text-anchor="middle">quien mira ve A y B, pero no puede calcular S</text>
+    </g>
+    <g data-desde="3">
+      {[['Acuerdo', 'produce la clave de la sesión', '#5cf2a6'], ['Firma', 'demuestra quién es el servidor', '#ff4fd8'], ['Simétrico', 'cifra todos los datos', '#ffe45c']].map(([t, d, c], i) => (
+        <g>
+          <rect x={40 + i * 225} y="100" width="200" height="90" rx="14" class="caja" stroke={c} />
+          <text x={140 + i * 225} y="138" class="it" text-anchor="middle" fill={c}>{t}</text>
+          <text x={140 + i * 225} y="162" class="ix" text-anchor="middle">{d}</text>
+        </g>
+      ))}
+    </g>
+    <Flechas id="cl" />
+  </svg>
+</Ilustracion>

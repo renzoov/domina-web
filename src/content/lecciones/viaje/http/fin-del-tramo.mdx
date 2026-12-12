@@ -1,0 +1,92 @@
+---
+titulo: 'Fin del tramo: HTTP'
+linea: viaje
+tramo: http
+tema: fin-del-tramo
+minutos: 12
+reto: true
+resumen: 'Reto del tramo 8: misiones con la caché y la versión de HTTP, y casos de métodos, códigos, cabeceras, compresión, redirecciones y cookies.'
+intro: 'Ya hablas HTTP. En las <b>misiones</b> vas a usar lo que dicen las cabeceras y la versión de HTTP para que la página llegue antes. Después vienen los casos: respuestas reales para leer como un detective.'
+guia:
+  titulo: Cómo funcionan las misiones
+  texto: 'Cambia los interruptores hasta que todos los objetivos tengan <b>✓</b> y pulsa <b>Comprobar la misión</b>.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Mision from '../../../../components/ejercicios/Mision.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejercicios titulo="Las misiones" enLinea>
+  <Mision
+    id="reto8-cache"
+    titulo="La mejor petición es la que no se hace"
+    enunciado="La página tarda 363 ms. Haz que aparezca en menos de 100 ms. (Pista: piensa en <code>Cache-Control</code>.)"
+    interruptores={['dns', 'transporte', 'cacheNavegador']}
+    objetivos={[{ tipo: 'totalMax', ms: 100 }]}
+    solucion={{ cacheNavegador: true }}
+    pistas={['Ni QUIC ni la IP en caché bajan de 200 ms.', 'Si la respuesta tenía un max-age y sigue fresca, ¿hace falta salir a internet?']}
+    explicacion="Con la página en la caché del navegador, fresca gracias a su <code>Cache-Control</code>, no hay ninguna petición: solo se dibuja. Ninguna optimización de red le gana a no usar la red."
+  />
+  <Mision
+    id="reto8-movil"
+    titulo="HTTP/3 en el celular"
+    escenario={{ red: 'movil' }}
+    enunciado="En 4G, la página tarda 550 ms en tres idas y vueltas. Déjala en dos idas y vueltas y por debajo de 460 ms, sin perder el candado."
+    interruptores={['transporte', 'https']}
+    objetivos={[{ tipo: 'idasYVueltasMax', n: 2 }, { tipo: 'totalMax', ms: 460 }, { tipo: 'cifrado' }]}
+    solucion={{ transporte: 'quic' }}
+    pistas={['Quitar el candado ahorra una vuelta, pero no vale.']}
+    explicacion="Con HTTP/3, los saludos de QUIC y TLS van juntos: dos idas y vueltas y 456 ms, con candado."
+  />
+</Ejercicios>
+
+## Los casos
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Detective
+    id="reto8-respuesta"
+    pregunta="Una app no muestra la lista de productos. En la pestaña Network ves esta respuesta de la API. ¿De qué lado está el problema?"
+    opciones={['De la app: pidió mal', 'Del servidor: el 500 dice que la petición estaba bien y algo falló dentro del servidor', 'De la red', 'Del DNS']}
+    correcta={1}
+    pistas={['¿Con qué dígito empieza el código?']}
+    explicacion="Los 5xx son errores del servidor. La petición llegó bien; el programa del servidor falló. Hay que mirar sus registros (lo verás en el tramo 9)."
+  >
+    <pre slot="figura">GET /api/productos
+← 500 Internal Server Error
+← Content-Type: application/json
+cuerpo: error · database connection refused</pre>
+  </Detective>
+  <Opciones
+    id="reto8-metodo"
+    pregunta="Un botón «Comprar» manda una petición que crea un pedido. ¿Qué método corresponde?"
+    opciones={['GET', 'POST', 'HEAD', 'OPTIONS']}
+    correcta={1}
+    explicacion="Crear algo es un POST. Un GET nunca debería cambiar nada en el servidor."
+  />
+  <Escribe
+    id="reto8-ubicacion"
+    pregunta="Un servidor responde <code>301 Moved Permanently</code>. ¿En qué cabecera dice adónde ir?"
+    respuestas={['Location', 'location']}
+    ejemplo="El nombre de una cabecera"
+    pistas={['En inglés, «ubicación».']}
+    explicacion="En <code>Location</code>: por ejemplo, <code>Location: https://www.ejemplo.pe/</code>."
+  />
+  <Detective
+    id="reto8-cookie"
+    pregunta="Una auditoría de seguridad marca esta cookie de sesión como riesgosa. ¿Qué le falta, sobre todo?"
+    opciones={['Un nombre más largo', 'Secure y HttpOnly: puede viajar sin cifrar y un script puede leerla', 'Content-Type', 'Una redirección']}
+    correcta={1}
+    pistas={['¿Qué atributos protegen una cookie de sesión?']}
+    explicacion="Sin <code>Secure</code>, podría viajar por HTTP; sin <code>HttpOnly</code>, un script inyectado la lee. Con cualquiera de las dos, alguien podría robar la sesión."
+  >
+    <pre slot="figura">Set-Cookie: sesion=8f2c; Path=/; Max-Age=86400</pre>
+  </Detective>
+  <Opciones
+    id="reto8-compresion"
+    pregunta="Tu navegador manda <code>Accept-Encoding: gzip, br, zstd</code>. El servidor tiene el archivo comprimido en Brotli. ¿Qué responde?"
+    opciones={['El archivo sin comprimir', 'El archivo en Brotli, con Content-Encoding: br', 'Un error 406', 'El archivo en gzip y en Brotli a la vez']}
+    correcta={1}
+    explicacion="Brotli está en la lista del navegador, así que el servidor puede usarlo y lo avisa con <code>Content-Encoding: br</code>."
+  />
+</Ejercicios>

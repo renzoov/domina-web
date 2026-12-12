@@ -148,7 +148,8 @@ const estaciones = [
   .c-donde { color: var(--l2); }
   .c-via { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; }
   .c-via li { display: flex; align-items: center; }
-  .c-via li + li::before { content: ''; width: 18px; height: 2px; background: rgba(62, 240, 255, 0.4); }
+  /* El tramo entre estaciones se acorta en pantallas angostas, para que entren tramos de 10 o más estaciones */
+  .c-via li + li::before { content: ''; width: clamp(6px, 2.5vw, 18px); height: 2px; background: rgba(62, 240, 255, 0.4); }
   .c-via a, .c-via li > span { display: grid; place-items: center; width: 22px; height: 22px; }
   .c-via a::before, .c-via li > span::before {
     content: ''; width: 10px; height: 10px; transform: rotate(45deg);

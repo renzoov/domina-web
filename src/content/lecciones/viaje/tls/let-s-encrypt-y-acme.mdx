@@ -1,0 +1,79 @@
+---
+titulo: "Let's Encrypt y ACME"
+linea: viaje
+tramo: tls
+tema: let-s-encrypt-y-acme
+minutos: 9
+resumen: "Cómo se consigue un certificado gratis y automático: la autoridad Let's Encrypt, el protocolo ACME y sus desafíos HTTP-01 y DNS-01."
+intro: "Hasta 2015, tener HTTPS significaba pagar un certificado, mandar un pedido, esperar un correo y copiar archivos a mano cada año. Ese año nació <b>Let's Encrypt</b>, una autoridad de certificación gratuita, con un protocolo que hace todo solo: <b>ACME</b>. Es una de las razones por las que hoy casi toda la web va cifrada."
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en el desafío: la CA no pide documentos, pide una <b>prueba de control</b> del dominio. Y en el último paso, en quién se encarga de renovar.'
+---
+import Acme from '../../../../components/ilustraciones/Acme.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Acme />
+
+## Let's Encrypt
+
+Let's Encrypt es una CA sin fines de lucro, que funciona desde 2015 con apoyo de muchas empresas y organizaciones. Emite certificados de **validación de dominio**: comprueban que controlas el dominio, nada más. Hoy es la CA más grande del mundo, con cientos de millones de sitios.
+
+Sus certificados duran **90 días**, a propósito: tan poco que obligan a automatizar. Ya ofrece también certificados de solo 6 días, y planea bajar los normales a 45. Lo verás en la lección de certificados cada vez más cortos.
+
+## ACME y sus desafíos
+
+**ACME** (*Automatic Certificate Management Environment*) es el protocolo estándar para pedir, validar y renovar certificados sin intervención humana. Hoy lo usan también otras CA. Los dos desafíos más comunes:
+
+| Desafío | Qué hay que hacer | Cuándo conviene |
+| --- | --- | --- |
+| **HTTP-01** | Publicar un archivo en `/.well-known/acme-challenge/` del sitio, por el puerto 80 | Un servidor web normal |
+| **DNS-01** | Crear un registro TXT `_acme-challenge` en el DNS del dominio | Comodines (`*.ejemplo.pe`) o servidores no accesibles desde internet |
+
+<Analogia titulo="Probar que una casa es tuya">
+  Para que el municipio te dé un permiso, no te piden la escritura: te dicen «pon este cartel con este código en tu ventana» y pasan a mirar. Si el cartel está, controlas la casa.
+  <Fragment slot="rompe">
+    El inspector pasa una vez. La CA mira desde **varios lugares de internet a la vez**, para que nadie pueda engañarla desviando el tráfico de un solo camino (por ejemplo, con un anuncio falso de BGP como los del tramo 5).
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Muchos servidores ya lo traen incorporado">
+  Servidores como Caddy piden y renuevan certificados solos, sin configurar nada. Los servicios de alojamiento y las CDN también lo hacen por ti. Con Nginx o Apache se suele usar un cliente aparte, como Certbot, con una tarea programada.
+</Nota>
+
+<BajoElCapo titulo="El registro CAA">
+  En el tramo 3 viste el registro DNS **CAA**: dice qué CA pueden emitir certificados para tu dominio. Antes de emitir, toda CA está obligada a consultarlo. Si tu CAA dice `0 issue "letsencrypt.org"`, ninguna otra CA puede darle un certificado de tu dominio a nadie.
+</BajoElCapo>
+
+<Miralo titulo="¿Quién emitió el certificado?">
+  Abre el certificado de varios sitios que visitas (el icono a la izquierda de la dirección) y mira el **Emisor**. Busca nombres como **Let's Encrypt** (sus intermedios se llaman, por ejemplo, R10, R11 o E5), **Google Trust Services**, **DigiCert** o **Sectigo**. Mira también la fecha de vencimiento: los de Let's Encrypt duran unos 90 días.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="acm-que"
+    pregunta="¿Qué comprueba Let's Encrypt antes de emitir un certificado?"
+    opciones={['La identidad legal de la empresa', 'Que quien lo pide controla el dominio', 'Que el sitio no tenga publicidad', 'Nada']}
+    correcta={1}
+    explicacion="Son certificados de validación de dominio: solo comprueban el control del dominio con un desafío."
+  />
+  <Opciones
+    id="acm-comodin"
+    pregunta="Necesitas un certificado para <code>*.ejemplo.pe</code>. ¿Qué desafío usas?"
+    opciones={['HTTP-01', 'DNS-01: un registro TXT en el DNS', 'Ninguno', 'Mandar un correo']}
+    correcta={1}
+    explicacion="Los comodines solo se validan con DNS-01: hay que demostrar control sobre el DNS de todo el dominio."
+  />
+  <Opciones
+    id="acm-90"
+    pregunta="¿Por qué Let's Encrypt eligió certificados de solo 90 días?"
+    opciones={['Para cobrar más', 'Para obligar a automatizar y limitar el daño si una clave se filtra', 'Por un límite técnico', 'Porque el DNS lo exige']}
+    correcta={1}
+    explicacion="Con vigencias cortas, la renovación tiene que ser automática, y un certificado robado o mal emitido deja de servir pronto."
+  />
+</Ejercicios>

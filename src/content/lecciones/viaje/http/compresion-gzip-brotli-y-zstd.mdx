@@ -1,0 +1,88 @@
+---
+titulo: 'Compresión: gzip, Brotli y zstd'
+linea: viaje
+tramo: http
+tema: compresion-gzip-brotli-y-zstd
+minutos: 9
+resumen: 'Cómo se achica el texto de la web antes de viajar: la negociación con Accept-Encoding, gzip, Brotli y zstd, qué conviene comprimir y qué no.'
+intro: 'El HTML, el CSS y el JavaScript son texto con muchísimas repeticiones: las mismas etiquetas, las mismas clases, las mismas palabras. Antes de mandarlos, el servidor los <b>comprime</b>, y llegan en una fracción del tamaño. Es una de las mejoras de velocidad más grandes y más baratas de la web.'
+guia:
+  titulo: Qué mirar en la herramienta
+  texto: 'Compara el HTML repetitivo con el texto al azar. La compresión no es magia: aprovecha las <b>repeticiones</b>.'
+---
+import Compresion from '../../../../components/ilustraciones/Compresion.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Compresion />
+
+## La negociación
+
+1. El navegador dice qué sabe descomprimir: `Accept-Encoding: gzip, deflate, br, zstd`.
+2. El servidor elige uno de esos, comprime el cuerpo y lo avisa: `Content-Encoding: br`.
+3. El navegador descomprime antes de usarlo.
+
+Si el navegador no menciona un formato, el servidor no lo usa. Así, los navegadores viejos siguen recibiendo algo que entienden.
+
+## Tres algoritmos
+
+| Algoritmo | Desde | Qué tal comprime | Para qué |
+| --- | --- | --- | --- |
+| **gzip** | Los 90 | Bien | Lo entiende todo el mundo: el seguro |
+| **Brotli** (`br`) | 2015, de Google | Mejor que gzip en texto: un 15 a 25 % menos | Archivos estáticos, comprimidos de antemano con el nivel máximo |
+| **zstd** | 2016, de Meta | Parecido a Brotli, y mucho más rápido al comprimir | Respuestas dinámicas, que hay que comprimir al vuelo |
+
+Brotli trae además un diccionario incorporado con palabras y fragmentos frecuentes de la web (como `<div class="`), así que comprime bien incluso archivos chicos. Chrome y Firefox soportan zstd desde 2024.
+
+<Analogia titulo="Dictar un texto con abreviaturas">
+  En vez de dictar «la casa grande, la casa chica, la casa vieja», dictas «la casa grande; repite "la casa" + chica; repite "la casa" + vieja». Cada repetición se reemplaza por una referencia corta a lo que ya se dijo.
+  <Fragment slot="rompe">
+    Al dictar, cualquiera entiende las abreviaturas. Con la compresión, los dos lados tienen que usar **el mismo algoritmo** y conocer las mismas reglas; si no, del otro lado llega basura. Por eso existe la negociación: el servidor solo usa lo que el navegador declaró que entiende.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Qué no comprimir">
+  Las imágenes JPEG, PNG, WebP y AVIF, los videos, las fuentes WOFF2 y los ZIP **ya vienen comprimidos**. Comprimirlos otra vez gasta procesador y no ahorra nada (a veces hasta crecen). La compresión HTTP es para texto: HTML, CSS, JavaScript, JSON, SVG.
+</Nota>
+
+<BajoElCapo titulo="Diccionarios compartidos">
+  La novedad es la **compresión con diccionario compartido**: el navegador guarda una versión anterior de un archivo (por ejemplo, `app.v1.js`) y, al pedir `app.v2.js`, el servidor manda solo las diferencias usando la versión vieja como diccionario. Para una actualización chica, el ahorro puede ser de más del 90 %. Chrome ya lo soporta, con Brotli y zstd.
+</BajoElCapo>
+
+<Miralo titulo="Mira la compresión de una página">
+  En la pestaña **Network**, activa la opción **Big request rows** (filas grandes) en la configuración del panel. La columna **Size** mostrará dos números: arriba lo **transferido** (comprimido) y abajo el **tamaño real** del recurso. En la respuesta del HTML, busca la cabecera `content-encoding`: ¿dice `br`, `gzip` o `zstd`?
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cmp-negocia"
+    pregunta="¿Cómo sabe el servidor qué compresiones puede usar?"
+    opciones={['Prueba todas', 'Por la cabecera Accept-Encoding de la petición', 'Por la extensión del archivo', 'Se lo dice el DNS']}
+    correcta={1}
+    explicacion="El navegador declara en <code>Accept-Encoding</code> lo que sabe descomprimir, y el servidor responde con <code>Content-Encoding</code>."
+  />
+  <Opciones
+    id="cmp-no"
+    pregunta="¿Cuál de estos archivos NO conviene comprimir con gzip o Brotli?"
+    opciones={['El HTML', 'Un archivo CSS', 'Una foto en JPEG', 'Un JSON de una API']}
+    correcta={2}
+    explicacion="El JPEG ya está comprimido. La compresión HTTP sirve para texto."
+  />
+  <Detective
+    id="cmp-detective"
+    pregunta="Tu sitio carga lento. En la pestaña Network ves esto para tu archivo JavaScript principal. ¿Qué mejora rápida harías?"
+    opciones={['Cambiar de dominio', 'Activar la compresión en el servidor: el archivo viaja sin comprimir', 'Pasar a HTTP/1.1', 'Agregar más imágenes']}
+    correcta={1}
+    pistas={['Compara lo transferido con el tamaño real.', '¿Hay alguna cabecera Content-Encoding?']}
+    explicacion="Transferido y tamaño real son iguales y no hay <code>Content-Encoding</code>: va sin comprimir. Con Brotli, un JavaScript de 1,2 MB suele quedar en unos 300 KB."
+  >
+    <pre slot="figura">app.js   transferido: 1,2 MB   tamaño: 1,2 MB
+Content-Type: text/javascript
+(sin Content-Encoding)</pre>
+  </Detective>
+</Ejercicios>

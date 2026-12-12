@@ -1,0 +1,85 @@
+---
+titulo: Core Web Vitals
+linea: viaje
+tramo: del-byte-al-pixel
+tema: core-web-vitals
+minutos: 10
+resumen: 'Las tres medidas con que Google evalúa la experiencia de una página: LCP, INP y CLS, sus umbrales, cómo se miden en usuarios reales y qué las mejora.'
+intro: '«La página carga rápido» puede querer decir muchas cosas. Para tener números claros, Google definió tres medidas de la experiencia real: si el contenido principal aparece rápido, si la página responde rápido y si no se mueve cuando no debe. Son las <b>Core Web Vitals</b>.'
+guia:
+  titulo: Qué mirar en la herramienta
+  texto: 'Mueve cada medida y fíjate en dónde cambia de color. Lee qué mide cada una.'
+---
+import Vitales from '../../../../components/ilustraciones/Vitales.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Vitales />
+
+## Las tres medidas
+
+| Medida | Qué mide | Bueno | Malo |
+| --- | --- | --- | --- |
+| **LCP** | Cuánto tarda en aparecer el elemento más grande | ≤ 2,5 s | > 4 s |
+| **INP** | Cuánto tarda en reaccionar a un toque o clic | ≤ 200 ms | > 500 ms |
+| **CLS** | Cuánto se mueve el contenido sin que lo pidas | ≤ 0,1 | > 0,25 |
+
+Entre «bueno» y «malo» está la franja «a mejorar». INP reemplazó en marzo de 2024 a una medida anterior, FID, que solo miraba la primera interacción.
+
+## Qué las mejora
+
+- **LCP**: un servidor rápido (buen TTFB), la imagen principal en el HTML con `fetchpriority="high"`, imágenes livianas (AVIF, WebP), CSS que no bloquee de más. Todo lo de este viaje suma aquí.
+- **INP**: menos JavaScript, y partir las tareas largas en pedazos para que el navegador pueda atender al usuario entre medio.
+- **CLS**: darles tamaño a las imágenes y anuncios (`width` y `height`) para reservar su lugar, y no meter contenido arriba de lo que ya se ve.
+
+<Analogia titulo="Un restaurante con tres notas">
+  A un restaurante lo calificas por tres cosas: cuánto tardó en llegar el plato principal (LCP), cuánto tardaba el mesero en venir cuando lo llamabas (INP) y si te cambiaron de mesa a mitad de la comida (CLS).
+  <Fragment slot="rompe">
+    Un crítico va una vez. Las Core Web Vitals se miden en **miles de visitas reales**, con sus celulares y sus redes, y lo que cuenta es el percentil 75: la página tiene que ir bien para tres de cada cuatro visitantes, no solo en tu computadora rápida.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Laboratorio y campo">
+  Medir en tu computadora (con Lighthouse, por ejemplo) es una prueba de **laboratorio**: útil para encontrar problemas, pero con tu equipo y tu red. Los datos de **campo** vienen de usuarios reales. Google publica los de los sitios con tráfico suficiente, y son los que usa como una señal más para ordenar los resultados de búsqueda.
+</Nota>
+
+<BajoElCapo titulo="Cómo se calcula el CLS">
+  Cada vez que un elemento visible se mueve sin que el usuario lo provoque, el navegador calcula cuánto de la pantalla se vio afectado y cuánto se desplazó. Esos «saltos» se suman en ventanas de tiempo, y el CLS es la peor ventana de la visita. Un anuncio que empuja medio texto hacia abajo puede dar 0,3 de una sola vez.
+</BajoElCapo>
+
+<Miralo titulo="Mide una página">
+  En DevTools, pestaña **Performance**, al abrirla verás las tres medidas de la página actual, en vivo: interactúa con la página y mira cómo cambia el INP. Si el sitio tiene tráfico suficiente, al lado aparecen los datos de campo de usuarios reales. La pestaña **Lighthouse** hace una auditoría completa, con sugerencias.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cwv-cls"
+    pregunta="Vas a tocar «Comprar» y, justo antes, aparece un anuncio arriba que empuja el botón hacia abajo. Tocas otra cosa. ¿Qué medida empeora?"
+    opciones={['LCP', 'INP', 'CLS', 'TTFB']}
+    correcta={2}
+    explicacion="El contenido se movió sin que lo pidieras: es un cambio de diseño, y lo mide el CLS. Se evita reservando el espacio del anuncio."
+  />
+  <Opciones
+    id="cwv-lcp"
+    pregunta="El LCP de tu página es de 3,4 segundos. ¿En qué franja está?"
+    opciones={['Bueno', 'A mejorar', 'Malo']}
+    correcta={1}
+    explicacion="Bueno es hasta 2,5 s y malo es más de 4 s: 3,4 s está en «a mejorar»."
+  />
+  <Detective
+    id="cwv-detective"
+    pregunta="En tu tienda, los botones tardan casi un segundo en reaccionar al tocarlos en celulares. La pestaña Performance muestra esto al tocar «Agregar al carrito». ¿Qué medida sufre y por qué?"
+    opciones={['El LCP, por la imagen', 'El INP: una tarea de JavaScript de 870 ms ocupa el navegador y no puede responder al toque', 'El CLS, por los anuncios', 'El TTFB, por el servidor']}
+    correcta={1}
+    pistas={['¿Cuánto dura la tarea?', '¿Cuál es el umbral de una tarea larga?']}
+    explicacion="El navegador no puede atender el toque mientras corre esa tarea. Hay que partirla en pedazos, hacer menos trabajo o moverlo fuera del momento de la interacción."
+  >
+    <pre slot="figura">toque → tarea de JavaScript: 870 ms (tarea larga) → pintado
+INP: 920 ms</pre>
+  </Detective>
+</Ejercicios>

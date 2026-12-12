@@ -1,0 +1,48 @@
+---
+// Huella (hash): escribe un texto y mira su SHA-256 calculado por tu propio navegador.
+// Un cambio mínimo cambia toda la huella; la huella no deja recuperar el texto.
+---
+<figure class="hu" data-hu data-pagefind-ignore>
+  <figcaption class="etiqueta">Huella SHA-256, calculada en tu navegador</figcaption>
+  <label class="hu-lab" for="hu-txt">Escribe un texto</label>
+  <input id="hu-txt" type="text" value="hola mundo" autocomplete="off" spellcheck="false" data-txt />
+  <div class="hu-chips">
+    {['hola mundo', 'Hola mundo', 'hola mundo.', 'transferir 100 soles a Ana'].map((e) => <button type="button" data-ej={e}>{e}</button>)}
+  </div>
+  <p class="hu-res"><span>Huella (64 caracteres hexadecimales, 256 bits)</span><code data-hash>…</code></p>
+  <p class="hu-dif" data-dif aria-live="polite"></p>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hu]').forEach((f) => {
+    const txt = f.querySelector<HTMLInputElement>('[data-txt]')!;
+    let anterior = '';
+    const calcular = async () => {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt.value));
+      const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      const code = f.querySelector('[data-hash]')!;
+      code.innerHTML = [...hex].map((c, i) => (anterior && anterior[i] !== c ? `<b>${c}</b>` : c)).join('');
+      const dif = anterior ? [...hex].filter((c, i) => anterior[i] !== c).length : 0;
+      f.querySelector('[data-dif]')!.textContent = anterior && anterior !== hex
+        ? `Cambiaron ${dif} de 64 caracteres (en amarillo). Un cambio mínimo en el texto cambia casi toda la huella.`
+        : 'Prueba cambiar una sola letra, una mayúscula o agregar un punto.';
+      anterior = hex;
+    };
+    txt.addEventListener('input', calcular);
+    f.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ej]'); if (b) { txt.value = b.dataset.ej!; calcular(); } });
+    calcular();
+  });
+</script>
+<style>
+  .hu { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .hu-lab { display: block; margin-top: 12px; font: 400 0.78rem var(--mono); color: var(--tenue); }
+  input { width: 100%; margin-top: 6px; min-height: 46px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto); font: 400 17px var(--mono); }
+  input:focus { outline: 2px solid var(--l2); outline-offset: 1px; }
+  .hu-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .hu-chips button { min-height: 34px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 400 0.82rem var(--mono); cursor: pointer; }
+  .hu-chips button:hover { border-color: var(--l2); color: var(--texto); }
+  .hu-res { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--hondo); border: 1px solid var(--borde); display: grid; gap: 6px; }
+  .hu-res span { font: 400 0.74rem var(--mono); color: var(--tenue); }
+  .hu-res code { font: 400 0.92rem/1.5 var(--mono); color: var(--l2); background: none; padding: 0; word-break: break-all; }
+  .hu-res code :global(b) { color: var(--l3); font-weight: 600; }
+  .hu-dif { margin: 10px 0 0; color: var(--cuerpo); font-size: 0.93rem; }
+</style>

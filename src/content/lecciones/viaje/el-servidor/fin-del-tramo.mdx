@@ -1,0 +1,73 @@
+---
+titulo: 'Fin del tramo: el servidor'
+linea: viaje
+tramo: el-servidor
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Reto del tramo 9: casos de servidores web, virtual hosts, páginas estáticas y dinámicas, bases de datos, serverless y logs.'
+intro: 'Ya conoces el otro lado de la conexión. Estos casos son los que aparecen de verdad cuando un sitio anda mal: configuraciones, cabeceras y líneas de log para leer como un detective.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'Lee cada pista con calma. Casi siempre la respuesta está en un número: un código, un tiempo o un nombre mal escrito.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Ordena
+    id="reto9-viaje"
+    pregunta="Ordena el recorrido de una petición a una página dinámica, dentro del centro de datos."
+    elementos={['El servidor web recibe la conexión y termina el TLS', 'Elige el virtual host por la cabecera Host', 'Le pasa la petición a la aplicación', 'La aplicación consulta la base de datos', 'La aplicación arma el HTML', 'El servidor web responde y anota la línea en el log']}
+    explicacion="Del puerto 443 al log: ese es el viaje de la petición del otro lado."
+  />
+  <Detective
+    id="reto9-lento"
+    pregunta="Una tienda tarda en responder, pero solo en la página de ofertas. El servidor manda esta cabecera. ¿Qué mejora tendría más efecto?"
+    opciones={['Pasar a HTTP/3', 'Revisar las consultas a la base de datos (y quizás guardar el resultado en caché)', 'Comprimir las imágenes', 'Cambiar de DNS']}
+    correcta={1}
+    pistas={['¿Qué parte se lleva casi todo el tiempo?', '¿Cuántas consultas hizo?']}
+    explicacion="La base de datos se lleva 1,1 segundos y hubo 120 consultas: huele a N+1. Unirlas en una o dos, y guardar las ofertas unos segundos en caché, lo resuelve."
+  >
+    <pre slot="figura">GET /ofertas
+← server-timing: db;dur=1100;desc="120 consultas", render;dur=40</pre>
+  </Detective>
+  <Opciones
+    id="reto9-ip"
+    pregunta="Escribes la IP de un servidor compartido en el navegador y aparece un sitio que no es el que buscabas. ¿Por qué?"
+    opciones={['El servidor está hackeado', 'La petición llega con la IP como Host, ningún virtual host coincide y responde el sitio por defecto', 'El DNS se equivocó', 'Es una redirección 301']}
+    correcta={1}
+    explicacion="Sin un nombre que coincida, el servidor usa el sitio por defecto."
+  />
+  <Escribe
+    id="reto9-ttfb"
+    pregunta="¿Cómo se llama, en siglas, el tiempo desde que el navegador manda la petición hasta que recibe el primer byte?"
+    respuestas={['TTFB', 'ttfb']}
+    ejemplo="Cuatro letras"
+    pistas={['Time To First Byte.']}
+    explicacion="<b>TTFB</b>: la red de ida y vuelta más todo lo que tarda el servidor en empezar a responder."
+  />
+  <Detective
+    id="reto9-log"
+    pregunta="El registro de acceso muestra esto durante un minuto entero. ¿Qué es lo más probable?"
+    opciones={['Un usuario muy entusiasta', 'Un programa que prueba contraseñas en el inicio de sesión desde una sola IP', 'Un error de la base de datos', 'Una redirección mal configurada']}
+    correcta={1}
+    pistas={['Mira la IP, el método y la frecuencia.']}
+    explicacion="Cientos de POST al inicio de sesión desde una IP, todos 401: alguien prueba contraseñas. Se frena limitando los intentos (respondiendo 429) y bloqueando la IP."
+  >
+    <pre slot="figura">45.155.205.7 "POST /login" 401 0.031
+45.155.205.7 "POST /login" 401 0.029
+45.155.205.7 "POST /login" 401 0.030
+… (380 líneas iguales en 60 segundos)</pre>
+  </Detective>
+  <Opciones
+    id="reto9-serverless"
+    pregunta="Un sitio de entradas para conciertos recibe casi nada durante el mes y un millón de visitas en la hora en que salen a la venta. ¿Qué forma le conviene más?"
+    opciones={['Un servidor pequeño encendido todo el tiempo', 'Funciones serverless, que escalan solas cuando llega el pico y no cuestan nada cuando no hay tráfico', 'Un sitio sin HTTPS', 'Ninguna: no se puede']}
+    correcta={1}
+    explicacion="Es el caso ideal de serverless: tráfico muy irregular. Hay que cuidar, eso sí, que la base de datos aguante el pico."
+  />
+</Ejercicios>

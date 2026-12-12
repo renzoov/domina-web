@@ -1,0 +1,80 @@
+---
+titulo: Estáticos y dinámicos
+linea: viaje
+tramo: el-servidor
+tema: estaticos-y-dinamicos
+minutos: 8
+resumen: 'La diferencia entre una página hecha de antemano y una armada en cada petición: generadores de sitios estáticos, renderizado en el servidor, y cuándo conviene cada uno.'
+intro: 'Cuando el servidor te manda HTML, ese HTML pudo existir desde antes, guardado en un archivo, o pudo armarse en ese mismo instante, solo para ti. Esa diferencia decide cuánto esperas, cuánto cuesta el servidor y qué tan fácil es guardar la página en una caché.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara cuándo se arma el HTML en cada caso: <b>al publicar</b> o <b>en cada petición</b>.'
+---
+import EstaticoDinamico from '../../../../components/ilustraciones/EstaticoDinamico.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<EstaticoDinamico />
+
+## Las dos formas
+
+| | Estático | Dinámico |
+| --- | --- | --- |
+| **Cuándo se arma el HTML** | Una vez, al publicar | En cada petición |
+| **Quién responde** | El servidor web o la CDN, con un archivo | La aplicación, consultando datos |
+| **Espera del servidor** | Un par de milisegundos | De decenas a cientos |
+| **Caché** | Fácil: es igual para todos | Difícil: puede ser distinto para cada uno |
+| **Sirve para** | Documentación, blogs, cursos, catálogos | Cuentas, carritos, búsquedas, paneles |
+
+Este curso es **estático**: todas sus páginas se generaron al publicarlo, con Astro. Por eso cargan tan rápido desde cualquier lado.
+
+## «Estático» no quiere decir «quieto»
+
+Una página estática puede tener animaciones, ejercicios y botones, como las de este curso: el JavaScript corre en tu navegador. «Estático» solo significa que **el servidor** entrega siempre el mismo archivo. Y una página dinámica puede verse igual para todos, aunque se arme cada vez.
+
+<Analogia titulo="El menú impreso y el plato a pedido">
+  En un restaurante, la carta está impresa: te la dan al instante, la misma para todos. El plato, en cambio, se cocina cuando lo pides, a tu gusto. Tarda más, pero es tuyo.
+  <Fragment slot="rompe">
+    Si cambia un precio, la carta impresa hay que reimprimirla entera. Un sitio estático también tiene que **regenerarse** para cambiar algo. Con miles de páginas puede tardar minutos, y por eso existen formas intermedias, como regenerar solo las páginas que cambiaron.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Las formas intermedias">
+  Muchos sitios mezclan: la página es estática, y lo personal (tu nombre, tu carrito) lo pide el navegador después con JavaScript. O la página es dinámica, pero el servidor guarda el resultado unos segundos en una caché, así cien visitas seguidas solo la arman una vez.
+</Nota>
+
+<BajoElCapo titulo="Renderizar en el servidor o en el navegador">
+  Hay una tercera forma: el servidor manda un HTML casi vacío y un JavaScript grande, y es **el navegador** el que arma la página. Así funcionan muchas aplicaciones web. El problema es que no ves nada hasta que el JavaScript se descarga y se ejecuta, lo que en un celular lento puede tardar segundos. Por eso los frameworks modernos vuelven a armar el HTML en el servidor (o al publicar) y dejan para el navegador solo lo interactivo.
+</BajoElCapo>
+
+<Miralo titulo="¿Estático o dinámico?">
+  En la pestaña **Network**, abre el primer pedido y mira **Timing**: la fase **Waiting for server response** (espera del servidor). Compara una página de documentación con la de tu correo o tu banco: la segunda suele esperar bastante más. Mira también si la respuesta trae `cache-control` con `max-age`: las estáticas suelen tenerlo.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="est-cual"
+    pregunta="¿Cuál de estas páginas tiene que ser dinámica?"
+    opciones={['La documentación de un lenguaje de programación', 'Tu historial de pedidos en una tienda', 'Un artículo de un blog', 'La página «Quiénes somos»']}
+    correcta={1}
+    explicacion="El historial de pedidos es distinto para cada usuario y cambia con cada compra: hay que armarlo con los datos del momento."
+  />
+  <Opciones
+    id="est-cache"
+    pregunta="¿Por qué una página estática se guarda tan bien en una CDN?"
+    opciones={['Porque pesa menos', 'Porque es la misma para todos los visitantes, así que una copia sirve para todos', 'Porque no usa HTTPS', 'Porque no tiene imágenes']}
+    correcta={1}
+    explicacion="Si la respuesta es igual para todos, cualquier caché intermedia puede entregarla sin preguntarle al servidor."
+  />
+  <Opciones
+    id="est-js"
+    pregunta="Una página estática, ¿puede tener botones y ejercicios interactivos?"
+    opciones={['No, estático significa sin movimiento', 'Sí: el JavaScript corre en el navegador; «estático» solo dice que el servidor entrega siempre el mismo archivo', 'Solo con HTTP/3', 'Solo si usa cookies']}
+    correcta={1}
+    explicacion="Los ejercicios de este curso son el ejemplo: el sitio es estático y todo lo interactivo corre en tu navegador."
+  />
+</Ejercicios>

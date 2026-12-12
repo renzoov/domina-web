@@ -1,0 +1,40 @@
+---
+// El HTML llega: bytes → caracteres → etiquetas → árbol DOM, en flujo, mientras siguen llegando.
+// El escáner de precarga descubre recursos antes de que el analizador llegue a ellos.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'El HTML no llega entero de golpe: llega en pedazos, paquete a paquete. El navegador <b>no espera</b> al último: empieza a trabajar con el primero.',
+  'Primero convierte los <b>bytes</b> en <b>caracteres</b>, con el charset (UTF-8). Después reconoce las <b>etiquetas</b>: <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code>, <code>&lt;link&gt;</code>…',
+  'Con las etiquetas arma el <b>DOM</b> (<i>Document Object Model</i>): un árbol en memoria donde cada etiqueta es un nodo, con sus hijos. Es la página tal como la entiende el navegador, y la que JavaScript puede cambiar.',
+  'Mientras tanto, un <b>escáner de precarga</b> lee el HTML por adelantado buscando <code>&lt;link&gt;</code>, <code>&lt;script&gt;</code> e <code>&lt;img&gt;</code>, y empieza a pedirlos <b>antes</b> de que el analizador llegue a esa línea. Así se descargan varios recursos a la vez.',
+];
+---
+<Ilustracion titulo="Del texto al árbol" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Pedazos de HTML que llegan, se convierten en etiquetas y forman un árbol DOM; un escáner pide el CSS y la imagen por adelantado.">
+    <g data-desde="0">
+      {[0, 1, 2].map((i) => <rect x={20 + i * 58} y="40" width="52" height="26" rx="4" fill="#3ef0ff" opacity={0.9 - i * 0.25} />)}
+      <text x="20" y="88" class="ix">llega en pedazos →</text>
+    </g>
+    <g data-desde="1">
+      <text x="210" y="34" class="ix" fill="#ffe45c">bytes</text>
+      <text x="210" y="52" class="is">3c 68 74 6d 6c 3e …</text>
+      <text x="210" y="76" class="ix" fill="#ffe45c">etiquetas</text>
+      <text x="210" y="94" class="is">&lt;html&gt; &lt;head&gt; &lt;link&gt; &lt;body&gt; &lt;h1&gt; &lt;img&gt;</text>
+    </g>
+    <g data-desde="2">
+      {[
+        ['html', 300, 130], ['head', 200, 180], ['body', 400, 180], ['title', 140, 232], ['link', 250, 232], ['h1', 360, 232], ['img', 440, 232],
+      ].map(([t, x, y]) => <g><rect x={Number(x) - 34} y={Number(y) - 16} width="68" height="26" rx="6" class="caja" stroke="#5cf2a6" /><text x={x} y={Number(y) + 2} class="is" text-anchor="middle" fill="#5cf2a6">{t}</text></g>)}
+      <path d="M300,140 L200,164 M300,140 L400,164 M200,190 L140,216 M200,190 L250,216 M400,190 L360,216 M400,190 L440,216" class="il" />
+      <text x="300" y="282" class="ix" text-anchor="middle" fill="#5cf2a6">el DOM</text>
+    </g>
+    <g data-desde="3">
+      <rect x="520" y="120" width="180" height="120" rx="12" fill="rgba(255,79,216,0.06)" stroke="#ff4fd8" stroke-dasharray="5 4" />
+      <text x="610" y="142" class="is" text-anchor="middle" fill="#ff4fd8">escáner de precarga</text>
+      <text x="536" y="172" class="ix">→ pide estilos.css</text>
+      <text x="536" y="192" class="ix">→ pide foto.avif</text>
+      <text x="536" y="212" class="ix">→ pide app.js</text>
+      <text x="536" y="230" class="ix" fill="#c2b6e9">antes de llegar a ellos</text>
+    </g>
+  </svg>
+</Ilustracion>

@@ -1,0 +1,77 @@
+---
+titulo: Certificados cada vez más cortos
+linea: viaje
+tramo: tls
+tema: certificados-cada-vez-mas-cortos
+minutos: 9
+resumen: 'Por qué la vigencia de los certificados bajó de 5 años a 200 días y seguirá bajando hasta 47, qué problema tiene la revocación y qué significa para quien administra un sitio.'
+intro: 'Un certificado de 2012 podía durar cinco años. Hoy, en diciembre de 2026, el máximo es de <b>200 días</b>, y el calendario ya está fijado para bajar a 100 y después a 47. Detrás de esa carrera hay un problema que la web nunca resolvió bien: cómo anular un certificado que ya no es seguro.'
+guia:
+  titulo: Qué mirar en el gráfico
+  texto: 'Compara las barras de los años anteriores con las <b>punteadas</b>, que son las reglas ya aprobadas para los próximos años.'
+---
+import Vigencia from '../../../../components/ilustraciones/Vigencia.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Vigencia />
+
+## El problema de la revocación
+
+Si la clave privada de un sitio se filtra, o una CA emite un certificado por error, ese certificado tiene que dejar de valer **antes** de vencer. Eso es **revocarlo**. El problema es avisar a todos los navegadores del mundo:
+
+- Las **listas de revocación** (CRL) son archivos que crecen y había que descargarlos enteros.
+- **OCSP** era preguntarle a la CA, en cada visita, «¿sigue valiendo este certificado?». Era lento, le contaba a la CA qué sitios visitabas, y si la CA no respondía, los navegadores seguían igual: no protegía de verdad.
+
+Let's Encrypt apagó su servicio OCSP en 2025, y los navegadores usan sobre todo listas propias, comprimidas, que distribuyen ellos mismos. Pero la conclusión del sector fue otra: si la revocación no funciona bien, mejor que los certificados **duren poco**. Un certificado robado de 47 días deja de servir rápido solo.
+
+## El calendario
+
+En 2025, el CA/Browser Forum aprobó bajar la vigencia máxima en tres pasos: **200 días** desde marzo de 2026, **100 días** desde marzo de 2027 y **47 días** desde marzo de 2029. También se acorta cuánto tiempo puede la CA reutilizar una validación del dominio sin volver a comprobarla.
+
+<Analogia titulo="El carné que hay que renovar seguido">
+  Si un carné se pierde y no hay forma de avisar a todos los porteros, lo más seguro es que dure poco: en unas semanas, un carné robado ya no abre ninguna puerta.
+  <Fragment slot="rompe">
+    Renovar un carné cada seis semanas sería insoportable para una persona. Para un servidor no: con ACME, la renovación es un programa que corre solo. La regla empuja justamente a eso: a que **nadie** renueve a mano.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Qué significa si tienes un sitio">
+  Si tu certificado lo maneja tu alojamiento, tu CDN o un servidor con ACME, no tienes que hacer nada. Si todavía lo compras y lo instalas a mano una vez al año, ya no se puede: con 200 días tendrías que hacerlo dos veces al año, y en 2029 cada mes y medio. Es momento de automatizar.
+</Nota>
+
+<BajoElCapo titulo="Certificados de seis días">
+  Let's Encrypt ya ofrece certificados que duran unos **seis días**. Con tan poca vigencia, la revocación casi deja de importar: un certificado comprometido vence antes de que la mayoría de los sistemas se entere de que fue revocado. A cambio, la renovación tiene que ser muy confiable: si falla un par de días, el sitio se queda sin certificado.
+</BajoElCapo>
+
+<Miralo titulo="¿Cuánto dura el certificado de un sitio?">
+  Abre el certificado de varios sitios (el icono a la izquierda de la dirección) y resta **Válido desde** y **Válido hasta**. Vas a encontrar certificados de 90 días (Let's Encrypt), de unos 3 meses (Google Trust Services) y de hasta 200 días. Ningún certificado público emitido desde marzo de 2026 debería durar más.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cor-por-que"
+    pregunta="¿Cuál es la razón principal para acortar la vigencia de los certificados?"
+    opciones={['Que las CA ganen más', 'Que la revocación no funciona bien, y un certificado corto deja de servir pronto si se compromete', 'Que los certificados largos son más lentos', 'Que el DNS lo pide']}
+    correcta={1}
+    explicacion="Como avisar a todos de una revocación es difícil, se limita el daño haciendo que los certificados venzan rápido."
+  />
+  <Opciones
+    id="cor-hoy"
+    pregunta="Según las reglas del CA/Browser Forum, ¿cuál es la vigencia máxima de un certificado público emitido hoy, en diciembre de 2026?"
+    opciones={['398 días', '200 días', '100 días', '47 días']}
+    correcta={1}
+    explicacion="Desde marzo de 2026, el máximo es de 200 días. Bajará a 100 en marzo de 2027 y a 47 en marzo de 2029."
+  />
+  <Opciones
+    id="cor-ocsp"
+    pregunta="¿Qué problema tenía OCSP?"
+    opciones={['Era demasiado seguro', 'Era lento, le contaba a la CA qué sitios visitabas y, si fallaba, los navegadores seguían sin comprobar', 'Solo funcionaba con HTTP/3', 'Cifraba demasiado']}
+    correcta={1}
+    explicacion="Preguntar a la CA en cada visita costaba tiempo y privacidad, y como los navegadores ignoraban los fallos, no protegía de verdad."
+  />
+</Ejercicios>

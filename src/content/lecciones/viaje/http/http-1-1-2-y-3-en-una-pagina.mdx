@@ -1,0 +1,84 @@
+---
+titulo: HTTP/1.1, 2 y 3 en una página
+linea: viaje
+tramo: http
+tema: http-1-1-2-y-3-en-una-pagina
+minutos: 10
+resumen: 'Las tres versiones de HTTP que conviven hoy: qué cambia entre HTTP/1.1, HTTP/2 y HTTP/3, cómo elige el navegador y cuál usa cada sitio.'
+intro: 'Todo lo de este tramo (métodos, códigos, cabeceras, cookies) es igual en las tres versiones de HTTP que se usan hoy. Lo que cambia es <b>cómo viaja</b>: por cuántas conexiones, en qué formato y sobre qué transporte. Y eso cambia mucho la velocidad.'
+guia:
+  titulo: Qué mirar
+  texto: 'En la ilustración, cuenta las conexiones de cada versión y fíjate en cómo se mezclan los archivos. En el visualizador, compara TCP con QUIC.'
+---
+import Versiones from '../../../../components/ilustraciones/Versiones.astro';
+import Visualizador from '../../../../components/Visualizador.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Versiones />
+
+## Lo que cambia
+
+| | HTTP/1.1 (1997) | HTTP/2 (2015) | HTTP/3 (2022) |
+| --- | --- | --- | --- |
+| **Transporte** | TCP | TCP | QUIC (sobre UDP) |
+| **Formato** | Texto | Binario | Binario |
+| **Pedidos por conexión** | Uno por vez | Muchos a la vez | Muchos a la vez |
+| **Conexiones por sitio** | Hasta 6 | 1 | 1 |
+| **Cabeceras** | Texto repetido | Comprimidas (HPACK) | Comprimidas (QPACK) |
+| **Una pérdida frena…** | Esa conexión | Todos los archivos | Solo su archivo |
+| **Saludos antes del pedido** | TCP + TLS | TCP + TLS | Uno solo |
+
+## Cómo elige el navegador
+
+- Entre **HTTP/1.1** y **HTTP/2** se decide en el saludo de TLS, con **ALPN**, como viste en el tramo 7.
+- Para **HTTP/3**, el navegador primero tiene que saber que el servidor lo ofrece. Puede enterarse por la cabecera `Alt-Svc: h3=":443"` de una respuesta anterior, o por el registro DNS **HTTPS**, que lo anuncia antes de conectar. Si QUIC está bloqueado en la red (algunas redes de empresas bloquean UDP), vuelve a HTTP/2 sin que lo notes.
+
+<Visualizador id="viz-versiones" interruptores={['transporte']} inicio="Pulsa <b>Siguiente</b> y cuenta las idas y vueltas antes de <b>GET /</b>. Después cambia a QUIC." />
+
+<Analogia titulo="Una mudanza con camiones">
+  HTTP/1.1 es mandar las cajas de a una por camión, con hasta seis camiones a la vez. HTTP/2 es un solo camión grande que lleva todas las cajas mezcladas; si se pincha una rueda, todo se detiene. HTTP/3 es el mismo camión, pero con remolques que siguen solos si uno tiene un problema.
+  <Fragment slot="rompe">
+    En una mudanza, las cajas no cambian según el camión. En HTTP tampoco cambia **el contenido**: los métodos, los códigos y las cabeceras son los mismos en las tres versiones. Un sitio puede pasar de HTTP/2 a HTTP/3 sin cambiar una línea de su aplicación.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Los trucos de HTTP/1.1 que ya no hacen falta">
+  Con HTTP/1.1, para ahorrar pedidos se juntaban todos los iconos en una sola imagen (*sprites*), se unía todo el JavaScript en un archivo y se repartían los archivos entre varios dominios (`img1.`, `img2.`) para tener más de 6 conexiones. Con HTTP/2 y HTTP/3, esos trucos sobran, y el último incluso perjudica: cada dominio nuevo es otra consulta DNS y otra conexión.
+</Nota>
+
+<BajoElCapo titulo="El server push que no funcionó">
+  HTTP/2 traía una función, el **server push**: el servidor podía mandar el CSS sin que se lo pidieran, adivinando que el navegador lo iba a necesitar. En la práctica, mandaba archivos que el navegador ya tenía en caché, y casi nadie lo usó bien. Chrome lo quitó en 2022. Su reemplazo es más modesto y funciona mejor: el código **103 Early Hints**, que solo sugiere qué pedir. Lo verás en el tramo 10.
+</BajoElCapo>
+
+<Miralo titulo="¿Qué versión usa cada archivo?">
+  En la pestaña **Network**, activa la columna **Protocol**. Recarga varios sitios grandes: verás `h3`, `h2` y, en algunos servidores viejos, `http/1.1`. Fíjate en que un mismo sitio puede mezclar versiones: el HTML puede venir por `h2` y, después de leer el `Alt-Svc`, el resto por `h3`.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ver-igual"
+    pregunta="¿Qué NO cambia entre HTTP/1.1, HTTP/2 y HTTP/3?"
+    opciones={['El transporte', 'El formato en que viajan los mensajes', 'Los métodos, los códigos de estado y el significado de las cabeceras', 'Cuántas conexiones se abren']}
+    correcta={2}
+    explicacion="El significado de HTTP es el mismo en las tres versiones. Cambia cómo viajan los mensajes."
+  />
+  <Opciones
+    id="ver-h3"
+    pregunta="¿Cómo puede saber el navegador que un sitio ofrece HTTP/3 antes de conectarse por primera vez?"
+    opciones={['No puede: siempre empieza con HTTP/1.1', 'Por el registro DNS HTTPS del sitio, que lo anuncia', 'Por el certificado', 'Por la cookie']}
+    correcta={1}
+    explicacion="El registro DNS HTTPS puede anunciar que el sitio habla h3. Si no, el navegador se entera por la cabecera <code>Alt-Svc</code> de una primera respuesta."
+  />
+  <Opciones
+    id="ver-sprites"
+    pregunta="Con HTTP/2, ¿conviene repartir los archivos entre varios subdominios (<code>img1.</code>, <code>img2.</code>…)?"
+    opciones={['Sí, para tener más conexiones', 'No: con una conexión multiplexada sobra, y cada dominio nuevo agrega una consulta DNS y una conexión', 'Solo para imágenes', 'Solo con cookies']}
+    correcta={1}
+    explicacion="Ese truco servía para el límite de 6 conexiones de HTTP/1.1. Con HTTP/2 y HTTP/3, una conexión basta y los dominios extra solo suman demoras."
+  />
+</Ejercicios>

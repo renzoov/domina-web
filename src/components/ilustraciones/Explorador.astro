@@ -1,0 +1,63 @@
+---
+// Explorador: grupos (pestañas) de fichas; al elegir una ficha se ve su explicación y un ejemplo.
+// Se usa para métodos, códigos de estado, cabeceras y tipos de contenido.
+interface Ficha { clave: string; texto: string; ejemplo?: string }
+interface Grupo { nombre: string; color?: string; fichas: Ficha[] }
+interface Props { titulo: string; grupos: Grupo[] }
+const { titulo, grupos } = Astro.props;
+const COLORES = ['#3ef0ff', '#5cf2a6', '#ffe45c', '#ff7a8e', '#c56cf0', '#ff4fd8'];
+---
+<figure class="ex" data-ex data-pagefind-ignore>
+  <figcaption class="etiqueta">{titulo}</figcaption>
+  {grupos.length > 1 && (
+    <div class="ex-grupos" role="tablist" aria-label="Grupos">
+      {grupos.map((g, i) => <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-grupo={i} style={`--c:${g.color ?? COLORES[i % COLORES.length]}`}>{g.nombre}</button>)}
+    </div>
+  )}
+  {grupos.map((g, i) => (
+    <div class="ex-panel" data-panel={i} hidden={i !== 0} style={`--c:${g.color ?? COLORES[i % COLORES.length]}`}>
+      <div class="ex-fichas" role="radiogroup" aria-label={g.nombre}>
+        {g.fichas.map((f, j) => <button type="button" role="radio" aria-checked={j === 0 ? 'true' : 'false'} data-ficha={j}>{f.clave}</button>)}
+      </div>
+      {g.fichas.map((f, j) => (
+        <div class="ex-detalle" data-detalle={j} hidden={j !== 0}>
+          <p class="ex-clave">{f.clave}</p>
+          <p class="ex-texto" set:html={f.texto} />
+          {f.ejemplo && <pre class="ex-ej">{f.ejemplo}</pre>}
+        </div>
+      ))}
+    </div>
+  ))}
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ex]').forEach((f) => {
+    f.addEventListener('click', (e) => {
+      const g = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-grupo]');
+      if (g) {
+        f.querySelectorAll('[data-grupo]').forEach((x) => x.setAttribute('aria-selected', String(x === g)));
+        f.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== g.dataset.grupo));
+        return;
+      }
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ficha]');
+      if (!b) return;
+      const panel = b.closest<HTMLElement>('[data-panel]')!;
+      panel.querySelectorAll('[data-ficha]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      panel.querySelectorAll<HTMLElement>('[data-detalle]').forEach((d) => (d.hidden = d.dataset.detalle !== b.dataset.ficha));
+    });
+  });
+</script>
+<style>
+  .ex { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .ex-grupos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--borde); }
+  .ex-grupos button { min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.86rem/1 var(--texto-fuente); cursor: pointer; }
+  .ex-grupos button[aria-selected='true'] { border-color: var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .ex-fichas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .ex-fichas button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 400 0.84rem var(--mono); cursor: pointer; }
+  .ex-fichas button:hover { color: var(--texto); }
+  .ex-fichas button[aria-checked='true'] { border-color: var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .ex-detalle { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--hondo); border: 1px solid var(--borde); border-left: 3px solid var(--c); }
+  .ex-clave { margin: 0; font: 600 1rem var(--mono); color: var(--c); }
+  .ex-texto { margin: 6px 0 0; color: var(--cuerpo); }
+  .ex-texto :global(b) { color: var(--texto); }
+  .ex-ej { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: rgba(7, 3, 15, 0.8); border: 1px solid var(--borde); color: var(--texto); font: 400 0.82rem/1.5 var(--mono); white-space: pre-wrap; overflow-x: auto; }
+</style>

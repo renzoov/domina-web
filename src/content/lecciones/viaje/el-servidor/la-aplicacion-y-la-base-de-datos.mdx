@@ -1,0 +1,89 @@
+---
+titulo: La aplicación y la base de datos
+linea: viaje
+tramo: el-servidor
+tema: la-aplicacion-y-la-base-de-datos
+minutos: 9
+resumen: 'Qué pasa dentro de una página dinámica: la aplicación, las consultas a la base de datos, el problema de las N+1 consultas, la caché en memoria y el tiempo hasta el primer byte.'
+intro: 'En una página dinámica, el servidor web le pasa la petición a la <b>aplicación</b>. Ella casi nunca sabe la respuesta de memoria: tiene que preguntarle a la <b>base de datos</b>. Ahí, en esas consultas, se va la mayor parte de la espera del servidor.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Cuenta las consultas de cada forma y mira cuánto tardan en total.'
+---
+import AppBd from '../../../../components/ilustraciones/AppBd.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<AppBd />
+
+## Qué hace la aplicación
+
+Para responder `GET /pedidos`, una aplicación típica:
+
+1. Lee la cookie de sesión y busca quién eres.
+2. Consulta en la base de datos tus pedidos.
+3. Llena una plantilla HTML (o arma un JSON) con esos datos.
+4. Devuelve la respuesta al servidor web.
+
+Puede estar escrita en casi cualquier lenguaje: JavaScript (Node), Python, PHP, Java, Go, Ruby, C#… Para el navegador da igual: solo ve HTTP.
+
+## La base de datos
+
+Guarda los datos de forma ordenada y permanente. Las más comunes son **relacionales** (PostgreSQL, MySQL, SQLite): tablas con filas y columnas, que se consultan con **SQL**:
+
+```
+SELECT id, fecha, total FROM pedidos WHERE cliente_id = 812 ORDER BY fecha DESC;
+```
+
+Suele correr en otra máquina, en la misma red interna. Cada consulta es un pequeño viaje de ida y vuelta, de uno o dos milisegundos. Parece poco, hasta que se multiplica.
+
+<Analogia titulo="Un mesero y la cocina">
+  El mesero (la aplicación) toma tu pedido y va a la cocina (la base de datos). Si pides tres platos, lo eficiente es dar los tres de una vez.
+  <Fragment slot="rompe">
+    Un mesero que va a la cocina veinte veces para traer veinte platos de a uno se nota enseguida. En una aplicación, las veinte consultas no se ven: el código parece ordenado, y el problema solo aparece al medir. Por eso las N+1 consultas son tan comunes.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El tiempo hasta el primer byte">
+  Todo lo que pasa en el servidor (la aplicación, las consultas, la plantilla) el navegador lo ve como **espera**: el tiempo entre mandar la petición y recibir el primer byte de la respuesta, el **TTFB** (*Time To First Byte*). Un buen TTFB está por debajo de 800 ms contando la red; lo que tarde el servidor, el navegador no lo puede adelantar.
+</Nota>
+
+<BajoElCapo titulo="La caché en memoria">
+  Lo que se pide mucho y cambia poco (la lista de categorías, el perfil de un usuario) se guarda en una base de datos en **memoria**, como Redis o Memcached. Leer de la memoria es cientos de veces más rápido que consultar el disco de una base de datos. La dificultad, como con toda caché, es saber cuándo borrar la copia porque el dato cambió.
+</BajoElCapo>
+
+<Miralo titulo="¿Cuánto tardó el servidor?">
+  En la pestaña **Network**, abre una petición a una página dinámica (o a una API) y mira **Timing**. La barra **Waiting for server response** es el TTFB menos la red. Algunos servidores lo dicen ellos mismos con la cabecera `server-timing`, que DevTools muestra en esa misma pestaña, separado por partes: `db;dur=45, render;dur=12`.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="bd-n1"
+    pregunta="Una página muestra 50 productos y, para cada uno, hace una consulta aparte para traer su categoría. ¿Cuántas consultas hace, y cómo se llama el problema?"
+    opciones={['1, ningún problema', '51: el problema de las N+1 consultas', '50: falta de índices', '2: está bien hecho']}
+    correcta={1}
+    explicacion="Una consulta para la lista y una más por cada producto: 1 + 50. Con una consulta que una las dos tablas, alcanza con una o dos."
+  />
+  <Opciones
+    id="bd-ttfb"
+    pregunta="¿Qué mide el TTFB?"
+    opciones={['Cuánto pesa la página', 'El tiempo desde que el navegador manda la petición hasta que recibe el primer byte de la respuesta', 'Cuánto tarda en dibujarse la página', 'El tiempo de la consulta DNS']}
+    correcta={1}
+    explicacion="Time To First Byte: la red de ida y vuelta más todo lo que tardó el servidor en empezar a responder."
+  />
+  <Detective
+    id="bd-detective"
+    pregunta="Tu página de inicio tarda 900 ms en empezar a llegar. El servidor manda esta cabecera. ¿Dónde está el problema?"
+    opciones={['En la red', 'En la base de datos: se lleva 780 de los 830 ms del servidor', 'En el render de la plantilla', 'En el DNS']}
+    correcta={1}
+    pistas={['Suma las partes y mira cuál pesa más.']}
+    explicacion="La base de datos se lleva casi todo. Hay que revisar qué consultas hace la página: puede faltar un índice, sobrar consultas, o convenir una caché."
+  >
+    <pre slot="figura">server-timing: auth;dur=20, db;dur=780, render;dur=30</pre>
+  </Detective>
+</Ejercicios>

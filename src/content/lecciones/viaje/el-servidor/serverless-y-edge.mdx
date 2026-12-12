@@ -1,0 +1,90 @@
+---
+titulo: Serverless y edge
+linea: viaje
+tramo: el-servidor
+tema: serverless-y-edge
+minutos: 9
+resumen: 'Qué significa que una aplicación sea serverless, qué es el arranque en frío y por qué las funciones de borde corren cerca del usuario, con sus límites.'
+intro: 'Durante décadas, tener un sitio dinámico era tener un servidor encendido día y noche, esperando visitas. Hoy hay otras formas: funciones que existen solo mientras atienden una petición, y que pueden correr en una ciudad cercana a ti en vez de al otro lado del continente.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara las distancias: de Lima al origen, y de Lima al borde. Y fíjate en qué pasa si la función de borde necesita datos.'
+---
+import Edge from '../../../../components/ilustraciones/Edge.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Edge />
+
+## Serverless
+
+«Sin servidor» no quiere decir que no haya servidores: quiere decir que **no los administras tú**. Subes una función y el proveedor:
+
+- La ejecuta cuando llega una petición, y la apaga cuando no hay.
+- Lanza más copias si llegan muchas a la vez.
+- Te cobra por petición y por tiempo de ejecución, no por tener una máquina encendida.
+
+Es ideal para tráfico irregular: un sitio que recibe diez visitas por hora y, de repente, diez mil.
+
+## El arranque en frío
+
+Si la función no se usó hace un rato, la primera petición tiene que esperar a que el proveedor la prepare: cargar el código, iniciar el lenguaje, conectar con la base de datos. Ese **arranque en frío** puede sumar desde decenas de milisegundos hasta un par de segundos. Las siguientes peticiones, con la función ya «caliente», son rápidas.
+
+## Edge
+
+Las funciones de **borde** corren en los centros de datos de una CDN, repartidos por cientos de ciudades. Tu petición se atiende en el más cercano: el viaje baja de más de cien milisegundos a unos pocos. Suelen usar entornos livianos, que arrancan en milisegundos, a cambio de límites: poco tiempo de ejecución y no todo lo que un servidor normal permite.
+
+<Analogia titulo="Un taxi y un auto propio">
+  Tener un servidor es tener un auto: está en la cochera aunque no lo uses, y lo pagas igual. Serverless es pedir un taxi: pagas solo los viajes, y si un día necesitas veinte, pides veinte.
+  <Fragment slot="rompe">
+    Un taxi tarda unos minutos en llegar cada vez. Una función caliente responde al instante; solo la primera, en frío, tarda. Y con el auto propio nadie te limita: las funciones tienen topes de tiempo y memoria que, para ciertas tareas largas, no sirven.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El borde no acerca la base de datos">
+  Una función de borde en Lima que necesita consultar una base de datos en Virginia vuelve a pagar el viaje largo, y si hace varias consultas, lo paga varias veces. Por eso el borde brilla en tareas que no necesitan datos lejanos: redirecciones, elegir el idioma, comprobar una sesión, armar una página desde una caché.
+</Nota>
+
+<BajoElCapo titulo="La física manda">
+  En el tramo 5 viste que la luz en la fibra recorre unos 200 000 km por segundo: de Lima a Virginia y de vuelta son más de 11 000 km, y eso ya son más de 55 ms solo por la distancia, sin contar los desvíos reales del cable. Ninguna optimización de software baja de ese piso. La única forma de ganarle es **acercar** el trabajo al usuario, que es lo que hacen las CDN y el borde.
+</BajoElCapo>
+
+<Miralo titulo="¿Desde dónde te responden?">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://www.cloudflare.com/ | grep -i cf-ray
+    ```
+
+    En sitios detrás de esa CDN, la cabecera `cf-ray` termina con un código de tres letras: el aeropuerto de la ciudad que te atendió (por ejemplo, `LIM` para Lima).
+  </Fragment>
+
+  Otras CDN usan cabeceras parecidas, como `x-served-by` o `x-amz-cf-pop`. Búscalas en la pestaña **Network**.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="edg-sin"
+    pregunta="¿Qué significa «serverless»?"
+    opciones={['Que la aplicación corre sin ninguna computadora', 'Que el proveedor administra los servidores y ejecuta tu función solo cuando llega una petición', 'Que el sitio no usa HTTP', 'Que es un sitio estático']}
+    correcta={1}
+    explicacion="Los servidores existen, pero no los administras ni pagas por tenerlos encendidos."
+  />
+  <Opciones
+    id="edg-frio"
+    pregunta="La primera visita de la mañana a tu sitio serverless tarda 1,5 segundos más que las demás. ¿Por qué, probablemente?"
+    opciones={['Por la caché del navegador', 'Por el arranque en frío: la función no se usó en horas y hubo que prepararla', 'Por el certificado', 'Por el DNS']}
+    correcta={1}
+    explicacion="La primera petición después de un rato sin uso paga la preparación de la función."
+  />
+  <Opciones
+    id="edg-borde"
+    pregunta="¿Cuál de estas tareas aprovecha MENOS una función de borde?"
+    opciones={['Redirigir según el país del visitante', 'Elegir el idioma de la página', 'Armar un informe con diez consultas a una base de datos en otro continente', 'Comprobar si hay una cookie de sesión']}
+    correcta={2}
+    explicacion="Cada consulta a la base lejana vuelve a pagar el viaje largo. El borde sirve para tareas que se resuelven cerca."
+  />
+</Ejercicios>

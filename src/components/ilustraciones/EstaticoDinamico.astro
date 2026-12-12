@@ -1,0 +1,54 @@
+---
+// Estáticos y dinámicos: el mismo HTML puede estar listo de antemano (se genera una vez, al
+// publicar) o armarse en cada petición (con los datos del momento).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Un sitio <b>estático</b> se arma <b>una vez</b>, al publicarlo: un programa toma las plantillas y el contenido y genera todos los archivos HTML. Después, el servidor solo entrega archivos ya hechos.',
+  'Un sitio <b>dinámico</b> arma la página <b>en cada petición</b>: la aplicación lee quién eres, consulta la base de datos, llena la plantilla y recién entonces responde. Cada visitante puede ver algo distinto.',
+  'La diferencia se nota en el <b>tiempo de espera</b> del servidor: un archivo estático sale en un par de milisegundos y se puede guardar en cualquier caché; una página dinámica puede tardar decenas o cientos.',
+  'Muchos sitios mezclan: lo que es igual para todos, estático (como este curso); lo personal (el carrito, tu cuenta), dinámico. Y a lo dinámico se le puede poner una caché de unos segundos.',
+];
+---
+<Ilustracion titulo="Estático y dinámico" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Arriba, un generador crea los HTML una vez y el servidor los entrega; abajo, la aplicación consulta la base de datos y arma la página en cada petición.">
+    <g data-desde="0">
+      <text x="20" y="34" class="it" fill="#5cf2a6">Estático</text>
+      <rect x="20" y="48" width="130" height="50" rx="10" class="caja" />
+      <text x="85" y="70" class="is" text-anchor="middle">plantillas</text>
+      <text x="85" y="86" class="ix" text-anchor="middle">+ contenido</text>
+      <path d="M154,73 H206" stroke="#5cf2a6" stroke-width="1.6" marker-end="url(#ed-v)" />
+      <text x="180" y="64" class="ix" text-anchor="middle">al publicar</text>
+      <rect x="212" y="48" width="140" height="50" rx="10" class="caja" stroke="#5cf2a6" />
+      <text x="282" y="70" class="is" text-anchor="middle" fill="#5cf2a6">HTML listos</text>
+      <text x="282" y="86" class="ix" text-anchor="middle">index.html, …</text>
+      <path d="M356,73 H456" stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#ed-c)" />
+      <text x="406" y="64" class="ix" text-anchor="middle">en cada visita</text>
+      <rect x="462" y="48" width="120" height="50" rx="10" class="caja" stroke="#c56cf0" />
+      <text x="522" y="78" class="is" text-anchor="middle">Navegador</text>
+    </g>
+    <g data-desde="1">
+      <text x="20" y="152" class="it" fill="#ff4fd8">Dinámico</text>
+      <rect x="20" y="166" width="120" height="50" rx="10" class="caja" stroke="#c56cf0" />
+      <text x="80" y="196" class="is" text-anchor="middle">Navegador</text>
+      <path d="M144,191 H206" stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#ed-c)" />
+      <rect x="212" y="166" width="140" height="50" rx="10" class="caja" stroke="#ff4fd8" />
+      <text x="282" y="188" class="is" text-anchor="middle" fill="#ff4fd8">Aplicación</text>
+      <text x="282" y="204" class="ix" text-anchor="middle">arma el HTML</text>
+      <path d="M356,184 H436" stroke="#ffe45c" stroke-width="1.6" marker-end="url(#ed-a)" />
+      <path d="M436,200 H360" stroke="#ffe45c" stroke-width="1.6" marker-end="url(#ed-a)" />
+      <rect x="442" y="166" width="140" height="50" rx="10" class="caja" stroke="#ffe45c" />
+      <text x="512" y="188" class="is" text-anchor="middle" fill="#ffe45c">Base de datos</text>
+      <text x="512" y="204" class="ix" text-anchor="middle">tu carrito, precios</text>
+      <text x="282" y="236" class="ix" text-anchor="middle">en cada petición</text>
+    </g>
+    <g data-desde="2">
+      <text x="600" y="78" class="is" fill="#5cf2a6">~2 ms</text>
+      <text x="600" y="196" class="is" fill="#ff4fd8">20–300 ms</text>
+    </g>
+    <g data-desde="3">
+      <text x="20" y="276" class="is" fill="#e6c2ff">lo igual para todos: estático · lo personal: dinámico</text>
+    </g>
+    <Flechas id="ed" />
+  </svg>
+</Ilustracion>

@@ -1,0 +1,86 @@
+---
+titulo: Errores de certificado
+linea: viaje
+tramo: tls
+tema: errores-de-certificado
+minutos: 9
+resumen: 'Los errores de certificado más comunes (vencido, nombre que no coincide, autoridad desconocida, reloj mal), qué significa cada uno y cuándo no hay que seguir adelante.'
+intro: 'Si alguna comprobación del certificado falla, el navegador no muestra la página: muestra una pantalla de advertencia. La mayoría de las veces es un descuido del sitio, pero a veces es justo lo que el candado debía evitar: alguien en el medio. Aprender a leer esos errores te dice cuál de los dos es.'
+guia:
+  titulo: Qué mirar en el simulador
+  texto: 'Prueba los cuatro casos. Fíjate en el <b>código</b> de cada error: dos casos muy distintos comparten el mismo.'
+---
+import ErroresCert from '../../../../components/ilustraciones/ErroresCert.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<ErroresCert />
+
+## Las comprobaciones que pueden fallar
+
+Al recibir el certificado, el navegador comprueba:
+
+1. Que la **fecha** de hoy esté dentro de su vigencia.
+2. Que el **nombre** que escribiste esté entre los nombres del certificado.
+3. Que la **cadena** llegue a una raíz de su almacén de confianza, con firmas válidas.
+4. Que no esté **revocado**.
+5. Que el servidor tenga la **clave privada** (la firma del saludo).
+
+Si falla la última, la conexión se corta sin pantalla. Las demás producen una advertencia, con un código que dice qué falló.
+
+## ¿Seguir o no seguir?
+
+Muchas pantallas de error tienen un botón escondido para «continuar de todos modos». Úsalo solo si sabes exactamente por qué aparece el error: por ejemplo, el panel de tu router en `192.168.1.1`, que usa un certificado autofirmado. En una red pública, ante un sitio de banco, correo o compras, **nunca**: es justo el caso para el que existe la advertencia.
+
+Si el sitio usa **HSTS** (tramo 2), el botón ni siquiera aparece: el navegador no te deja pasar.
+
+<Analogia titulo="El portero que revisa los carnés">
+  El portero mira tu carné: si está vencido, si la foto no es tuya o si lo emitió una institución que no conoce, no te deja pasar. A veces es un descuido; a veces es un carné falso.
+  <Fragment slot="rompe">
+    El portero puede llamar para preguntar. El navegador no tiene a quién: solo sabe que algo no cuadra, y no puede distinguir un descuido del sitio de un ataque. Por eso la decisión de seguir queda en tus manos, y conviene ser desconfiado.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Antivirus y redes de empresa">
+  Algunos antivirus y las redes de muchas empresas inspeccionan el tráfico HTTPS: instalan su propia raíz en tu equipo y fabrican certificados al vuelo para cada sitio. Si esa raíz no está instalada en un equipo, aparecen errores de autoridad desconocida en todos los sitios. Es la misma técnica que usaría un atacante, solo que con tu permiso.
+</Nota>
+
+<BajoElCapo titulo="El candado no dice todo">
+  Los navegadores ya no muestran el candado como señal de «sitio seguro»: Chrome lo reemplazó en 2023 por un icono neutro de ajustes, porque mucha gente creía que el candado significaba que el sitio era confiable. Lo que sí sigue apareciendo, y bien visible, es la advertencia cuando una página va **sin** HTTPS o cuando el certificado falla.
+</BajoElCapo>
+
+<Miralo titulo="Mira los errores en sitios de prueba">
+  Hay sitios hechos para probar errores de certificado. Busca **badssl.com**: tiene subdominios como `expired.badssl.com` (vencido), `wrong.host.badssl.com` (nombre que no coincide), `self-signed.badssl.com` (autofirmado) y `untrusted-root.badssl.com` (raíz desconocida). Entra a cada uno y lee el código de error que muestra tu navegador.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="err-nombre"
+    pregunta="Entras a <code>ejemplo.pe</code> y el certificado solo incluye <code>www.ejemplo.pe</code>. ¿Qué error ves?"
+    opciones={['Certificado vencido', 'Nombre que no coincide', 'Autoridad desconocida', 'Ninguno']}
+    correcta={1}
+    explicacion="El certificado es válido, pero no para el nombre que escribiste. El sitio debería incluir los dos nombres."
+  />
+  <Opciones
+    id="err-seguir"
+    pregunta="¿En qué caso es razonable continuar a pesar de una advertencia de certificado?"
+    opciones={['En la web de tu banco desde el Wi-Fi de un aeropuerto', 'En el panel de tu propio router, que usa un certificado autofirmado', 'En un sitio de compras que nunca usaste', 'Siempre que tengas apuro']}
+    correcta={1}
+    explicacion="Solo cuando sabes exactamente por qué aparece el error y controlas el equipo. En una red pública, el error podría ser un ataque."
+  />
+  <Detective
+    id="err-detective"
+    pregunta="Una compañera dice que «todos los sitios dan error de certificado» en su laptop, incluso Google y Wikipedia. En otra laptop, en la misma red, todo funciona. Ves su barra de tareas. ¿Qué pasa?"
+    opciones={['Hay un ataque en la red', 'La fecha de su laptop está mal: para el navegador, todos los certificados parecen vencidos o futuros', 'Todos los sitios vencieron el mismo día', 'Su Wi-Fi está lento']}
+    correcta={1}
+    pistas={['El problema es solo de esa laptop.', 'Mira la fecha.']}
+    explicacion="Si todos los sitios fallan en un solo equipo, el problema es el equipo. Con la fecha en 2019, los certificados actuales todavía «no empezaron». Se arregla activando la hora automática."
+  >
+    <p slot="figura" class="ej-barra">🕑 10:42 · 03/02/2019</p>
+  </Detective>
+</Ejercicios>

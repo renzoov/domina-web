@@ -1,0 +1,44 @@
+---
+// Qué es un servidor web: un programa que escucha en el puerto 443, recibe la petición y decide:
+// devolver un archivo del disco o pasársela a la aplicación (proxy inverso).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Tu petición llega a una máquina en un centro de datos. Allí, un programa está <b>escuchando</b> en el puerto 443: el <b>servidor web</b>, como Nginx, Apache o Caddy. Él termina la conexión TLS y lee la petición HTTP.',
+  'Mira la ruta. Si pides un archivo que ya existe, como <code>/logo.png</code> o <code>/estilos.css</code>, lo busca en el disco y lo devuelve tal cual. Es rapidísimo.',
+  'Si la ruta necesita armar algo (tu carrito, el resultado de una búsqueda), el servidor web le pasa la petición a la <b>aplicación</b>, que corre aparte: hace de <b>proxy inverso</b>. La aplicación responde y él reenvía la respuesta.',
+  'De paso hace otros trabajos: comprime, agrega cabeceras de caché y seguridad, redirige de <code>http</code> a <code>https</code> y anota cada petición en su <b>registro</b>.',
+];
+---
+<Ilustracion titulo="Dentro del servidor" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="La petición llega al servidor web en el puerto 443, que devuelve archivos del disco o pasa la petición a la aplicación.">
+    <rect x="20" y="110" width="110" height="60" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="75" y="145" class="it" text-anchor="middle">Navegador</text>
+    <rect x="190" y="30" width="510" height="250" rx="16" fill="rgba(62,240,255,0.03)" stroke="rgba(62,240,255,0.4)" stroke-dasharray="6 5" />
+    <text x="206" y="52" class="ix" fill="#3ef0ff">MÁQUINA DEL SERVIDOR</text>
+    <rect x="230" y="105" width="170" height="70" rx="12" class="caja" stroke="#3ef0ff" />
+    <text x="315" y="136" class="it" text-anchor="middle">Servidor web</text>
+    <text x="315" y="156" class="ix" text-anchor="middle">Nginx · escucha :443</text>
+    <path d="M134,140 H224" stroke="#3ef0ff" stroke-width="2" marker-end="url(#sw-c)" />
+    <text x="180" y="130" class="ix" text-anchor="middle">GET</text>
+    <g data-desde="1">
+      <rect x="480" y="66" width="190" height="56" rx="10" class="caja" stroke="#ffe45c" />
+      <text x="575" y="90" class="is" text-anchor="middle" fill="#ffe45c">Disco</text>
+      <text x="575" y="108" class="ix" text-anchor="middle">/logo.png · /estilos.css</text>
+      <path d="M404,124 L474,98" stroke="#ffe45c" stroke-width="1.8" marker-end="url(#sw-a)" />
+    </g>
+    <g data-desde="2">
+      <rect x="480" y="160" width="190" height="56" rx="10" class="caja" stroke="#ff4fd8" />
+      <text x="575" y="184" class="is" text-anchor="middle" fill="#ff4fd8">Aplicación</text>
+      <text x="575" y="202" class="ix" text-anchor="middle">Node · Python · PHP… :3000</text>
+      <path d="M404,156 L474,184" stroke="#ff4fd8" stroke-width="1.8" marker-end="url(#sw-r)" />
+      <text x="440" y="200" class="ix" text-anchor="middle" fill="#ff4fd8">proxy</text>
+    </g>
+    <g data-desde="3">
+      <text x="230" y="214" class="ix" fill="#5cf2a6">✓ TLS · compresión</text>
+      <text x="230" y="232" class="ix" fill="#5cf2a6">✓ cabeceras · redirecciones</text>
+      <text x="230" y="250" class="ix" fill="#5cf2a6">✓ registro de cada petición</text>
+    </g>
+    <Flechas id="sw" />
+  </svg>
+</Ilustracion>

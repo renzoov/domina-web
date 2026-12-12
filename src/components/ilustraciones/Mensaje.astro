@@ -1,0 +1,38 @@
+---
+// Petición y respuesta HTTP: las partes de cada mensaje (línea de inicio, cabeceras, línea vacía, cuerpo).
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Una <b>petición</b> HTTP empieza con la <b>línea de petición</b>: el <b>método</b> (qué quieres hacer), la <b>ruta</b> (qué recurso) y la versión.',
+  'Después vienen las <b>cabeceras</b>: una por línea, <code>Nombre: valor</code>. Dicen a qué sitio va (<code>Host</code>), qué formatos acepta el navegador, qué idioma prefieres y más.',
+  'Una <b>línea vacía</b> marca el final de las cabeceras. Si la petición manda datos (un formulario, por ejemplo), van después, en el <b>cuerpo</b>. Un GET no lleva cuerpo.',
+  'La <b>respuesta</b> tiene la misma forma: la <b>línea de estado</b> con el <b>código</b> (200: todo bien), las cabeceras de la respuesta, una línea vacía y el <b>cuerpo</b>: el HTML de la página.',
+];
+const PET = ['GET /productos HTTP/1.1', 'Host: www.ejemplo.pe', 'Accept: text/html', 'Accept-Language: es-PE,es', 'User-Agent: Mozilla/5.0 …', ''];
+const RES = ['HTTP/1.1 200 OK', 'Content-Type: text/html; charset=utf-8', 'Content-Length: 5120', 'Cache-Control: max-age=60', '', '<!DOCTYPE html>', '<html lang="es">…'];
+---
+<Ilustracion titulo="Las partes de un mensaje HTTP" pasos={PASOS}>
+  <svg viewBox="0 0 720 320" role="img" aria-label="Una petición GET con su línea de petición y cabeceras, y una respuesta 200 OK con cabeceras y el HTML.">
+    <text x="20" y="26" class="it">Petición</text>
+    <rect x="20" y="36" width="330" height="150" rx="10" class="caja" />
+    {PET.map((l, i) => <text x="34" y={60 + i * 22} class="is" fill={i === 0 ? '#3ef0ff' : '#dcd2f6'}>{l}</text>)}
+    <g data-desde="0" data-hasta="0">
+      <rect x="28" y="45" width="314" height="22" rx="4" fill="rgba(62,240,255,0.12)" stroke="#3ef0ff" />
+      <text x="34" y="206" class="ix" fill="#3ef0ff">método · ruta · versión</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <rect x="28" y="67" width="314" height="88" rx="4" fill="rgba(92,242,166,0.1)" stroke="#5cf2a6" />
+      <text x="34" y="206" class="ix" fill="#5cf2a6">cabeceras: Nombre: valor</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <rect x="28" y="157" width="314" height="20" rx="4" fill="rgba(255,228,92,0.12)" stroke="#ffe45c" stroke-dasharray="4 3" />
+      <text x="34" y="206" class="ix" fill="#ffe45c">línea vacía: fin de las cabeceras (un GET no lleva cuerpo)</text>
+    </g>
+    <g data-desde="3">
+      <text x="370" y="26" class="it">Respuesta</text>
+      <rect x="370" y="36" width="330" height="190" rx="10" class="caja" stroke="#ff4fd8" />
+      {RES.map((l, i) => <text x="384" y={60 + i * 22} class="is" fill={i === 0 ? '#ff4fd8' : i >= 5 ? '#ffe45c' : '#dcd2f6'}>{l}</text>)}
+      <text x="384" y="250" class="ix" fill="#ff4fd8">línea de estado: versión · código · frase</text>
+      <text x="384" y="268" class="ix" fill="#ffe45c">cuerpo: el HTML</text>
+    </g>
+  </svg>
+</Ilustracion>

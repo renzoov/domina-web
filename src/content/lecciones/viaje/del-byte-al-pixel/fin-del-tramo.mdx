@@ -1,0 +1,81 @@
+---
+titulo: 'Fin del tramo: del byte al píxel'
+linea: viaje
+tramo: del-byte-al-pixel
+tema: fin-del-tramo
+minutos: 12
+reto: true
+resumen: 'Reto final de El viaje: una misión que junta todo el recorrido y casos de renderizado, pistas de carga, Core Web Vitals y cascadas.'
+intro: 'Llegaste al final del viaje: de Enter al píxel. Esta misión junta todo lo que aprendiste para la peor conexión posible. Después, los casos: los problemas reales que verás al abrir la pestaña Network de cualquier sitio.'
+guia:
+  titulo: Cómo funcionan las misiones
+  texto: 'Cambia los interruptores hasta que todos los objetivos tengan <b>✓</b> y pulsa <b>Comprobar la misión</b>.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Mision from '../../../../components/ejercicios/Mision.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="La misión final" enLinea>
+  <Mision
+    id="reto10-viaje"
+    titulo="Todo el viaje, por satélite"
+    escenario={{ red: 'satelite' }}
+    enunciado="Desde un barco con internet satelital, la página tarda 2745 ms. Bájala de 1500 ms sin perder el candado y sin usar la copia guardada de la página: tiene que viajar por la red."
+    interruptores={['dns', 'https', 'transporte']}
+    objetivos={[{ tipo: 'totalMax', ms: 1500 }, { tipo: 'cifrado' }]}
+    solucion={{ dns: 'navegador', transporte: 'quic' }}
+    pistas={['Con una sola mejora no alcanza.', 'Cada ida y vuelta por satélite cuesta más de medio segundo: ¿cuáles puedes ahorrar?']}
+    explicacion="Con la IP en la caché del navegador te ahorras la consulta DNS, y con HTTP/3 los saludos de QUIC y TLS van juntos. Dos idas y vueltas menos: 1409 ms, con candado."
+  />
+</Ejercicios>
+
+## Los casos
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Ordena
+    id="reto10-todo"
+    pregunta="El viaje completo. Ordena lo que pasa desde que pulsas Enter."
+    elementos={['El navegador revisa sus cachés', 'Consulta el DNS', 'Saludo de TCP (o QUIC)', 'Saludo de TLS', 'Petición y respuesta HTTP', 'El servidor arma la respuesta', 'El navegador analiza el HTML y arma el DOM', 'Layout, pintado y composición']}
+    explicacion="De Enter al píxel: ese es el recorrido de todo el curso."
+  />
+  <Detective
+    id="reto10-blanco"
+    pregunta="Una página se queda en blanco casi dos segundos, aunque el HTML llega rápido. Su <code>&lt;head&gt;</code> es este. ¿Qué la frena?"
+    opciones={['El HTML es muy grande', 'Dos scripts sin defer en el head detienen el análisis, y el CSS de otro dominio bloquea el pintado', 'Falta un favicon', 'El certificado']}
+    correcta={1}
+    pistas={['¿Qué atributos les faltan a los scripts?', '¿Qué bloquea el pintado?']}
+    explicacion="Los scripts sin <code>defer</code> detienen la lectura del HTML. Con <code>defer</code> en los scripts y el CSS servido desde el propio dominio, la ruta crítica se acorta mucho."
+  >
+    <pre slot="figura">&lt;link rel="stylesheet" href="https://cdn.otro.ejemplo/tema.css"&gt;
+&lt;script src="/js/libreria-grande.js"&gt;&lt;/script&gt;
+&lt;script src="/js/app.js"&gt;&lt;/script&gt;</pre>
+  </Detective>
+  <Opciones
+    id="reto10-cls"
+    pregunta="Las imágenes de tu blog hacen que el texto salte hacia abajo al cargar. ¿Qué lo arregla?"
+    opciones={['Comprimir las imágenes', 'Ponerles width y height (o un aspect-ratio) para reservar su espacio', 'Usar HTTP/3', 'Precargarlas todas']}
+    correcta={1}
+    explicacion="Con las dimensiones, el navegador reserva el lugar antes de que llegue la imagen y nada se mueve: mejora el CLS."
+  />
+  <Opciones
+    id="reto10-lcp"
+    pregunta="La foto grande de la portada es el elemento LCP, y en la cascada aparece «en cola» 300 ms. ¿Qué pista le pones a su <code>&lt;img&gt;</code>?"
+    opciones={['loading="lazy"', 'fetchpriority="high"', 'defer', 'async']}
+    correcta={1}
+    explicacion="<code>fetchpriority=&quot;high&quot;</code> le dice al navegador que esta imagen va primero. <code>loading=&quot;lazy&quot;</code> haría lo contrario: retrasarla."
+  />
+  <Detective
+    id="reto10-cascada"
+    pregunta="Una cascada muestra esto: siete filas, cada una de un dominio distinto, todas con DNS, conexión y TLS. ¿Qué conviene?"
+    opciones={['Agregar más dominios para repartir la carga', 'Reducir los dominios: servir lo propio desde el mismo dominio y usar preconnect para los uno o dos externos imprescindibles', 'Desactivar HTTPS', 'Pasar a HTTP/1.1']}
+    correcta={1}
+    pistas={['Cada dominio nuevo paga sus saludos.']}
+    explicacion="Cada dominio paga DNS, conexión y TLS. Con HTTP/2 o HTTP/3, una sola conexión sirve para todo lo propio."
+  >
+    <pre slot="figura">cdn1.ejemplo · cdn2.ejemplo · fuentes.otro · analitica.otro
+chat.otro · anuncios.otro · mapas.otro
+(cada una: DNS + conexión + TLS antes de pedir nada)</pre>
+  </Detective>
+</Ejercicios>

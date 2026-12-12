@@ -1,0 +1,48 @@
+---
+// Certificados y cadena de confianza: hoja → intermedio → raíz, y la raíz ya viene en tu equipo.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'El servidor te manda su <b>certificado</b>: un documento que dice «la clave pública de <code>www.ejemplo.pe</code> es esta», con fecha de inicio y de vencimiento.',
+  '¿Y por qué creerle? Porque está <b>firmado</b> por una autoridad de certificación (CA). En realidad, por un certificado <b>intermedio</b> de esa CA, que el servidor manda junto con el suyo.',
+  'El intermedio, a su vez, está firmado por un certificado <b>raíz</b>. Las raíces no se descargan: ya vienen instaladas en tu sistema operativo o tu navegador, en un <b>almacén de confianza</b> con un par de cientos de raíces revisadas.',
+  'Tu navegador verifica cada firma de abajo arriba, y que el nombre coincida y no esté vencido. Si la cadena llega a una raíz de su almacén, muestra el candado. Si algo falla, muestra un error.',
+];
+const C = [
+  { y: 200, t: 'www.ejemplo.pe', s: 'certificado del sitio (hoja)', c: '#3ef0ff', d: 0 },
+  { y: 120, t: 'CA Intermedia R7', s: 'firma al sitio', c: '#c56cf0', d: 1 },
+  { y: 40, t: 'CA Raíz X', s: 'firma al intermedio', c: '#ffe45c', d: 2 },
+];
+---
+<Ilustracion titulo="La cadena de confianza" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tres certificados encadenados: el del sitio, firmado por un intermedio, firmado por una raíz que ya está en tu equipo.">
+    {C.map((k) => (
+      <g data-desde={k.d}>
+        <rect x="60" y={k.y} width="300" height="60" rx="12" class="caja" stroke={k.c} />
+        <text x="80" y={k.y + 26} class="it" fill={k.c}>{k.t}</text>
+        <text x="80" y={k.y + 46} class="ix">{k.s}</text>
+      </g>
+    ))}
+    <g data-desde="1">
+      <path d="M210,196 V184" stroke="#c56cf0" stroke-width="2" marker-end="url(#ca-p)" />
+      <text x="222" y="194" class="ix" fill="#c56cf0">firma</text>
+    </g>
+    <g data-desde="2">
+      <path d="M210,116 V104" stroke="#ffe45c" stroke-width="2" marker-end="url(#ca-a)" />
+      <text x="222" y="114" class="ix" fill="#ffe45c">firma</text>
+      <rect x="440" y="24" width="250" height="92" rx="14" fill="rgba(255,228,92,0.06)" stroke="#ffe45c" stroke-dasharray="6 4" />
+      <text x="456" y="48" class="is" fill="#ffe45c">almacén de confianza</text>
+      <text x="456" y="70" class="ix">viene con tu sistema</text>
+      <text x="456" y="86" class="ix">o tu navegador</text>
+      <text x="456" y="104" class="ix" fill="#ffe45c">CA Raíz X ✓ · …</text>
+      <path d="M436,70 H366" stroke="#ffe45c" stroke-width="1.6" stroke-dasharray="4 3" />
+    </g>
+    <g data-desde="3">
+      <text x="456" y="168" class="is" fill="#5cf2a6">✓ firmas correctas</text>
+      <text x="456" y="190" class="is" fill="#5cf2a6">✓ el nombre coincide</text>
+      <text x="456" y="212" class="is" fill="#5cf2a6">✓ no está vencido</text>
+      <text x="456" y="244" class="it" fill="#5cf2a6">→ candado</text>
+    </g>
+    <Flechas id="ca" />
+  </svg>
+</Ilustracion>

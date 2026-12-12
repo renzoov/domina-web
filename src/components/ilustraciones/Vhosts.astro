@@ -1,0 +1,45 @@
+---
+// Virtual hosts: una sola IP, muchos sitios. El servidor elige el sitio por el SNI (para el
+// certificado) y por la cabecera Host (para el contenido).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Tres dominios distintos apuntan, en el DNS, a la <b>misma IP</b>: <code>203.0.113.20</code>. Todos los paquetes llegan a la misma máquina y al mismo puerto 443.',
+  'Primero, el saludo de TLS: con el <b>SNI</b> del ClientHello, el servidor sabe qué certificado mostrar.',
+  'Después, con la cabecera <b>Host</b> de la petición, elige qué sitio servir: cada uno tiene su propia carpeta o su propia aplicación. A cada configuración se le llama <b>virtual host</b> (en Nginx, un bloque <code>server</code>).',
+  'Así, un solo servidor barato puede alojar cientos de sitios pequeños. Es lo que hace el alojamiento compartido, y lo que hacen las CDN a escala gigante.',
+];
+const SITIOS = [['panaderia.ejemplo', '#ffe45c'], ['blog-de-ana.ejemplo', '#5cf2a6'], ['tienda.ejemplo', '#ff4fd8']] as const;
+---
+<Ilustracion titulo="Muchos sitios, una IP" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tres dominios apuntan a la misma IP; el servidor elige el sitio por el SNI y la cabecera Host.">
+    {SITIOS.map(([n, c], i) => (
+      <g>
+        <rect x="20" y={50 + i * 80} width="190" height="44" rx="10" class="caja" stroke={c} />
+        <text x="115" y={77 + i * 80} class="is" text-anchor="middle" fill={c}>{n}</text>
+        <path d={`M214,${72 + i * 80} L296,150`} stroke={c} stroke-width="1.6" marker-end="url(#vh-c)" opacity="0.8" />
+      </g>
+    ))}
+    <rect x="300" y="110" width="150" height="80" rx="12" class="caja" stroke="#3ef0ff" />
+    <text x="375" y="142" class="it" text-anchor="middle">203.0.113.20</text>
+    <text x="375" y="162" class="ix" text-anchor="middle">un servidor · :443</text>
+    <g data-desde="1">
+      <text x="375" y="92" class="ix" text-anchor="middle" fill="#3ef0ff">SNI → certificado</text>
+    </g>
+    <g data-desde="2">
+      <text x="375" y="214" class="ix" text-anchor="middle" fill="#3ef0ff">Host → sitio</text>
+      {SITIOS.map(([n, c], i) => (
+        <g>
+          <path d={`M454,150 L506,${72 + i * 80}`} stroke={c} stroke-width="1.6" marker-end="url(#vh-c)" opacity="0.8" />
+          <rect x="510" y={50 + i * 80} width="196" height="44" rx="10" class="caja" stroke={c} />
+          <text x="522" y={70 + i * 80} class="ix" fill={c}>server_name {n.split('.')[0]}</text>
+          <text x="522" y={86 + i * 80} class="ix">/srv/{n.split('.')[0]}</text>
+        </g>
+      ))}
+    </g>
+    <g data-desde="3">
+      <text x="375" y="280" class="is" text-anchor="middle" fill="#5cf2a6">un servidor, cientos de sitios</text>
+    </g>
+    <Flechas id="vh" />
+  </svg>
+</Ilustracion>

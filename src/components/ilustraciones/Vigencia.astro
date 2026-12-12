@@ -1,0 +1,53 @@
+---
+// Vigencia máxima de los certificados públicos según las reglas del CA/Browser Forum.
+// Barras horizontales, una sola serie; las fechas futuras van con borde punteado y la palabra «previsto».
+const DATOS = [
+  { desde: 'antes de 2015', dias: 1826, nota: '5 años' },
+  { desde: 'abril de 2015', dias: 1185, nota: '39 meses' },
+  { desde: 'marzo de 2018', dias: 825, nota: '825 días' },
+  { desde: 'septiembre de 2020', dias: 398, nota: '398 días' },
+  { desde: 'marzo de 2026', dias: 200, nota: '200 días' },
+  { desde: 'marzo de 2027', dias: 100, nota: '100 días', futuro: true },
+  { desde: 'marzo de 2029', dias: 47, nota: '47 días', futuro: true },
+];
+const X0 = 170, X1 = 640, MAX = 1826, ALTO = 30, SEP = 10, Y0 = 16;
+const ancho = (d: number) => Math.max(4, (d / MAX) * (X1 - X0));
+const H = Y0 + DATOS.length * (ALTO + SEP) + 10;
+---
+<figure class="vg" data-pagefind-ignore>
+  <figcaption class="etiqueta">Vigencia máxima de un certificado público</figcaption>
+  <div class="vg-lienzo">
+    <svg viewBox={`0 0 720 ${H}`} role="img" aria-label="Barras de la vigencia máxima permitida: de 5 años antes de 2015 a 47 días previstos para 2029. La tabla está debajo.">
+      {DATOS.map((d, i) => {
+        const y = Y0 + i * (ALTO + SEP);
+        return (
+          <g>
+            <title>{`Desde ${d.desde}: ${d.nota}${d.futuro ? ' (previsto)' : ''}`}</title>
+            <text x={X0 - 12} y={y + ALTO / 2 + 4} class="vg-eje" text-anchor="end">{d.desde}</text>
+            <rect x={X0} y={y} width={ancho(d.dias)} height={ALTO} rx="4" fill={d.futuro ? 'rgba(62,240,255,0.12)' : '#3ef0ff'} stroke={d.futuro ? '#3ef0ff' : 'none'} stroke-dasharray={d.futuro ? '5 4' : undefined} />
+            <text x={X0 + ancho(d.dias) + 10} y={y + ALTO / 2 + 4} class="vg-valor">{d.nota}{d.futuro ? ' · previsto' : ''}</text>
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+  <details class="vg-tabla">
+    <summary>Ver los datos en una tabla</summary>
+    <table>
+      <thead><tr><th>Desde</th><th>Vigencia máxima</th><th>Días</th></tr></thead>
+      <tbody>{DATOS.map((d) => <tr><td>{d.desde}{d.futuro ? ' (previsto)' : ''}</td><td>{d.nota}</td><td>{d.dias.toLocaleString('es')}</td></tr>)}</tbody>
+    </table>
+  </details>
+</figure>
+<style>
+  .vg { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .vg-lienzo { margin-top: 12px; overflow-x: auto; }
+  svg { display: block; width: 100%; min-width: 560px; height: auto; }
+  .vg-eje { font: 400 12px var(--mono); fill: var(--tenue); }
+  .vg-valor { font: 600 12px var(--mono); fill: var(--texto); }
+  .vg-tabla { margin-top: 12px; }
+  .vg-tabla summary { cursor: pointer; color: var(--tenue); font: 400 0.82rem var(--mono); }
+  table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 0.85rem; }
+  th { text-align: left; padding: 6px 10px; font: 400 0.74rem var(--mono); color: var(--tenue); border-bottom: 1px solid var(--borde-2); }
+  td { padding: 5px 10px; color: var(--cuerpo); border-bottom: 1px solid var(--borde); }
+</style>

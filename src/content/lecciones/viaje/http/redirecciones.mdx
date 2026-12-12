@@ -1,0 +1,95 @@
+---
+titulo: Redirecciones
+linea: viaje
+tramo: http
+tema: redirecciones
+minutos: 8
+resumen: 'Cómo manda el servidor al navegador a otra dirección: los códigos 301, 302, 307 y 308, la cabecera Location, el costo de las cadenas de redirecciones y cuándo usar cada una.'
+intro: 'A veces el servidor no tiene la página, pero sabe dónde está: responde con un código <b>3xx</b> y una dirección nueva, y el navegador va allá solo, sin que lo notes. Es útil, pero cada salto tiene un costo, y una cadena de saltos puede hacer esperar casi un segundo antes de ver nada.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Cuenta las peticiones hasta el <b>200</b>. Fíjate en que algunas redirecciones cambian de nombre, y eso trae otra conexión.'
+---
+import Redireccion from '../../../../components/ilustraciones/Redireccion.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Redireccion />
+
+## Cuatro códigos, dos preguntas
+
+Para elegir el código hay que responder dos preguntas: ¿es **para siempre** o **temporal**? ¿Hay que mantener el **mismo método** (un POST sigue siendo POST)?
+
+| | Puede cambiar a GET | Mantiene el método |
+| --- | --- | --- |
+| **Permanente** | 301 | 308 |
+| **Temporal** | 302 (y 303) | 307 |
+
+En la práctica: **301** para mudanzas definitivas (cambiaste de dominio, de `http` a `https`, de ruta), **302** para desvíos temporales (una página en mantenimiento, una campaña), y **303** para el patrón «después de un POST, ve a esta página con GET».
+
+## Lo que importa de permanente o temporal
+
+- El navegador **guarda** las redirecciones 301 y 308, a veces por mucho tiempo: la próxima vez va directo a la nueva dirección, sin preguntar. Si te equivocaste al poner un 301, deshacerlo es difícil.
+- Los **buscadores** trasladan la posición de la página vieja a la nueva con un 301; con un 302, siguen mostrando la vieja.
+
+<Analogia titulo="El cartel de «nos mudamos»">
+  En la puerta del local viejo hay un cartel: «Nos mudamos a la avenida Arequipa 1200». Si es para siempre, actualizas tu agenda. Si dice «cerrado por obras, atendemos temporalmente en el local de enfrente», no cambias nada.
+  <Fragment slot="rompe">
+    Ir al local nuevo te cuesta una caminata. En la web, cada redirección es una **ida y vuelta** más, y si cambia el nombre, también una consulta DNS y una conexión TLS nuevas. Por eso conviene que los enlaces apunten directo a la dirección final.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="HSTS se ahorra la primera">
+  La redirección de `http://` a `https://` es la más común, y la más inútil: ocurre siempre igual. Con HSTS (tramo 2), el navegador hace el cambio solo, sin preguntarle al servidor. Con el sitio en la lista de precarga de HSTS, ni siquiera la primera visita pasa por `http`.
+</Nota>
+
+<BajoElCapo titulo="Redirecciones que no son HTTP">
+  Una página también puede redirigir desde el HTML, con `<meta http-equiv="refresh" content="0; url=/nueva">`, o desde JavaScript, con `location.href = '/nueva'`. Son más lentas: el navegador tiene que descargar y leer la página antes de enterarse, y los buscadores las entienden peor. Si puedes, usa una redirección HTTP de verdad.
+</BajoElCapo>
+
+<Miralo titulo="Sigue una cadena de redirecciones">
+  <Fragment slot="terminal">
+    ```
+    curl -sIL http://github.com/
+    ```
+
+    `-I` pide solo las cabeceras y `-L` sigue las redirecciones. Verás cada respuesta: un `301` con su `Location`, y al final el `200`.
+  </Fragment>
+
+  En el navegador: pestaña **Network**, activa **Preserve log** y entra a un sitio escribiendo su dirección sin `https://` ni `www`. Busca las filas con estado `301` o `307` (esta última, la que genera el propio navegador por HSTS).
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="red-cambio"
+    pregunta="Cambiaste tu sitio de <code>tienda.ejemplo</code> a <code>mitienda.ejemplo</code> para siempre. ¿Qué redirección usas?"
+    opciones={['302', '301', '404', '200']}
+    correcta={1}
+    explicacion="Una mudanza definitiva es un 301: los navegadores la recuerdan y los buscadores trasladan las páginas al dominio nuevo."
+  />
+  <Opciones
+    id="red-307"
+    pregunta="¿Qué diferencia hay entre un 302 y un 307?"
+    opciones={['Ninguna', 'El 307 obliga a repetir la petición con el mismo método y cuerpo; con un 302, un POST puede volverse GET', 'El 307 es permanente', 'El 302 no lleva Location']}
+    correcta={1}
+    explicacion="Los dos son temporales, pero el 307 garantiza que el método no cambie."
+  />
+  <Detective
+    id="red-detective"
+    pregunta="Una página tarda casi un segundo en empezar a cargar en celulares. En la pestaña Network ves estas filas antes del HTML. ¿Qué pasa?"
+    opciones={['El servidor es lento', 'Hay una cadena de tres redirecciones, cada una con su viaje y algunas con conexión nueva', 'Falta compresión', 'El certificado está vencido']}
+    correcta={1}
+    pistas={['Cuenta las filas antes del 200.', 'Cada fila es una ida y vuelta, como mínimo.']}
+    explicacion="Tres redirecciones antes del 200: http → https, sin www → con www, y la versión móvil. Con latencia de red móvil, cada una suma cientos de milisegundos. Lo ideal es enlazar directo a la dirección final."
+  >
+    <pre slot="figura">301  http://ejemplo.pe/
+301  https://ejemplo.pe/
+302  https://www.ejemplo.pe/
+200  https://www.ejemplo.pe/m/</pre>
+  </Detective>
+</Ejercicios>

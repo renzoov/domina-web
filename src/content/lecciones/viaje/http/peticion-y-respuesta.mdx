@@ -1,0 +1,87 @@
+---
+titulo: Petición y respuesta
+linea: viaje
+tramo: http
+tema: peticion-y-respuesta
+minutos: 9
+resumen: 'Cómo es por dentro una conversación HTTP: la petición y la respuesta, sus partes, por qué HTTP no tiene memoria y cómo mirar los mensajes reales.'
+intro: 'Conexión abierta, candado puesto. Por fin el navegador puede decir lo que quería desde que pulsaste Enter: «dame esta página». Lo dice en <b>HTTP</b>, un idioma de texto tan simple que se puede leer a ojo. Una pregunta, una respuesta.'
+guia:
+  titulo: Qué mirar
+  texto: 'En la ilustración, fíjate en que la petición y la respuesta tienen <b>la misma forma</b>: línea de inicio, cabeceras, línea vacía y cuerpo.'
+---
+import Mensaje from '../../../../components/ilustraciones/Mensaje.astro';
+import Visualizador from '../../../../components/Visualizador.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Mensaje />
+
+## Siempre empieza el cliente
+
+En HTTP, el **cliente** (tu navegador) siempre pregunta y el **servidor** siempre responde. El servidor nunca empieza una conversación por su cuenta. Cada petición recibe exactamente una respuesta.
+
+Una página no es una sola petición: el HTML es la primera, y al leerlo el navegador descubre que necesita el CSS, los scripts, las imágenes y las fuentes. Cada uno es otra petición. Una página típica hace decenas.
+
+## HTTP no tiene memoria
+
+Cada petición es **independiente**: el servidor no recuerda las anteriores. Se dice que HTTP es un protocolo **sin estado** (*stateless*). Eso lo hace simple y fácil de escalar: cualquier servidor de un grupo puede atender cualquier petición. Para recordar quién eres entre una página y otra, hacen falta las **cookies**, que verás al final del tramo.
+
+<Visualizador id="viz-http" inicio="Pulsa <b>Siguiente</b> hasta llegar a <b>GET /</b> y <b>200 OK</b>: es la conversación HTTP de esta lección." />
+
+<Analogia titulo="Pedir en una ventanilla">
+  En una ventanilla dices qué quieres («un certificado de estudios»), muestras unos datos (tu DNI, el idioma en que lo quieres) y te devuelven un papel con un sello que dice cómo salió el trámite («listo», «falta un documento», «no existe») y el documento.
+  <Fragment slot="rompe">
+    En una ventanilla, la persona puede acordarse de ti si vuelves en cinco minutos. El servidor HTTP no: cada vez que llegas, eres un desconocido, salvo que traigas algo que te identifique, como una cookie.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El texto ya no viaja como texto">
+  En HTTP/1.1, los mensajes viajan tal cual se ven aquí, como texto. HTTP/2 y HTTP/3 los mandan en un formato **binario**, partido en tramas y con las cabeceras comprimidas. Pero el contenido es el mismo: método, ruta, cabeceras, código y cuerpo. Por eso las herramientas te los muestran siempre como texto.
+</Nota>
+
+<BajoElCapo titulo="De HTTP/0.9 a hoy">
+  La primera versión, de 1991, tenía una sola línea: `GET /pagina`. Sin cabeceras, sin códigos: el servidor devolvía el HTML y cerraba. HTTP/1.0 (1996) agregó las cabeceras y los códigos de estado, y HTTP/1.1 (1997) la cabecera `Host`, las conexiones persistentes y mucho más. Hoy, el significado de HTTP (métodos, códigos, cabeceras) está definido en un solo documento, RFC 9110, igual para todas las versiones.
+</BajoElCapo>
+
+<Miralo titulo="Una petición de verdad">
+  <Fragment slot="terminal">
+    Con `curl`, que viene en Windows 10 y 11, macOS y Linux:
+
+    ```
+    curl -v https://example.com/ -o /dev/null
+    ```
+
+    (En Windows usa `-o NUL`.) Las líneas con `>` son tu petición; las de `<`, la respuesta: la línea de estado y las cabeceras.
+  </Fragment>
+
+  En el navegador: pestaña **Network**, haz clic en el primer pedido y abre **Headers**. Activa **Raw** (o «Ver fuente») para verlos como texto.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="pet-partes"
+    pregunta="Ordena las partes de una petición HTTP."
+    elementos={['Línea de petición: GET /productos HTTP/1.1', 'Cabeceras: Host, Accept…', 'Línea vacía', 'Cuerpo (si lo hay)']}
+    explicacion="Línea de inicio, cabeceras, una línea vacía y, si hace falta, el cuerpo. La respuesta tiene la misma forma."
+  />
+  <Opciones
+    id="pet-quien"
+    pregunta="En HTTP, ¿quién empieza la conversación?"
+    opciones={['El servidor, cuando tiene algo nuevo', 'Siempre el cliente, con una petición', 'Los dos a la vez', 'El DNS']}
+    correcta={1}
+    explicacion="El cliente pregunta y el servidor responde. Para que el servidor empuje datos por su cuenta existen otras tecnologías, como WebSocket."
+  />
+  <Opciones
+    id="pet-estado"
+    pregunta="«HTTP no tiene estado.» ¿Qué significa?"
+    opciones={['Que no tiene códigos de estado', 'Que cada petición es independiente: el servidor no recuerda las anteriores', 'Que no funciona sin internet', 'Que no cifra']}
+    correcta={1}
+    explicacion="Cada petición llega sola. Para recordar al usuario se usan cookies u otros mecanismos encima de HTTP."
+  />
+</Ejercicios>

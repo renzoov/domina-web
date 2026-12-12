@@ -1,0 +1,46 @@
+---
+// Cookies: el servidor manda Set-Cookie, el navegador la guarda y la devuelve en cada petición
+// al mismo sitio. Atributos que la protegen.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'HTTP no tiene memoria: cada petición llega sola, sin saber nada de las anteriores. Inicias sesión y, en la siguiente página, el servidor ya no sabe quién eres.',
+  'Para recordarte, el servidor manda en la respuesta una cabecera <code>Set-Cookie</code>: «guarda <code>sesion=8f2c</code>». El navegador la anota para ese sitio.',
+  'Desde entonces, el navegador la manda <b>sola</b> en cada petición a ese sitio, en la cabecera <code>Cookie</code>. El servidor busca <code>8f2c</code> en su lista de sesiones y sabe que eres tú.',
+  'Los <b>atributos</b> la protegen: <code>Secure</code> (solo por HTTPS), <code>HttpOnly</code> (el JavaScript de la página no la puede leer), <code>SameSite</code> (no viaja en peticiones que vienen de otros sitios) y la fecha de vencimiento.',
+];
+---
+<Ilustracion titulo="Cómo funciona una cookie" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="El servidor manda Set-Cookie; el navegador guarda la cookie y la devuelve en las siguientes peticiones.">
+    <text x="110" y="30" class="it" text-anchor="middle">Navegador</text>
+    <text x="610" y="30" class="it" text-anchor="middle">Servidor</text>
+    <path d="M110,44 V290 M610,44 V290" stroke="rgba(214,160,255,0.45)" stroke-width="2" />
+    <g data-desde="0">
+      <path d="M112,62 L606,78" stroke="#3ef0ff" stroke-width="1.8" marker-end="url(#gl-c)" />
+      <text x="360" y="62" class="is" text-anchor="middle" fill="#3ef0ff">POST /login (usuario y clave)</text>
+    </g>
+    <g data-desde="0" data-hasta="0">
+      <text x="360" y="130" class="is" text-anchor="middle" fill="#ff7a8e">GET /cuenta → «¿y tú quién eres?»</text>
+    </g>
+    <g data-desde="1">
+      <path d="M608,96 L114,112" stroke="#ff4fd8" stroke-width="2" marker-end="url(#gl-r)" />
+      <text x="360" y="96" class="is" text-anchor="middle" fill="#ff4fd8">200 OK · Set-Cookie: sesion=8f2c</text>
+      <rect x="14" y="120" width="190" height="34" rx="8" fill="rgba(255,228,92,0.1)" stroke="#ffe45c" />
+      <text x="24" y="141" class="ix" fill="#ffe45c">🍪 ejemplo.pe: sesion=8f2c</text>
+    </g>
+    <g data-desde="2">
+      {[0, 1].map((i) => (
+        <g>
+          <path d={`M112,${176 + i * 40} L606,${192 + i * 40}`} stroke="#3ef0ff" stroke-width="1.8" marker-end="url(#gl-c)" />
+          <text x="360" y={176 + i * 40} class="is" text-anchor="middle" fill="#3ef0ff">{i === 0 ? 'GET /cuenta' : 'GET /pedidos'} · Cookie: sesion=8f2c</text>
+        </g>
+      ))}
+      <text x="630" y="200" class="ix" fill="#5cf2a6">«eres Ana»</text>
+    </g>
+    <g data-desde="3">
+      <rect x="140" y="250" width="440" height="40" rx="8" class="caja" stroke="#5cf2a6" />
+      <text x="360" y="275" class="ix" text-anchor="middle" fill="#5cf2a6">Secure · HttpOnly · SameSite=Lax · Max-Age=3600</text>
+    </g>
+    <Flechas id="gl" />
+  </svg>
+</Ilustracion>

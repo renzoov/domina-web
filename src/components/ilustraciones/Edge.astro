@@ -1,0 +1,46 @@
+---
+// Serverless y edge: la función corre solo cuando llega una petición; en el borde, corre en el
+// centro de datos más cercano al usuario en vez de en un solo origen lejano.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Lo clásico: tu aplicación corre en un servidor (o varios) que está <b>siempre encendido</b>, en un centro de datos, por ejemplo en Virginia, Estados Unidos. Desde Lima, cada petición viaja hasta allá: unos 130 ms de ida y vuelta.',
+  'Con <b>serverless</b> (funciones como servicio), no administras ningún servidor: subes una función y el proveedor la ejecuta <b>solo cuando llega una petición</b>, y te cobra por uso. Si no hay visitas, no paga nada; si hay miles, lanza miles de copias.',
+  'Su costo es el <b>arranque en frío</b>: si la función no se usó hace un rato, la primera petición espera a que se prepare, desde decenas de milisegundos hasta segundos.',
+  'Las funciones de <b>borde</b> (<i>edge</i>) corren en los centros de datos de una CDN, repartidos por el mundo: la petición se atiende en el más cercano, por ejemplo en Lima. Sirven para tareas rápidas: redirecciones, personalizar, comprobar una sesión. Pero si la función necesita una base de datos que está en Virginia, el viaje vuelve.',
+];
+---
+<Ilustracion titulo="Serverless y edge" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un usuario en Lima, el servidor de origen en Virginia y un nodo de borde en Lima.">
+    <rect x="30" y="180" width="140" height="60" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="100" y="208" class="it" text-anchor="middle">Tú</text>
+    <text x="100" y="226" class="ix" text-anchor="middle">Lima</text>
+    <rect x="520" y="40" width="180" height="70" rx="12" class="caja" stroke="#ff4fd8" />
+    <text x="610" y="70" class="it" text-anchor="middle">Origen</text>
+    <text x="610" y="90" class="ix" text-anchor="middle">Virginia, EE. UU.</text>
+    <g data-desde="0">
+      <path d="M174,196 C250,90 400,70 514,74" stroke="#ff4fd8" stroke-width="1.8" fill="none" marker-end="url(#eg-r)" />
+      <text x="350" y="150" class="ix" text-anchor="middle" fill="#ff4fd8">~130 ms ida y vuelta</text>
+    </g>
+    <g data-desde="0" data-hasta="0">
+      <text x="610" y="134" class="ix" text-anchor="middle">siempre encendido</text>
+    </g>
+    <g data-desde="1" data-hasta="2">
+      <text x="610" y="134" class="ix" text-anchor="middle" fill="#ffe45c">ƒ se ejecuta por petición</text>
+      <text x="610" y="152" class="ix" text-anchor="middle">0 visitas → 0 copias</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <text x="610" y="176" class="ix" text-anchor="middle" fill="#ff7a8e">arranque en frío: +50 ms a +2 s</text>
+    </g>
+    <g data-desde="3">
+      <rect x="250" y="210" width="160" height="56" rx="12" class="caja" stroke="#5cf2a6" />
+      <text x="330" y="234" class="is" text-anchor="middle" fill="#5cf2a6">Borde · Lima</text>
+      <text x="330" y="252" class="ix" text-anchor="middle">ƒ cerca de ti</text>
+      <path d="M174,218 H244" stroke="#5cf2a6" stroke-width="2" marker-end="url(#eg-v)" />
+      <text x="210" y="262" class="ix" text-anchor="middle" fill="#5cf2a6">~5 ms</text>
+      <path d="M414,226 C480,200 560,160 600,116" stroke="#ffe45c" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#eg-a)" />
+      <text x="540" y="214" class="ix" fill="#ffe45c">¿datos? al origen</text>
+    </g>
+    <Flechas id="eg" />
+  </svg>
+</Ilustracion>

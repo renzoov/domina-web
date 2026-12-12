@@ -1,0 +1,39 @@
+---
+// SNI y ECH: el nombre del sitio viaja a la vista en el ClientHello (SNI); con ECH, el ClientHello
+// real va cifrado dentro de uno exterior con un nombre genérico.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Un mismo servidor (una misma IP) puede alojar miles de sitios. Para saber qué certificado mostrar, necesita saber a cuál quieres entrar <b>antes</b> de cifrar nada. Por eso el ClientHello lleva el nombre: el <b>SNI</b> (<i>Server Name Indication</i>).',
+  'Pero el ClientHello va <b>sin cifrar</b>. Cualquiera en el camino lee el SNI y sabe qué sitio visitas, aunque no vea el contenido. Muchos países y redes lo usan para bloquear sitios.',
+  'Con <b>ECH</b> (<i>Encrypted Client Hello</i>), el navegador arma dos ClientHello: uno <b>interior</b>, con el nombre real, cifrado con una clave pública que el sitio publica en su DNS (registro HTTPS); y uno <b>exterior</b>, con un nombre genérico del proveedor.',
+  'El intermediario solo ve el nombre genérico, el mismo para todos los sitios de ese proveedor. Para que sirva, el DNS también tiene que ir cifrado: si no, la consulta DNS delata el nombre igual.',
+];
+---
+<Ilustracion titulo="SNI y ECH" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un ClientHello con el nombre a la vista; después, uno exterior con un nombre genérico que lleva dentro, cifrado, el nombre real.">
+    <rect x="30" y="40" width="300" height="200" rx="14" class="caja" stroke="#3ef0ff" />
+    <text x="50" y="68" class="it" fill="#3ef0ff">ClientHello</text>
+    <text x="50" y="96" class="ix">versiones · cifrados · key share</text>
+    <rect x="50" y="112" width="260" height="34" rx="8" fill="rgba(62,240,255,0.08)" stroke="#3ef0ff" />
+    <text x="62" y="134" class="is">SNI: <tspan fill="#ffe45c">www.tienda-ejemplo.pe</tspan></text>
+    <g data-desde="1">
+      <circle cx="430" cy="128" r="22" fill="#120a26" stroke="#ffe45c" />
+      <circle cx="422" cy="126" r="4" fill="#ffe45c" /><circle cx="438" cy="126" r="4" fill="#ffe45c" />
+      <path d="M404,128 H316" stroke="#ffe45c" stroke-width="1.4" stroke-dasharray="4 3" />
+      <text x="470" y="122" class="is" fill="#ffe45c">«va a tienda-ejemplo.pe»</text>
+      <text x="470" y="140" class="ix">sin ver el contenido</text>
+    </g>
+    <g data-desde="2">
+      <rect x="380" y="170" width="320" height="120" rx="14" class="caja" stroke="#5cf2a6" />
+      <text x="396" y="194" class="is" fill="#5cf2a6">ClientHello exterior</text>
+      <text x="396" y="214" class="ix">SNI: <tspan fill="#f4edff">ech.proveedor-ejemplo.net</tspan></text>
+      <rect x="396" y="226" width="288" height="50" rx="8" fill="rgba(92,242,166,0.08)" stroke="#5cf2a6" stroke-dasharray="4 3" />
+      <text x="408" y="246" class="ix" fill="#5cf2a6">🔒 ClientHello interior (cifrado)</text>
+      <text x="408" y="264" class="ix">SNI real: www.tienda-ejemplo.pe</text>
+    </g>
+    <g data-desde="3">
+      <text x="50" y="272" class="is" fill="#5cf2a6">con ECH, el intermediario solo ve</text>
+      <text x="50" y="290" class="is" fill="#5cf2a6">el nombre genérico</text>
+    </g>
+  </svg>
+</Ilustracion>

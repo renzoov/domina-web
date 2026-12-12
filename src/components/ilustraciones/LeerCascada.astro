@@ -1,0 +1,73 @@
+---
+// Leer una cascada (waterfall): filas de una carga real (inventada) con sus fases de colores.
+// Al elegir una fila se explica qué pasó; los colores siguen las fases de la pestaña Network.
+type Fase = [string, number, number];
+const FASES: Record<string, { n: string; c: string }> = {
+  cola: { n: 'En cola', c: '#8f84b8' }, dns: { n: 'DNS', c: '#5cf2a6' }, con: { n: 'Conexión TCP', c: '#ffa94d' },
+  tls: { n: 'TLS', c: '#c56cf0' }, esp: { n: 'Espera (TTFB)', c: '#3ef0ff' }, des: { n: 'Descarga', c: '#ff4fd8' },
+};
+const FILAS: { r: string; f: Fase[]; nota: string }[] = [
+  { r: 'index.html', f: [['dns', 0, 30], ['con', 30, 70], ['tls', 70, 110], ['esp', 110, 260], ['des', 260, 290]], nota: 'La primera fila siempre carga todo: DNS, conexión, TLS. La espera de 150 ms es el servidor armando el HTML: es lo primero que conviene revisar.' },
+  { r: 'estilos.css', f: [['esp', 300, 350], ['des', 350, 370]], nota: 'Sin DNS ni conexión: reutiliza la del HTML (HTTP/2). Empieza apenas el escáner de precarga lo descubre.' },
+  { r: 'app.js', f: [['esp', 302, 352], ['des', 352, 420]], nota: 'Va en paralelo con el CSS por la misma conexión. Es grande: su descarga es la barra rosada más larga.' },
+  { r: 'fonts.ejemplo/titulo.woff2', f: [['cola', 370, 380], ['dns', 380, 410], ['con', 410, 450], ['tls', 450, 490], ['esp', 490, 530], ['des', 530, 550]], nota: 'La fuente viene de otro dominio y recién se descubre al leer el CSS: paga DNS, conexión y TLS. Un preconnect (o servirla desde el mismo dominio) le ahorraría 110 ms.' },
+  { r: 'foto-portada.avif', f: [['cola', 300, 460], ['esp', 460, 510], ['des', 510, 640]], nota: 'Estuvo 160 ms «en cola»: el navegador le dio menos prioridad. Si es la imagen más grande (el LCP), conviene marcarla con fetchpriority="high".' },
+];
+const X0 = 220, X1 = 700, MAXMS = 660;
+const x = (ms: number) => X0 + (ms / MAXMS) * (X1 - X0);
+---
+<figure class="lc" data-lc data-pagefind-ignore>
+  <figcaption class="etiqueta">Una cascada para leer · haz clic en cada fila</figcaption>
+  <ul class="lc-ley">{Object.values(FASES).map((f) => <li><i style={`background:${f.c}`}></i>{f.n}</li>)}</ul>
+  <div class="lc-lienzo">
+    <svg viewBox={`0 0 720 ${40 + FILAS.length * 34}`} role="img" aria-label="Cascada de cinco recursos con sus fases. La explicación de cada fila aparece al elegirla.">
+      {[0, 200, 400, 600].map((ms) => <g><path d={`M${x(ms)},20 V${30 + FILAS.length * 34}`} stroke="rgba(214,160,255,0.12)" /><text x={x(ms)} y="14" class="lc-eje" text-anchor="middle">{ms} ms</text></g>)}
+      {FILAS.map((fl, i) => (
+        <g class="lc-fila" data-fila={i} tabindex="0" role="button" aria-label={`Fila ${fl.r}`}>
+          <rect x="0" y={24 + i * 34} width="720" height="30" rx="6" class="lc-fondo" />
+          <text x="10" y={44 + i * 34} class="lc-r">{fl.r}</text>
+          {fl.f.map(([k, a, z]) => <rect x={x(a)} y={32 + i * 34} width={Math.max(2, x(z) - x(a))} height="14" rx="3" fill={FASES[k].c} />)}
+        </g>
+      ))}
+    </svg>
+  </div>
+  {FILAS.map((fl, i) => (
+    <div class="lc-nota" data-nota={i} hidden={i !== 0}>
+      <p class="lc-tit">{fl.r}</p>
+      <p class="lc-fases">{fl.f.map(([k, a, z]) => `${FASES[k].n}: ${z - a} ms`).join(' · ')}</p>
+      <p>{fl.nota}</p>
+    </div>
+  ))}
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lc]').forEach((f) => {
+    const elegir = (i: string) => {
+      f.querySelectorAll<SVGGElement>('[data-fila]').forEach((g) => g.classList.toggle('activa', g.dataset.fila === i));
+      f.querySelectorAll<HTMLElement>('[data-nota]').forEach((n) => (n.hidden = n.dataset.nota !== i));
+    };
+    f.querySelectorAll<SVGGElement>('[data-fila]').forEach((g) => {
+      g.addEventListener('click', () => elegir(g.dataset.fila!));
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(g.dataset.fila!); } });
+    });
+    elegir('0');
+  });
+</script>
+<style>
+  .lc { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .lc-ley { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; padding: 0; list-style: none; font: 400 0.76rem var(--mono); color: var(--cuerpo); }
+  .lc-ley li { display: flex; align-items: center; gap: 6px; }
+  .lc-ley i { width: 12px; height: 12px; border-radius: 3px; }
+  .lc-lienzo { margin-top: 10px; overflow-x: auto; }
+  svg { display: block; width: 100%; min-width: 600px; height: auto; }
+  .lc-eje { font: 400 11px var(--mono); fill: var(--tenue); }
+  .lc-r { font: 400 12px var(--mono); fill: var(--cuerpo); }
+  .lc-fila { cursor: pointer; outline: none; }
+  .lc-fondo { fill: transparent; }
+  .lc-fila:hover .lc-fondo, .lc-fila:focus-visible .lc-fondo { fill: rgba(214, 160, 255, 0.07); }
+  .lc-fila.activa .lc-fondo { fill: rgba(62, 240, 255, 0.1); stroke: rgba(62, 240, 255, 0.5); }
+  .lc-fila.activa .lc-r { fill: var(--texto); }
+  .lc-nota { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--hondo); border: 1px solid var(--borde); }
+  .lc-nota p { margin: 6px 0 0; color: var(--cuerpo); }
+  .lc-nota .lc-tit { margin: 0; font: 600 0.95rem var(--mono); color: var(--l2); }
+  .lc-fases { font: 400 0.8rem var(--mono); color: var(--tenue) !important; }
+</style>

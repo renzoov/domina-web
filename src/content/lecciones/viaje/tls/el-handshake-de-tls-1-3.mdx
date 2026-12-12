@@ -1,0 +1,85 @@
+---
+titulo: El handshake de TLS 1.3
+linea: viaje
+tramo: tls
+tema: el-handshake-de-tls-1-3
+minutos: 11
+resumen: 'El saludo de TLS 1.3 mensaje por mensaje: ClientHello, ServerHello, certificado, Finished, ALPN y la reanudación con 0-RTT.'
+intro: 'Ahora sí, juntas todo: acuerdo de claves, firma, certificado y cifrado simétrico se combinan en un solo saludo, el <b>handshake</b> de TLS. En TLS 1.3 cuesta una sola ida y vuelta, y casi todo va cifrado desde el segundo mensaje.'
+guia:
+  titulo: Qué mirar
+  texto: 'En la ilustración, fíjate desde qué mensaje va todo <b>cifrado</b>. En el visualizador, compara TCP con QUIC: cuántas idas y vueltas hay antes del GET.'
+---
+import Handshake from '../../../../components/ilustraciones/Handshake.astro';
+import Visualizador from '../../../../components/Visualizador.astro';
+import Cascada from '../../../../components/ilustraciones/Cascada.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Handshake />
+
+## El truco: adivinar
+
+En TLS 1.2, el cliente primero preguntaba qué métodos aceptaba el servidor y recién en el segundo viaje mandaba su parte del acuerdo. TLS 1.3 se ahorra ese viaje **adivinando**: manda su parte del acuerdo de entrada, para el método más común (hoy, el híbrido X25519MLKEM768, o X25519). Si el servidor no lo acepta, le pide otro y se pierde una ida y vuelta, pero casi nunca pasa.
+
+## ALPN: qué se va a hablar después
+
+En el ClientHello, el navegador también dice qué protocolos de aplicación sabe hablar, con la extensión **ALPN**: «`h2`, `http/1.1`». El servidor elige uno en su respuesta. Así se decide si la conexión usará HTTP/2 o HTTP/1.1 sin gastar otro viaje. (HTTP/3 va por QUIC, que lleva TLS 1.3 adentro.)
+
+<Visualizador id="viz-handshake" interruptores={['transporte', 'https']} inicio="Pulsa <b>Siguiente</b> y fíjate en los pasos <b>ClientHello</b> y <b>ServerHello</b>. Después cambia a QUIC." />
+
+<Cascada titulo="TCP + TLS 1.3" escenario={{ transporte: 'tcp' }} />
+<Cascada titulo="QUIC: TLS 1.3 dentro del saludo de transporte" escenario={{ transporte: 'quic' }} />
+
+<Analogia titulo="Pedir en un restaurante que ya conoces">
+  En un restaurante nuevo preguntas qué hay y después pides: dos viajes del mozo. En uno que conoces, pides directo tu plato de siempre al sentarte; si justo no hay, te avisan y eliges otro.
+  <Fragment slot="rompe">
+    En el restaurante, pedir de entrada no tiene riesgos. En TLS, el truco de mandar **datos** en el primer mensaje (0-RTT, abajo) sí los tiene: ese primer pedido podría repetirse. Por eso solo se usa para pedidos que no cambian nada.
+  </Fragment>
+</Analogia>
+
+<AntesYAhora titulo="De TLS 1.2 a TLS 1.3">
+  <Fragment slot="antes">TLS 1.2 (2008) necesitaba dos idas y vueltas, mandaba el certificado sin cifrar y aceptaba algoritmos viejos que dieron lugar a ataques famosos.</Fragment>
+  <Fragment slot="ahora">TLS 1.3 (2018) cuesta una ida y vuelta, cifra el certificado, eliminó los algoritmos inseguros y exige secreto hacia adelante en todas las conexiones. Hoy es la versión que usan casi todas las conexiones de los navegadores.</Fragment>
+</AntesYAhora>
+
+<Nota titulo="Volver a un sitio: la reanudación">
+  Al final del saludo, el servidor le da al navegador un **ticket**. Si vuelves al sitio, el navegador lo presenta y el saludo es más corto, sin certificado. Con **0-RTT**, incluso puede mandar el primer pedido en el mismo mensaje que el ClientHello: cero idas y vueltas de espera.
+</Nota>
+
+<BajoElCapo titulo="El riesgo del 0-RTT">
+  Los datos de 0-RTT viajan antes de que el servidor pueda comprobar que el mensaje es nuevo. Un atacante podría grabarlos y **reenviarlos**: si fuera «transferir 100 soles», se haría dos veces. Por eso los servidores solo aceptan 0-RTT para pedidos seguros, como un GET, y lo rechazan para un POST.
+</BajoElCapo>
+
+<Miralo titulo="Versión y cifrado de una conexión">
+  En Chrome, abre DevTools (<kbd>F12</kbd>), pestaña **Security**, y elige el sitio en la lista de la izquierda. Verás algo como: `TLS 1.3`, `X25519MLKEM768` (el acuerdo de claves) y `AES_128_GCM` (el cifrado simétrico). En la pestaña **Network**, la columna **Protocol** muestra lo que se eligió con ALPN: `h2` o `h3`.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="hs-orden"
+    pregunta="Ordena el saludo de TLS 1.3 sobre TCP."
+    elementos={['ClientHello con el key share', 'ServerHello con el key share del servidor', 'Certificado, firma y Finished del servidor, ya cifrados', 'Finished del cliente y la primera petición HTTP']}
+    explicacion="Un viaje de ida con el ClientHello, uno de vuelta con todo lo del servidor, y el cliente ya puede pedir la página."
+  />
+  <Opciones
+    id="hs-vueltas"
+    pregunta="¿Cuántas idas y vueltas cuesta un saludo completo de TLS 1.3 (sin reanudación)?"
+    opciones={['Cero', 'Una', 'Dos', 'Tres']}
+    correcta={1}
+    explicacion="Una: el cliente manda su parte del acuerdo de entrada. En TLS 1.2 eran dos."
+  />
+  <Opciones
+    id="hs-alpn"
+    pregunta="¿Para qué sirve ALPN en el saludo?"
+    opciones={['Para cifrar el nombre del sitio', 'Para acordar qué protocolo de aplicación se hablará después, como h2 o http/1.1', 'Para elegir la CA', 'Para medir la latencia']}
+    correcta={1}
+    explicacion="Con ALPN, cliente y servidor eligen HTTP/2 o HTTP/1.1 dentro del mismo saludo, sin otro viaje."
+  />
+</Ejercicios>

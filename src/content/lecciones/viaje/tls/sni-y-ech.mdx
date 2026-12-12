@@ -1,0 +1,90 @@
+---
+titulo: SNI y ECH
+linea: viaje
+tramo: tls
+tema: sni-y-ech
+minutos: 9
+resumen: 'Por qué el nombre del sitio viaja a la vista en el saludo de TLS (SNI), para qué se usa ese dato y cómo lo oculta ECH, con la ayuda del DNS.'
+intro: 'Con HTTPS, el contenido va cifrado. Pero en el primer mensaje del saludo hay un dato que viaja a la vista: el <b>nombre</b> del sitio al que quieres entrar. Es lo único que todavía delata tu navegación dentro de un servidor compartido, y la web lleva años trabajando para taparlo.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en qué nombre ve el intermediario en el paso 2 y cuál en el paso 4.'
+---
+import Ech from '../../../../components/ilustraciones/Ech.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ech />
+
+## Por qué hace falta el SNI
+
+Antes de 2003, cada sitio con HTTPS necesitaba su propia IP: el servidor no sabía qué certificado mostrar hasta saber a qué sitio querías ir, y eso recién se enteraba con el pedido HTTP, que viaja después del saludo. El **SNI** resolvió eso: el navegador dice el nombre en el ClientHello. Gracias a él, una sola IP de una CDN puede servir millones de sitios con HTTPS.
+
+## Para qué se usa el SNI
+
+Como va a la vista, el SNI es lo que usan los equipos de la red para saber a qué sitio vas:
+
+- Redes de empresas y colegios, para filtrar sitios.
+- Gobiernos y proveedores, para **bloquear** o vigilar.
+- Equipos de red que dan prioridad a ciertos servicios.
+
+## ECH: el saludo cifrado
+
+**ECH** (*Encrypted Client Hello*) cifra el ClientHello real dentro de otro exterior. La clave pública para cifrarlo la publica el sitio en su registro DNS de tipo **HTTPS**, que viste en el tramo 3. El nombre exterior es el mismo para todos los sitios del proveedor, así que no dice nada.
+
+Firefox y Chrome ya lo soportan, y CDN como Cloudflare lo ofrecen para los sitios que alojan. Funciona mejor cuanto más sitios lo usen: si un proveedor aloja un solo sitio, el nombre genérico no oculta nada.
+
+<Analogia titulo="El sobre dentro de otro sobre">
+  Mandas una carta a una persona que vive en un edificio con mil oficinas. Si escribes su nombre en el sobre, el cartero sabe a quién le escribes. Con ECH, pones afuera solo «Recepción del edificio» y adentro, en un sobre que solo la recepción puede abrir, el nombre real.
+  <Fragment slot="rompe">
+    En el edificio, el cartero igual ve que fuiste al edificio. En internet también: la **IP** sigue a la vista. ECH sirve cuando muchos sitios comparten la misma IP, como en una CDN; si el servidor es solo tuyo, la IP ya te delata.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="ECH necesita DNS cifrado">
+  Si el navegador pregunta por el DNS clásico, sin cifrar, la consulta ya dice el nombre del sitio. Por eso los navegadores solo usan ECH cuando el DNS va cifrado (DoH, DoT o DoQ), como viste en el tramo 3.
+</Nota>
+
+<BajoElCapo titulo="El ESNI, el intento anterior">
+  Antes de ECH hubo un primer intento, **ESNI**, que cifraba solo el campo del nombre. Tenía problemas: otras extensiones del ClientHello también filtraban información, y algunos países empezaron a bloquear todo el tráfico con ESNI. ECH cifra el ClientHello completo y se diseñó para parecerse lo más posible a un saludo normal.
+</BajoElCapo>
+
+<Miralo titulo="¿Tu navegador usa ECH?">
+  1. Busca en tu buscador «Cloudflare ECH check» o «browser ECH test» y entra a una de esas páginas de prueba.
+  2. Te dirá si tu conexión con esa página usó ECH.
+  3. Si dice que no, revisa que tengas activado el DNS seguro en la configuración del navegador (DNS sobre HTTPS).
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ech-sni"
+    pregunta="¿Para qué existe el SNI?"
+    opciones={['Para cifrar la página', 'Para que un servidor con muchos sitios en la misma IP sepa qué certificado mostrar', 'Para comprimir el saludo', 'Para elegir HTTP/2']}
+    correcta={1}
+    explicacion="El servidor necesita saber el nombre antes de cifrar para mostrar el certificado correcto. El SNI se lo dice en el ClientHello."
+  />
+  <Opciones
+    id="ech-donde"
+    pregunta="¿De dónde saca el navegador la clave para cifrar el ClientHello con ECH?"
+    opciones={['Del certificado del sitio', 'Del registro DNS de tipo HTTPS del sitio', 'De la CA', 'La inventa']}
+    correcta={1}
+    explicacion="El sitio publica la configuración de ECH en su registro DNS HTTPS. Por eso hace falta DNS cifrado: si no, la consulta delataría el nombre."
+  />
+  <Detective
+    id="ech-detective"
+    pregunta="En la red de tu trabajo, un sitio está bloqueado aunque usa HTTPS. El administrador te muestra el registro del filtro. ¿Cómo sabe el filtro qué sitio pediste?"
+    opciones={['Descifra la página', 'Lee el SNI del ClientHello, que va sin cifrar', 'Adivina por la hora', 'Lee tus cookies']}
+    correcta={1}
+    pistas={['El contenido va cifrado, pero hay un dato del saludo que no.']}
+    explicacion="Sin ECH, el nombre viaja a la vista en el ClientHello. El filtro lo lee y corta la conexión, sin tocar el cifrado."
+  >
+    <pre slot="figura">10:42  192.168.5.33 → 104.16.12.8:443
+       TLS ClientHello  SNI=videos.ejemplo
+       acción: BLOQUEAR (categoría: streaming)</pre>
+  </Detective>
+</Ejercicios>

@@ -1,0 +1,90 @@
+---
+titulo: Qué es un servidor web
+linea: viaje
+tramo: el-servidor
+tema: que-es-un-servidor-web
+minutos: 9
+resumen: 'Qué hay del otro lado de la conexión: el programa servidor web, cómo atiende las peticiones, cuándo entrega archivos y cuándo hace de proxy inverso para una aplicación.'
+intro: 'Tu petición cruzó medio continente, pasó el saludo y el candado. Ahora llega a una máquina en un centro de datos. Pero «el servidor» no es la máquina: es un <b>programa</b> que está esperando en el puerto 443, y que decide qué hacer con cada pedido que entra.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Sigue la petición dentro de la máquina: en qué momento el servidor web la resuelve solo y en cuál se la pasa a la aplicación.'
+---
+import ServidorWeb from '../../../../components/ilustraciones/ServidorWeb.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<ServidorWeb />
+
+## Máquina y programa
+
+La palabra «servidor» se usa para dos cosas:
+
+- La **máquina**: una computadora sin pantalla en un centro de datos, o una máquina virtual alquilada en la nube.
+- El **programa**: el software que escucha en un puerto y responde peticiones. Los más usados son **Nginx**, **Apache** y **Caddy**.
+
+Una sola máquina puede correr varios programas servidores, y un solo sitio grande usa miles de máquinas.
+
+## Archivos o aplicación
+
+El servidor web mira cada petición y elige:
+
+1. **Archivo estático**: si la ruta corresponde a un archivo del disco (una imagen, un CSS, un HTML ya hecho), lo devuelve tal cual. Es su especialidad: puede entregar miles por segundo.
+2. **Proxy inverso**: si la ruta necesita lógica (iniciar sesión, buscar, comprar), le pasa la petición a la **aplicación**, que corre aparte, en otro puerto, y reenvía su respuesta.
+
+Se llama proxy **inverso** porque trabaja para el servidor, no para el cliente: el navegador cree que habla con un solo programa, y no sabe que detrás hay otro.
+
+<Analogia titulo="La recepción de un hotel">
+  El recepcionista atiende a todos los que entran. Si pides un mapa de la ciudad, te lo da de la pila del mostrador. Si pides algo especial (una reserva en el restaurante), llama por el teléfono interno a quien corresponde y te transmite la respuesta.
+  <Fragment slot="rompe">
+    El recepcionista atiende a una persona por vez. Un servidor web como Nginx atiende **miles de conexiones a la vez** con muy pocos recursos: no se queda esperando a nadie, salta de una conexión a otra según cuál tenga datos listos.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Quién termina el TLS">
+  El candado se «abre» en el primer programa que recibe la conexión: el servidor web, un balanceador de carga o la CDN. Detrás, la petición puede viajar sin cifrar por la red interna, o volver a cifrarse. La aplicación muchas veces nunca ve el TLS.
+</Nota>
+
+<BajoElCapo titulo="Escuchar en un puerto">
+  Al arrancar, el servidor web le pide al sistema operativo: «avísame de toda conexión que llegue al puerto 443» (y al 80, para redirigir a HTTPS). Como viste en el tramo 4, el puerto es lo que separa una conversación de otra en la misma máquina. La aplicación, en cambio, suele escuchar en un puerto interno, como el 3000 o el 8000, que no se abre a internet.
+</BajoElCapo>
+
+<Miralo titulo="¿Qué servidor responde?">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://example.com/
+    ```
+
+    Busca la cabecera `server`. Algunos sitios dicen el programa (`nginx`, `Apache`), otros el nombre de su CDN, y otros nada: esconderlo es una costumbre de seguridad.
+  </Fragment>
+
+  En el navegador: pestaña **Network**, primer pedido, **Response Headers**, cabecera `server`.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="srv-proxy"
+    pregunta="¿Qué hace un servidor web cuando funciona como <b>proxy inverso</b>?"
+    opciones={['Cifra tu conexión a internet', 'Recibe la petición y se la pasa a la aplicación que corre detrás, y después reenvía la respuesta', 'Bloquea los anuncios', 'Traduce dominios a IP']}
+    correcta={1}
+    explicacion="El navegador habla con el servidor web; él le pasa la petición a la aplicación y devuelve su respuesta."
+  />
+  <Opciones
+    id="srv-estatico"
+    pregunta="Pides <code>/logo.png</code>, que existe en el disco del servidor. ¿Quién lo responde normalmente?"
+    opciones={['La base de datos', 'El servidor web, directamente del disco', 'El DNS', 'Tu router']}
+    correcta={1}
+    explicacion="Los archivos estáticos los entrega el servidor web sin molestar a la aplicación."
+  />
+  <Ordena
+    id="srv-orden"
+    pregunta="Ordena lo que pasa con una petición a <code>/buscar?q=mochila</code>."
+    elementos={['El servidor web recibe la conexión en el puerto 443', 'Termina el TLS y lee la petición HTTP', 'Ve que la ruta necesita la aplicación y se la pasa', 'La aplicación arma la respuesta', 'El servidor web la reenvía al navegador']}
+    explicacion="Una búsqueda no es un archivo: el servidor web hace de proxy hacia la aplicación."
+  />
+</Ejercicios>

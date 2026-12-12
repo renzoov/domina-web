@@ -1,0 +1,97 @@
+---
+titulo: Logs
+linea: viaje
+tramo: el-servidor
+tema: logs
+minutos: 8
+resumen: 'Qué anota el servidor de cada petición: el registro de acceso, el de errores, cómo leer una línea y qué patrones delatan problemas o ataques.'
+intro: 'Tu petición ya tiene respuesta. Pero antes de olvidarla, el servidor la <b>anota</b>: quién pidió qué, cuándo, cómo salió y cuánto tardó. Esa libreta, el <b>log</b>, es lo primero que se abre cuando algo anda mal.'
+guia:
+  titulo: Qué mirar en el registro
+  texto: 'Haz clic en cada línea para ver sus campos. Después filtra por <b>4xx</b> y por <b>5xx</b>: ahí están los problemas.'
+---
+import Registro from '../../../../components/ilustraciones/Registro.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Registro />
+
+## Dos registros
+
+- El **registro de acceso** (`access.log`): una línea por petición. Es el de arriba. Su formato más común nació en Apache y lo usan casi todos.
+- El **registro de errores** (`error.log`): lo que salió mal dentro del servidor o de la aplicación, con detalles: «no pude conectar con la base de datos», «falta el archivo».
+
+Cuando un usuario ve un 500, el registro de acceso dice **que** falló; el de errores dice **por qué**.
+
+## Qué patrones buscar
+
+| Lo que ves | Qué suele ser |
+| --- | --- |
+| Muchos 404 a la misma ruta | Un enlace roto en alguna parte |
+| 404 a `/wp-login.php`, `/.env`, `/admin` | Bots que buscan sitios vulnerables |
+| Ráfagas de 500 | La aplicación o la base de datos fallando |
+| Tiempos que suben de a poco | Algo que se satura: memoria, conexiones, disco |
+| Miles de peticiones de una sola IP | Un programa que recorre el sitio, o un ataque |
+
+<Analogia titulo="El libro de visitas de un edificio">
+  En la portería se anota quién entró, a qué hora, a qué piso fue y cuándo salió. Casi nunca se lee. Pero el día que falta algo, es lo primero que se revisa.
+  <Fragment slot="rompe">
+    El portero anota decenas de visitas al día. Un sitio con tráfico anota **millones de líneas**: nadie las lee a mano. Se mandan a sistemas que las guardan, las buscan y avisan solos cuando aparece un patrón raro, como una ráfaga de errores 500.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Los logs tienen datos personales">
+  Una línea de log trae tu IP, qué páginas visitaste y a qué hora. En muchos países eso es un dato personal: las leyes de privacidad obligan a guardarlo poco tiempo, protegerlo y no anotar de más. Nunca debería quedar en un log una contraseña o un número de tarjeta.
+</Nota>
+
+<BajoElCapo titulo="Métricas y trazas">
+  Los logs cuentan cada evento. Las **métricas** los resumen en números a lo largo del tiempo (peticiones por segundo, porcentaje de errores, tiempo de respuesta), y son las que se ven en los paneles. Las **trazas** siguen una sola petición a través de todos los servicios que tocó: el servidor web, la aplicación, la base de datos. Juntos, se llaman **observabilidad**.
+</BajoElCapo>
+
+<Miralo titulo="Tu propio registro">
+  <Fragment slot="terminal">
+    Si tienes un servidor con Nginx, el registro está en:
+
+    ```
+    tail -f /var/log/nginx/access.log
+    ```
+
+    `tail -f` muestra las líneas nuevas a medida que llegan. Abre tu sitio en el navegador y mira aparecer tus propias peticiones.
+  </Fragment>
+
+  Sin servidor propio: la pestaña **Network** es, en el fondo, el registro del lado del navegador.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="log-dos"
+    pregunta="Un usuario ve un error 500. ¿Qué registro te dice la causa?"
+    opciones={['El de acceso', 'El de errores', 'El del DNS', 'El del navegador del usuario']}
+    correcta={1}
+    explicacion="El de acceso confirma que hubo un 500; el de errores dice qué falló dentro del servidor."
+  />
+  <Opciones
+    id="log-bots"
+    pregunta="Tu sitio no usa WordPress, pero el registro tiene cientos de 404 a <code>/wp-login.php</code>. ¿Qué es?"
+    opciones={['Usuarios perdidos', 'Bots que prueban direcciones comunes buscando sitios vulnerables', 'Un error de tu código', 'Un problema de DNS']}
+    correcta={1}
+    explicacion="Es ruido constante de internet: programas que prueban rutas conocidas en millones de sitios. Los 404 dicen que no encontraron nada."
+  />
+  <Detective
+    id="log-detective"
+    pregunta="Desde las 10:40, los usuarios se quejan de que «la cuenta no carga». Filtras el registro de acceso y ves esto. ¿Qué pasa?"
+    opciones={['Los usuarios escriben mal la dirección', 'La API de pedidos falla con 500 y tarda unos 2,4 segundos: probablemente espera a la base de datos hasta rendirse', 'Bots', 'Una redirección']}
+    correcta={1}
+    pistas={['Mira el código y el último número de cada línea.']}
+    explicacion="Siempre la misma ruta, siempre 500 y siempre unos 2,4 segundos: un tiempo de espera que se agota. Hay que ir al registro de errores y a la base de datos."
+  >
+    <pre slot="figura">10:40:12 "GET /api/pedidos" 500 87 2.401
+10:40:15 "GET /api/pedidos" 500 87 2.399
+10:40:21 "GET /api/pedidos" 500 87 2.402</pre>
+  </Detective>
+</Ejercicios>

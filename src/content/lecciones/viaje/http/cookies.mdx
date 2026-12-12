@@ -1,0 +1,99 @@
+---
+titulo: Cookies
+linea: viaje
+tramo: http
+tema: cookies
+minutos: 10
+resumen: 'Cómo recuerda un sitio quién eres si HTTP no tiene memoria: Set-Cookie y Cookie, los atributos Secure, HttpOnly y SameSite, y las cookies de terceros.'
+intro: 'Inicias sesión, pasas a otra página y el sitio sigue sabiendo que eres tú. Pero HTTP no tiene memoria: cada petición llega sola. El truco es una <b>cookie</b>, un pequeño dato que el servidor le pide al navegador que guarde y que el navegador devuelve en cada visita.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Sigue la cookie: quién la crea, dónde se guarda y en qué peticiones viaja sola. Después, mira los atributos del último paso.'
+---
+import Galletas from '../../../../components/ilustraciones/Galletas.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Galletas />
+
+## Cómo funciona
+
+1. El servidor manda `Set-Cookie: sesion=8f2c` en una respuesta.
+2. El navegador la guarda, asociada a ese sitio.
+3. En cada petición siguiente a ese sitio, el navegador agrega `Cookie: sesion=8f2c`, sin que nadie se lo pida.
+
+La cookie de sesión casi nunca lleva tus datos: lleva un **identificador** al azar. El servidor guarda la información (quién eres, qué hay en tu carrito) y usa el identificador para encontrarla.
+
+## Los atributos
+
+| Atributo | Qué hace |
+| --- | --- |
+| `Secure` | Solo viaja por HTTPS, nunca en una petición sin cifrar |
+| `HttpOnly` | El JavaScript de la página no puede leerla: si alguien inyecta un script, no la roba |
+| `SameSite=Lax` | No viaja en peticiones que otros sitios disparan hacia este (salvo al seguir un enlace). Es el valor por defecto en Chrome desde 2020 |
+| `SameSite=Strict` | No viaja nunca desde otro sitio, ni siquiera al seguir un enlace |
+| `Max-Age` / `Expires` | Cuándo vence. Sin esto, se borra al cerrar el navegador |
+| `Domain` / `Path` | A qué subdominios y rutas se manda |
+
+Una cookie de sesión bien configurada lleva, como mínimo, `Secure; HttpOnly; SameSite=Lax`.
+
+<Analogia titulo="La pulsera de un evento">
+  Al entrar a un festival te ponen una pulsera con un número. Cada vez que vuelves a una zona, muestras la pulsera y te dejan pasar sin pedirte la entrada otra vez. El número no dice tu nombre: la organización lo busca en su lista.
+  <Fragment slot="rompe">
+    La pulsera la muestras tú cuando quieres. La cookie la manda el navegador **solo**, en cada petición a ese sitio, incluso si la petición la provoca otra página. Por eso existe `SameSite`: sin él, cualquier sitio podría disparar peticiones a tu banco que llevarían tu cookie.
+  </Fragment>
+</Analogia>
+
+## Cookies propias y de terceros
+
+Una cookie es **propia** si es del sitio que estás visitando. Es **de terceros** si es de otro dominio que aparece dentro de la página: un anuncio, un botón de red social, un píxel de seguimiento. Como ese dominio aparece en miles de sitios, su cookie le permite seguirte de uno a otro y armar un perfil de lo que visitas.
+
+<AntesYAhora titulo="El fin (a medias) de las cookies de terceros">
+  <Fragment slot="antes">Durante años, las cookies de terceros funcionaban en todos los navegadores, y eran la base de la publicidad que te sigue de sitio en sitio.</Fragment>
+  <Fragment slot="ahora">Safari y Firefox las bloquean o las aíslan por sitio desde hace años. Chrome planeó eliminarlas, pero en 2024 y 2025 dio marcha atrás y las sigue permitiendo por defecto. Para casos legítimos, existe la opción `Partitioned` (CHIPS): una cookie de terceros que se guarda por separado para cada sitio, así no sirve para seguirte.</Fragment>
+</AntesYAhora>
+
+<Nota titulo="El cartel de cookies">
+  El cartel que pide permiso para usar cookies no es un invento técnico: lo exigen leyes de privacidad, como las de la Unión Europea. Las cookies necesarias para que el sitio funcione (como la de sesión) no necesitan permiso; las de publicidad y análisis, sí.
+</Nota>
+
+<BajoElCapo titulo="Una cookie robada es una sesión robada">
+  Quien tenga tu cookie de sesión **es tú** para el servidor, sin necesitar la contraseña. Por eso importan `Secure` (que no viaje sin cifrar, como en el Wi-Fi del café del tramo anterior) y `HttpOnly` (que un script inyectado no la lea). Algunos programas maliciosos roban directamente las cookies guardadas en el equipo, y por eso los sitios sensibles te piden volver a identificarte cada tanto.
+</BajoElCapo>
+
+<Miralo titulo="Las cookies de un sitio">
+  En DevTools (<kbd>F12</kbd>), pestaña **Application** (Aplicación), sección **Storage → Cookies**. Elige el sitio: verás cada cookie con su nombre, valor, dominio, vencimiento y las columnas **HttpOnly**, **Secure** y **SameSite**. En la pestaña **Network**, abre un pedido y mira las pestañas **Headers** (`cookie` y `set-cookie`) y **Cookies**.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ck-httponly"
+    pregunta="¿Qué hace el atributo <code>HttpOnly</code>?"
+    opciones={['Que la cookie solo viaje por HTTP sin cifrar', 'Que el JavaScript de la página no pueda leerla', 'Que la cookie dure para siempre', 'Que solo funcione con HTTP/1.1']}
+    correcta={1}
+    explicacion="Con HttpOnly, la cookie viaja en las peticiones, pero <code>document.cookie</code> no la ve. Así un script inyectado no puede robarla."
+  />
+  <Opciones
+    id="ck-tercero"
+    pregunta="Lees un diario en <code>noticias.ejemplo</code> y la página carga un anuncio de <code>anuncios.ejemplo</code>, que deja una cookie. ¿Qué tipo de cookie es?"
+    opciones={['Propia', 'De terceros', 'De sesión', 'No es una cookie']}
+    correcta={1}
+    explicacion="Es de un dominio distinto al que visitas: de terceros. Si ese anuncio aparece en muchos sitios, la cookie permite seguirte entre ellos."
+  />
+  <Detective
+    id="ck-detective"
+    pregunta="Los usuarios de tu sitio pierden la sesión cada vez que cierran el navegador, aunque marcaron «recordarme». Miras la cabecera que manda tu servidor. ¿Qué falta?"
+    opciones={['El atributo Secure', 'Un vencimiento (Max-Age o Expires): sin él, la cookie se borra al cerrar el navegador', 'El atributo HttpOnly', 'El método POST']}
+    correcta={1}
+    pistas={['¿Cuándo vence una cookie que no dice cuándo vence?']}
+    explicacion="Sin <code>Max-Age</code> ni <code>Expires</code>, es una cookie de sesión del navegador: desaparece al cerrarlo. Para «recordarme» hay que darle un vencimiento."
+  >
+    <pre slot="figura">Set-Cookie: sesion=8f2c; Secure; HttpOnly; SameSite=Lax</pre>
+  </Detective>
+</Ejercicios>

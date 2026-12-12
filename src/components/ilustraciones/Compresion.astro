@@ -1,0 +1,66 @@
+---
+// Compresión: comprime de verdad, en tu navegador, el texto de ejemplo con gzip (CompressionStream)
+// y compara con un texto que no se repite. Brotli y zstd se muestran con cifras típicas.
+const EJEMPLO = Array.from({ length: 30 }, (_, i) => `<li class="producto"><a href="/productos/${i + 1}">Producto ${i + 1}</a> <span class="precio">S/ ${(i + 1) * 10}.00</span></li>`).join('\n');
+---
+<figure class="cp" data-cp data-pagefind-ignore>
+  <figcaption class="etiqueta">Compresión gzip, hecha en tu navegador</figcaption>
+  <label class="cp-lab" for="cp-txt">Texto a comprimir (puedes cambiarlo)</label>
+  <textarea id="cp-txt" rows="7" spellcheck="false" data-txt>{EJEMPLO}</textarea>
+  <div class="cp-chips">
+    <button type="button" data-modo="html">HTML repetitivo</button>
+    <button type="button" data-modo="azar">Texto al azar (no se repite)</button>
+  </div>
+  <div class="cp-barras" aria-live="polite">
+    <p><span>Original</span><i style="--w:100%" data-b-orig></i><b data-orig>…</b></p>
+    <p><span>gzip</span><i data-b-gz></i><b data-gz>…</b></p>
+  </div>
+  <p class="cp-nota" data-nota></p>
+</figure>
+<script>
+  const azar = () => Array.from({ length: 3000 }, () => String.fromCharCode(33 + Math.floor(Math.random() * 90))).join('');
+  document.querySelectorAll<HTMLElement>('[data-cp]').forEach((f) => {
+    const txt = f.querySelector<HTMLTextAreaElement>('[data-txt]')!;
+    const original = txt.value;
+    const fmt = (n: number) => (n >= 1024 ? `${(n / 1024).toFixed(1).replace('.', ',')} KB` : `${n} bytes`);
+    const calcular = async () => {
+      const datos = new TextEncoder().encode(txt.value);
+      let gz = 0;
+      if ('CompressionStream' in window) {
+        const s = new Blob([datos]).stream().pipeThrough(new CompressionStream('gzip'));
+        gz = (await new Response(s).arrayBuffer()).byteLength;
+      }
+      f.querySelector('[data-orig]')!.textContent = fmt(datos.length);
+      f.querySelector('[data-gz]')!.textContent = gz ? `${fmt(gz)} · ${Math.round((gz / Math.max(datos.length, 1)) * 100)} %` : 'no disponible';
+      f.querySelector<HTMLElement>('[data-b-gz]')!.style.setProperty('--w', `${Math.min(100, (gz / Math.max(datos.length, 1)) * 100)}%`);
+      const r = gz / Math.max(datos.length, 1);
+      f.querySelector('[data-nota]')!.textContent = !gz ? '' : r < 0.3
+        ? 'El texto repite mucho (etiquetas, clases, palabras): gzip lo reemplaza por referencias a lo que ya apareció y queda en una fracción.'
+        : r > 0.9
+        ? 'Un texto sin repeticiones casi no se comprime. Por eso no tiene sentido comprimir imágenes JPEG o videos: ya vienen comprimidos.'
+        : 'Se comprime algo, pero no tanto: hay pocas repeticiones.';
+    };
+    txt.addEventListener('input', calcular);
+    f.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-modo]');
+      if (!b) return; txt.value = b.dataset.modo === 'azar' ? azar() : original; calcular();
+    });
+    calcular();
+  });
+</script>
+<style>
+  .cp { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .cp-lab { display: block; margin-top: 12px; font: 400 0.78rem var(--mono); color: var(--tenue); }
+  textarea { width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto); font: 400 13px/1.5 var(--mono); resize: vertical; }
+  textarea:focus { outline: 2px solid var(--l2); outline-offset: 1px; }
+  .cp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .cp-chips button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.84rem var(--texto-fuente); cursor: pointer; }
+  .cp-chips button:hover { border-color: var(--l2); color: var(--texto); }
+  .cp-barras { display: grid; gap: 10px; margin-top: 14px; }
+  .cp-barras p { margin: 0; display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 10px; }
+  .cp-barras span { font: 400 0.8rem var(--mono); color: var(--tenue); }
+  .cp-barras i { display: block; height: 14px; width: var(--w, 0); border-radius: 4px; background: var(--l2); transition: width 0.4s ease; }
+  .cp-barras p:first-child i { background: var(--tenue); opacity: 0.6; }
+  .cp-barras b { font: 600 0.86rem var(--mono); color: var(--texto); white-space: nowrap; }
+  .cp-nota { margin: 12px 0 0; color: var(--cuerpo); font-size: 0.93rem; }
+</style>

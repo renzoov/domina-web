@@ -1,0 +1,88 @@
+---
+titulo: Certificados y cadena de confianza
+linea: viaje
+tramo: tls
+tema: certificados-y-cadena-de-confianza
+minutos: 11
+resumen: 'Qué es un certificado, qué datos lleva, quién lo firma, cómo verifica tu navegador la cadena hasta una raíz de confianza y qué pasa cuando una autoridad falla.'
+intro: 'El acuerdo de claves da una conexión secreta. Pero ¿secreta con quién? Un impostor en el medio también puede acordar claves contigo. Para saber que del otro lado está de verdad <code>www.ejemplo.pe</code>, el servidor presenta un <b>certificado</b>, firmado por alguien en quien tu navegador ya confía.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Sigue las firmas de abajo arriba. Fíjate en el último eslabón: la raíz no viaja, ya está en tu equipo.'
+---
+import Cadena from '../../../../components/ilustraciones/Cadena.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Cadena />
+
+## Qué lleva un certificado
+
+Un certificado es un documento con un formato estándar (**X.509**) que dice, en esencia: «esta clave pública pertenece a estos nombres». Sus campos principales:
+
+| Campo | Ejemplo |
+| --- | --- |
+| **Nombres** (*Subject Alternative Name*) | `ejemplo.pe`, `www.ejemplo.pe` |
+| **Clave pública** | la del servidor |
+| **Emisor** | CA Intermedia R7 |
+| **Válido desde / hasta** | 1 de marzo · 30 de mayo |
+| **Firma** | la del emisor, sobre todo lo anterior |
+
+Un certificado puede cubrir varios nombres, o todos los subdominios de un nivel con un **comodín**: `*.ejemplo.pe` sirve para `tienda.ejemplo.pe` y `blog.ejemplo.pe`, pero no para `ejemplo.pe` ni para `a.b.ejemplo.pe`.
+
+## Las autoridades de certificación
+
+Una **autoridad de certificación** (CA) es una organización que comprueba que quien pide un certificado controla el dominio, y lo firma. Las CA cuyas raíces están en los almacenes de confianza tienen que cumplir reglas estrictas del **CA/Browser Forum** y pasar auditorías. Los navegadores pueden expulsar a una CA que no cumple, y lo han hecho.
+
+Las raíces se guardan con mucho cuidado, a menudo desconectadas de internet. Por eso firman pocos certificados intermedios, y son los **intermedios** los que firman los certificados de los sitios todos los días.
+
+<Analogia titulo="Una carta de recomendación">
+  No conoces a Ana, pero te trae una carta firmada por su jefa, y la jefa trae una carta firmada por la directora de la escuela, a quien sí conoces. Confías en Ana porque la cadena de cartas termina en alguien de tu confianza.
+  <Fragment slot="rompe">
+    Una carta de recomendación habla de la persona. Un certificado solo dice que esa clave es de **quien controla ese dominio**. La mayoría de los certificados (de validación de dominio) no dicen nada de la empresa, ni de si es honesta.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Todos pueden ver los certificados emitidos">
+  Desde 2018, cada certificado público tiene que quedar registrado en registros públicos llamados **Certificate Transparency** (transparencia de certificados). Si una CA emite por error un certificado para tu dominio, puedes enterarte buscándolo en sitios como crt.sh.
+</Nota>
+
+<BajoElCapo titulo="Cuando una CA falla">
+  En 2011, la CA holandesa DigiNotar fue hackeada y se emitieron certificados falsos para dominios de Google, que se usaron para espiar a usuarios. Los navegadores retiraron su raíz y la empresa quebró en semanas. Más cerca, en 2024 Chrome anunció que dejaría de confiar en los certificados nuevos de Entrust por incumplimientos repetidos. El sistema depende de que los navegadores vigilen a las CA.
+</BajoElCapo>
+
+<Miralo titulo="Recorre la cadena de un sitio">
+  1. Haz clic en el icono a la izquierda de la dirección y abre el **certificado**.
+  2. Busca la pestaña **Detalles** o **Jerarquía de certificados**: verás la cadena, de la raíz al sitio.
+  3. Mira los campos **Nombre alternativo del titular** (los nombres que cubre), **Emisor** y **Válido hasta**.
+
+  En la terminal, si tienes OpenSSL: `openssl s_client -connect ejemplo.com:443 -servername ejemplo.com` muestra la cadena que manda el servidor.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="cad-orden"
+    pregunta="Ordena la cadena, desde lo que manda el servidor hasta lo que ya está en tu equipo."
+    elementos={['Certificado de www.ejemplo.pe', 'Certificado intermedio de la CA', 'Certificado raíz, en el almacén de confianza']}
+    explicacion="Hoja, intermedio y raíz. El servidor manda los dos primeros; la raíz ya viene con tu sistema o tu navegador."
+  />
+  <Opciones
+    id="cad-comodin"
+    pregunta="Un certificado para <code>*.ejemplo.pe</code>, ¿sirve para <code>ejemplo.pe</code>?"
+    opciones={['Sí, el asterisco incluye todo', 'No: el comodín cubre un nivel de subdominio, no el dominio sin nada delante', 'Solo con HTTP/3', 'Solo si no tiene www']}
+    correcta={1}
+    explicacion="<code>*.ejemplo.pe</code> cubre <code>tienda.ejemplo.pe</code>, pero no <code>ejemplo.pe</code>. Por eso los certificados suelen incluir los dos nombres."
+  />
+  <Opciones
+    id="cad-raiz"
+    pregunta="¿De dónde saca tu navegador los certificados raíz?"
+    opciones={['Se los manda el servidor en cada conexión', 'Vienen instalados en el sistema operativo o el navegador, en un almacén de confianza', 'Los pide al DNS', 'Los descarga de la CA en cada visita']}
+    correcta={1}
+    explicacion="Las raíces vienen de fábrica y se actualizan con el sistema o el navegador. Si el servidor pudiera mandar su propia raíz, cualquiera podría inventarse una."
+  />
+</Ejercicios>

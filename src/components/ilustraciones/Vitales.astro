@@ -1,0 +1,59 @@
+---
+// Core Web Vitals: mueve cada medida y mira en qué franja cae (bueno / a mejorar / malo),
+// con los umbrales de Google.
+const METRICAS = [
+  { k: 'lcp', n: 'LCP', larga: 'Pintado del elemento más grande', unidad: 's', min: 0, max: 6, paso: 0.1, valor: 3.1, buena: 2.5, mala: 4, dec: 1, que: 'Cuánto tarda en aparecer el elemento más grande de la pantalla (una foto, un titular). Mide si la página <b>carga</b> rápido.' },
+  { k: 'inp', n: 'INP', larga: 'Interacción hasta el siguiente pintado', unidad: 'ms', min: 0, max: 800, paso: 10, valor: 180, buena: 200, mala: 500, dec: 0, que: 'Cuánto tarda la página en reaccionar cuando tocas, haces clic o escribes (se toma una de las peores de la visita). Mide si la página <b>responde</b>.' },
+  { k: 'cls', n: 'CLS', larga: 'Cambio acumulado del diseño', unidad: '', min: 0, max: 0.5, paso: 0.01, valor: 0.18, buena: 0.1, mala: 0.25, dec: 2, que: 'Cuánto se <b>mueve</b> el contenido mientras carga: el botón que se corre justo cuando ibas a tocarlo porque apareció un anuncio encima. Mide si la página es <b>estable</b>.' },
+];
+---
+<figure class="vt" data-vt data-pagefind-ignore>
+  <figcaption class="etiqueta">Core Web Vitals: mueve las medidas</figcaption>
+  {METRICAS.map((m) => (
+    <div class="vt-m" data-m={m.k} data-buena={m.buena} data-mala={m.mala} data-max={m.max} data-dec={m.dec} data-unidad={m.unidad}>
+      <div class="vt-cab">
+        <p><b>{m.n}</b> <span>{m.larga}</span></p>
+        <p class="vt-valor" data-valor aria-live="polite"></p>
+      </div>
+      <input type="range" min={m.min} max={m.max} step={m.paso} value={m.valor} aria-label={`${m.n} (${m.larga})`} />
+      <div class="vt-franjas" aria-hidden="true">
+        <i style={`width:${(m.buena / m.max) * 100}%`} class="b"></i>
+        <i style={`width:${((m.mala - m.buena) / m.max) * 100}%`} class="r"></i>
+        <i style={`width:${((m.max - m.mala) / m.max) * 100}%`} class="m"></i>
+      </div>
+      <p class="vt-umbral">bueno ≤ {String(m.buena).replace('.', ',')}{m.unidad && ` ${m.unidad}`} · malo &gt; {String(m.mala).replace('.', ',')}{m.unidad && ` ${m.unidad}`}</p>
+      <p class="vt-que" set:html={m.que} />
+    </div>
+  ))}
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-vt] [data-m]').forEach((m) => {
+    const r = m.querySelector<HTMLInputElement>('input')!;
+    const { buena, mala, dec, unidad } = m.dataset;
+    const pintar = () => {
+      const v = Number(r.value);
+      const estado = v <= Number(buena) ? ['bueno', 'b'] : v <= Number(mala) ? ['a mejorar', 'r'] : ['malo', 'm'];
+      const out = m.querySelector<HTMLElement>('[data-valor]')!;
+      out.textContent = `${v.toFixed(Number(dec)).replace('.', ',')}${unidad ? ' ' + unidad : ''} · ${estado[0]}`;
+      out.dataset.estado = estado[1];
+    };
+    r.addEventListener('input', pintar); pintar();
+  });
+</script>
+<style>
+  .vt { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); display: grid; gap: 14px; }
+  .vt-m { padding: 12px 14px; border-radius: 10px; background: var(--hondo); border: 1px solid var(--borde); }
+  .vt-cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; }
+  .vt-cab p { margin: 0; }
+  .vt-cab b { font: 700 1.05rem var(--titulo); color: var(--texto); }
+  .vt-cab span { font: 400 0.8rem var(--mono); color: var(--tenue); }
+  .vt-valor { font: 600 0.92rem var(--mono); }
+  .vt-valor[data-estado='b'] { color: var(--ok); } .vt-valor[data-estado='r'] { color: var(--l3); } .vt-valor[data-estado='m'] { color: var(--mal); }
+  input { width: 100%; margin: 10px 0 4px; accent-color: var(--l2); }
+  .vt-franjas { display: flex; height: 6px; border-radius: 999px; overflow: hidden; }
+  .vt-franjas i { display: block; height: 100%; }
+  .vt-franjas .b { background: var(--ok); } .vt-franjas .r { background: var(--l3); } .vt-franjas .m { background: var(--mal); }
+  .vt-umbral { margin: 6px 0 0; font: 400 0.74rem var(--mono); color: var(--tenue); }
+  .vt-que { margin: 8px 0 0; color: var(--cuerpo); font-size: 0.93rem; }
+  .vt-que :global(b) { color: var(--texto); }
+</style>

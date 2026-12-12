@@ -1,0 +1,42 @@
+---
+// La aplicación y la base de datos: el tiempo de espera del servidor se va casi todo en consultas.
+// El problema de las N+1 consultas y la caché en memoria.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'La aplicación recibe <code>GET /pedidos</code>. Para armar la página necesita datos: le pregunta a la <b>base de datos</b> con una consulta (en SQL, por ejemplo). Cada consulta es un pequeño viaje por la red interna del centro de datos.',
+  'Un error común: pedir la lista de 20 pedidos y después, <b>uno por uno</b>, el cliente de cada pedido. Son 21 consultas en vez de 2. Se llama el problema de las <b>N+1 consultas</b>, y es una de las causas más frecuentes de páginas lentas.',
+  'Con una consulta bien armada (uniendo las dos tablas), alcanza con <b>una</b>. Además, lo que se pide mucho y cambia poco se guarda en una <b>caché en memoria</b> (como Redis): responde en menos de un milisegundo.',
+  'Todo este tiempo es lo que el navegador ve como <b>espera</b> antes del primer byte (TTFB, <i>Time To First Byte</i>). En la pestaña Network aparece como «Waiting for server response».',
+];
+const BARRA = (x: number, y: number, n: number, w: number, c: string) => Array.from({ length: n }, (_, i) => ({ x: x + i * (w + 2), y, w, c }));
+const MALAS = BARRA(240, 132, 21, 18, '#ff7a8e');
+const BUENA = BARRA(240, 196, 1, 30, '#5cf2a6');
+---
+<Ilustracion titulo="La aplicación y la base de datos" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="La aplicación hace consultas a la base de datos: 21 consultas pequeñas frente a una sola, y una caché en memoria.">
+    <rect x="20" y="30" width="160" height="60" rx="12" class="caja" stroke="#ff4fd8" />
+    <text x="100" y="58" class="it" text-anchor="middle">Aplicación</text>
+    <text x="100" y="76" class="ix" text-anchor="middle">GET /pedidos</text>
+    <rect x="540" y="30" width="160" height="60" rx="12" class="caja" stroke="#ffe45c" />
+    <text x="620" y="58" class="it" text-anchor="middle">Base de datos</text>
+    <text x="620" y="76" class="ix" text-anchor="middle">pedidos · clientes</text>
+    <path d="M184,54 H534 M534,68 H184" stroke="#ffe45c" stroke-width="1.4" stroke-dasharray="5 4" />
+    <text x="360" y="48" class="ix" text-anchor="middle" fill="#ffe45c">SELECT … ↔ filas</text>
+    <g data-desde="1">
+      <text x="20" y="146" class="is" fill="#ff7a8e">N+1: 21 consultas</text>
+      {MALAS.map((b) => <rect x={b.x} y={b.y} width={b.w} height="18" rx="3" fill={b.c} opacity="0.8" />)}
+      <text x="240" y="170" class="ix">cada una: un viaje a la base · ~2 ms → ~45 ms</text>
+    </g>
+    <g data-desde="2">
+      <text x="20" y="210" class="is" fill="#5cf2a6">1 consulta (JOIN)</text>
+      {BUENA.map((b) => <rect x={b.x} y={b.y} width={b.w} height="18" rx="3" fill={b.c} opacity="0.85" />)}
+      <text x="282" y="210" class="ix">~3 ms</text>
+      <rect x="540" y="196" width="160" height="40" rx="10" class="caja" stroke="#3ef0ff" />
+      <text x="620" y="214" class="is" text-anchor="middle" fill="#3ef0ff">Caché (Redis)</text>
+      <text x="620" y="230" class="ix" text-anchor="middle">menos de 1 ms</text>
+    </g>
+    <g data-desde="3">
+      <text x="20" y="272" class="is" fill="#e6c2ff">todo esto = la espera del primer byte (TTFB)</text>
+    </g>
+  </svg>
+</Ilustracion>

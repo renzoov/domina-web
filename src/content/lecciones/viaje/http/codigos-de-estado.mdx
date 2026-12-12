@@ -1,0 +1,112 @@
+---
+titulo: Códigos de estado
+linea: viaje
+tramo: http
+tema: codigos-de-estado
+minutos: 10
+resumen: 'Qué dice el número de la respuesta: las cinco familias de códigos de estado y los más comunes, del 200 al 503.'
+intro: 'La respuesta empieza con un número de tres cifras: el <b>código de estado</b>. En un vistazo dice cómo salió todo. El primer dígito ya alcanza para saber de qué lado está el problema: si empieza con 4, te equivocaste tú; si empieza con 5, se equivocó el servidor.'
+guia:
+  titulo: Qué mirar en el explorador
+  texto: 'Recorre las cinco familias. Fíjate en la diferencia entre <b>401</b> y <b>403</b>, y entre <b>301</b> y <b>302</b>.'
+---
+import Explorador from '../../../../components/ilustraciones/Explorador.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+export const CODIGOS = [
+  { nombre: '1xx · Información', color: '#c56cf0', fichas: [
+    { clave: '101 Switching Protocols', texto: 'El servidor acepta cambiar de protocolo en la misma conexión. Se usa, por ejemplo, para abrir un <b>WebSocket</b>.' },
+    { clave: '103 Early Hints', texto: '«Ya te mando la respuesta, pero mientras tanto, ve pidiendo estos archivos.» Adelanta al navegador qué CSS o fuentes va a necesitar. Lo verás en el tramo 10.' },
+  ] },
+  { nombre: '2xx · Éxito', color: '#5cf2a6', fichas: [
+    { clave: '200 OK', texto: 'Todo bien: aquí está lo que pediste. El código más común de la web.' },
+    { clave: '201 Created', texto: 'Se creó un recurso nuevo (después de un POST). Suele venir con la cabecera <code>Location</code> que dice dónde está.' },
+    { clave: '204 No Content', texto: 'Salió bien, pero no hay nada que devolver. Común después de un DELETE.' },
+    { clave: '206 Partial Content', texto: 'Aquí va solo el pedazo que pediste. Así se adelanta un video o se reanuda una descarga.' },
+  ] },
+  { nombre: '3xx · Redirección', color: '#ffe45c', fichas: [
+    { clave: '301 Moved Permanently', texto: 'Se mudó para siempre a otra dirección (en <code>Location</code>). El navegador y los buscadores recuerdan la nueva.' },
+    { clave: '302 Found', texto: 'Está en otra dirección <b>por ahora</b>. La próxima vez, vuelve a preguntar aquí.' },
+    { clave: '304 Not Modified', texto: '«No cambió desde la versión que ya tienes: usa tu copia.» Sin cuerpo. Es la respuesta a una revalidación de caché (tramo 2).' },
+    { clave: '307 / 308', texto: 'Como 302 y 301, pero obligan a repetir la petición con el <b>mismo método</b>: un POST sigue siendo POST.' },
+  ] },
+  { nombre: '4xx · Error del cliente', color: '#ff7a8e', fichas: [
+    { clave: '400 Bad Request', texto: 'La petición está mal armada: falta un dato, el formato es incorrecto.' },
+    { clave: '401 Unauthorized', texto: 'No sé quién eres: falta iniciar sesión o la credencial no vale. (El nombre es engañoso: significa «no autenticado».)' },
+    { clave: '403 Forbidden', texto: 'Sé quién eres, pero <b>no tienes permiso</b>.' },
+    { clave: '404 Not Found', texto: 'No existe nada en esa dirección.' },
+    { clave: '429 Too Many Requests', texto: 'Hiciste demasiadas peticiones en poco tiempo: espera un poco (a veces la cabecera <code>Retry-After</code> dice cuánto).' },
+  ] },
+  { nombre: '5xx · Error del servidor', color: '#ff4fd8', fichas: [
+    { clave: '500 Internal Server Error', texto: 'Algo falló dentro del servidor: un error en el programa. Tu petición estaba bien.' },
+    { clave: '502 Bad Gateway', texto: 'Un intermediario (un proxy o una CDN) le preguntó a otro servidor y recibió una respuesta inválida o nada.' },
+    { clave: '503 Service Unavailable', texto: 'El servidor está sobrecargado o en mantenimiento. Prueba más tarde.' },
+    { clave: '504 Gateway Timeout', texto: 'El intermediario esperó a otro servidor y se cansó de esperar.' },
+  ] },
+];
+
+<Explorador titulo="Códigos de estado" grupos={CODIGOS} />
+
+## Las cinco familias
+
+El primer dígito dice la categoría, y es lo que importa cuando el navegador o un programa no conocen un código concreto:
+
+| Empieza con | Familia | En una frase |
+| --- | --- | --- |
+| **1** | Información | Espera, hay más |
+| **2** | Éxito | Listo |
+| **3** | Redirección | Ve a otro lado |
+| **4** | Error del cliente | Te equivocaste tú |
+| **5** | Error del servidor | Me equivoqué yo |
+
+Después del número viene una frase (`OK`, `Not Found`). Es solo para humanos: los programas miran el número. HTTP/2 y HTTP/3 ni siquiera la mandan.
+
+<Analogia titulo="Las respuestas de una oficina de correos">
+  «Aquí está su paquete» (2xx). «Ese paquete lo tiene la otra sucursal» (3xx). «Con ese número no hay nada, revise el comprobante» (4xx). «Se nos cayó el sistema, vuelva más tarde» (5xx).
+  <Fragment slot="rompe">
+    En el correo, alguien te explica con calma. En HTTP, el número puede ser mentira: hay sitios que responden **200** con una página que dice «no encontrado», o 500 por cualquier cosa. Los buscadores llaman a eso «404 suave», y lo penalizan.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El código y la página de error son cosas distintas">
+  Cuando ves una página «404» con un dibujo simpático, el navegador recibió el código **404** y, además, un cuerpo con ese HTML. El código es para los programas (el navegador, los buscadores); la página, para ti.
+</Nota>
+
+<BajoElCapo titulo="El 418, un chiste que sobrevivió">
+  El código **418 I'm a teapot** («soy una tetera») nació en 1998 como broma del Día de los Inocentes, en una especificación para controlar cafeteras por HTTP. Nunca fue parte del estándar, pero muchos programas lo implementaron por diversión, y cuando se propuso quitarlo en 2017, la comunidad lo defendió. Hoy el número está reservado para que nadie lo use en serio.
+</BajoElCapo>
+
+<Miralo titulo="Los códigos de una página">
+  En la pestaña **Network**, mira la columna **Status**. Recarga la página normalmente: verás `200` y, para archivos en caché revalidados, `304`. Después escribe a mano una ruta que no existe en cualquier sitio (`/esto-no-existe`) y mira el `404`. Con `curl -I https://example.com/` ves solo la línea de estado y las cabeceras.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cod-401"
+    pregunta="Una API te responde <b>403</b>. ¿Qué significa?"
+    opciones={['Que no iniciaste sesión', 'Que sabe quién eres, pero no tienes permiso para eso', 'Que la página no existe', 'Que el servidor falló']}
+    correcta={1}
+    explicacion="403 es «prohibido»: te identificaste, pero no tienes permiso. Si no te hubieras identificado, sería 401."
+  />
+  <Opciones
+    id="cod-lado"
+    pregunta="Una página te da <b>502 Bad Gateway</b>. ¿Qué puedes hacer tú?"
+    opciones={['Corregir la URL', 'Poco: el problema es entre los servidores del sitio; esperar y reintentar', 'Borrar tus cookies', 'Cambiar de navegador']}
+    correcta={1}
+    explicacion="Los 5xx son problemas del lado del servidor. Un 502 es un intermediario que no recibió una respuesta válida del servidor de atrás."
+  />
+  <Escribe
+    id="cod-304"
+    pregunta="El navegador pregunta si un archivo cambió desde su copia en caché, y no cambió. ¿Qué código responde el servidor?"
+    respuestas={['304']}
+    ejemplo="Un número"
+    pistas={['Es de la familia de las redirecciones.', 'Lo viste en el tramo 2, con las cachés.']}
+    explicacion="<b>304 Not Modified</b>: «usa tu copia». Llega sin cuerpo, así que es mucho más liviano que volver a mandar el archivo."
+  />
+</Ejercicios>

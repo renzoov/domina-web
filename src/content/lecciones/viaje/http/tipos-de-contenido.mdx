@@ -1,0 +1,100 @@
+---
+titulo: Tipos de contenido
+linea: viaje
+tramo: http
+tema: tipos-de-contenido
+minutos: 8
+resumen: 'Cómo sabe el navegador qué hacer con cada respuesta: los tipos MIME, el charset, los tipos más comunes de la web y por qué el navegador no debe adivinar.'
+intro: 'Para tu navegador, una respuesta es una tira de bytes. ¿Es una página para dibujar, una imagen para mostrar, un script para ejecutar o un PDF para descargar? No lo decide por la extensión del archivo: lo dice la cabecera <code>Content-Type</code>, con un <b>tipo MIME</b>.'
+guia:
+  titulo: Qué mirar en el explorador
+  texto: 'Fíjate en la forma de cada tipo: <code>categoría/formato</code>. Y en qué hace el navegador con cada uno.'
+---
+import Explorador from '../../../../components/ilustraciones/Explorador.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+export const TIPOS = [
+  { nombre: 'Texto y código', fichas: [
+    { clave: 'text/html', texto: 'Una página web. El navegador la interpreta y la dibuja.', ejemplo: 'Content-Type: text/html; charset=utf-8' },
+    { clave: 'text/css', texto: 'Una hoja de estilos. Si un CSS llega con otro tipo, el navegador lo rechaza.', ejemplo: 'Content-Type: text/css' },
+    { clave: 'text/javascript', texto: 'Un script. Es el tipo oficial actual (antes se usaba también <code>application/javascript</code>).', ejemplo: 'Content-Type: text/javascript' },
+    { clave: 'application/json', texto: 'Datos en formato JSON. Es lo que devuelven casi todas las API.', ejemplo: 'Content-Type: application/json\n\n{"id": 42, "nombre": "Mochila", "precio": 120}' },
+    { clave: 'text/plain', texto: 'Texto sin formato. El navegador lo muestra tal cual.' },
+  ] },
+  { nombre: 'Imágenes', fichas: [
+    { clave: 'image/avif', texto: 'El formato moderno más eficiente: la misma calidad que un JPEG en bastante menos peso.' },
+    { clave: 'image/webp', texto: 'Formato de Google, más liviano que JPEG y PNG. Lo soportan todos los navegadores actuales.' },
+    { clave: 'image/jpeg', texto: 'El clásico para fotos.' },
+    { clave: 'image/png', texto: 'Sin pérdida y con transparencia: para capturas, logos e iconos.' },
+    { clave: 'image/svg+xml', texto: 'Dibujos vectoriales: escalan sin perder calidad. Son texto, así que se comprimen muy bien.' },
+  ] },
+  { nombre: 'Otros', fichas: [
+    { clave: 'font/woff2', texto: 'Fuentes tipográficas para la web, ya comprimidas.' },
+    { clave: 'video/mp4', texto: 'Video. El navegador lo reproduce, a menudo pidiéndolo a pedazos (206).' },
+    { clave: 'application/pdf', texto: 'Un PDF. El navegador lo muestra con su visor o lo descarga.' },
+    { clave: 'application/octet-stream', texto: '«Bytes, sin más información.» El navegador no sabe qué es, así que lo ofrece como descarga.' },
+    { clave: 'multipart/form-data', texto: 'Lo que manda un formulario con archivos adjuntos: varias partes, cada una con su tipo.' },
+  ] },
+];
+
+<Explorador titulo="Tipos MIME comunes" grupos={TIPOS} />
+
+## La forma de un tipo MIME
+
+Un tipo MIME tiene dos partes separadas por una barra: la **categoría** (`text`, `image`, `audio`, `video`, `font`, `application`) y el **formato** (`html`, `png`, `json`). Puede llevar parámetros, como el `charset`.
+
+El nombre viene del correo electrónico: **MIME** (*Multipurpose Internet Mail Extensions*) se inventó en 1992 para mandar adjuntos por email, y la web lo adoptó tal cual.
+
+## El charset
+
+Para el texto, el `charset` dice cómo convertir los bytes en letras. Hoy casi todo es **UTF-8**, que puede representar cualquier carácter de cualquier idioma, eñes y tildes incluidas. Si el servidor no lo dice, o dice otro, aparecen los clásicos `Ã±` en vez de `ñ`.
+
+<Analogia titulo="La etiqueta de un frasco">
+  Un frasco sin etiqueta puede ser sal o azúcar: tienes que probar para saber. La etiqueta te lo dice antes de abrirlo. `Content-Type` es la etiqueta de cada respuesta.
+  <Fragment slot="rompe">
+    Con un frasco, probar no es peligroso. Que el navegador «pruebe» un archivo para adivinar qué es sí lo es: un archivo subido como imagen podría ser interpretado como HTML con un script adentro. Por eso existe `X-Content-Type-Options: nosniff`, que le prohíbe adivinar.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="La extensión no importa">
+  Para el navegador, la URL `/foto.jpg` puede devolver HTML, y `/datos` puede devolver una imagen. Lo que manda es el `Content-Type`. La extensión solo la usa el servidor, a veces, para decidir qué tipo poner.
+</Nota>
+
+<BajoElCapo titulo="El navegador adivina, y no debería">
+  Durante años, cuando un servidor mandaba el tipo equivocado, los navegadores miraban los primeros bytes del archivo para «olfatear» qué era (*MIME sniffing*). Ayudaba con servidores mal configurados, pero abría agujeros de seguridad. Hoy el olfateo está muy limitado, y con `nosniff` se desactiva del todo para scripts y estilos.
+</BajoElCapo>
+
+<Miralo titulo="Los tipos de una página">
+  En la pestaña **Network**, activa la columna **Type** (o mira **Content-Type** en las cabeceras de cada respuesta). Usa los filtros de arriba (**Doc**, **CSS**, **JS**, **Img**, **Font**): el navegador los agrupa justamente por tipo. Busca qué formato de imagen usa el sitio: ¿AVIF, WebP o JPEG?
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="tip-api"
+    pregunta="¿Qué <code>Content-Type</code> devuelve normalmente una API con datos?"
+    opciones={['text/html', 'application/json', 'image/png', 'text/css']}
+    correcta={1}
+    explicacion="Las API devuelven datos estructurados, casi siempre en JSON: <code>application/json</code>."
+  />
+  <Opciones
+    id="tip-letras"
+    pregunta="Una página muestra «Ã±» donde debería decir «ñ». ¿Qué falla, lo más probable?"
+    opciones={['La compresión', 'El charset: el texto está en UTF-8 pero se interpreta con otra codificación', 'El certificado', 'El método']}
+    correcta={1}
+    explicacion="La ñ en UTF-8 ocupa dos bytes. Si el navegador los lee con otra codificación, cada byte se vuelve un carácter raro."
+  />
+  <Escribe
+    id="tip-html"
+    pregunta="Escribe el tipo MIME de una página HTML."
+    respuestas={['text/html']}
+    ejemplo="categoría/formato"
+    pistas={['La categoría es texto.']}
+    explicacion="<code>text/html</code>, normalmente con <code>; charset=utf-8</code>."
+  />
+</Ejercicios>
