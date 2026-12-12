@@ -1,0 +1,92 @@
+---
+titulo: Logs, métricas y trazas
+linea: infraestructura
+tramo: cuando-algo-falla
+tema: logs-metricas-y-trazas
+minutos: 9
+resumen: 'Las tres señales para entender un sistema en producción: métricas para saber que algo va mal, logs para saber qué pasó y trazas para saber dónde se fue el tiempo, más alertas y percentiles.'
+intro: 'Diagnosticar por capas sirve cuando tú ves el error. Pero en producción, los errores les pasan a otros, a las tres de la mañana, en un servidor entre cincuenta. Para enterarte y entender qué pasó sin haber estado ahí, el sistema tiene que <b>contarte</b> lo que hace. Para eso hay tres tipos de señales.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Sigue el incidente de una señal a la otra: la métrica avisa, el log explica y la traza ubica.'
+---
+import Senales from '../../../../components/ilustraciones/Senales.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Senales />
+
+## Para qué sirve cada una
+
+| Señal | Responde | Ejemplo | Costo |
+| --- | --- | --- | --- |
+| **Métricas** | ¿Algo va mal? ¿Desde cuándo? | Errores por minuto, tiempo de respuesta, uso de memoria | Bajo: son números agregados |
+| **Logs** | ¿Qué pasó exactamente? | `ERROR POST /pagar 500 pagos: tiempo agotado` | Alto: una línea por evento, mucho volumen |
+| **Trazas** | ¿Por qué servicios pasó esta petición y cuánto tardó cada uno? | gateway 2,4 s → tienda 2,3 s → pagos 2,1 s | Medio: se suele guardar solo una muestra |
+
+## Promedios que engañan
+
+«El tiempo de respuesta promedio es 200 ms» puede esconder que una de cada cien peticiones tarda 8 segundos. Por eso se miran **percentiles**:
+
+- **p50** (la mediana): la mitad de las peticiones tarda menos que esto.
+- **p95**: el 95 % tarda menos; el 5 % más lento, más.
+- **p99**: el 1 % más lento. En una página que hace 50 peticiones, casi todos los usuarios se topan con alguna de ese 1 %.
+
+## Logs que sirvan
+
+Un buen log es **estructurado** (campos con nombre, no solo una frase), lleva la **hora exacta**, el **nivel** (INFO, WARN, ERROR) y un **identificador de la petición** que se repite en todos los servicios por los que pasa. Con ese identificador, puedes reunir todas las líneas de una sola petición, aunque estén en diez servidores distintos.
+
+```
+{"hora":"14:05:03.412","nivel":"ERROR","peticion":"9f2c71","ruta":"POST /pagar","estado":500,"error":"pagos: tiempo agotado","ms":2104}
+```
+
+<Analogia titulo="El tablero del auto, el registro y el GPS">
+  El tablero del auto te avisa que algo anda mal: la temperatura sube (métricas). El registro del mecánico, con su computadora, dice qué sensor falló y cuándo (logs). Y el GPS muestra por dónde fuiste y cuánto tardaste en cada tramo del viaje (trazas).
+  <Fragment slot="rompe">
+    Un auto genera unas pocas señales. Un sistema web grande genera millones de líneas de log por minuto, y guardarlas todas cuesta mucho. Por eso se decide qué guardar: métricas siempre, logs de errores siempre, logs de éxito resumidos, y trazas de una muestra (más las de las peticiones que fallaron o tardaron mucho).
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Alertas sobre síntomas">
+  Una alerta despierta a alguien: tiene que valer la pena. Conviene alertar sobre lo que sienten los usuarios (muchos errores, respuestas lentas en el p99) y no sobre cada causa posible (un procesador al 80 % que no molesta a nadie). Demasiadas alertas falsas hacen que la gente empiece a ignorarlas, y entonces se ignora también la verdadera.
+</Nota>
+
+<BajoElCapo titulo="Una traza por dentro">
+  Cuando una petición entra al sistema, el primer servicio le asigna un **identificador de traza** y lo pasa a los servicios que llama, en una cabecera estándar llamada `traceparent`. Cada servicio anota cuándo empezó y terminó su parte (un *span*), con el mismo identificador. Después, un sistema junta todos los spans y dibuja la cascada, parecida a la de la pestaña Network del tramo 10, pero del lado del servidor.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="obs-metricas"
+    pregunta="¿Qué señal te avisa primero, con una alarma, que los errores subieron del 0,1 % al 8 %?"
+    opciones={['Los logs', 'Las métricas', 'Las trazas', 'El DNS']}
+    correcta={1}
+    explicacion="Las métricas son números a lo largo del tiempo: baratas de guardar y fáciles de vigilar con alarmas."
+  />
+  <Opciones
+    id="obs-p99"
+    pregunta="El tiempo promedio de respuesta es 180 ms, pero los usuarios se quejan de lentitud. ¿Qué mirarías?"
+    opciones={['Solo el promedio otra vez', 'Los percentiles altos, como el p95 y el p99: el promedio esconde las peticiones muy lentas', 'El tamaño del logo', 'Nada']}
+    correcta={1}
+    explicacion="Unos pocos casos muy lentos casi no mueven el promedio, pero los usuarios los sufren."
+  />
+  <Detective
+    id="obs-detective"
+    pregunta="El p99 del checkout subió a 4 segundos. Mira la traza de una petición lenta. ¿Dónde está el problema?"
+    opciones={['En el gateway', 'En la consulta de inventario, que se hace una vez por producto: 40 consultas seguidas', 'En la red del usuario', 'En el certificado']}
+    correcta={1}
+    pistas={['¿Qué tramo se repite?', '¿Cuánto suma todo junto?']}
+    explicacion="Es el clásico problema N+1: una consulta por cada producto en vez de una sola para todos. La traza lo muestra como una escalera de tramos cortos."
+  >
+    <pre slot="figura">POST /checkout                       4,1 s
+  gateway                            4,1 s
+    tienda                           4,0 s
+      inventario (producto 1)        0,1 s
+      inventario (producto 2)        0,1 s
+      … 38 consultas más iguales     3,8 s</pre>
+  </Detective>
+</Ejercicios>

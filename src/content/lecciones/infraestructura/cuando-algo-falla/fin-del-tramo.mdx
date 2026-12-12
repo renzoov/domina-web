@@ -1,0 +1,74 @@
+---
+titulo: 'Fin del tramo: Cuando algo falla'
+linea: infraestructura
+tramo: cuando-algo-falla
+tema: fin-del-tramo
+minutos: 12
+reto: true
+resumen: 'Reto final de Infraestructura: diagnosticar incidentes con códigos de estado, timeouts, capas, señales y todo lo visto en la línea.'
+intro: 'Este es el último reto de la línea Infraestructura. Cada caso es un incidente: te llega una alerta, un registro o una queja, y tienes que encontrar la causa con todo lo que aprendiste, desde la caché hasta los balanceadores.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'Primero ubica la capa y el lado (cliente, intermediario, aplicación); después busca qué cambió.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Incidentes del tramo" enLinea>
+  <Ordena
+    id="reto17-incidente"
+    pregunta="Te despierta una alerta: muchos errores en la tienda. Ordena cómo deberías trabajar."
+    elementos={['Confirmar el síntoma en las métricas: qué falla, desde cuándo', 'Revisar qué cambió justo antes: despliegues, configuración, proveedores', 'Mitigar: revertir el cambio o sacar del reparto lo que falla', 'Diagnosticar la causa con logs y trazas', 'Escribir el informe sin culpables y los cambios para que no se repita']}
+    explicacion="Primero se restablece el servicio, después se entiende a fondo. Casi siempre, revertir el último cambio es la mitigación más rápida."
+  />
+  <Detective
+    id="reto17-cache"
+    pregunta="Después de un despliegue, algunos usuarios ven la página nueva con el diseño roto. Mira las respuestas. ¿Qué pasa?"
+    opciones={['El servidor está caído', 'El HTML nuevo usa clases nuevas, pero el CSS se llama igual y quedó en caché la versión vieja por un año', 'El DNS no propagó', 'Un ataque']}
+    correcta={1}
+    pistas={['¿El nombre del CSS cambió con la versión?', '¿Cuánto tiempo se cachea?']}
+    explicacion="Con <code>immutable</code> y un año de caché, el archivo debe llevar una huella en el nombre (tramo 11 y 16). Si se llama igual, nadie pide la versión nueva."
+  >
+    <pre slot="figura">GET /index.html    200   cache-control: no-cache          (versión nueva)
+GET /estilos.css   200   cache-control: max-age=31536000, immutable
+                         age: 2 592 000                   (versión vieja)</pre>
+  </Detective>
+  <Opciones
+    id="reto17-503"
+    pregunta="Todas las peticiones responden 503 desde el balanceador, y los servidores están encendidos y funcionando. ¿Qué revisarías primero?"
+    opciones={['El DNS', 'Los health checks: si todos fallan el chequeo, el balanceador no tiene ningún servidor sano a quién mandar', 'El certificado', 'La CDN']}
+    correcta={1}
+    explicacion="Un chequeo mal diseñado (como el que depende de un servicio externo, tramo 14) puede declarar caídos a todos."
+  />
+  <Detective
+    id="reto17-lento"
+    pregunta="La API responde lento desde hace una hora. Mira las métricas. ¿Por dónde empiezas?"
+    opciones={['Por el navegador', 'Por la base de datos: el tiempo de las consultas subió justo cuando empezó la lentitud, y la API espera por ella', 'Por el DNS', 'Por el certificado']}
+    correcta={1}
+    pistas={['¿Qué métrica cambió a la misma hora?', '¿De quién depende la API?']}
+    explicacion="La métrica que cambió a la vez señala el lugar; los logs y trazas de la base dirán por qué (una consulta nueva sin índice, por ejemplo)."
+  >
+    <pre slot="figura">                    13:00     14:00
+API p99             180 ms    3 200 ms
+CPU de la API       35 %      30 %
+consultas a la BD   p99 20 ms p99 2 900 ms</pre>
+  </Detective>
+  <Escribe
+    id="reto17-504"
+    pregunta="Un intermediario esperó su máximo y el servidor de atrás no respondió. ¿Qué código devuelve?"
+    respuestas={['504']}
+    ejemplo="Un número de tres cifras"
+    pistas={['Gateway Timeout.']}
+    explicacion="<b>504 Gateway Timeout</b>. Si el de atrás hubiera respondido algo inválido o cortado la conexión, sería 502."
+  />
+  <Opciones
+    id="reto17-cambio"
+    pregunta="Vas a cambiar la configuración del WAF en los 300 PoP de tu CDN. ¿Cómo lo haces para que un error no tumbe todo?"
+    opciones={['Todo a la vez, rápido', 'Por etapas: un PoP, mirar las métricas, unos pocos más, y así, con una forma rápida de revertir', 'Un viernes a la noche', 'Sin probar, porque es solo configuración']}
+    correcta={1}
+    explicacion="Es la lección de casi todas las caídas famosas: los cambios de configuración también se despliegan por etapas."
+  />
+</Ejercicios>

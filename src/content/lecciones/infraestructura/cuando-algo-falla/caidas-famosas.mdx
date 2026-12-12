@@ -1,0 +1,85 @@
+---
+titulo: Caídas famosas
+linea: infraestructura
+tramo: cuando-algo-falla
+tema: caidas-famosas
+minutos: 10
+resumen: 'Cinco caídas reales que tumbaron parte de internet (Facebook, Cloudflare, Fastly, Amazon S3 y CrowdStrike), qué las causó y qué enseñan sobre todo lo visto en la línea.'
+intro: 'Las empresas más grandes del mundo, con los mejores equipos, también se caen. Lo valioso es que muchas publican después un informe detallado de qué pasó, sin buscar culpables. Leídos con lo que aprendiste en esta línea, esos informes son las mejores lecciones que existen.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en cómo una protección pensada para un caso empeoró otro, y por qué arreglarlo tardó tanto.'
+---
+import CaidaBgp from '../../../../components/ilustraciones/CaidaBgp.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<CaidaBgp />
+
+## Cinco caídas
+
+| Cuándo | Quién | Qué pasó | Duró |
+| --- | --- | --- | --- |
+| Feb. 2017 | Amazon S3 (región de Virginia) | Un comando de mantenimiento para retirar unos pocos servidores se escribió mal y retiró muchos más, incluidos los de subsistemas clave | Unas 4 horas |
+| Jul. 2019 | Cloudflare | Una regla nueva del WAF tenía una expresión regular que, con ciertas entradas, consumía el procesador al 100 % en todos los servidores a la vez | Unos 27 minutos |
+| Jun. 2021 | Fastly | Un cambio de configuración válido de un cliente activó un error latente en el software de los bordes; la mayor parte de la red empezó a responder errores | Casi una hora |
+| Oct. 2021 | Facebook | Un comando de mantenimiento desconectó la red troncal, y los DNS se retiraron de BGP (la ilustración) | Unas 6 horas |
+| Jul. 2024 | CrowdStrike | Una actualización defectuosa de un programa de seguridad hizo fallar al arrancar a unos 8,5 millones de computadoras con Windows: aeropuertos, bancos, hospitales | Días para recuperar todos los equipos |
+
+## Lo que se repite
+
+- **Un cambio, no un ataque.** Casi todas empezaron con un cambio de rutina: un comando, una regla, una configuración, una actualización.
+- **Todo a la vez.** El cambio llegó a todos los servidores casi al mismo tiempo, sin probarse antes en una parte pequeña.
+- **El remedio dependía de lo roto.** En S3, el panel de estado de Amazon usaba el propio S3 y no pudo actualizarse al principio. En Facebook, las herramientas para arreglar la red usaban esa misma red.
+- **Reencender cuesta.** Volver a arrancar sistemas enormes de golpe tiene sus propios riesgos: estampidas en las cachés, picos de energía, colas acumuladas.
+
+## Lo que se hace después
+
+Cada una dejó prácticas que hoy son comunes:
+
+- **Despliegue escalonado**: primero al 1 % de los servidores, se mira, después al 10 %, y así. Si algo falla, solo afecta a una parte.
+- **Límites en las herramientas**: un comando no puede retirar más de cierta capacidad de una vez, por más que se escriba mal.
+- **Caminos de emergencia independientes**: acceso a los equipos que no depende de la red principal.
+- **Pruebas de lo que se protege**: las expresiones regulares nuevas se prueban contra casos que puedan explotar su costo.
+
+<Analogia titulo="Los informes de accidentes aéreos">
+  Cuando hay un accidente aéreo, los investigadores no buscan a quién culpar: buscan qué cadena de hechos lo hizo posible, y publican cambios para que no vuelva a pasar en ningún avión del mundo. Por eso volar es tan seguro.
+  <Fragment slot="rompe">
+    La aviación tiene organismos que obligan a investigar y publicar. En la web, publicar el informe es voluntario, y muchas empresas no lo hacen. Las que sí (las de esta tabla, entre otras) le regalan a todo el sector la lección. Se llaman **post mortem sin culpables**: el foco está en el sistema, no en la persona que escribió el comando.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Tu propio informe">
+  Después de cualquier caída, aunque sea de tu blog, escribe media página: qué pasó, cuándo te enteraste, qué hiciste, qué funcionó, qué no, y qué cambiarás. La próxima vez, ese papel te ahorrará horas.
+</Nota>
+
+<BajoElCapo titulo="La expresión regular que se comió el procesador">
+  Algunas expresiones regulares, con ciertas entradas, hacen que el motor pruebe una cantidad enorme de combinaciones antes de rendirse: se llama **retroceso catastrófico**. Una expresión con dos partes que pueden coincidir con lo mismo, como `.*.*=.*`, puede tardar muchísimo más con un texto largo que no coincide. Por eso algunos motores de expresiones regulares garantizan un tiempo proporcional al largo del texto, a cambio de no soportar ciertas funciones.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="caida-patron"
+    pregunta="¿Qué tienen en común la mayoría de estas caídas?"
+    opciones={['Fueron ataques de hackers', 'Empezaron con un cambio de rutina que llegó a todos los servidores casi a la vez', 'Fueron cortes de energía', 'Fueron errores de los usuarios']}
+    correcta={1}
+    explicacion="Un cambio sin desplegar por etapas convierte un error pequeño en una caída global."
+  />
+  <Opciones
+    id="caida-escalonado"
+    pregunta="¿Qué práctica reduce más el daño de un cambio defectuoso?"
+    opciones={['Hacer los cambios de noche', 'Desplegar por etapas: primero a una parte pequeña, mirar, y recién después al resto', 'No hacer cambios nunca', 'Hacer todos los cambios juntos']}
+    correcta={1}
+    explicacion="Si el cambio rompe algo, rompe solo una parte, y se revierte antes de llegar a todos."
+  />
+  <Opciones
+    id="caida-facebook"
+    pregunta="En la caída de Facebook de 2021, ¿por qué el mundo dejó de encontrar facebook.com?"
+    opciones={['Porque se venció el dominio', 'Porque sus servidores DNS se retiraron de BGP al perder contacto con los centros de datos, y nadie podía preguntarles', 'Por un ataque DDoS', 'Porque se cayó la CDN']}
+    correcta={1}
+    explicacion="Una protección razonable para un servidor DNS aislado se volvió fatal cuando todos quedaron aislados a la vez."
+  />
+</Ejercicios>

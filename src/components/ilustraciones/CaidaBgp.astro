@@ -1,0 +1,46 @@
+---
+// Caída de Facebook del 4 de octubre de 2021, simplificada: un comando de mantenimiento cortó la red
+// troncal; los servidores DNS, al perder contacto, retiraron sus anuncios BGP; el mundo dejó de
+// encontrar los dominios; y las herramientas internas para arreglarlo dependían de esa misma red.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'El 4 de octubre de 2021, durante un mantenimiento de rutina, un comando pensado para medir la capacidad de la red troncal de Facebook terminó <b>desconectando todos sus centros de datos</b> entre sí. Una herramienta de control debía frenarlo, pero un error lo dejó pasar.',
+  'Sus servidores DNS tenían una protección: si perdían contacto con los centros de datos, dejaban de anunciarse por <b>BGP</b>, para que nadie les preguntara. Como todos los perdieron a la vez, todos se retiraron de internet al mismo tiempo.',
+  'Para el resto del mundo, <code>facebook.com</code>, Instagram y WhatsApp dejaron de <b>existir</b>: ningún resolvedor encontraba a quién preguntar. Los resolvedores, además, recibieron una avalancha de reintentos de miles de millones de apps.',
+  'Arreglarlo tomó unas seis horas: las herramientas internas y los accesos remotos dependían de la misma red caída, así que hubo que mandar ingenieros a los centros de datos y operar en persona. Y reencender todo de golpe sin sobrecargar la energía y las cachés requirió cuidado.',
+];
+---
+<Ilustracion titulo="Cuando el DNS se retira" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un comando corta la red troncal; los servidores DNS retiran sus anuncios BGP; el dominio deja de resolverse; las herramientas internas también caen.">
+    {[[40, 'centro A'], [40 + 110, 'centro B'], [40 + 220, 'centro C']].map(([x, n]) => <g><rect x={Number(x)} y="40" width="96" height="44" rx="10" class="caja" stroke="#5cf2a6" /><text x={Number(x) + 48} y="67" class="ix" text-anchor="middle">{n}</text></g>)}
+    <path d="M136,62 H150 M246,62 H260" stroke="#5cf2a6" stroke-width="2" />
+    <rect x="460" y="40" width="240" height="44" rx="10" class="caja" stroke="#3ef0ff" />
+    <text x="580" y="67" class="is" text-anchor="middle" fill="#3ef0ff">servidores DNS de Facebook</text>
+    <rect x="460" y="200" width="240" height="56" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="580" y="226" class="is" text-anchor="middle">resolvedores del mundo</text>
+    <text x="580" y="244" class="ix" text-anchor="middle">¿facebook.com?</text>
+    <path d="M360,62 H454" stroke="#5cf2a6" stroke-width="2" />
+    <g data-desde="0" data-hasta="0"><path d="M580,88 V194" stroke="#3ef0ff" stroke-width="2" marker-end="url(#fb-c)" /><text x="590" y="146" class="ix" fill="#3ef0ff">BGP: «estoy aquí»</text></g>
+    <g data-desde="0">
+      <path d="M128,52 L158,72 M158,52 L128,72 M238,52 L268,72 M268,52 L238,72 M392,52 L422,72 M422,52 L392,72" stroke="#ff7a8e" stroke-width="2.5" />
+      <text x="200" y="110" class="ix" text-anchor="middle" fill="#ff7a8e">comando de mantenimiento: troncal cortada</text>
+    </g>
+    <g data-desde="1">
+      <path d="M580,88 V194" stroke="#ff7a8e" stroke-width="2" stroke-dasharray="3 6" />
+      <text x="590" y="132" class="ix" fill="#ff7a8e">«perdí los centros:</text>
+      <text x="590" y="148" class="ix" fill="#ff7a8e">me retiro»</text>
+    </g>
+    <g data-desde="2">
+      <text x="580" y="276" class="ix" text-anchor="middle" fill="#ff7a8e">SERVFAIL · avalancha de reintentos</text>
+      <text x="200" y="166" class="is" text-anchor="middle" fill="#ff7a8e">facebook · instagram · whatsapp</text>
+      <text x="200" y="186" class="ix" text-anchor="middle">inaccesibles en todo el mundo</text>
+    </g>
+    <g data-desde="3">
+      <rect x="60" y="214" width="280" height="44" rx="10" class="caja" stroke="#ffe45c" />
+      <text x="200" y="241" class="ix" text-anchor="middle" fill="#ffe45c">herramientas internas: misma red caída</text>
+      <text x="200" y="280" class="ix" text-anchor="middle">ingenieros en persona · unas 6 horas</text>
+    </g>
+    <Flechas id="fb" />
+  </svg>
+</Ilustracion>

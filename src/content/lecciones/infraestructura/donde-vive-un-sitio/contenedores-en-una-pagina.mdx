@@ -1,0 +1,98 @@
+---
+titulo: Contenedores en una página
+linea: infraestructura
+tramo: donde-vive-un-sitio
+tema: contenedores-en-una-pagina
+minutos: 9
+resumen: 'Qué es un contenedor y en qué se diferencia de una máquina virtual: imágenes, el archivo de receta, el aislamiento con el núcleo compartido y los orquestadores como Kubernetes.'
+intro: 'Durante años, instalar una aplicación en un servidor era una lista de pasos que alguien seguía a mano, y que nunca salía igual dos veces. Los <b>contenedores</b> cambiaron eso: la aplicación viaja empaquetada con todo lo que necesita, y corre igual en tu computadora que en mil servidores.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara lo que lleva cada máquina virtual con lo que lleva cada contenedor.'
+---
+import Contenedores from '../../../../components/ilustraciones/Contenedores.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Contenedores />
+
+## La receta
+
+Una imagen de contenedor se describe en un archivo de texto (con Docker, el `Dockerfile`): de qué imagen base parte, qué copiar, qué instalar y qué ejecutar al arrancar.
+
+```
+FROM node:22-slim
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY . .
+EXPOSE 3000
+CMD ["node", "servidor.js"]
+```
+
+Con ese archivo se construye la **imagen**, se sube a un **registro** (un almacén de imágenes) y cualquier servidor la descarga y la ejecuta. La misma imagen que probaste es la que corre en producción.
+
+## Máquina virtual o contenedor
+
+| | Máquina virtual | Contenedor |
+| --- | --- | --- |
+| **Qué lleva** | Sistema operativo completo + app | App + librerías |
+| **Tamaño** | Gigas | Megas |
+| **Arranque** | Minutos | Segundos o menos |
+| **Aislamiento** | Muy fuerte: cada una tiene su núcleo | Bueno, pero comparten el núcleo del sistema |
+| **Cuántas caben en un servidor** | Decenas | Cientos |
+
+En la nube se suelen combinar: los contenedores corren dentro de máquinas virtuales, así cada cliente tiene su núcleo propio.
+
+<Analogia titulo="El contenedor de carga">
+  Antes de los contenedores de carga, cada barco se llenaba a mano con bolsas, cajas y barriles de formas distintas. El contenedor estándar cambió todo: lo que va adentro no importa, porque grúas, barcos y camiones solo mueven cajas de un tamaño fijo.
+  <Fragment slot="rompe">
+    Un contenedor de carga viaja cerrado y llega igual. Un contenedor de software se puede abrir y cambiar mientras corre, y esos cambios se pierden al reemplazarlo. Por eso los datos importantes nunca se guardan dentro del contenedor: van a una base de datos o a un volumen aparte, como las sesiones del tramo 14.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Kubernetes en una frase">
+  Con cien contenedores en veinte servidores, alguien tiene que decidir dónde corre cada uno, reiniciar los que fallan, agregar copias cuando hay más tráfico y actualizarlos uno por uno sin cortar el servicio. Eso hace un **orquestador**, y el más usado es Kubernetes. Le describes el estado que quieres («cinco copias de esta imagen, detrás de este balanceador») y él trabaja para mantenerlo.
+</Nota>
+
+<BajoElCapo titulo="Cómo se aísla un contenedor">
+  Un contenedor no es una máquina: es un proceso normal del sistema, con dos funciones del núcleo de Linux encima. Los **espacios de nombres** (*namespaces*) le muestran su propia vista: sus procesos, su red, sus archivos, como si estuviera solo. Los **grupos de control** (*cgroups*) le ponen límites: cuánta memoria y cuánto procesador puede usar.
+</BajoElCapo>
+
+<Miralo titulo="Si tienes Docker instalado">
+  <Fragment slot="terminal">
+    ```
+    docker run --rm -p 8080:80 nginx
+    ```
+
+    Descarga la imagen oficial de Nginx y la arranca en segundos. Abre `http://localhost:8080` y verás su página de bienvenida. Al cortar con Ctrl+C, el contenedor desaparece sin dejar rastro.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cont-que"
+    pregunta="¿Qué problema resuelve principalmente un contenedor?"
+    opciones={['Que el sitio cargue más rápido en el navegador', 'Que la aplicación corra igual en cualquier lugar, porque viaja con todo lo que necesita', 'Que no haga falta un servidor', 'Que el código sea más seguro']}
+    correcta={1}
+    explicacion="La imagen incluye las versiones exactas de todo. Se acaba el «en mi computadora funciona»."
+  />
+  <Opciones
+    id="cont-datos"
+    pregunta="Tu app en un contenedor guarda los archivos que suben los usuarios en su propio disco. ¿Qué pasa cuando se reemplaza el contenedor por una versión nueva?"
+    opciones={['Nada', 'Los archivos se pierden con el contenedor viejo', 'Se copian solos', 'Se duplican']}
+    correcta={1}
+    explicacion="Lo que se escribe dentro del contenedor desaparece con él. Los datos van a un volumen o a un almacenamiento aparte."
+  />
+  <Ordena
+    id="cont-flujo"
+    pregunta="Ordena el camino de una aplicación desde el código hasta los servidores."
+    elementos={['Escribir el Dockerfile', 'Construir la imagen', 'Subirla al registro', 'El orquestador la descarga en los servidores', 'Arranca los contenedores y los pone detrás del balanceador']}
+    explicacion="Receta, imagen, registro, servidores: la misma imagen en todos lados."
+  />
+</Ejercicios>

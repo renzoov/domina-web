@@ -1,0 +1,95 @@
+---
+titulo: Timeouts
+linea: infraestructura
+tramo: cuando-algo-falla
+tema: timeouts
+minutos: 9
+resumen: 'Los límites de espera: por qué toda llamada necesita uno, de conexión y de respuesta, cómo ordenarlos a lo largo del camino, los reintentos con espera creciente y el disyuntor.'
+intro: 'La falla más traicionera no es la que da un error enseguida: es la que <b>no responde</b>. Un servicio que se cuelga hace que todos los que lo llaman se queden esperando, ocupando conexiones y memoria, hasta que ellos también se caen. Los <b>timeouts</b> (límites de espera) son el remedio.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara qué pasa con los límites mal ordenados y bien ordenados cuando la base de datos se pone lenta.'
+---
+import Timeouts from '../../../../components/ilustraciones/Timeouts.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Timeouts />
+
+## Dos límites distintos
+
+| Límite | Cuánto espera | Valor típico |
+| --- | --- | --- |
+| **De conexión** | A que el otro acepte la conexión (el saludo TCP y TLS) | 1 a 5 segundos: si no conecta en eso, no va a conectar |
+| **De respuesta** (o de lectura) | A que llegue la respuesta, una vez conectado | Lo que tarde la operación más lenta razonable, con margen |
+
+Muchas librerías vienen **sin límite** por defecto, o con límites enormes. Es una de las causas más comunes de cuelgues en cascada: siempre hay que ponerlos a mano.
+
+## Reintentos con cuidado
+
+Si una llamada falla por un límite, reintentar puede ayudar, pero mal hecho empeora todo:
+
+- **Espera creciente** (*backoff*): 1 s, 2 s, 4 s, 8 s… para no golpear a un servicio que ya está sufriendo.
+- **Un poco de azar** (*jitter*): si mil clientes fallan a la vez y todos reintentan a los 2 s exactos, vuelven a llegar juntos.
+- **Un máximo**: después de tres o cuatro intentos, rendirse y reportar el error.
+- **Solo lo que se puede repetir**: leer, sí; cobrar, solo si la operación lleva un identificador para no duplicarse.
+
+<Analogia titulo="La llamada en espera">
+  Llamas a un banco y te dejan en espera. Si no te pones un límite, puedes pasar la tarde con el teléfono en la oreja. Lo razonable es esperar diez minutos y, si no atienden, cortar y probar más tarde, o por otro canal.
+  <Fragment slot="rompe">
+    Cuando cortas, el banco se entera y deja de atenderte. En los sistemas, cuando el de adelante se rinde, el de atrás a menudo no se entera y sigue trabajando en una respuesta que nadie va a leer. Por eso los límites tienen que ser más cortos cuanto más atrás, y algunos sistemas pasan el tiempo restante hacia atrás («te quedan 3 segundos»).
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El disyuntor">
+  Si un servicio externo está caído, no tiene sentido esperar el límite completo en cada petición. Un **disyuntor** (*circuit breaker*) cuenta los fallos: después de varios seguidos, «salta» y durante un rato responde un error al instante, sin intentar la llamada. Cada tanto deja pasar una de prueba; si funciona, vuelve a la normalidad. Como el disyuntor eléctrico de tu casa, corta antes de que el daño se extienda.
+</Nota>
+
+<BajoElCapo titulo="Por qué un servicio lento es peor que uno caído">
+  Un servicio caído responde «conexión rechazada» en milisegundos, y quien llama sigue con lo suyo. Uno lento retiene cada conexión durante segundos. Si un servidor puede atender 200 peticiones a la vez y cada una queda esperando 30 segundos a un servicio colgado, en pocos segundos las 200 están ocupadas y deja de atender incluso las páginas que no usaban ese servicio.
+</BajoElCapo>
+
+<Miralo titulo="Ponerle límite a curl">
+  <Fragment slot="terminal">
+    ```
+    curl --connect-timeout 3 --max-time 10 -o /dev/null -w "%{http_code} en %{time_total} s\n" https://www.wikipedia.org/
+    ```
+
+    `--connect-timeout` es el límite para conectar; `--max-time`, el de toda la operación. (En Windows, cambia `/dev/null` por `NUL`.) Prueba con una IP que no responde, como `10.255.255.1`, para ver cómo se rinde a los 3 segundos.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="tout-orden"
+    pregunta="El navegador espera 30 s, el balanceador 60 s y la aplicación 120 s a la base. ¿Qué problema tiene esta configuración?"
+    opciones={['Ninguno', 'Cuando el navegador se rinde, los de atrás siguen trabajando para nadie: los límites deberían ser más cortos cuanto más atrás', 'Que son muy cortos', 'Que el navegador no tiene límite']}
+    correcta={1}
+    explicacion="Más corto cuanto más atrás: así el error se produce y se informa en orden, y se libera todo."
+  />
+  <Opciones
+    id="tout-jitter"
+    pregunta="¿Para qué se agrega un poco de azar a la espera entre reintentos?"
+    opciones={['Para que sea más divertido', 'Para que miles de clientes que fallaron a la vez no vuelvan a llegar todos juntos', 'Para ahorrar memoria', 'Por seguridad']}
+    correcta={1}
+    explicacion="Sin azar, los reintentos sincronizados forman nuevas avalanchas."
+  />
+  <Detective
+    id="tout-detective"
+    pregunta="Toda la tienda dejó de responder, incluso las páginas que no tienen nada que ver con el envío. Mira el estado del servidor. ¿Qué pasó?"
+    opciones={['Un ataque DDoS', 'La API de envíos se colgó y las llamadas a ella no tienen límite de espera: ocuparon todos los trabajadores del servidor', 'Venció el certificado', 'La base de datos se borró']}
+    correcta={1}
+    pistas={['¿Qué están haciendo los trabajadores?', '¿Cuánto tiempo esperan?']}
+    explicacion="Un límite de 3 a 5 segundos a la API de envíos, y un disyuntor, habrían dejado al resto de la tienda funcionando."
+  >
+    <pre slot="figura">trabajadores ocupados: 200 / 200
+  198 esperando respuesta de api-envios (hace 4 a 11 min)
+    2 atendiendo GET /producto/14
+api-envios: timeout = sin límite</pre>
+  </Detective>
+</Ejercicios>

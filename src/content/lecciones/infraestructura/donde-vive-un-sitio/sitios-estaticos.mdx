@@ -1,0 +1,81 @@
+---
+titulo: Sitios estáticos
+linea: infraestructura
+tramo: donde-vive-un-sitio
+tema: sitios-estaticos
+minutos: 8
+resumen: 'Qué es un sitio estático: generar todas las páginas antes de publicar, servirlas desde una CDN, resolver lo dinámico con APIs y cuándo conviene esta forma de alojar.'
+intro: 'Este mismo sitio que estás leyendo es <b>estático</b>: cada lección se generó una vez, cuando se publicó, y lo que recibes es un archivo HTML ya hecho. No hay una base de datos consultándose mientras lees. Es la forma más simple, barata y resistente de alojar un sitio.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara cuántas veces se arma cada página en un sitio dinámico y en uno estático.'
+---
+import Estaticos from '../../../../components/ilustraciones/Estaticos.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Estaticos />
+
+## Ventajas y límites
+
+| Ventajas | Límites |
+| --- | --- |
+| Rapidísimo: todo sale de la CDN, cerca del visitante | Cada cambio de contenido requiere volver a generar |
+| Casi nada que atacar: no hay servidor ni base de datos expuestos | Con cientos de miles de páginas, generar todo tarda |
+| Aguanta cualquier pico: es solo caché | Lo personal (carrito, sesión) va aparte |
+| Muy barato, a menudo gratis | No sirve para contenido que cambia a cada segundo |
+
+## Lo que hay en medio
+
+No es todo o nada. Muchos generadores combinan:
+
+- **Estático con islas**: la página es HTML fijo, y solo algunos pedazos (un buscador, un carrito) se activan con JavaScript.
+- **Regeneración por partes**: en vez de rehacer todo el sitio, se regenera solo la página que cambió, en segundo plano.
+- **Mitad y mitad**: el catálogo es estático, y el carrito y el pago van a un servidor o a funciones.
+
+<Analogia titulo="El diario impreso">
+  Un diario se imprime de madrugada, una sola vez, y se reparte en miles de kioscos. Nadie lo arma de nuevo para cada lector: cada uno recibe una copia ya hecha.
+  <Fragment slot="rompe">
+    Para corregir un error del diario impreso hay que esperar a la edición de mañana. Un sitio estático se vuelve a generar en segundos o minutos y se publica de inmediato. Y a diferencia del papel, puede tener partes vivas, como el buscador o los comentarios, que se cargan aparte.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Publicar al guardar">
+  Lo habitual es que el sitio viva en un repositorio de código. Cada vez que se guardan cambios (un `git push`), un servicio genera el sitio y lo publica en la CDN, sin intervención. Si algo sale mal, se vuelve a la versión anterior con un clic, porque cada publicación es un conjunto completo de archivos.
+</Nota>
+
+<BajoElCapo titulo="Nombres con huella">
+  Al generar el sitio, los archivos de CSS y JavaScript suelen recibir nombres con una huella de su contenido, como `estilos.3f9a2c.css`. Si el archivo cambia, cambia el nombre. Así se pueden cachear para siempre con `Cache-Control: max-age=31536000, immutable` (tramo 11): una versión nueva nunca choca con una copia vieja, porque tiene otro nombre.
+</BajoElCapo>
+
+<Miralo titulo="Este sitio es estático">
+  En la pestaña **Network**, recarga esta página y mira la respuesta del documento HTML: es un archivo ya generado. Fíjate en los nombres de los archivos CSS y JavaScript: llevan una huella de su contenido.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="est-que"
+    pregunta="¿Qué caracteriza a un sitio estático?"
+    opciones={['Que no tiene imágenes', 'Que sus páginas se generan antes de publicar, y cada visita recibe un archivo ya hecho', 'Que no usa CSS', 'Que no cambia nunca']}
+    correcta={1}
+    explicacion="El trabajo de armar las páginas se hace una vez, en el build."
+  />
+  <Opciones
+    id="est-carrito"
+    pregunta="Tu tienda es un sitio estático. ¿Cómo funciona el carrito?"
+    opciones={['No puede tener carrito', 'El HTML estático llama con JavaScript a una API o una función que maneja el carrito', 'Se genera una página por cada carrito', 'Con un archivo en la CDN']}
+    correcta={1}
+    explicacion="Lo personal y lo que cambia se resuelve aparte, con APIs."
+  />
+  <Opciones
+    id="est-pico"
+    pregunta="¿Por qué un sitio estático aguanta tan bien un pico enorme de visitas?"
+    opciones={['Porque tiene más servidores', 'Porque cada visita es un archivo servido desde la caché de la CDN, sin trabajo en ningún servidor propio', 'Porque usa HTTP/1.1', 'No lo aguanta']}
+    correcta={1}
+    explicacion="No hay nada que se sature: todo es caché repartida en muchos PoP."
+  />
+</Ejercicios>

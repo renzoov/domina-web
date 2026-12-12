@@ -1,0 +1,97 @@
+---
+titulo: Diagnosticar por capas
+linea: infraestructura
+tramo: cuando-algo-falla
+tema: diagnosticar-por-capas
+minutos: 10
+resumen: 'Un método para encontrar dónde falla una conexión: probar desde abajo, capa por capa (red, DNS, TCP, TLS, HTTP), con un comando para cada una, hasta encontrar la primera que no responde.'
+intro: '«La página no carga» puede ser mil cosas. En vez de adivinar, hay un método: recorrer el viaje que aprendiste en El viaje, <b>de abajo hacia arriba</b>, y probar cada capa por separado. La primera que falla es la que hay que arreglar, y todo lo de arriba deja de importar.'
+guia:
+  titulo: Qué mirar en la herramienta
+  texto: 'Elige cada caso y fíjate en qué capa aparece el primer ✗ y qué pruebas ya no tiene sentido hacer.'
+---
+import DiagnosticoCapas from '../../../../components/ilustraciones/DiagnosticoCapas.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<DiagnosticoCapas />
+
+## Una prueba por capa
+
+| Capa | Pregunta | Herramienta |
+| --- | --- | --- |
+| **Tu red** | ¿Tengo internet? | `ping 1.1.1.1` |
+| **DNS** | ¿El nombre da una IP? ¿La correcta? | `nslookup` o `dig` |
+| **Ruta** | ¿Los paquetes llegan hasta allá? | `traceroute` / `tracert` |
+| **TCP** | ¿Algo escucha en ese puerto? | `curl -v`, `nc -vz host 443`, `Test-NetConnection host -Port 443` |
+| **TLS** | ¿El certificado es válido para ese nombre? | `openssl s_client -connect host:443 -servername host` |
+| **HTTP** | ¿Qué código y qué contenido devuelve? | `curl -i` y la pestaña Network |
+
+El comando `curl -v` es el más útil de todos: en una sola salida muestra la IP a la que resolvió, la conexión TCP, el saludo TLS y la respuesta HTTP. Se lee de arriba abajo, y el punto donde se corta es la capa que falla.
+
+## Aislar
+
+Además de subir por las capas, conviene **comparar** para acotar dónde está el problema:
+
+- ¿Falla desde tu red y no desde los datos del celular? El problema está cerca de ti (tu red, tu DNS, un firewall de la oficina).
+- ¿Falla en todos los navegadores? Si es solo uno, sospecha de su caché, sus extensiones o su configuración.
+- ¿Falla por la CDN y funciona pidiendo directo al origen? El problema está entre la CDN y el origen.
+- ¿Falla para todo el mundo? Revisa las páginas de estado de tus proveedores.
+
+<Analogia titulo="La luz que no prende">
+  Si una lámpara no prende, no la desarmas primero: miras si hay luz en la casa, si el enchufe tiene corriente, si el cable está bien, y recién al final cambias el foco. Empiezas por lo más básico y subes.
+  <Fragment slot="rompe">
+    En la lámpara, si no hay luz en la casa, lo ves enseguida. En las redes, una capa puede fallar a medias: el DNS responde, pero una IP vieja; TCP conecta, pero a otro servidor; el certificado es válido, pero para otro nombre. Por eso no alcanza con que cada prueba «responda»: hay que fijarse en que responda **lo correcto**.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Anotar todo">
+  Mientras diagnosticas, anota la hora, cada comando y su resultado. Sirve para no repetir pruebas, para pasarle el caso a otra persona sin empezar de cero y para escribir después qué pasó. Lo más difícil de un incidente suele ser recordar en qué orden se probó cada cosa.
+</Nota>
+
+<BajoElCapo titulo="Colgado o rechazado">
+  En TCP, la forma de fallar dice mucho. **Connection refused**, al instante, significa que la máquina existe pero nada escucha en ese puerto: el servicio está caído. **Se queda esperando** hasta el límite de conexión significa que los paquetes se pierden: un firewall que descarta sin avisar, una ruta rota o una máquina apagada. Un firewall que **rechaza** activamente también da refused.
+</BajoElCapo>
+
+<Miralo titulo="Todo el viaje en un comando">
+  <Fragment slot="terminal">
+    ```
+    curl -v https://www.wikipedia.org/ -o /dev/null
+    ```
+
+    Lee la salida de arriba abajo: `Trying` con la IP (DNS), `Connected to` (TCP), las líneas `SSL connection using` y del certificado (TLS), y por último las cabeceras con `<` (HTTP). (En Windows, cambia `/dev/null` por `NUL`.)
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="dxc-orden"
+    pregunta="Ordena las pruebas de abajo hacia arriba para diagnosticar «la página no carga»."
+    elementos={['¿Tengo internet? (ping a una IP conocida)', '¿El nombre resuelve a la IP correcta?', '¿Conecta TCP al puerto 443?', '¿El certificado es válido?', '¿Qué responde HTTP?']}
+    explicacion="Cada capa depende de la anterior: si una falla, las de arriba no se pueden probar."
+  />
+  <Opciones
+    id="dxc-refused"
+    pregunta="curl responde enseguida «Connection refused». ¿Qué significa, lo más probable?"
+    opciones={['El DNS falló', 'La máquina existe, pero nada escucha en ese puerto: el servicio está caído', 'El certificado venció', 'La página no existe']}
+    correcta={1}
+    explicacion="Refused es una respuesta: alguien dijo «aquí no hay nada». Si nadie respondiera, se quedaría colgado."
+  />
+  <Detective
+    id="dxc-detective"
+    pregunta="Cambiaste tu sitio de servidor ayer. Hoy algunos usuarios ven la versión vieja y otros la nueva. Mira lo que responde el DNS desde dos redes. ¿Qué pasa?"
+    opciones={['El servidor nuevo está roto', 'Algunos resolvedores todavía tienen en caché la IP vieja, porque el TTL era de un día', 'Es un problema de TLS', 'La CDN está caída']}
+    correcta={1}
+    pistas={['¿Las dos redes reciben la misma IP?', '¿Cuánto dura la respuesta en caché?']}
+    explicacion="El DNS «responde», pero lo incorrecto en algunos lados. Conviene bajar el TTL unos días antes de mudar un sitio."
+  >
+    <pre slot="figura">red A:  tienda.pe → 198.51.100.7   (servidor nuevo)   TTL 300
+red B:  tienda.pe → 203.0.113.20   (servidor viejo)   TTL 61 840</pre>
+  </Detective>
+</Ejercicios>

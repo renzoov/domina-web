@@ -1,0 +1,101 @@
+---
+// Diagnosticar por capas: ante «la página no carga», se prueba capa por capa desde abajo (red, DNS,
+// TCP, TLS, HTTP) hasta encontrar la primera que falla. Cuatro casos con su comando y resultado.
+const CASOS = [
+  {
+    k: 'dns', n: 'Dominio que no resuelve',
+    pruebas: [
+      ['Red', 'ping 1.1.1.1', 'responde en 12 ms', true],
+      ['DNS', 'nslookup tienda.pe', 'NXDOMAIN: el nombre no existe', false],
+      ['TCP', 'curl -v https://tienda.pe', 'no llega: sin IP no hay a dónde conectar', null],
+      ['TLS', '—', 'no se prueba', null],
+      ['HTTP', '—', 'no se prueba', null],
+    ],
+    fin: 'Falla el <b>DNS</b>. Revisa si el dominio venció, si los registros existen y si los servidores de nombres están bien delegados.',
+  },
+  {
+    k: 'puerto', n: 'Puerto cerrado',
+    pruebas: [
+      ['Red', 'ping 203.0.113.20', 'responde en 40 ms', true],
+      ['DNS', 'nslookup tienda.pe', '203.0.113.20', true],
+      ['TCP', 'curl -v https://tienda.pe', 'Connection refused (o se queda colgado)', false],
+      ['TLS', '—', 'no se prueba', null],
+      ['HTTP', '—', 'no se prueba', null],
+    ],
+    fin: 'Falla <b>TCP</b>. «Refused» indica que nada escucha en el 443: el servidor web está caído. Si se queda colgado sin respuesta, un firewall descarta los paquetes.',
+  },
+  {
+    k: 'cert', n: 'Certificado vencido',
+    pruebas: [
+      ['Red', 'ping 203.0.113.20', 'responde en 40 ms', true],
+      ['DNS', 'nslookup tienda.pe', '203.0.113.20', true],
+      ['TCP', 'curl -v https://tienda.pe', 'Connected to tienda.pe port 443', true],
+      ['TLS', 'openssl s_client -connect tienda.pe:443', 'certificate has expired', false],
+      ['HTTP', '—', 'no se prueba', null],
+    ],
+    fin: 'Falla <b>TLS</b>. La conexión llega, pero el certificado venció. Renuévalo y revisa por qué no se renovó solo.',
+  },
+  {
+    k: 'app', n: 'La aplicación falla',
+    pruebas: [
+      ['Red', 'ping 203.0.113.20', 'responde en 40 ms', true],
+      ['DNS', 'nslookup tienda.pe', '203.0.113.20', true],
+      ['TCP', 'curl -v https://tienda.pe', 'Connected to tienda.pe port 443', true],
+      ['TLS', 'curl -v https://tienda.pe', 'SSL connection using TLSv1.3', true],
+      ['HTTP', 'curl -i https://tienda.pe', 'HTTP/2 502 · server: el balanceador', false],
+    ],
+    fin: 'Todo el camino funciona y falla <b>HTTP</b>: un 502 que arma el balanceador. Hay que mirar los registros de la aplicación detrás de él.',
+  },
+] as const;
+---
+<figure class="dc" data-dc data-pagefind-ignore>
+  <figcaption class="etiqueta">«La página no carga» · probar capa por capa</figcaption>
+  <div class="dc-casos" role="radiogroup" aria-label="Caso">
+    {CASOS.map((c, i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-dc-caso={c.k}>{c.n}</button>)}
+  </div>
+  {CASOS.map((c, i) => (
+    <div class="dc-panel" data-dc-panel={c.k} hidden={i !== 0}>
+      <ol class="dc-lista">
+        {c.pruebas.map(([capa, cmd, res, ok]) => (
+          <li class={ok === true ? 'ok' : ok === false ? 'mal' : 'nada'}>
+            <span class="dc-capa">{capa}</span>
+            <code class="dc-cmd">{cmd}</code>
+            <span class="dc-res">{ok === true ? '✓' : ok === false ? '✗' : '·'} {res}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="dc-fin" set:html={c.fin} />
+    </div>
+  ))}
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-dc]').forEach((f) => {
+    f.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-dc-caso]');
+      if (!b) return;
+      f.querySelectorAll('[data-dc-caso]').forEach((x) => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+      f.querySelectorAll<HTMLElement>('[data-dc-panel]').forEach((p) => (p.hidden = p.dataset.dcPanel !== b.dataset.dcCaso));
+    });
+  });
+</script>
+<style>
+  .dc { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .dc-casos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .dc-casos button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.86rem var(--texto-fuente); cursor: pointer; }
+  .dc-casos button:hover { color: var(--texto); border-color: var(--l2); }
+  .dc-casos button[aria-checked='true'] { border-color: var(--l2); color: var(--l2); background: rgba(62, 240, 255, 0.12); }
+  .dc-lista { display: grid; gap: 6px; width: 100%; max-width: none; margin: 14px 0 0; padding: 0; list-style: none; }
+  .dc-lista li { max-width: none; display: grid; grid-template-columns: 56px minmax(0, 1.1fr) minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 12px; border-radius: 8px; background: var(--hondo); border: 1px solid var(--borde); font: 400 0.82rem var(--mono); }
+  .dc-capa { font-weight: 700; color: var(--texto); }
+  .dc-cmd { color: var(--cuerpo); overflow-wrap: anywhere; background: none; padding: 0; }
+  .dc-lista li.ok .dc-res { color: #5cf2a6; }
+  .dc-lista li.mal { border-color: rgba(255, 122, 142, 0.6); background: rgba(255, 122, 142, 0.08); }
+  .dc-lista li.mal .dc-res { color: #ff7a8e; }
+  .dc-lista li.nada { opacity: 0.5; }
+  .dc-lista li.nada .dc-res { color: var(--tenue); }
+  .dc-fin { margin: 12px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+  @media (max-width: 620px) {
+    .dc-lista li { grid-template-columns: 48px minmax(0, 1fr); }
+    .dc-res { grid-column: 2; }
+  }
+</style>

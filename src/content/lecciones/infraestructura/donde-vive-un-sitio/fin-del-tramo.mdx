@@ -1,0 +1,68 @@
+---
+titulo: 'Fin del tramo: Dónde vive un sitio'
+linea: infraestructura
+tramo: donde-vive-un-sitio
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Reto del tramo 16: elegir alojamiento, centros de datos, contenedores, sitios estáticos y serverless según el caso.'
+intro: 'Ya conoces las formas de alojar un sitio, desde una habitación en un hosting compartido hasta funciones que aparecen y desaparecen. No hay una mejor: hay una que encaja con cada caso. Estos te piden elegir.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'En cada caso, pregúntate cuánto tráfico hay, qué tan parejo es, qué tiene que cambiar en el momento y quién va a mantenerlo.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Opciones
+    id="reto16-blog"
+    pregunta="Una escritora quiere un blog con artículos que cambia una vez por semana, que aguante si un artículo se vuelve viral, y casi sin costo. ¿Qué le recomiendas?"
+    opciones={['Un servidor dedicado', 'Un sitio estático publicado en una CDN', 'Un clúster de Kubernetes', 'Una base de datos administrada']}
+    correcta={1}
+    explicacion="Contenido que cambia poco, picos posibles y presupuesto mínimo: el caso ideal para un sitio estático."
+  />
+  <Opciones
+    id="reto16-miniaturas"
+    pregunta="Cada vez que un usuario sube una foto, hay que generar tres miniaturas. Se suben unas pocas por hora, con picos impredecibles. ¿Qué encaja mejor?"
+    opciones={['Un servidor encendido todo el día esperando', 'Una función serverless que se dispara con cada archivo subido', 'Un sitio estático', 'Un hosting compartido']}
+    correcta={1}
+    explicacion="Tarea corta, por evento, con tráfico irregular: pagas solo cuando hay fotos."
+  />
+  <Detective
+    id="reto16-contenedor"
+    pregunta="Después de cada despliegue, los avatares que subieron los usuarios desaparecen. Mira cómo está configurada la app. ¿Qué pasa?"
+    opciones={['Los usuarios los borran', 'La app guarda los avatares dentro del contenedor, y cada despliegue crea contenedores nuevos que no los tienen', 'El DNS cambió', 'La CDN los purga']}
+    correcta={1}
+    pistas={['¿Dónde escribe la app los archivos?', '¿Qué pasa con el disco de un contenedor al reemplazarlo?']}
+    explicacion="Lo escrito dentro de un contenedor muere con él. Los archivos de usuarios van a un almacenamiento de objetos o a un volumen persistente."
+  >
+    <pre slot="figura">imagen: tienda:2.4
+avatares → /app/subidos/   (dentro del contenedor)
+despliegue: reemplaza los contenedores por tienda:2.5</pre>
+  </Detective>
+  <Opciones
+    id="reto16-api"
+    pregunta="Tu API atiende unas 2000 peticiones por segundo, parejas, las 24 horas, y necesita respuestas siempre rápidas. ¿Qué conviene?"
+    opciones={['Funciones serverless', 'Servidores fijos (o contenedores) detrás de un balanceador', 'Un sitio estático', 'Un hosting compartido']}
+    correcta={1}
+    explicacion="Con tráfico alto y parejo, pagar por invocación sale más caro, y los servidores siempre calientes evitan los arranques en frío."
+  />
+  <Escribe
+    id="reto16-zonas"
+    pregunta="Uno o varios centros de datos independientes dentro de una región de la nube, con energía y red propias, se llaman «zona de…»"
+    respuestas={['disponibilidad', 'Disponibilidad']}
+    ejemplo="Una palabra"
+    pistas={['En inglés, availability zone.']}
+    explicacion="<b>Zona de disponibilidad</b>: repartir entre dos protege de la caída de una."
+  />
+  <Opciones
+    id="reto16-factura"
+    pregunta="La factura de la nube se triplicó este mes, sin más visitas. ¿Qué revisarías primero?"
+    opciones={['El color del sitio', 'Máquinas olvidadas encendidas, transferencia de datos hacia internet y servicios que se llaman en bucle', 'El certificado', 'El DNS']}
+    correcta={1}
+    explicacion="Son las causas más comunes de sorpresas. Por eso conviene configurar alertas de presupuesto."
+  />
+</Ejercicios>

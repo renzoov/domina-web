@@ -1,0 +1,76 @@
+---
+titulo: Hosting, VPS y nube
+linea: infraestructura
+tramo: donde-vive-un-sitio
+tema: hosting-vps-y-nube
+minutos: 8
+resumen: 'Las formas de alojar un sitio: hosting compartido, servidor privado virtual, servidor dedicado y nube, qué hace el proveedor y qué te toca a ti en cada una.'
+intro: 'En los tramos anteriores pusiste CDN, balanceadores y escudos delante de tu servidor. Pero ¿dónde está ese servidor? Alguien tiene que tenerlo encendido, conectado y protegido. Elegir dónde alojar un sitio es, sobre todo, elegir <b>cuánto trabajo quieres hacer tú</b>.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara las tres opciones: con quién compartes la máquina y quién se ocupa de mantenerla.'
+---
+import Alojamiento from '../../../../components/ilustraciones/Alojamiento.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Alojamiento />
+
+## Quién hace qué
+
+| | Compartido | VPS | Dedicado | Nube administrada |
+| --- | --- | --- | --- | --- |
+| **Hardware** | Proveedor | Proveedor | Proveedor | Proveedor |
+| **Sistema operativo y parches** | Proveedor | Tú | Tú | Proveedor (en los servicios administrados) |
+| **Servidor web y base de datos** | Proveedor | Tú | Tú | Depende del servicio |
+| **Tu aplicación** | Tú | Tú | Tú | Tú |
+| **Crecer** | Cambiar de plan | Agrandar la VM | Comprar otra máquina | Automático o en minutos |
+| **Precio típico** | Muy bajo | Bajo | Medio | De casi nada a mucho |
+
+Un **servidor dedicado** es una máquina física entera para ti: máximo rendimiento, sin vecinos, pero tarda días en conseguirse otra.
+
+## La nube en dos palabras
+
+La nube junta las dos ideas: el proveedor tiene centros de datos enormes, y tú alquilas lo que necesites por minuto. Puedes alquilar una máquina virtual (como un VPS), pero lo interesante son los **servicios administrados**: una base de datos con copias de seguridad y réplicas automáticas, un almacenamiento de archivos que nunca se llena, una cola de mensajes. No administras servidores: usas el servicio.
+
+<Analogia titulo="Dónde vivir">
+  Hosting compartido es una habitación en una casa de huéspedes: barato, todo incluido, pero compartes cocina y baño. Un VPS es un departamento: tuyo, con llave propia, pero arreglas tú las cañerías. La nube es un hotel con servicios a la carta: pides lo que quieras, cuando quieras, y lo pagas por noche.
+  <Fragment slot="rompe">
+    Mudarse de casa cuesta un fin de semana. Mudar un sitio de un proveedor a otro puede costar meses si usaste muchos servicios propios de una nube: cada uno tiene su forma de funcionar. A eso se le llama **dependencia del proveedor**, y conviene pensarlo antes de elegir.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="La factura de la nube">
+  En la nube pagas por uso, y el uso puede crecer solo: una máquina que olvidaste apagar, datos que salen hacia internet (la transferencia de salida suele cobrarse aparte), un bucle que llama mil veces a un servicio. Configura alertas de presupuesto desde el primer día.
+</Nota>
+
+<BajoElCapo titulo="Cómo se reparte una máquina física">
+  Un servidor físico de un centro de datos puede tener cientos de núcleos y terabytes de memoria. Un programa llamado **hipervisor** lo divide en muchas máquinas virtuales, cada una con su porción de núcleos, memoria y disco, y las aísla entre sí. Tu VPS es una de esas porciones. Los proveedores suelen vender un poco más de lo que tienen, apostando a que no todos usan todo a la vez.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="host-compartido"
+    pregunta="Tu sitio en hosting compartido se pone lento a ciertas horas, aunque tu tráfico no cambió. ¿Qué es lo más probable?"
+    opciones={['Tu código empeoró solo', 'Un vecino del mismo servidor consume muchos recursos', 'El DNS cambió', 'Tu certificado venció']}
+    correcta={1}
+    explicacion="En hosting compartido, los recursos se reparten entre muchos sitios."
+  />
+  <Opciones
+    id="host-vps"
+    pregunta="Contrataste un VPS. ¿Quién instala las actualizaciones de seguridad del sistema operativo?"
+    opciones={['El proveedor, siempre', 'Tú', 'Nadie, no hace falta', 'El navegador']}
+    correcta={1}
+    explicacion="En un VPS, todo lo que corre dentro de la máquina virtual es responsabilidad tuya."
+  />
+  <Opciones
+    id="host-nube"
+    pregunta="¿Cuál es la principal ventaja de usar una base de datos administrada en la nube?"
+    opciones={['Que es gratis', 'Que el proveedor se ocupa de copias de seguridad, réplicas y parches, y tú solo la usas', 'Que no necesita internet', 'Que no tiene límites']}
+    correcta={1}
+    explicacion="Pagas para no administrar el servidor de la base de datos."
+  />
+</Ejercicios>

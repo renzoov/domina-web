@@ -1,0 +1,99 @@
+---
+titulo: '¿4xx o 5xx? ¿De quién es la culpa?'
+linea: infraestructura
+tramo: cuando-algo-falla
+tema: 4xx-o-5xx-de-quien-es-la-culpa
+minutos: 9
+resumen: 'Cómo leer un error HTTP para saber dónde buscar: 4xx del lado de quien pide, 5xx del lado de quien responde, y los 502, 503 y 504 que arman los intermediarios.'
+intro: 'Cuando algo falla, la primera pista casi siempre es un número. En el tramo 8 viste los códigos de estado; aquí los usas como detective. El número no solo dice qué salió mal: dice <b>de qué lado</b> está el problema, y con un poco de atención, <b>quién</b> lo generó.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en quién genera cada error: la aplicación o un intermediario del camino.'
+---
+import Culpa from '../../../../components/ilustraciones/Culpa.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Culpa />
+
+## Los que más vas a ver
+
+| Código | Qué dice | Dónde buscar |
+| --- | --- | --- |
+| **400** | La petición está mal formada | Lo que mandó el cliente: parámetros, cuerpo, cabeceras |
+| **401 / 403** | Falta identificarse / no tienes permiso | Sesión, token, clave de API, permisos |
+| **404** | No existe | La URL, un enlace roto, una ruta que se movió sin redirección |
+| **429** | Demasiadas peticiones | Los límites del tramo 15 |
+| **500** | La aplicación falló | Los registros de la aplicación |
+| **502** | Un intermediario recibió una respuesta inválida o un corte | La aplicación detrás del intermediario: ¿se cayó?, ¿reinició? |
+| **503** | No disponible ahora | Mantenimiento, sobrecarga, ningún servidor sano en el balanceador |
+| **504** | Un intermediario se cansó de esperar | Algo lento detrás: una consulta, una API externa |
+
+## Quién lo armó
+
+Una página de error de 502 puede venir de la CDN, del balanceador o de un proxy dentro de tu red. Para saberlo:
+
+- Mira la **página de error**: cada CDN y cada servidor tienen su diseño, y muchas muestran un identificador de la petición.
+- Mira las **cabeceras**: `server`, `via` y los identificadores de la CDN (`cf-ray`, `x-served-by`) dicen por dónde pasó la respuesta.
+- Compara: si pides directo al origen (saltando la CDN) y funciona, el problema está entre la CDN y el origen.
+
+<Analogia titulo="El reclamo en una tienda">
+  Si te equivocas de talla, el problema es tu pedido (4xx): reclamar igual no cambia nada. Si la tienda se quedó sin sistema, el problema es de ellos (5xx): vuelve más tarde. Y si el vendedor te dice «el depósito no me contesta», el problema no es del vendedor, sino de alguien detrás de él (502, 504).
+  <Fragment slot="rompe">
+    En la tienda, el vendedor te dice el nombre del depósito. En la web, el mensaje suele ser genérico, y a veces mentiroso: hay aplicaciones que responden 200 con una página de error dentro, o 500 cuando en realidad el cliente mandó algo inválido. El número es una pista, no una prueba: hay que confirmarlo en los registros.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Reintentar o no">
+  Los clientes bien hechos reintentan los 502, 503 y 504, y el 429 después de `Retry-After`, esperando cada vez más (1 s, 2 s, 4 s…). No reintentan los otros 4xx: la misma petición va a fallar igual. Y no reintentan a ciegas un `POST` de pago, porque si el primero sí llegó, se cobra dos veces.
+</Nota>
+
+<BajoElCapo titulo="El 499">
+  En los registros de Nginx puede aparecer un **499**, que no existe en el estándar HTTP. Nginx lo anota cuando el **cliente** cerró la conexión antes de recibir la respuesta: el usuario se cansó y se fue, o un intermediario cortó por su límite de espera. Muchos 499 juntos suelen indicar que algo detrás está demasiado lento.
+</BajoElCapo>
+
+<Miralo titulo="Ver quién responde">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://www.wikipedia.org/no-existe-esta-pagina
+    ```
+
+    Mira el código y las cabeceras `server` y `via`: dicen qué servidores tocó la respuesta.
+  </Fragment>
+
+  En la pestaña **Network**, filtra por código de estado escribiendo `status-code:404` en el filtro, o haz clic en la columna **Status** para ordenar.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="culpa-404"
+    pregunta="Un enlace de tu sitio da 404. ¿Dónde está el problema?"
+    opciones={['En el servidor, que se cayó', 'En la URL: la página no existe, se movió sin redirección o el enlace está mal escrito', 'En el DNS', 'En el certificado']}
+    correcta={1}
+    explicacion="El servidor funciona y responde; lo que no existe es la ruta pedida."
+  />
+  <Opciones
+    id="culpa-504"
+    pregunta="Una página tarda y termina en 504. ¿Qué buscarías primero?"
+    opciones={['Un enlace roto', 'Algo lento detrás del intermediario: una consulta pesada o una API externa que no responde', 'Un error de permisos', 'Un error de sintaxis en el HTML']}
+    correcta={1}
+    explicacion="504 significa que el intermediario esperó su máximo sin recibir respuesta."
+  />
+  <Detective
+    id="culpa-detective"
+    pregunta="Los usuarios ven errores 502. Mira el registro del balanceador y el de la aplicación a esa hora. ¿Qué pasó?"
+    opciones={['El usuario mandó una petición mala', 'La aplicación se quedó sin memoria y el sistema la mató; mientras reiniciaba, el balanceador no pudo conectarse y respondió 502', 'La CDN purgó la caché', 'El certificado venció']}
+    correcta={1}
+    pistas={['¿Qué dice el balanceador sobre la conexión?', '¿Qué le pasó a la aplicación a esa misma hora?']}
+    explicacion="El 502 lo armó el balanceador, pero la causa estaba detrás: la aplicación murió por falta de memoria."
+  >
+    <pre slot="figura">balanceador  14:21:07  502  upstream: connection refused
+aplicación   14:21:06  Out of memory: proceso terminado
+aplicación   14:21:19  servidor escuchando en :3000</pre>
+  </Detective>
+</Ejercicios>

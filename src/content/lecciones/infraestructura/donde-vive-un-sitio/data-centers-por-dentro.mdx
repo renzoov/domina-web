@@ -1,0 +1,68 @@
+---
+titulo: Data centers por dentro
+linea: infraestructura
+tramo: donde-vive-un-sitio
+tema: data-centers-por-dentro
+minutos: 8
+resumen: 'Cómo es un centro de datos: racks, energía con baterías y generadores, refrigeración con pasillos fríos y calientes, la red interna, las zonas de disponibilidad y la eficiencia energética.'
+intro: '«La nube» suena etérea, pero es muy concreta: edificios llenos de servidores, cables, baterías y aire acondicionado, a menudo del tamaño de varias canchas de fútbol. Todo está pensado para una sola cosa: que nada se apague, pase lo que pase.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en que cada sistema (energía, frío, red) tiene más de un camino.'
+---
+import DataCenter from '../../../../components/ilustraciones/DataCenter.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<DataCenter />
+
+## Regiones y zonas
+
+Los proveedores de nube agrupan sus centros de datos así:
+
+- Una **zona de disponibilidad** es uno o varios centros de datos con energía, frío y red independientes.
+- Una **región** son varias zonas en la misma área metropolitana, a pocos kilómetros entre sí: lo bastante lejos para que un incendio o un corte no las afecte a todas, lo bastante cerca para conectarse con muy poca latencia.
+
+Por eso se recomienda repartir los servidores entre al menos dos zonas: si una falla, la otra sigue. Y para protegerse de la caída de una región entera, está el balanceo global del tramo 14.
+
+<Analogia titulo="Un hospital">
+  Un hospital no puede apagarse: tiene dos acometidas eléctricas, generadores que arrancan solos, reservas de combustible y personal de guardia las 24 horas. Cada sistema crítico tiene respaldo.
+  <Fragment slot="rompe">
+    En un hospital, cada paciente es distinto y se atiende a mano. En un centro de datos, los servidores son idénticos y se tratan como ganado, no como mascotas: cuando uno falla, no se repara en el momento; se lo saca del servicio, el trabajo pasa a otro, y alguien lo reemplaza en la siguiente ronda.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Tanto calor como electricidad">
+  Casi toda la energía que entra a un servidor sale como calor. Por eso la refrigeración consume una parte grande de la electricidad del edificio. La eficiencia se mide con el **PUE**: la energía total del edificio dividida por la que usan los equipos. Un PUE de 2 significa que por cada vatio de cómputo se gasta otro en frío y pérdidas; los centros más eficientes andan cerca de 1,1.
+</Nota>
+
+<BajoElCapo titulo="Una red con muchos caminos">
+  La red interna de un centro de datos moderno no es un árbol, donde un switch caído deja aisladas a sus ramas, sino una malla: cada switch de rack se conecta a varios switches de la capa superior, y cualquier par de servidores tiene muchos caminos posibles entre sí, de la misma longitud. El tráfico se reparte entre todos, y si un switch falla, solo se pierde una parte de la capacidad.
+</BajoElCapo>
+
+<Ejercicios>
+  <Ordena
+    id="dc-corte"
+    pregunta="Se corta la electricidad de la ciudad. Ordena lo que pasa en el centro de datos."
+    elementos={['Se corta la red eléctrica', 'Las baterías (UPS) sostienen todo al instante', 'Los generadores arrancan en segundos', 'Los generadores toman la carga y las baterías se recargan', 'Vuelve la red y se pasa a ella sin cortes']}
+    explicacion="Las baterías cubren el hueco de segundos hasta que los generadores están listos."
+  />
+  <Opciones
+    id="dc-pasillos"
+    pregunta="¿Para qué se ordenan los racks en pasillos fríos y calientes?"
+    opciones={['Por estética', 'Para que el aire frío y el caliente no se mezclen, y la refrigeración sea más eficiente', 'Para que los técnicos no se pierdan', 'Por seguridad contra robos']}
+    correcta={1}
+    explicacion="Los equipos toman aire por el frente y lo expulsan por detrás. Separar los dos flujos ahorra mucha energía."
+  />
+  <Opciones
+    id="dc-zonas"
+    pregunta="¿Por qué conviene repartir tus servidores en dos zonas de disponibilidad?"
+    opciones={['Porque es más barato', 'Porque si una zona falla (energía, red, incendio), la otra sigue funcionando', 'Porque es obligatorio', 'Para tener más latencia']}
+    correcta={1}
+    explicacion="Las zonas son independientes entre sí, pero lo bastante cerca para trabajar juntas."
+  />
+</Ejercicios>

@@ -1,0 +1,61 @@
+---
+// Serverless contra un servidor fijo: el servidor cuesta lo mismo aunque nadie lo use; serverless
+// cobra por invocación y tiempo, y es casi gratis con poco tráfico pero crece con él.
+// Precios ILUSTRATIVOS, del orden de los planes públicos, para comparar formas de cobro.
+const PRECIO = { vpsMes: 20, vpsCapacidad: 100_000_000, porMillon: 0.2, gbSeg: 0.0000166667, mem: 0.25, ms: 120, gratisInv: 1_000_000, gratisGbSeg: 400_000 };
+---
+<figure class="sv" data-sv data-precio={JSON.stringify(PRECIO)} data-pagefind-ignore>
+  <figcaption class="etiqueta">¿Cuánto cuesta al mes? · precios ilustrativos</figcaption>
+  <label class="sv-rango"><span>Peticiones al mes: <b data-sv-v></b></span><input type="range" min="0" max="8" step="1" value="2" data-sv-r /></label>
+  <div class="sv-cajas">
+    <div class="sv-c" style="--c:#3ef0ff">
+      <p class="sv-t">Servidor fijo (VPS)</p>
+      <p class="sv-n" data-sv-vps></p>
+      <p class="sv-d" data-sv-vps-d></p>
+    </div>
+    <div class="sv-c" style="--c:#ff4fd8">
+      <p class="sv-t">Serverless</p>
+      <p class="sv-n" data-sv-fn></p>
+      <p class="sv-d" data-sv-fn-d></p>
+    </div>
+  </div>
+  <p class="sv-nota" data-sv-nota aria-live="polite"></p>
+</figure>
+<script>
+  const PASOS = [10_000, 100_000, 1_000_000, 3_000_000, 10_000_000, 30_000_000, 60_000_000, 100_000_000, 300_000_000];
+  const mil = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const usd = (n: number) => (n < 1 ? `US$ ${n.toFixed(2).replace('.', ',')}` : `US$ ${mil(n)}`);
+  document.querySelectorAll<HTMLElement>('[data-sv]').forEach((f) => {
+    const P = JSON.parse(f.dataset.precio!);
+    const pintar = () => {
+      const n = PASOS[Number(f.querySelector<HTMLInputElement>('[data-sv-r]')!.value)];
+      const servidores = Math.max(1, Math.ceil(n / P.vpsCapacidad));
+      const vps = servidores * P.vpsMes;
+      const gbs = n * (P.ms / 1000) * P.mem;
+      const fn = Math.max(0, n - P.gratisInv) / 1e6 * P.porMillon + Math.max(0, gbs - P.gratisGbSeg) * P.gbSeg;
+      f.querySelector('[data-sv-v]')!.textContent = mil(n);
+      f.querySelector('[data-sv-vps]')!.textContent = usd(vps);
+      f.querySelector('[data-sv-vps-d]')!.textContent = servidores === 1 ? '1 servidor encendido todo el mes, se use o no' : `${servidores} servidores encendidos todo el mes, se usen o no`;
+      f.querySelector('[data-sv-fn]')!.textContent = usd(fn);
+      f.querySelector('[data-sv-fn-d]')!.textContent = `pagas cada invocación y cada milisegundo (${P.ms} ms con ${P.mem * 1000} MB), con un cupo gratis al mes`;
+      f.querySelector('[data-sv-nota]')!.innerHTML = fn < vps
+        ? `Con este tráfico, <b>serverless sale más barato</b>: no pagas por las horas en que nadie visita el sitio.`
+        : `Con este tráfico, <b>el servidor fijo sale más barato</b>: cuando el uso es alto y parejo, pagar por invocación termina costando más.`;
+    };
+    f.addEventListener('input', pintar);
+    pintar();
+  });
+</script>
+<style>
+  .sv { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .sv-rango { display: grid; gap: 4px; margin-top: 12px; font: 400 0.84rem var(--mono); color: var(--cuerpo); }
+  .sv-rango b { color: var(--texto); }
+  .sv-rango input { width: 100%; accent-color: var(--l2); }
+  .sv-cajas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .sv-c { padding: 12px 14px; border-radius: 10px; background: var(--hondo); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); }
+  .sv-t { margin: 0; font: 700 0.95rem var(--titulo); color: var(--c); }
+  .sv-n { margin: 6px 0 0; font: 700 1.6rem/1.1 var(--titulo); color: var(--texto); }
+  .sv-d { margin: 6px 0 0; font: 400 0.8rem/1.4 var(--mono); color: var(--tenue); }
+  .sv-nota { margin: 12px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+  @media (max-width: 560px) { .sv-cajas { grid-template-columns: minmax(0, 1fr); } }
+</style>

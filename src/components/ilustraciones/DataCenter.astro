@@ -1,0 +1,52 @@
+---
+// Data centers por dentro: filas de racks, energía con respaldo (UPS y generadores), refrigeración
+// con pasillos fríos y calientes, y la red que conecta los racks entre sí y con internet.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Un centro de datos es un edificio diseñado para que miles de servidores estén siempre encendidos. Adentro hay <b>filas de racks</b>: armarios de unos dos metros de alto donde se apilan servidores, discos y equipos de red.',
+  '<b>Energía</b>: llega por dos alimentaciones distintas. Si se corta la red eléctrica, unas baterías (<b>UPS</b>) sostienen todo durante los segundos que tardan en arrancar los <b>generadores</b> diésel, que pueden funcionar días.',
+  '<b>Frío</b>: los servidores convierten casi toda la electricidad en calor. Las filas se acomodan en <b>pasillos fríos</b> (por donde entra el aire frío al frente de los equipos) y <b>pasillos calientes</b> (por donde sale el aire caliente de atrás, que se vuelve a enfriar).',
+  '<b>Red</b>: en cada rack, un switch conecta a sus servidores (el <i>top of rack</i>); esos switches se conectan a otros más grandes, y estos a varios proveedores de internet, por caminos de fibra distintos. Nada de esto tiene un solo camino.',
+];
+const RACKS = [0, 1, 2, 3, 4, 5];
+---
+<Ilustracion titulo="Un edificio para que nada se apague" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Filas de racks con pasillo frío y caliente, energía con UPS y generador, y la red hacia varios proveedores.">
+    {[50, 160].map((y, f) => (
+      <g>
+        {RACKS.map((r) => (
+          <g>
+            <rect x={180 + r * 62} y={y} width="50" height="70" rx="4" class="caja" />
+            {[0, 1, 2, 3, 4].map((s) => <rect x={186 + r * 62} y={y + 8 + s * 12} width="38" height="7" rx="2" fill="rgba(62,240,255,0.25)" />)}
+            {[0, 1, 2, 3, 4].map((s) => <circle cx={228 + r * 62} cy={y + 11 + s * 12} r="1.6" fill="#5cf2a6" />)}
+          </g>
+        ))}
+      </g>
+    ))}
+    <g data-desde="1">
+      <rect x="20" y="50" width="120" height="44" rx="10" class="caja" stroke="#ffe45c" />
+      <text x="80" y="77" class="is" text-anchor="middle" fill="#ffe45c">UPS · baterías</text>
+      <rect x="20" y="110" width="120" height="44" rx="10" class="caja" stroke="#ffe45c" />
+      <text x="80" y="137" class="is" text-anchor="middle" fill="#ffe45c">generador</text>
+      <rect x="20" y="170" width="120" height="44" rx="10" class="caja" stroke="#ffe45c" />
+      <text x="80" y="197" class="is" text-anchor="middle" fill="#ffe45c">2 alimentaciones</text>
+      <path d="M144,72 H174 M144,132 H160 V72 M144,192 H174" stroke="#ffe45c" stroke-width="1.4" fill="none" />
+    </g>
+    <g data-desde="2">
+      <rect x="176" y="124" width="368" height="32" rx="6" fill="rgba(62,240,255,0.1)" />
+      <text x="360" y="145" class="ix" text-anchor="middle" fill="#3ef0ff">pasillo frío · el aire entra por el frente</text>
+      <rect x="176" y="234" width="368" height="26" rx="6" fill="rgba(255,122,142,0.12)" />
+      <text x="360" y="252" class="ix" text-anchor="middle" fill="#ff7a8e">pasillo caliente · sale por detrás</text>
+      <rect x="176" y="18" width="368" height="26" rx="6" fill="rgba(255,122,142,0.12)" />
+      <text x="360" y="36" class="ix" text-anchor="middle" fill="#ff7a8e">pasillo caliente</text>
+    </g>
+    <g data-desde="3">
+      <rect x="580" y="90" width="120" height="44" rx="10" class="caja" stroke="#c56cf0" />
+      <text x="640" y="117" class="is" text-anchor="middle" fill="#c56cf0">switches</text>
+      <path d="M548,85 L576,108 M548,195 L576,118" stroke="#c56cf0" stroke-width="1.4" />
+      <path d="M640,134 V180 M620,134 L600,180 M660,134 L680,180" stroke="#c56cf0" stroke-width="1.4" />
+      <text x="640" y="200" class="ix" text-anchor="middle">proveedor A · B · C</text>
+      <text x="640" y="216" class="ix" text-anchor="middle">por fibras distintas</text>
+    </g>
+  </svg>
+</Ilustracion>

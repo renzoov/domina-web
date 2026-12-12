@@ -1,0 +1,44 @@
+---
+// Timeouts: cada eslabón espera un máximo; si los de atrás esperan más que los de adelante, siguen
+// trabajando para nadie. Regla: más corto cuanto más atrás. Línea de tiempo de una petición lenta.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Cada pieza del camino tiene un <b>límite de espera</b> (<i>timeout</i>): cuánto aguanta sin respuesta antes de rendirse. Sin límites, una pieza lenta haría que todas las de adelante esperen para siempre, acumulando conexiones abiertas.',
+  'Aquí los límites están mal ordenados: el navegador espera 30 s, el balanceador 60 s, la aplicación le da 120 s a la base de datos. La consulta tarda 90 s.',
+  'A los 30 s, el navegador se rinde y muestra un error. Pero el balanceador sigue esperando, la aplicación sigue esperando, la base sigue trabajando… <b>para nadie</b>. Y el usuario, impaciente, recarga: ahora hay dos consultas pesadas.',
+  'La regla: <b>más corto cuanto más atrás</b>. La base corta a los 5 s, la aplicación a los 8 s, el balanceador a los 10 s. Si algo falla, falla rápido, se libera todo, y se responde un error claro en vez de un cuelgue.',
+];
+const FILAS = [['Navegador', 50, '#c56cf0'], ['Balanceador', 100, '#ffe45c'], ['Aplicación', 150, '#3ef0ff'], ['Base de datos', 200, '#5cf2a6']] as const;
+const x = (s: number) => 150 + s * 3.8;
+const MAL = [30, 60, 120, 90];
+const BIEN = [12, 10, 8, 5];
+---
+<Ilustracion titulo="Más corto cuanto más atrás" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Línea de tiempo de una petición lenta con límites de espera mal ordenados, y con límites decrecientes hacia atrás.">
+    {FILAS.map(([n, y, c]) => <text x="20" y={y + 5} class="is" fill={c}>{n}</text>)}
+    {[0, 30, 60, 90, 120].map((s) => <g><line x1={x(s)} x2={x(s)} y1="30" y2="226" stroke="rgba(214,160,255,0.12)" /><text x={x(s)} y="248" class="ix" text-anchor="middle">{s} s</text></g>)}
+    <g data-desde="1" data-hasta="2">
+      {FILAS.map(([, y, c], i) => (
+        <g>
+          <rect x={x(0)} y={y - 9} width={x(MAL[i]) - x(0)} height="18" rx="4" fill={c} opacity={i === 3 ? 0.5 : 0.22} />
+          <text x={x(MAL[i]) + 6} y={y + 4} class="ix">{i === 3 ? 'tarda 90 s' : `espera ${MAL[i]} s`}</text>
+        </g>
+      ))}
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <line x1={x(30)} x2={x(30)} y1="30" y2="226" stroke="#ff7a8e" stroke-width="2" />
+      <text x={x(30) + 6} y="30" class="ix" fill="#ff7a8e">el navegador se rinde</text>
+      <rect x={x(30)} y="92" width={x(90) - x(30)} height="116" rx="6" fill="rgba(255,122,142,0.1)" stroke="#ff7a8e" stroke-dasharray="4 3" />
+      <text x={x(60)} y="280" class="is" text-anchor="middle" fill="#ff7a8e">60 s de trabajo para nadie</text>
+    </g>
+    <g data-desde="3">
+      {FILAS.map(([, y, c], i) => (
+        <g>
+          <rect x={x(0)} y={y - 9} width={x(BIEN[i]) - x(0)} height="18" rx="4" fill={c} opacity="0.5" />
+          <text x={x(BIEN[i]) + 6} y={y + 4} class="ix" fill={c}>corta a los {BIEN[i]} s</text>
+        </g>
+      ))}
+      <text x={x(60)} y="280" class="is" text-anchor="middle" fill="#5cf2a6">falla rápido, libera todo, error claro</text>
+    </g>
+  </svg>
+</Ilustracion>

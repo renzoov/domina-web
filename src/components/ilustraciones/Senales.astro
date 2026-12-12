@@ -1,0 +1,40 @@
+---
+// Logs, métricas y trazas: los tres tipos de señal para entender un sistema. Métricas dicen que algo
+// va mal; logs dicen qué pasó en un evento; trazas dicen dónde se fue el tiempo de una petición.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Para entender qué pasa adentro de un sistema que no puedes ver, hay tres tipos de señales. Cada una responde una pregunta distinta, y juntas forman lo que se llama <b>observabilidad</b>.',
+  '<b>Métricas</b>: números a lo largo del tiempo. Peticiones por segundo, porcentaje de errores, tiempo de respuesta. Son baratas, se grafican y disparan alarmas. Responden «<b>¿algo va mal?</b>»: a las 14:05, los errores saltaron del 0,1 % al 8 %.',
+  '<b>Logs</b> (registros): una línea por evento, con detalles. Responden «<b>¿qué pasó?</b>». Buscando los errores de las 14:05 aparece el mensaje exacto: la conexión a la base de pagos agotó su tiempo.',
+  '<b>Trazas</b>: el recorrido de <b>una</b> petición por todos los servicios, con cuánto tardó cada tramo. Responden «<b>¿dónde se fue el tiempo?</b>». De los 2,4 s de esta petición, 2,1 s fueron esperando al servicio de pagos.',
+];
+const PUNTOS = [4, 5, 4, 6, 5, 4, 5, 26, 30, 28, 8, 5];
+---
+<Ilustracion titulo="Tres preguntas, tres señales" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Una métrica con un pico de errores, las líneas de log de ese momento, y la traza de una petición donde casi todo el tiempo fue el servicio de pagos.">
+    <g data-desde="1">
+      <text x="20" y="30" class="is" fill="#3ef0ff">métricas · % de errores</text>
+      <polyline fill="none" stroke="#3ef0ff" stroke-width="2" points={PUNTOS.map((v, i) => `${30 + i * 26},${120 - v * 2.6}`).join(' ')} />
+      <line x1="30" x2="320" y1="120" y2="120" stroke="rgba(214,160,255,0.25)" />
+      <text x="212" y="36" class="ix" fill="#ff7a8e">14:05 · 8 %</text>
+    </g>
+    <g data-desde="2">
+      <text x="360" y="30" class="is" fill="#ffe45c">logs</text>
+      <rect x="360" y="40" width="340" height="84" rx="8" fill="rgba(13,7,32,0.95)" stroke="rgba(255,228,92,0.4)" />
+      <text x="372" y="62" class="ix">14:05:02 INFO  GET /carrito 200 41ms</text>
+      <text x="372" y="82" class="ix" fill="#ff7a8e">14:05:03 ERROR POST /pagar 500</text>
+      <text x="372" y="100" class="ix" fill="#ff7a8e">  pagos: tiempo de espera agotado</text>
+      <text x="372" y="118" class="ix">14:05:03 INFO  GET /producto/9 200</text>
+    </g>
+    <g data-desde="3">
+      <text x="20" y="166" class="is" fill="#5cf2a6">traza · POST /pagar · 2,4 s</text>
+      {[['gateway', 0, 2.4, '#c56cf0'], ['tienda', 0.05, 2.3, '#3ef0ff'], ['base', 0.1, 0.15, '#ffe45c'], ['pagos', 0.2, 2.1, '#ff7a8e']].map(([n, ini, dur, c], i) => (
+        <g>
+          <text x="20" y={196 + i * 24} class="ix">{n}</text>
+          <rect x={100 + Number(ini) * 240} y={185 + i * 24} width={Number(dur) * 240} height="16" rx="4" fill={String(c)} opacity="0.55" />
+          <text x={106 + (Number(ini) + Number(dur)) * 240} y={197 + i * 24} class="ix">{String(dur).replace('.', ',')} s</text>
+        </g>
+      ))}
+    </g>
+  </svg>
+</Ilustracion>

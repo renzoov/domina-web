@@ -1,0 +1,87 @@
+---
+titulo: Serverless
+linea: infraestructura
+tramo: donde-vive-un-sitio
+tema: serverless
+minutos: 9
+resumen: 'Qué es serverless: funciones que corren solo cuando llega una petición, el cobro por uso, el arranque en frío, los límites de tiempo y cuándo conviene frente a un servidor fijo.'
+intro: 'Un servidor fijo está encendido las 24 horas, lo uses o no. <b>Serverless</b> («sin servidor», aunque los servidores existen) da vuelta esa idea: escribes una función, y el proveedor la ejecuta solo cuando llega una petición, en tantas copias como hagan falta. Pagas por cada ejecución.'
+guia:
+  titulo: Qué mirar en la herramienta
+  texto: 'Mueve las peticiones al mes y busca el punto en que el servidor fijo pasa a ser más barato.'
+---
+import CostoServerless from '../../../../components/ilustraciones/CostoServerless.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<CostoServerless />
+
+Los precios son ilustrativos, del orden de los planes públicos: sirven para comparar las dos formas de cobro, no para presupuestar.
+
+## Cómo funciona
+
+1. Escribes una función que recibe una petición (o un evento: un archivo subido, un mensaje en una cola, una hora programada) y devuelve una respuesta.
+2. La subes al proveedor.
+3. Cuando llega una petición, el proveedor busca un entorno libre con tu función cargada, o crea uno, y la ejecuta.
+4. Si llegan mil a la vez, crea mil entornos. Si no llega ninguna, no corre nada, y no pagas.
+
+## El arranque en frío
+
+Si la función no se usó en un rato, no hay ningún entorno listo: el proveedor tiene que crear uno, cargar tu código y arrancarlo antes de responder. Ese **arranque en frío** puede sumar desde unos milisegundos hasta varios segundos, según el lenguaje y el tamaño del código. Las peticiones siguientes, con el entorno ya caliente, responden rápido.
+
+## Cuándo conviene
+
+| Conviene | No conviene |
+| --- | --- |
+| Tráfico bajo o muy irregular, con horas en cero | Tráfico alto y parejo todo el día |
+| Tareas por eventos: procesar una imagen subida, enviar un correo | Procesos largos, de muchos minutos |
+| Picos súbitos que no puedes prever | Conexiones abiertas durante mucho tiempo |
+| No quieres administrar ningún servidor | Necesitas latencia mínima siempre, sin arranques en frío |
+
+<Analogia titulo="El taxi y el auto propio">
+  Un auto propio cuesta lo mismo cada mes aunque lo uses poco: seguro, estacionamiento, mantenimiento. El taxi cobra solo los viajes. Si viajas poco, el taxi es mucho más barato; si viajas todo el día, el auto propio gana.
+  <Fragment slot="rompe">
+    El taxi llega en minutos cada vez que lo llamas. Una función serverless que estuvo sin uso tarda en «llegar» la primera vez (el arranque en frío), y después responde al instante mientras la sigas usando. Y a diferencia de los taxis, pueden aparecer mil a la vez si los pides.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El estado va afuera">
+  Una función no recuerda nada entre una ejecución y otra: el entorno puede ser otro, o haberse destruido. Como las aplicaciones sin estado del tramo 14, guarda sesiones y datos en una base o un almacén aparte. Y cuidado con las conexiones a la base de datos: mil funciones a la vez son mil conexiones, y muchas bases no aguantan tantas.
+</Nota>
+
+<BajoElCapo titulo="Las funciones de borde son serverless">
+  Las funciones de borde de los tramos 9 y 13 son serverless llevado a la CDN: en vez de correr en una región, corren en cientos de PoP. Usan los compartimientos aislados del motor de JavaScript en vez de contenedores, y por eso su arranque en frío es casi nulo. A cambio, tienen límites más estrictos de tiempo y de lo que pueden hacer.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="sls-cobro"
+    pregunta="¿Cómo se cobra normalmente una función serverless?"
+    opciones={['Un precio fijo por mes', 'Por cada ejecución y por el tiempo y la memoria que usa', 'Por la cantidad de usuarios registrados', 'Por el tamaño del código']}
+    correcta={1}
+    explicacion="Si no se ejecuta, no se paga. Si se ejecuta mucho, se paga mucho."
+  />
+  <Opciones
+    id="sls-frio"
+    pregunta="¿Qué es el arranque en frío?"
+    opciones={['Un error de temperatura del servidor', 'La demora extra cuando no hay un entorno listo y el proveedor tiene que crear uno y cargar tu código', 'Una función que no anda', 'El primer deploy']}
+    correcta={1}
+    explicacion="Pasa la primera vez, o después de un rato sin uso."
+  />
+  <Detective
+    id="sls-detective"
+    pregunta="Migraste tu API a funciones serverless. De noche anda bien, pero en el pico de la tarde la base de datos rechaza conexiones. Mira las cifras. ¿Qué pasa?"
+    opciones={['Las funciones son lentas', 'Cada función abre su propia conexión: con 800 funciones a la vez, se superan las 100 conexiones que acepta la base', 'Falta un certificado', 'El DNS']}
+    correcta={1}
+    pistas={['¿Cuántas funciones corren a la vez en el pico?', '¿Cuántas conexiones acepta la base?']}
+    explicacion="Se resuelve con un intermediario que reparte pocas conexiones entre muchas funciones (un pool de conexiones), o con una base pensada para serverless."
+  >
+    <pre slot="figura">pico 18:00   funciones activas: 800
+base de datos: máximo 100 conexiones
+error: too many connections</pre>
+  </Detective>
+</Ejercicios>

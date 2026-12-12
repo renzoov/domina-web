@@ -1,0 +1,44 @@
+---
+// ¿4xx o 5xx? ¿De quién es la culpa?: el código dice quién se equivocó, y con intermediarios en el
+// camino, quién lo generó: 502/504 los arma el proxy o el balanceador cuando el de atrás falla.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Lo primero ante un error es su número. Los <b>4xx</b> dicen «el problema está en tu petición»: una página que no existe (404), falta iniciar sesión (401), no tienes permiso (403), demasiadas peticiones (429). Reintentar igual no sirve.',
+  'Los <b>5xx</b> dicen «el problema está de este lado»: algo falló en el servidor (500) o no está disponible (503). Reintentar más tarde puede funcionar.',
+  'Pero en el camino hay varios servidores: CDN, balanceador, aplicación. ¿Quién generó el error? El <b>502</b> (Bad Gateway) lo arma un intermediario cuando el de atrás le respondió algo inválido o cortó la conexión.',
+  'El <b>504</b> (Gateway Timeout) lo arma un intermediario cuando el de atrás <b>tardó demasiado</b>. Para saber cuál de todos fue, mira las cabeceras y la página de error: cada CDN y cada balanceador tienen la suya.',
+];
+const NODOS = [['Navegador', 20, '#c56cf0'], ['CDN', 200, '#3ef0ff'], ['Balanceador', 380, '#ffe45c'], ['Aplicación', 560, '#5cf2a6']] as const;
+---
+<Ilustracion titulo="¿Quién generó el error?" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Errores 4xx del cliente, 5xx del servidor, y los 502 y 504 que arma un intermediario cuando falla el de atrás.">
+    {NODOS.map(([n, x, c]) => <g><rect x={x} y="120" width="140" height="56" rx="12" class="caja" stroke={c} /><text x={x + 70} y="153" class="is" text-anchor="middle">{n}</text></g>)}
+    <path d="M164,140 H194 M344,140 H374 M524,140 H554" stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#cu2-c)" />
+    <g data-desde="0" data-hasta="0">
+      <text x="360" y="50" class="it" text-anchor="middle" fill="#ffe45c">4xx · tu petición</text>
+      <text x="360" y="74" class="is" text-anchor="middle">404 no existe · 401 identifícate · 403 prohibido · 429 más despacio</text>
+      <path d="M554,160 H164" stroke="#ffe45c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#cu2-a)" />
+      <text x="360" y="222" class="ix" text-anchor="middle">reintentar igual no sirve: hay que cambiar la petición</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <text x="360" y="50" class="it" text-anchor="middle" fill="#ff7a8e">5xx · este lado</text>
+      <text x="360" y="74" class="is" text-anchor="middle">500 algo falló · 503 no disponible ahora</text>
+      <path d="M554,160 H164" stroke="#ff7a8e" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#cu2-r)" />
+      <text x="360" y="222" class="ix" text-anchor="middle">reintentar más tarde puede funcionar</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <path d="M560,120 L700,176 M700,120 L560,176" stroke="#ff7a8e" stroke-width="3" />
+      <text x="630" y="200" class="ix" text-anchor="middle" fill="#ff7a8e">cortó la conexión</text>
+      <path d="M374,160 H164" stroke="#ff7a8e" stroke-width="1.6" marker-end="url(#cu2-r)" />
+      <text x="270" y="200" class="is" text-anchor="middle" fill="#ff7a8e">502 · lo arma el balanceador</text>
+    </g>
+    <g data-desde="3">
+      <text x="630" y="200" class="ix" text-anchor="middle" fill="#ffe45c">tarda 90 s…</text>
+      <path d="M374,160 H164" stroke="#ffe45c" stroke-width="1.6" marker-end="url(#cu2-a)" />
+      <text x="270" y="200" class="is" text-anchor="middle" fill="#ffe45c">504 · el balanceador se cansó de esperar</text>
+      <text x="360" y="256" class="ix" text-anchor="middle">pista: cabeceras como server, via y la página de error de cada uno</text>
+    </g>
+    <Flechas id="cu2" />
+  </svg>
+</Ilustracion>
