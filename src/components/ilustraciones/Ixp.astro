@@ -1,0 +1,44 @@
+---
+// IXP y peering: sin un punto de intercambio local, el tráfico entre dos redes del mismo país
+// puede dar la vuelta por otro país; con un IXP, se cruza en la misma ciudad.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Estás en Lima, con el proveedor A, y entras a una web alojada en Lima, en la red del proveedor B. Las dos redes están en la misma ciudad, pero no tienen ningún cable entre ellas.',
+  'Sin un acuerdo local, el tráfico sale del país: A le paga a un proveedor de <b>tránsito</b> internacional, el paquete viaja hasta Miami, cruza a la red de B y vuelve. Miles de kilómetros para ir a la casa de al lado.',
+  'En un <b>IXP</b> (<i>Internet Exchange Point</i>, punto de intercambio de internet), muchas redes de una ciudad conectan sus routers a un mismo lugar.',
+  'Ahí A y B intercambian tráfico directamente, casi siempre sin cobrarse: es el <b>peering</b>. El paquete cruza en la misma ciudad, con menos latencia y sin pagar tránsito internacional.',
+];
+---
+<Ilustracion titulo="IXP y peering" pasos={PASOS}>
+  <svg viewBox="0 0 720 320" role="img" aria-label="Dos proveedores de Lima: sin IXP el tráfico va a Miami y vuelve; con IXP se cruza en Lima.">
+    <rect x="20" y="150" width="300" height="150" rx="16" fill="rgba(197,108,240,0.05)" stroke="rgba(197,108,240,0.4)" stroke-dasharray="6 5" />
+    <text x="36" y="172" class="ix">LIMA</text>
+    <rect x="40" y="200" width="110" height="56" rx="10" class="caja" stroke="#c56cf0" />
+    <text x="95" y="225" class="it" text-anchor="middle">Proveedor A</text>
+    <text x="95" y="244" class="ix" text-anchor="middle">tú</text>
+    <rect x="190" y="200" width="110" height="56" rx="10" class="caja" stroke="#ff4fd8" />
+    <text x="245" y="225" class="it" text-anchor="middle">Proveedor B</text>
+    <text x="245" y="244" class="ix" text-anchor="middle">la web</text>
+    <rect x="480" y="30" width="200" height="70" rx="14" fill="rgba(62,240,255,0.06)" stroke="#3ef0ff" />
+    <text x="580" y="60" class="it" text-anchor="middle">Miami</text>
+    <text x="580" y="80" class="ix" text-anchor="middle">tránsito internacional</text>
+    <g data-desde="1" data-hasta="1">
+      <path d="M100,198 C120,90 400,40 476,58" stroke="#ff7a8e" stroke-width="2" fill="none" marker-end="url(#ix-m)" />
+      <path d="M476,76 C400,80 280,120 248,196" stroke="#ff7a8e" stroke-width="2" fill="none" marker-end="url(#ix-m)" />
+      <text x="420" y="140" class="is" fill="#ff7a8e">~8400 km de ida y vuelta</text>
+      <text x="420" y="158" class="ix">más latencia · tránsito pagado</text>
+    </g>
+    <g data-desde="2">
+      <rect x="120" y="270" width="100" height="24" rx="6" fill="rgba(92,242,166,0.12)" stroke="#5cf2a6" />
+      <text x="170" y="287" class="ix" text-anchor="middle" fill="#5cf2a6">IXP</text>
+      <path d="M95,256 V282 H118 M245,256 V282 H222" stroke="#5cf2a6" stroke-width="1.6" fill="none" />
+    </g>
+    <g data-desde="3">
+      <path d="M150,220 H186" stroke="#5cf2a6" stroke-width="2.4" marker-end="url(#ix-v)" />
+      <text x="420" y="230" class="is" fill="#5cf2a6">peering: directo, en la ciudad</text>
+      <text x="420" y="248" class="ix">pocos km · sin tránsito internacional</text>
+    </g>
+    <Flechas id="ix" />
+  </svg>
+</Ilustracion>

@@ -1,0 +1,33 @@
+---
+// DHCP: los cuatro mensajes con los que un equipo consigue su IP al conectarse (DORA).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Te conectas al Wi-Fi. Tu celular todavía <b>no tiene IP</b> ni sabe quién es el router. Entonces grita a toda la red: «¿hay algún servidor DHCP?». Es el <b>Discover</b>, enviado a todos (<i>broadcast</i>).',
+  'El servidor DHCP, que casi siempre es el propio router, responde con una <b>oferta</b> (<b>Offer</b>): «te puedo dar la <code>192.168.1.37</code>».',
+  'El celular acepta en voz alta, otra vez a todos, con un <b>Request</b>: «quiero la <code>192.168.1.37</code> que me ofreció el router». Así, si había otro servidor DHCP, se entera de que no lo eligieron.',
+  'El router confirma con un <b>Ack</b> y le entrega todo lo que necesita: la IP, la máscara de red, la <b>puerta de enlace</b> (<code>192.168.1.1</code>), los servidores DNS y por cuánto tiempo la presta (el <b>arrendamiento</b>).',
+];
+const MSGS = [
+  { y: 80, de: 150, a: 590, t: 'Discover · ¿hay un servidor DHCP?', c: '#ff4fd8', k: 'r', todos: true },
+  { y: 140, de: 590, a: 150, t: 'Offer · te ofrezco 192.168.1.37', c: '#3ef0ff', k: 'c' },
+  { y: 200, de: 150, a: 590, t: 'Request · quiero la 192.168.1.37', c: '#ff4fd8', k: 'r', todos: true },
+  { y: 260, de: 590, a: 150, t: 'Ack · es tuya por 24 h + puerta + DNS', c: '#5cf2a6', k: 'v' },
+];
+---
+<Ilustracion titulo="DHCP: pedir una IP" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Cuatro mensajes entre un celular y el router: Discover, Offer, Request y Ack.">
+    <text x="150" y="30" class="it" text-anchor="middle">Celular</text>
+    <text x="590" y="30" class="it" text-anchor="middle">Router (servidor DHCP)</text>
+    <path d="M150,42 V290 M590,42 V290" stroke="rgba(214,160,255,0.3)" stroke-dasharray="4 5" />
+    {MSGS.map((m, i) => (
+      <g data-desde={i}>
+        <path d={`M${m.de},${m.y} H${m.a > m.de ? m.a - 10 : m.a + 10}`} stroke={m.c} stroke-width="2" marker-end={`url(#dh-${m.k})`} stroke-dasharray={m.todos ? '7 4' : ''} />
+        <rect x="200" y={m.y - 25} width="340" height="18" rx="4" fill="#0b0617" />
+        <text x="370" y={m.y - 12} class="is" text-anchor="middle" fill={m.c}>{m.t}</text>
+        {m.todos && <text x="370" y={m.y + 18} class="ix" text-anchor="middle">a toda la red (broadcast)</text>}
+      </g>
+    ))}
+    <Flechas id="dh" />
+  </svg>
+</Ilustracion>

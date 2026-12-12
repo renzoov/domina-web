@@ -142,7 +142,6 @@ const estaciones = [
   .lado-practica :global(.practica) { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   @media (max-width: 1439px) { .leccion { grid-template-columns: minmax(0, 1fr); } .texto { max-width: 880px; margin-inline: auto; width: 100%; } }
   .texto :global(.practica) { margin-top: 44px; }
-  .leccion.es-reto { grid-template-columns: minmax(0, 900px); justify-content: center; }
 
   /* Cartel C2 «Estaciones del tramo»: la lección actual es el rombo amarillo; las visitadas, rellenas */
   .cartel { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font: 600 0.8rem/1.2 var(--mono); color: var(--texto); }
@@ -169,16 +168,26 @@ const estaciones = [
   .guia p { margin: 0; color: var(--cuerpo); }
   .guia-titulo { font: 600 0.74rem/1.4 var(--mono) !important; letter-spacing: 0.1em; text-transform: uppercase; color: var(--l2) !important; margin-bottom: 2px !important; }
 
-  .prosa { color: var(--cuerpo); }
-  .prosa :global(h2) { font-size: clamp(1.5rem, 3vw, 2rem); color: var(--texto); margin: 42px 0 10px; }
-  .prosa :global(h3) { font-size: 1.3rem; color: var(--texto); margin: 28px 0 8px; }
+  /* Color con sentido (docs/decisiones.md): rosado para el inicio de cada punto, celeste para los
+     conceptos, amarillo para el código y violeta para las fichas de número. */
+  .prosa { color: #d2c4f7; }
+  .prosa :global(h2) { width: fit-content; max-width: 100%; font-size: clamp(1.5rem, 3vw, 2rem); margin: 42px 0 10px; padding-bottom: 2px; background: linear-gradient(90deg, var(--l1), #b88cff 55%, var(--l2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .prosa :global(h3) { width: fit-content; max-width: 100%; font-size: 1.3rem; margin: 28px 0 8px; background: linear-gradient(90deg, var(--l2), #d8fbff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .prosa :global(p), .prosa :global(li) { max-width: var(--medida); }
-  .prosa :global(strong) { color: var(--texto); }
+  .prosa :global(strong) { color: var(--l2); font-weight: 600; }
+  .prosa :global(strong.inicio) { color: var(--l1); font-weight: 700; }
+  .prosa :global(em) { color: var(--texto); }
+  .prosa > :global(ul), .prosa :global(.r-cuerpo > ul) { padding-left: 22px; }
+  .prosa > :global(ul > li::marker), .prosa :global(.r-cuerpo > ul > li::marker) { color: #c56cf0; }
+  .prosa > :global(ol), .prosa :global(.r-cuerpo > ol) { list-style: none; counter-reset: punto; padding-left: 0; }
+  .prosa > :global(ol > li), .prosa :global(.r-cuerpo > ol > li) { counter-increment: punto; position: relative; padding-left: 44px; margin: 10px 0; }
+  .prosa > :global(ol > li::before), .prosa :global(.r-cuerpo > ol > li::before) { content: counter(punto); position: absolute; left: 0; top: 0.12em; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid rgba(197, 108, 240, 0.75); background: rgba(197, 108, 240, 0.16); color: #e6c2ff; font: 600 0.85rem/1 var(--mono); }
   .prosa :global(pre) { background: var(--hondo) !important; border: 1px solid var(--borde); border-radius: 10px; padding: 12px 16px; overflow-x: auto; font-size: 0.88rem; max-width: var(--medida); }
-  .prosa :global(table) { display: block; max-width: var(--medida); overflow-x: auto; margin: 20px 0; border-collapse: collapse; font-size: 0.92rem; border: 1px solid var(--borde); border-radius: 10px; background: rgba(7, 3, 15, 0.6); }
-  .prosa :global(th), .prosa :global(td) { padding: 9px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borde); }
-  .prosa :global(th) { color: var(--texto); font-weight: 600; background: var(--superficie); }
-  .prosa :global(tr:last-child td) { border-bottom: 0; }
+  /* Tablas del texto (las de los componentes interactivos, dentro de <figure>, tienen su propio estilo) */
+  .prosa :global(table:not(figure table)) { display: block; max-width: var(--medida); overflow-x: auto; margin: 20px 0; border-collapse: collapse; font-size: 0.92rem; border: 1px solid var(--borde); border-radius: 10px; background: rgba(7, 3, 15, 0.6); }
+  .prosa :global(table:not(figure table) th), .prosa :global(table:not(figure table) td) { padding: 9px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borde); }
+  .prosa :global(table:not(figure table) th) { color: var(--texto); font-weight: 600; background: var(--superficie); }
+  .prosa :global(table:not(figure table) tr:last-child td) { border-bottom: 0; }
 
   .reporte { margin: 48px 0 0; padding-top: 18px; border-top: 1px dashed var(--borde-2); max-width: var(--medida); font: 400 0.86rem/1.5 var(--mono); color: var(--tenue); }
   .reporte a { color: var(--texto); font-weight: 600; text-underline-offset: 4px; }

@@ -1,0 +1,56 @@
+---
+// Sistemas autónomos y BGP: cada red grande anuncia sus direcciones a sus vecinas, y los
+// anuncios se propagan con la lista de redes por las que pasaron (el AS path).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Internet no es una red, sino más de 70 000 redes independientes, cada una con su dueño: proveedores, universidades, empresas, CDN. Cada una es un <b>sistema autónomo</b> (AS) y tiene un número: el <b>ASN</b>.',
+  'La red del servidor (AS 64500) <b>anuncia</b> a sus vecinas: «las direcciones <code>93.184.215.0/24</code> están conmigo». Este anuncio se hace con <b>BGP</b> (<i>Border Gateway Protocol</i>).',
+  'Cada vecina pasa el anuncio a las suyas, agregando su número a la lista: la ruta va acumulando el camino, el <b>AS path</b>.',
+  'Tu proveedor recibe el anuncio por dos caminos y elige uno según sus reglas: por ejemplo, el más corto, o el más barato. Ahora sus routers saben hacia dónde mandar los paquetes para <code>93.184.215.14</code>.',
+  'BGP funciona por <b>confianza</b>: si una red anuncia por error direcciones que no son suyas, o deja de anunciar las propias, parte de internet puede desaparecer en minutos.',
+];
+const AS = [
+  { x: 40, y: 130, n: 'Tu proveedor', a: 'AS 64496', c: '#c56cf0' },
+  { x: 270, y: 40, n: 'Tránsito A', a: 'AS 64497', c: '#3ef0ff' },
+  { x: 270, y: 220, n: 'Tránsito B', a: 'AS 64498', c: '#3ef0ff' },
+  { x: 500, y: 40, n: 'Tránsito C', a: 'AS 64499', c: '#3ef0ff' },
+  { x: 500, y: 220, n: 'Red del servidor', a: 'AS 64500', c: '#ff4fd8' },
+];
+---
+<Ilustracion titulo="Sistemas autónomos y BGP" pasos={PASOS}>
+  <svg viewBox="0 0 720 320" role="img" aria-label="Cinco sistemas autónomos; la red del servidor anuncia su bloque y el anuncio llega a tu proveedor por dos caminos.">
+    <path d="M190,150 L270,80 M190,170 L270,250 M420,70 H500 M420,250 H500 M570,100 V220" class="il" />
+    {AS.map((a) => (
+      <g>
+        <rect x={a.x} y={a.y} width="150" height="62" rx="12" class="caja" stroke={a.c} />
+        <text x={a.x + 75} y={a.y + 26} class="it" text-anchor="middle">{a.n}</text>
+        <text x={a.x + 75} y={a.y + 46} class="ix" text-anchor="middle" fill={a.c}>{a.a}</text>
+      </g>
+    ))}
+    <g data-desde="1">
+      <text x="575" y="306" class="is" text-anchor="middle" fill="#ff4fd8">«93.184.215.0/24 está conmigo»</text>
+    </g>
+    <g data-desde="2">
+      <path d="M498,240 H424" stroke="#ff4fd8" stroke-width="2" marker-end="url(#bg-r)" />
+      <text x="460" y="232" class="ix" text-anchor="middle" fill="#ff4fd8">64500</text>
+      <path d="M560,218 V104" stroke="#ff4fd8" stroke-width="2" marker-end="url(#bg-r)" />
+      <text x="602" y="165" class="ix" fill="#ff4fd8">64500</text>
+      <path d="M498,60 H424" stroke="#ff4fd8" stroke-width="2" marker-end="url(#bg-r)" />
+      <text x="460" y="52" class="ix" text-anchor="middle" fill="#ff4fd8">64499 64500</text>
+    </g>
+    <g data-desde="3">
+      <path d="M272,250 L196,180" stroke="#5cf2a6" stroke-width="2.4" marker-end="url(#bg-v)" />
+      <path d="M272,80 L196,140" stroke="rgba(255,79,216,0.5)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#bg-r)" />
+      <text x="40" y="226" class="ix" fill="#5cf2a6">elige: 64498 64500</text>
+      <text x="40" y="242" class="ix" fill="#5cf2a6">(2 redes, la más corta)</text>
+      <text x="40" y="112" class="ix">otra: 64497 64499 64500</text>
+    </g>
+    <g data-desde="4">
+      <rect x="230" y="128" width="230" height="56" rx="10" fill="rgba(255,122,142,0.1)" stroke="#ff7a8e" stroke-dasharray="5 4" />
+      <text x="345" y="152" class="is" text-anchor="middle" fill="#ff7a8e">BGP cree lo que le anuncian</text>
+      <text x="345" y="172" class="ix" text-anchor="middle">un error se propaga en minutos</text>
+    </g>
+    <Flechas id="bg" />
+  </svg>
+</Ilustracion>

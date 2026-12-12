@@ -1,0 +1,44 @@
+---
+// Puertos y sockets: una IP con varias puertas; del lado del cliente, un puerto efímero por
+// conexión; y la cuaterna que identifica cada conexión.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Una IP te lleva a una <b>máquina</b>, pero en ella corren muchos programas. El <b>puerto</b>, un número del 0 al 65 535, dice a cuál de ellos va el paquete.',
+  'Los servidores escuchan en puertos <b>conocidos</b>: 443 para HTTPS, 80 para HTTP, 22 para SSH, 53 para DNS. Así cualquiera sabe dónde tocar.',
+  'Tu lado usa un puerto <b>efímero</b> distinto para cada conexión: lo elige el sistema al azar, en un rango alto, y lo suelta al terminar. Dos pestañas abiertas en el mismo sitio son dos conexiones con dos puertos distintos.',
+  'Cada conexión queda identificada por cuatro datos: <b>IP y puerto de origen, IP y puerto de destino</b>. A cada punta de esa conexión se le llama <b>socket</b>. Basta con que cambie un número para que sea otra conexión.',
+];
+---
+<Ilustracion titulo="Puertos y sockets" pasos={PASOS}>
+  <svg viewBox="0 0 720 320" role="img" aria-label="Una laptop con dos conexiones desde puertos efímeros hacia el puerto 443 de un servidor que también escucha en el 22 y el 80.">
+    <rect x="30" y="70" width="190" height="170" rx="14" class="caja" />
+    <text x="46" y="96" class="it">Tu laptop</text>
+    <text x="46" y="116" class="ix">192.168.1.23</text>
+    <rect x="480" y="40" width="210" height="240" rx="14" fill="rgba(62,240,255,0.06)" stroke="#3ef0ff" />
+    <text x="496" y="66" class="it">Servidor</text>
+    <text x="496" y="86" class="ix">93.184.215.14</text>
+    {[[120, '443', 'HTTPS', '#5cf2a6'], [180, '80', 'HTTP', '#c2b6e9'], [240, '22', 'SSH', '#c2b6e9']].map(([y, p, n, c], i) => (
+      <g data-desde={i === 0 ? 0 : 1}>
+        <rect x="480" y={Number(y) - 18} width="70" height="32" rx="6" fill="#0b0617" stroke={String(c)} />
+        <text x="515" y={Number(y) + 3} class="is" text-anchor="middle" fill={String(c)}>:{p}</text>
+        <text x="562" y={Number(y) + 3} class="ix">{n}</text>
+      </g>
+    ))}
+    <g data-desde="2">
+      <rect x="160" y="132" width="76" height="28" rx="6" fill="#0b0617" stroke="#ff4fd8" />
+      <text x="198" y="151" class="is" text-anchor="middle" fill="#ff4fd8">:52114</text>
+      <path d="M238,146 C330,146 380,116 470,118" stroke="#ff4fd8" stroke-width="2" fill="none" marker-end="url(#so-r)" />
+      <rect x="160" y="182" width="76" height="28" rx="6" fill="#0b0617" stroke="#c56cf0" />
+      <text x="198" y="201" class="is" text-anchor="middle" fill="#e6c2ff">:52190</text>
+      <path d="M238,196 C330,196 380,126 470,124" stroke="#c56cf0" stroke-width="2" fill="none" marker-end="url(#so-p)" />
+      <text x="46" y="151" class="ix">pestaña 1</text>
+      <text x="46" y="201" class="ix">pestaña 2</text>
+    </g>
+    <g data-desde="3">
+      <rect x="30" y="262" width="430" height="44" rx="10" fill="rgba(255,79,216,0.08)" stroke="#ff4fd8" />
+      <text x="46" y="289" class="is"><tspan fill="#ff4fd8">192.168.1.23:52114</tspan> ↔ <tspan fill="#5cf2a6">93.184.215.14:443</tspan></text>
+    </g>
+    <Flechas id="so" />
+  </svg>
+</Ilustracion>

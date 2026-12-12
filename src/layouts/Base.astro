@@ -22,12 +22,21 @@ const canonica = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/in
 const l = lineaDe(linea);
 const color = l?.color ?? 'var(--l1)';
 const conLado = Astro.slots.has('lado');
+// Las fuentes principales se precargan en el <head>: así el navegador las pide antes de leer el CSS
+// y la página se pinta ya con la tipografía correcta, sin el parpadeo de la fuente de reemplazo.
+import fTitulo from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
+import fTexto from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import fTexto6 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url';
+import fTexto7 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2?url';
+import fMono from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+const FUENTES = [fTitulo, fTexto, fTexto6, fTexto7, fMono];
 ---
 <!doctype html>
 <html lang="es" style={`--linea:${color}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {FUENTES.map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonica} />}

@@ -1,0 +1,109 @@
+---
+titulo: keep-alive y FIN
+linea: viaje
+tramo: tcp
+tema: keep-alive-y-fin
+minutos: 9
+resumen: 'Por qué los navegadores reutilizan las conexiones, cómo se cierra una conexión TCP con FIN, qué es TIME_WAIT y qué significa un RST.'
+intro: 'Abrir una conexión cuesta al menos una ida y vuelta. Por eso el navegador no la tira después del primer archivo: la <b>mantiene viva</b> y la reutiliza. Cuando ya no la necesita, la cierra con cuidado, en cuatro mensajes. Y a veces se corta de golpe.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en que los tres pedidos usan la misma conexión. Después cuenta los mensajes del cierre: son cuatro, dos por cada lado.'
+---
+import Cierre from '../../../../components/ilustraciones/Cierre.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Cierre />
+
+## Reutilizar la conexión
+
+En los primeros años de la web, cada archivo abría su propia conexión: un saludo por cada imagen. Desde HTTP/1.1, la conexión queda abierta por defecto (**keep-alive**) y se usa para los siguientes pedidos. Con HTTP/2 y HTTP/3, todos los archivos de un sitio viajan por una sola conexión.
+
+Reutilizar no solo ahorra el saludo: la conexión ya tiene la ventana de congestión «caliente», crecida, en vez de empezar otra vez con el arranque lento.
+
+Los servidores cierran las conexiones que quedan quietas un tiempo (unos segundos o minutos), para no gastar memoria con miles de clientes que ya se fueron.
+
+## El cierre ordenado
+
+Una conexión TCP tiene **dos direcciones**, y cada una se cierra por separado:
+
+1. Un lado manda **FIN**: «terminé de mandar».
+2. El otro confirma con **ACK**. Todavía puede seguir mandando datos en su dirección.
+3. Cuando termina, manda su propio **FIN**.
+4. El primero confirma con **ACK**.
+
+## TIME_WAIT y RST
+
+Quien cerró primero se queda un rato en **TIME_WAIT**: si el último ACK se perdió, el otro lado repetirá su FIN, y hay que poder contestar. Además, evita que un paquete atrasado de esta conexión se confunda con una nueva que use los mismos puertos.
+
+Un **RST** (*reset*) es un corte abrupto, sin despedida: «esta conexión no existe para mí». Lo manda un equipo que recibe datos para una conexión que no conoce, un servidor que rechaza una conexión a un puerto cerrado, o un programa que se cerró de golpe.
+
+<Analogia titulo="Terminar una llamada">
+  —«Bueno, eso era todo». —«Perfecto. Ah, una última cosa…». —«Dale». —«Listo, ya está». —«Chau». Cada uno dice que terminó cuando termina. Un RST es colgar en medio de la frase.
+  <Fragment slot="rompe">
+    En una llamada, después del «chau» cuelgas y listo. TCP se queda un rato **esperando** en TIME_WAIT, por si el otro no escuchó el último «chau» y lo repite.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El otro keep-alive">
+  TCP tiene además, aparte, una opción llamada también *keepalive*: si una conexión pasa mucho tiempo sin tráfico, manda una sonda para ver si el otro lado sigue vivo. Sirve para detectar conexiones muertas, por ejemplo cuando el otro equipo se apagó sin cerrar. No es lo mismo que el keep-alive de HTTP.
+</Nota>
+
+<BajoElCapo titulo="«Connection reset»">
+  Si alguna vez viste el error `ERR_CONNECTION_RESET` en el navegador, es un RST: algo cortó la conexión de golpe. Puede ser el servidor que se reinició, un firewall o un proxy en el medio que la cortó a propósito, o un problema de la red. Es distinto de `ERR_CONNECTION_REFUSED`, que es un RST como respuesta al SYN: el servidor existe, pero nadie escucha en ese puerto.
+</BajoElCapo>
+
+<Miralo titulo="Conexiones en TIME_WAIT">
+  Navega un rato por varias páginas y mira los estados de las conexiones de tu equipo:
+
+  <Fragment slot="windows">
+    ```
+    netstat -n | findstr TIME_WAIT
+    ```
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    netstat -n -p tcp | grep TIME_WAIT
+    ```
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    ss -tan state time-wait
+    ```
+  </Fragment>
+
+  Verás también `ESTABLISHED` (abiertas, en uso) y, a veces, `CLOSE_WAIT` (el otro lado ya cerró y tu programa todavía no).
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="fin-keep"
+    pregunta="¿Por qué los navegadores reutilizan las conexiones?"
+    opciones={['Para que sean más seguras', 'Para ahorrarse un saludo por archivo y aprovechar la ventana de congestión ya crecida', 'Porque los servidores solo aceptan una', 'Para usar menos IP']}
+    correcta={1}
+    explicacion="Cada conexión nueva cuesta una o dos idas y vueltas de saludo y empieza con el arranque lento. Reutilizar evita las dos cosas."
+  />
+  <Opciones
+    id="fin-cuatro"
+    pregunta="¿Por qué el cierre de TCP usa cuatro mensajes y no dos?"
+    opciones={['Por seguridad', 'Porque cada dirección de la conexión se cierra por separado, con su FIN y su ACK', 'Porque se reenvían por si acaso', 'Porque lo pide el DNS']}
+    correcta={1}
+    explicacion="Un lado puede terminar de mandar mientras el otro sigue. Cada uno manda su FIN cuando termina, y cada FIN se confirma."
+  />
+  <Detective
+    id="fin-detective"
+    pregunta="Intentas abrir tu proyecto en <code>http://localhost:3000</code> y el navegador muestra este error al instante. ¿Qué pasa?"
+    opciones={['No tienes internet', 'Nada escucha en el puerto 3000: tu equipo responde al SYN con un RST', 'El DNS no encuentra localhost', 'Falta el certificado HTTPS']}
+    correcta={1}
+    pistas={['«Refused» es «rechazada»: alguien respondió.', '¿Arrancaste el servidor de tu proyecto?']}
+    explicacion="La conexión fue rechazada: tu propio equipo respondió con un RST porque ningún programa escucha en ese puerto. Hay que levantar el servidor de desarrollo."
+  >
+    <p slot="figura" class="ej-barra">ERR_CONNECTION_REFUSED · localhost rechazó la conexión</p>
+  </Detective>
+</Ejercicios>

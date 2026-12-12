@@ -97,3 +97,14 @@ Se acuerdan en una sesión de preguntas y respuestas (grill-me) que empezó el 2
 - Menú lateral: cada lección lleva un rombo chico sobre un ramal celeste, con el mismo código de colores que el cartel. Relleno = visitada, amarillo = donde estás, borde amarillo = el reto, punteado = próximamente.
 
 - Pie: la línea de arriba va sin animación. Ahora es **P5 «Fin de la respuesta»** (`HTTP/2 200 · content-type: text/html · fin del documento` entre dos filetes) y está a prueba. La firma F12 sigue animada porque el usuario quiere conservar esa animación. El fondo animado se queda como está ahora, con los pulsos al 0,22 y más lentos.
+
+## Color en el texto de las lecciones (2026-12-11)
+
+El usuario sentía las lecciones «demasiado blancas». Vio diez bocetos (`docs/bocetos/textos.html`, https://claude.ai/artifact/QFGLBD9PTFEzwKPgBLA5L7) y eligió la **T10, «Tres colores con sentido»**, con dos cambios: los títulos en degradado, como en la T1, y las fichas de número de la T4. El color de las fichas quedó a mi criterio.
+
+- Cuerpo del texto: #d2c4f7, un lavanda algo más violeta.
+- Inicio de cada punto de lista: **rosado**. Lo marca con la clase `inicio` el plugin `src/lib/inicio-de-punto.mjs`, que corre en Sätteri, el procesador de Markdown de Astro 7. Solo cuenta si la negrita es lo primero del punto.
+- Conceptos (las demás negritas): **celeste**. Código: **amarillo**, como antes.
+- Títulos h2: degradado de rosado a violeta y a celeste, del ancho del texto. Los h3: degradado de celeste a blanco.
+- Listas numeradas: el número va en una **ficha violeta** (#c56cf0). No es rosada para no repetir el color del inicio del punto. Las viñetas de las listas sin números también son violetas.
+- Las fichas solo se aplican a las listas propias de la lección y de los recuadros. Las de los ejercicios y las ilustraciones no se tocan.

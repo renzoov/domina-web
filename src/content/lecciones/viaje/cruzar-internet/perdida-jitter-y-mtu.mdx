@@ -1,0 +1,100 @@
+---
+titulo: 'Pérdida, jitter y MTU'
+linea: viaje
+tramo: cruzar-internet
+tema: perdida-jitter-y-mtu
+minutos: 10
+resumen: 'Tres problemas de la red que no se ven en un test de velocidad: los paquetes que se pierden, la variación de la latencia (jitter) y el tamaño máximo de paquete (MTU).'
+intro: 'Un test de velocidad te da dos números: megas y ping. Pero una red puede tener buenos números y aun así cortar las videollamadas o hacer que algunas páginas nunca terminen de cargar. Las culpables suelen ser tres cosas que casi nadie mira: la <b>pérdida</b>, el <b>jitter</b> y la <b>MTU</b>.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara cómo salen los paquetes (parejos) con cómo llegan. En el último paso, fíjate en el paquete que no entra por el tramo angosto.'
+---
+import Jitter from '../../../../components/ilustraciones/Jitter.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Jitter />
+
+## Pérdida de paquetes
+
+Un router con la cola llena **descarta** los paquetes que no le entran; una señal Wi-Fi débil corrompe algunos y el receptor los tira. Eso es la **pérdida de paquetes**, y se mide en porcentaje.
+
+- Con **TCP**, cada paquete perdido se vuelve a mandar. La página llega completa, pero más tarde: un 1 % de pérdida puede hacer mucho más lenta una descarga, porque TCP además frena al detectarla (lo verás en el tramo 6).
+- En una **videollamada** o un juego, reenviar no sirve: el dato ya llega tarde. Ese pedacito de voz o de imagen simplemente se pierde.
+
+## Jitter
+
+El **jitter** es cuánto **varía** la latencia de un paquete a otro. Si un paquete tarda 40 ms y el siguiente 120, la llamada no puede reproducirlos al ritmo en que se grabaron.
+
+Las aplicaciones de voz y video usan un **búfer de jitter**: esperan unos milisegundos antes de reproducir, para tener margen. Con mucho jitter, o el búfer crece (y se nota el retraso en la conversación) o los paquetes llegan tarde y se descartan (y la voz se corta). Por eso una latencia estable de 80 ms es mejor que una que salta entre 20 y 200.
+
+<Analogia titulo="Un tren de cajas en una banda transportadora">
+  Las cajas salen de la fábrica cada 20 segundos, parejas. Si en el camino algunas se atascan un rato, llegan amontonadas y con huecos: quien las recibe no puede trabajar a ritmo parejo. Y si una cae de la banda, no llega nunca.
+  <Fragment slot="rompe">
+    En una fábrica, una caja caída se vuelve a mandar y listo. En una llamada en vivo, la caja reenviada llegaría después de que la conversación siguió: para el tiempo real, a veces es mejor **perderla** que esperarla. Por eso las llamadas usan UDP, como verás en el tramo 6.
+  </Fragment>
+</Analogia>
+
+## MTU: el tamaño máximo
+
+Cada tipo de enlace tiene un tamaño máximo de paquete, la **MTU** (*Maximum Transmission Unit*). En Ethernet y Wi-Fi es **1500 bytes**. Algunos enlaces tienen menos, por ejemplo los túneles de una VPN, que agregan sus propias cabeceras.
+
+Si un paquete es más grande que la MTU de algún tramo:
+
+- En IPv4, un router puede **fragmentarlo** en pedazos, o, si el paquete lo prohíbe, descartarlo y avisar.
+- En IPv6 los routers nunca fragmentan: avisan al remitente con un mensaje ICMP «paquete demasiado grande», para que mande paquetes más chicos.
+
+A ese ajuste se le llama **descubrimiento de la MTU del camino** (*Path MTU Discovery*).
+
+<Nota titulo="El famoso «agujero negro» de MTU">
+  Si un firewall bloquea todos los mensajes ICMP, el aviso de «paquete demasiado grande» nunca llega. El resultado es raro: las páginas chicas cargan, pero las grandes se quedan colgadas para siempre, porque sus paquetes grandes desaparecen en silencio. Pasa sobre todo con VPN. Por eso no conviene bloquear todo el ICMP.
+</Nota>
+
+<BajoElCapo titulo="El bufferbloat">
+  Algunos routers tienen colas enormes: en vez de descartar paquetes cuando se congestionan, los guardan. Parece bueno, pero cuando alguien de tu casa sube un video pesado, la cola se llena y **todos** tus paquetes esperan cientos de milisegundos en ella. Se llama *bufferbloat* (colas infladas) y explica por qué una videollamada se arruina cuando otro descarga algo. Los routers modernos usan algoritmos como FQ-CoDel o CAKE para mantener las colas cortas.
+</BajoElCapo>
+
+<Miralo titulo="Mide pérdida y jitter">
+  Manda 50 pings a un sitio (en Windows, `ping -n 50 example.com`; en macOS y Linux, `ping -c 50 example.com`) y mira el resumen final:
+
+  ```
+  50 paquetes transmitidos, 49 recibidos, 2% de pérdida
+  rtt min/avg/max/mdev = 38.2/41.7/96.4/8.9 ms
+  ```
+
+  El porcentaje es la **pérdida**. La diferencia entre el mínimo y el máximo, y el `mdev` (la desviación) en macOS y Linux, te dan una idea del **jitter**. Muchos tests de velocidad en línea también muestran el jitter.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="jit-que"
+    pregunta="¿Qué es el jitter?"
+    opciones={['La velocidad de descarga', 'La variación de la latencia de un paquete a otro', 'Los paquetes que se pierden', 'El tamaño máximo de un paquete']}
+    correcta={1}
+    explicacion="El jitter es cuánto cambia la demora entre paquetes. Para voz y video, una latencia pareja importa más que una baja."
+  />
+  <Opciones
+    id="jit-mejor"
+    pregunta="Para una videollamada, ¿qué red es mejor?"
+    opciones={['Una con 20 ms de latencia que a veces salta a 250 ms', 'Una con 80 ms de latencia estable', 'Las dos son iguales', 'La que tenga más megas, sin importar la latencia']}
+    correcta={1}
+    explicacion="La latencia estable permite reproducir la voz a ritmo parejo con un búfer chico. Los saltos obligan a un búfer grande o cortan la voz."
+  />
+  <Detective
+    id="jit-detective"
+    pregunta="Con la VPN del trabajo, algunas webs cargan bien y otras se quedan en blanco para siempre, siempre las mismas. Sin la VPN, todas funcionan. Miras la configuración. ¿Qué sospechas?"
+    opciones={['Las webs están caídas', 'Un problema de MTU: la VPN achica el tamaño máximo y los paquetes grandes desaparecen sin aviso', 'Falta un certificado', 'Tu Wi-Fi es lento']}
+    correcta={1}
+    pistas={['La VPN agrega cabeceras a cada paquete.', 'Las páginas grandes usan paquetes de tamaño completo.']}
+    explicacion="El túnel resta espacio a cada paquete. Si los avisos ICMP están bloqueados, los paquetes de 1500 bytes se pierden en silencio y las páginas grandes no terminan. Se arregla bajando la MTU o permitiendo esos avisos."
+  >
+    <pre slot="figura">Interfaz de la VPN:  MTU 1400
+Firewall:            bloquear todo ICMP</pre>
+  </Detective>
+</Ejercicios>

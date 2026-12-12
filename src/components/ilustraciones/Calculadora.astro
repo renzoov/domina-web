@@ -46,10 +46,13 @@ const { tamano = 60, unidad = 'MB', mbps = 100, latencia = 30 } = Astro.props;
   .campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
   @container (max-width: 560px) { .campos { grid-template-columns: minmax(0, 1fr); } }
   label { display: grid; gap: 6px; font: 400 0.78rem var(--mono); color: var(--tenue); }
-  .par { display: flex; gap: 6px; align-items: center; }
+  /* min-width: 0 para que el campo se encoja dentro de su columna y la unidad no invada la de al lado */
+  label { min-width: 0; }
+  .par { display: flex; gap: 6px; align-items: center; min-width: 0; }
+  .par input { width: 100%; }
   .par b { font: 600 0.85rem var(--mono); color: var(--cuerpo); }
   input, select { min-width: 0; flex: 1; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto); font: 400 16px var(--mono); }
-  select { flex: none; }
+  select { flex: none; width: 4.6em; padding-right: 4px; }
   input:focus, select:focus { outline: 2px solid var(--l2); outline-offset: 1px; }
   .res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
   @container (max-width: 560px) { .res { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,47 @@
+---
+// Pérdida, jitter y MTU: tres problemas de la red en un mismo dibujo. Paquetes que llegan con
+// separación desigual, uno que no llega y uno demasiado grande para el camino.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Una videollamada manda un paquete cada 20 ms, parejo. En una red perfecta llegarían igual de parejos, todos con la misma demora.',
+  'En la realidad, cada paquete tarda distinto: uno espera en la cola de un router congestionado, otro no. Esa variación de la demora es el <b>jitter</b>. Para la voz y el video es peor que una latencia alta pero estable.',
+  'Y algunos no llegan: es la <b>pérdida de paquetes</b>, por colas llenas o por una señal débil. Con TCP se reenvían (y la página tarda más); en una llamada, ese pedacito de voz se pierde.',
+  'Además, cada enlace tiene un tamaño máximo de paquete, la <b>MTU</b>: casi siempre 1500 bytes. Si un paquete es más grande que la MTU de algún tramo, no pasa tal cual: hay que partirlo o mandarlo más chico.',
+];
+const PAREJOS = [0, 1, 2, 3, 4, 5];
+const DESPAREJOS = [8, 70, 96, 190, 260, 300];
+---
+<Ilustracion titulo="Pérdida, jitter y MTU" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Paquetes enviados con separación pareja que llegan con separaciones distintas, uno perdido y uno demasiado grande.">
+    <text x="20" y="40" class="ix">SALEN</text>
+    {PAREJOS.map((i) => <rect x={120 + i * 90} y="24" width="34" height="24" rx="4" fill="#3ef0ff" opacity="0.85" />)}
+    <text x="120" y="70" class="ix">uno cada 20 ms</text>
+    <text x="20" y="130" class="ix">LLEGAN</text>
+    <g data-desde="0" data-hasta="0">
+      {PAREJOS.map((i) => <rect x={150 + i * 90} y="114" width="34" height="24" rx="4" fill="#5cf2a6" opacity="0.85" />)}
+      <text x="150" y="160" class="ix" fill="#5cf2a6">red perfecta: igual de parejos</text>
+    </g>
+    <g data-desde="1">
+      {DESPAREJOS.map((x, i) => (i === 3 ? null : <rect x={150 + x * 1.6} y="114" width="34" height="24" rx="4" fill="#ffe45c" opacity="0.9" />))}
+      <text x="150" y="160" class="ix" fill="#ffe45c">jitter: separaciones desiguales</text>
+    </g>
+    <g data-desde="2">
+      <rect x={150 + 190 * 1.6} y="114" width="34" height="24" rx="4" fill="none" stroke="#ff7a8e" stroke-dasharray="3 3" />
+      <text x={167 + 190 * 1.6} y="104" class="ix" text-anchor="middle" fill="#ff7a8e">perdido</text>
+    </g>
+    <g data-desde="3">
+      <text x="20" y="214" class="ix">MTU</text>
+      <rect x="120" y="196" width="300" height="34" rx="6" fill="rgba(255,122,142,0.15)" stroke="#ff7a8e" />
+      <text x="270" y="218" class="is" text-anchor="middle" fill="#ff7a8e">paquete de 1800 bytes</text>
+      <rect x="470" y="186" width="70" height="54" rx="4" fill="rgba(197,108,240,0.25)" stroke="#c56cf0" />
+      <rect x="470" y="274" width="70" height="10" rx="3" fill="rgba(197,108,240,0.25)" stroke="#c56cf0" />
+      <text x="505" y="178" class="ix" text-anchor="middle" fill="#e6c2ff">tramo con MTU 1500</text>
+      <text x="446" y="218" class="ix" text-anchor="end" fill="#ff7a8e">✕</text>
+      <text x="560" y="218" class="ix" fill="#ff7a8e">no entra</text>
+      <rect x="120" y="244" width="240" height="26" rx="6" fill="rgba(92,242,166,0.15)" stroke="#5cf2a6" />
+      <text x="240" y="262" class="ix" text-anchor="middle" fill="#5cf2a6">1500 bytes: pasa</text>
+      <path d="M362,257 H640" stroke="#5cf2a6" stroke-width="1.6" stroke-dasharray="5 4" />
+      <path d="M640,251 l10,6 l-10,6 z" fill="#5cf2a6" />
+    </g>
+  </svg>
+</Ilustracion>

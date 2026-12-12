@@ -1,0 +1,81 @@
+---
+titulo: 'Fin del tramo: TCP'
+linea: viaje
+tramo: tcp
+tema: fin-del-tramo
+minutos: 12
+reto: true
+resumen: 'Reto del tramo 6: misiones para ahorrar idas y vueltas y casos de saludos, retransmisiones, ventanas, congestión, bloqueo en cabeza de línea y UDP.'
+intro: 'TCP le dio a la web su fiabilidad, a cambio de idas y vueltas. En las <b>misiones</b> vas a recortarlas, como hace HTTP/3. Después vienen los casos: saludos, pérdidas, ventanas y conexiones rechazadas.'
+guia:
+  titulo: Cómo funcionan las misiones
+  texto: 'Cambia los interruptores hasta que todos los objetivos tengan <b>✓</b> y pulsa <b>Comprobar la misión</b>. Fíjate en el contador de idas y vueltas.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Mision from '../../../../components/ejercicios/Mision.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejercicios titulo="Las misiones" enLinea>
+  <Mision
+    id="reto6-vueltas"
+    titulo="Una vuelta menos"
+    enunciado="Con TCP y HTTPS, cargar la página cuesta tres idas y vueltas. Déjala en dos sin perder el candado."
+    interruptores={['transporte', 'https']}
+    objetivos={[{ tipo: 'idasYVueltasMax', n: 2 }, { tipo: 'cifrado' }]}
+    solucion={{ transporte: 'quic' }}
+    pistas={['Quitar HTTPS ahorra una vuelta, pero pierdes el candado.', '¿Qué transporte hace el saludo de conexión y el de cifrado a la vez?']}
+    explicacion="QUIC une el saludo de transporte y el de TLS en una sola ida y vuelta: dos en total, con cifrado."
+  />
+  <Mision
+    id="reto6-satelite"
+    titulo="TCP por satélite"
+    escenario={{ red: 'satelite' }}
+    enunciado="Por satélite, la página tarda 2745 ms en tres idas y vueltas. Déjala en dos idas y vueltas y por debajo de 1500 ms, con candado."
+    interruptores={['dns', 'transporte', 'https']}
+    objetivos={[{ tipo: 'idasYVueltasMax', n: 2 }, { tipo: 'totalMax', ms: 1500 }, { tipo: 'cifrado' }]}
+    solucion={{ dns: 'navegador', transporte: 'quic' }}
+    pistas={['QUIC solo deja la página en unos 2100 ms.', 'Además del saludo, ¿qué otra consulta puedes ahorrarte?']}
+    explicacion="Con QUIC y la IP ya en el navegador baja a 1409 ms en dos idas y vueltas. En satélite, cada vuelta ahorrada vale cientos de milisegundos."
+  />
+</Ejercicios>
+
+## Los casos
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Escribe
+    id="reto6-ack"
+    pregunta="El servidor manda un SYN-ACK con <code>seq=9000</code> y <code>ack=301</code>. ¿Qué número va en el <code>ack</code> del ACK final del cliente?"
+    respuestas={['9001']}
+    ejemplo="Un número"
+    pistas={['El cliente confirma el número del servidor.']}
+    explicacion="El cliente confirma el SYN del servidor y espera el siguiente byte: <code>ack=9001</code>."
+  />
+  <Opciones
+    id="reto6-ventana"
+    pregunta="Una conexión con ventana fija de 64 KB y 200 ms de RTT. ¿Cuál es la velocidad máxima aproximada?"
+    opciones={['64 KB/s', '320 KB/s, unos 2,6 Mbps', '64 MB/s', 'La de tu plan, sea cual sea']}
+    correcta={1}
+    explicacion="Cinco idas y vueltas por segundo × 64 KB = 320 KB/s. Con más RTT, una ventana chica limita mucho."
+  />
+  <Detective
+    id="reto6-hol"
+    pregunta="En una red móvil con pérdidas, la página carga a tirones: todas las imágenes se congelan a la vez y siguen a la vez. ¿Qué cambio ayudaría más?"
+    opciones={['Usar HTTP/1.1', 'Usar HTTP/3 (QUIC), para que una pérdida no frene a todos los archivos', 'Comprar más megas', 'Desactivar HTTPS']}
+    correcta={1}
+    pistas={['¿Qué protocolo está usando?', 'Si se congelan todas a la vez, comparten algo.']}
+    explicacion="Con HTTP/2 todo viaja por una sola conexión TCP: una pérdida bloquea a todos los archivos. Con HTTP/3 cada uno va en su propio flujo."
+  >
+    <pre slot="figura">Protocol: h2   (todos los archivos)
+Connection ID: 4182 (todos los archivos)
+Pérdida en la red: 2 %</pre>
+  </Detective>
+  <Opciones
+    id="reto6-udp"
+    pregunta="¿Cuál de estas aplicaciones conviene construir sobre UDP?"
+    opciones={['La descarga de un archivo de instalación', 'Un juego en línea que manda la posición de los jugadores 30 veces por segundo', 'El envío de un correo', 'Subir una foto a la nube']}
+    correcta={1}
+    explicacion="En un juego, una posición vieja no sirve: es mejor la siguiente. Para archivos, correos y fotos hace falta que llegue todo."
+  />
+</Ejercicios>

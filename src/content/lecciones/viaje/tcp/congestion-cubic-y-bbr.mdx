@@ -1,0 +1,103 @@
+---
+titulo: 'Congestión: CUBIC y BBR'
+linea: viaje
+tramo: tcp
+tema: congestion-cubic-y-bbr
+minutos: 12
+resumen: 'Cómo evita TCP saturar la red: el arranque lento, la ventana de congestión y los algoritmos Reno, CUBIC y BBR.'
+intro: 'El receptor dice cuánto puede guardar, pero nadie le dice a TCP cuánto aguanta la <b>red</b>. Si todos mandaran a todo lo que da su ventana, las colas de los routers se llenarían y los paquetes se perderían en masa. Por eso TCP tiene un segundo freno, que adivina la capacidad del camino sobre la marcha: el <b>control de congestión</b>.'
+guia:
+  titulo: Qué mirar en el gráfico
+  texto: 'Cambia entre <b>Reno</b>, <b>CUBIC</b> y <b>BBR</b>. Fíjate en dónde aparecen los rombos de pérdida y cuánto tiempo pasa cada uno cerca de la línea de la cola llena.'
+---
+import Congestion from '../../../../components/ilustraciones/Congestion.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## La ventana de congestión
+
+Además de la ventana del receptor, el emisor lleva su propio límite: la **ventana de congestión** (*cwnd*). Lo que manda sin confirmar es el **menor** de los dos. El receptor nunca ve la ventana de congestión: es una estimación interna del emisor sobre cuánto aguanta la red.
+
+## El arranque lento
+
+Una conexión nueva no sabe nada del camino, así que empieza con poco, unos 10 segmentos (unos 14 KB), y **duplica** la ventana en cada ida y vuelta mientras todo se confirme. Se llama **arranque lento** (*slow start*), aunque crece rápido: 10, 20, 40, 80…
+
+Por eso los primeros 14 KB de una página son tan importantes: son lo único que el servidor puede mandar en la primera ida y vuelta. Lo verás en el tramo 9, al hablar del renderizado.
+
+## Tres algoritmos
+
+<Congestion />
+
+Los algoritmos clásicos, como **Reno** y **CUBIC**, usan la **pérdida** como señal: crecen hasta que se pierde un paquete y entonces frenan. Funcionan, pero tienen un problema: para detectar el límite, primero tienen que llenar las colas de los routers hasta que desbordan. **BBR** intenta medir el límite en vez de chocar contra él.
+
+<Analogia titulo="Llenar un vaso sin verlo">
+  Echas agua en un vaso con los ojos cerrados. Con Reno, echas cada vez más hasta que se derrama; entonces sacas la mitad y vuelves a empezar despacio. Con CUBIC, recuerdas hasta dónde se derramó y te acercas rápido a ese punto, y despacio cuando estás cerca. Con BBR, mides cuánto tarda en llenarse y echas justo a ese ritmo.
+  <Fragment slot="rompe">
+    Un vaso tiene siempre el mismo tamaño. El «vaso» de internet cambia todo el tiempo: otras conexiones empiezan y terminan, los caminos cambian. Por eso ningún algoritmo llega a una respuesta fija: todos siguen **probando** durante toda la conexión.
+  </Fragment>
+</Analogia>
+
+<AntesYAhora titulo="El colapso de 1986">
+  <Fragment slot="antes">Las primeras versiones de TCP no tenían control de congestión. En octubre de 1986, un enlace de la red que luego sería internet pasó de 32 kbit/s a unos 40 bit/s: los equipos reenviaban sin parar, la red se llenó de reenvíos y casi nada llegaba. Fue el primer **colapso por congestión**.</Fragment>
+  <Fragment slot="ahora">Van Jacobson propuso en 1988 el arranque lento y el retroceso ante las pérdidas, que siguen en todo TCP. Hoy **CUBIC** es el algoritmo por defecto en Linux, Windows y macOS, y **BBR** lo usan Google y muchos servicios grandes en sus servidores.</Fragment>
+</AntesYAhora>
+
+<Nota titulo="La justicia entre conexiones">
+  El control de congestión no solo protege a la red: también reparte. Si dos conexiones comparten un enlace, las dos frenan ante las pérdidas y terminan usando, más o menos, la mitad cada una. Por eso descargar con muchas conexiones a la vez puede «quitarle» ancho de banda a los demás.
+</Nota>
+
+<BajoElCapo titulo="Las colas y la latencia">
+  Reno y CUBIC llenan las colas antes de frenar, y una cola llena es latencia: cada paquete espera su turno. Es el *bufferbloat* del tramo 5. BBR intenta mantener la cantidad en vuelo justo en el BDP, sin cola, y por eso suele dar menos latencia en redes con colas grandes, como las móviles. QUIC también usa estos mismos algoritmos, porque el problema es el mismo.
+</BajoElCapo>
+
+<Miralo titulo="¿Qué algoritmo usa tu equipo?">
+  <Fragment slot="windows">
+    ```
+    netsh interface tcp show supplemental
+    ```
+
+    En **Proveedor de control de congestión** verás el que usa: casi siempre `cubic` en las versiones actuales.
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    sysctl net.inet.tcp.cc.algorithm
+    ```
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    sysctl net.ipv4.tcp_congestion_control
+    sysctl net.ipv4.tcp_available_congestion_control
+    ```
+
+    El primero dice el que usa; el segundo, los que tiene disponibles.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cng-dif"
+    pregunta="¿Qué diferencia hay entre la ventana del receptor y la ventana de congestión?"
+    opciones={['Son lo mismo', 'La del receptor protege al receptor y la anuncia él; la de congestión protege a la red y la calcula el emisor', 'La de congestión la decide el router', 'La del receptor solo existe en UDP']}
+    correcta={1}
+    explicacion="El emisor manda el menor de los dos límites: lo que el receptor puede guardar y lo que estima que aguanta la red."
+  />
+  <Opciones
+    id="cng-arranque"
+    pregunta="Con el arranque lento, una conexión empieza con 10 segmentos. Si todo se confirma, ¿cuántos puede tener en vuelo en la tercera ida y vuelta?"
+    opciones={['12', '30', '40', '1000']}
+    correcta={2}
+    explicacion="Se duplica en cada ida y vuelta: 10, 20, 40."
+  />
+  <Opciones
+    id="cng-bbr"
+    pregunta="¿Qué señal usa BBR para decidir cuánto mandar?"
+    opciones={['Solo las pérdidas de paquetes', 'Mediciones del ancho de banda y de la ida y vuelta mínima del camino', 'La ventana del receptor', 'El TTL']}
+    correcta={1}
+    explicacion="Reno y CUBIC reaccionan a las pérdidas; BBR mide la capacidad y el RTT mínimo y manda a ese ritmo."
+  />
+</Ejercicios>

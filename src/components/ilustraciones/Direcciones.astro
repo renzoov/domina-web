@@ -1,0 +1,100 @@
+---
+// Analizador de direcciones: escribe una IPv4 o una IPv6 y mira sus bits (o su forma completa)
+// y de qué tipo es: privada, pública, loopback, de enlace local, de documentación…
+interface Props { inicial?: string }
+const { inicial = '192.168.1.23' } = Astro.props;
+---
+<figure class="dir" data-dir data-pagefind-ignore>
+  <figcaption class="etiqueta">Analizador de direcciones IP</figcaption>
+  <label class="d-lab" for="dir-in">Escribe una dirección IPv4 o IPv6</label>
+  <input id="dir-in" type="text" value={inicial} autocomplete="off" spellcheck="false" data-entrada />
+  <div class="d-chips">
+    {['192.168.1.23', '10.0.0.5', '100.72.10.4', '8.8.8.8', '127.0.0.1', '2001:db8::14', 'fe80::1', '::1'].map((e) => <button type="button" data-ej={e}>{e}</button>)}
+  </div>
+  <p class="d-tipo" data-tipo></p>
+  <p class="d-expl" data-expl></p>
+  <div class="d-bits" data-bits></div>
+</figure>
+<script>
+  type Res = { tipo: string; clase: string; expl: string; bits: string };
+  const tipo4 = (o: number[]): [string, string, string] => {
+    const [a, b] = o;
+    if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return ['Privada', 'priv', 'Solo vale dentro de una red local. Millones de casas usan las mismas.'];
+    if (a === 100 && b >= 64 && b <= 127) return ['Compartida (CGNAT)', 'cgn', 'La usan los proveedores para poner a muchos clientes detrás de una misma IP pública. Si tu router tiene una de estas por fuera, hay un NAT más en el camino.'];
+    if (a === 127) return ['Loopback', 'loop', 'Es tu propio equipo: un paquete a esta dirección nunca sale de la máquina.'];
+    if (a === 169 && b === 254) return ['De enlace local', 'loop', 'El equipo se la pone solo cuando no encuentra un servidor DHCP. Si la ves, algo falló al pedir una IP.'];
+    if ((a === 192 && b === 0 && o[2] === 2) || (a === 198 && b === 51 && o[2] === 100) || (a === 203 && b === 0 && o[2] === 113)) return ['De documentación', 'doc', 'Reservada para ejemplos en libros y cursos, como este. No existe en internet.'];
+    if (a >= 224 && a <= 239) return ['Multidifusión', 'doc', 'Para mandar un mismo paquete a un grupo de equipos a la vez.'];
+    if (a === 0 || a >= 240) return ['Reservada', 'doc', 'No se usa como dirección de un equipo.'];
+    return ['Pública', 'pub', 'Es única en todo internet y cualquiera puede mandarle paquetes.'];
+  };
+  const analizar4 = (s: string): Res | null => {
+    const p = s.split('.');
+    if (p.length !== 4 || p.some((x) => !/^\d{1,3}$/.test(x) || Number(x) > 255)) return null;
+    const o = p.map(Number);
+    const [tipo, clase, expl] = tipo4(o);
+    return { tipo: `IPv4 · ${tipo}`, clase, expl, bits: `<span>32 bits, en 4 grupos de 8:</span>${o.map((n) => `<code title="${n}">${n.toString(2).padStart(8, '0')}</code>`).join('<i>.</i>')}` };
+  };
+  const expandir6 = (s: string): string[] | null => {
+    if (!/^[0-9a-f:]+$/i.test(s) || (s.match(/::/g) ?? []).length > 1) return null;
+    const [izq, der] = s.includes('::') ? s.split('::') : [s, undefined];
+    const a = izq ? izq.split(':') : [], b = der ? der.split(':') : [];
+    const faltan = 8 - a.length - b.length;
+    if (der === undefined ? a.length !== 8 : faltan < 1) return null;
+    const g = [...a, ...Array(der === undefined ? 0 : faltan).fill('0'), ...b];
+    if (g.some((x) => !/^[0-9a-f]{1,4}$/i.test(x))) return null;
+    return g.map((x) => x.toLowerCase().padStart(4, '0'));
+  };
+  const analizar6 = (s: string): Res | null => {
+    const g = expandir6(s.trim());
+    if (!g) return null;
+    const h = parseInt(g[0], 16);
+    let t: [string, string, string] = ['Global', 'pub', 'Una dirección pública de IPv6: única en todo internet. Con IPv6, cada equipo puede tener la suya, sin NAT.'];
+    if (g.join('') === '0'.repeat(31) + '1') t = ['Loopback', 'loop', 'Tu propio equipo, como 127.0.0.1 en IPv4.'];
+    else if ((h & 0xffc0) === 0xfe80) t = ['De enlace local', 'loop', 'Todo equipo con IPv6 tiene una, para hablar con sus vecinos de la misma red. No sale de ahí.'];
+    else if ((h & 0xfe00) === 0xfc00) t = ['Local única (ULA)', 'priv', 'El equivalente de las privadas de IPv4: para redes internas.'];
+    else if (g[0] === '2001' && g[1] === '0db8') t = ['De documentación', 'doc', 'Reservada para ejemplos. No existe en internet.'];
+    else if ((h & 0xff00) === 0xff00) t = ['Multidifusión', 'doc', 'Para un grupo de equipos a la vez.'];
+    return { tipo: `IPv6 · ${t[0]}`, clase: t[1], expl: t[2], bits: `<span>128 bits, en 8 grupos de 4 cifras hexadecimales. Completa:</span><code class="d-larga">${g.join(':')}</code>` };
+  };
+  document.querySelectorAll<HTMLElement>('[data-dir]').forEach((f) => {
+    const entrada = f.querySelector<HTMLInputElement>('[data-entrada]')!;
+    const pintar = () => {
+      const v = entrada.value.trim();
+      const r = analizar4(v) ?? analizar6(v);
+      const tipo = f.querySelector<HTMLElement>('[data-tipo]')!;
+      tipo.className = `d-tipo ${r?.clase ?? 'mal'}`;
+      tipo.textContent = r ? r.tipo : v ? 'No parece una dirección IP válida' : 'Escribe una dirección';
+      f.querySelector('[data-expl]')!.textContent = r?.expl ?? 'Una IPv4 son cuatro números del 0 al 255 separados por puntos; una IPv6, grupos hexadecimales separados por dos puntos.';
+      f.querySelector('[data-bits]')!.innerHTML = r?.bits ?? '';
+    };
+    entrada.addEventListener('input', pintar);
+    f.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ej]');
+      if (b) { entrada.value = b.dataset.ej!; pintar(); }
+    });
+    pintar();
+  });
+</script>
+<style>
+  .dir { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .d-lab { display: block; margin-top: 12px; font: 400 0.78rem var(--mono); color: var(--tenue); }
+  input { width: 100%; margin-top: 6px; min-height: 46px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto); font: 400 17px var(--mono); }
+  input:focus { outline: 2px solid var(--l2); outline-offset: 1px; }
+  .d-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .d-chips button { min-height: 34px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 400 0.82rem var(--mono); cursor: pointer; }
+  .d-chips button:hover { border-color: var(--l2); color: var(--texto); }
+  .d-tipo { display: inline-block; margin: 14px 0 0; padding: 4px 10px; border-radius: 6px; font: 600 0.85rem var(--mono); }
+  .d-tipo.priv { background: rgba(197, 108, 240, 0.18); color: #e6c2ff; }
+  .d-tipo.pub { background: rgba(62, 240, 255, 0.14); color: var(--l2); }
+  .d-tipo.cgn { background: rgba(255, 159, 67, 0.16); color: #ffc48a; }
+  .d-tipo.loop { background: rgba(92, 242, 166, 0.14); color: var(--ok); }
+  .d-tipo.doc { background: rgba(255, 228, 92, 0.14); color: var(--l3); }
+  .d-tipo.mal { background: rgba(255, 122, 142, 0.14); color: var(--mal); }
+  .d-expl { margin: 8px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+  .d-bits { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  .d-bits :global(span) { flex-basis: 100%; font: 400 0.76rem var(--mono); color: var(--tenue); }
+  .d-bits :global(code) { background: var(--hondo); border: 1px solid var(--borde); color: var(--l3); padding: 3px 6px; border-radius: 6px; font-size: 0.85rem; }
+  .d-bits :global(i) { color: var(--tenue); font-style: normal; }
+  .d-bits :global(.d-larga) { overflow-wrap: anywhere; }
+</style>

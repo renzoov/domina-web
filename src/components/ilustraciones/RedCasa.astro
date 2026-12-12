@@ -1,0 +1,47 @@
+---
+// Tu red de casa: cada equipo con su IP privada, el router con dos caras (la de adentro y la
+// de afuera) y una sola IP pública para todos.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'En tu casa hay varios equipos conectados: la laptop, el celular, la tele. Cada uno tiene su propia dirección IP <b>dentro de la red</b>.',
+  'Esas direcciones son <b>privadas</b>: empiezan con <code>192.168.</code>, <code>10.</code> o <code>172.16.</code> a <code>172.31.</code>. Solo valen dentro de tu casa; la red de tu vecino puede usar exactamente las mismas.',
+  'El <b>router</b> es la puerta de la red. Tiene dos caras: hacia adentro, una IP privada (<code>192.168.1.1</code>), que es la <b>puerta de enlace</b> de todos tus equipos.',
+  'Hacia afuera, tiene la IP que le dio tu proveedor: la <b>IP pública</b>. Es la única que ve internet: para cualquier servidor, toda tu casa es esa sola dirección.',
+  'Cuando la laptop quiere salir a internet, no sabe llegar sola: manda todo a la puerta de enlace, y el router se encarga del resto. Cómo hace que la respuesta vuelva al equipo correcto lo verás en la lección de NAT.',
+];
+const EQUIPOS = [[70, 'Laptop', '192.168.1.23'], [160, 'Celular', '192.168.1.37'], [250, 'Tele', '192.168.1.52']] as const;
+---
+<Ilustracion titulo="La red de tu casa" pasos={PASOS}>
+  <svg viewBox="0 0 720 320" role="img" aria-label="Tres equipos con IP privadas conectados a un router que tiene una IP privada hacia adentro y una pública hacia internet.">
+    <rect x="20" y="30" width="430" height="270" rx="16" fill="rgba(197,108,240,0.05)" stroke="rgba(197,108,240,0.4)" stroke-dasharray="6 5" />
+    <text x="40" y="54" class="ix">TU CASA · red privada</text>
+    {EQUIPOS.map(([y, n, ip]) => (
+      <g>
+        <rect x="40" y={y} width="150" height="58" rx="10" class="caja" />
+        <text x="56" y={y + 24} class="it">{n}</text>
+        <text x="56" y={y + 44} class="is" data-desde="1" fill="#e6c2ff">{ip}</text>
+        <path d={`M192,${y + 29} L300,165`} class="il" />
+      </g>
+    ))}
+    <rect x="300" y="120" width="130" height="90" rx="12" fill="rgba(62,240,255,0.07)" stroke="#3ef0ff" />
+    <text x="365" y="150" class="it" text-anchor="middle">Router</text>
+    <g data-desde="2">
+      <text x="365" y="174" class="is" text-anchor="middle" fill="#e6c2ff">192.168.1.1</text>
+      <text x="365" y="194" class="ix" text-anchor="middle">puerta de enlace</text>
+    </g>
+    <g data-desde="3">
+      <path d="M432,165 H560" stroke="#3ef0ff" stroke-width="2" />
+      <rect x="470" y="128" width="130" height="24" rx="6" fill="#0d0720" />
+      <text x="535" y="145" class="is" text-anchor="middle" fill="#3ef0ff">203.0.113.7</text>
+      <text x="535" y="190" class="ix" text-anchor="middle">IP pública</text>
+      <ellipse cx="640" cy="165" rx="62" ry="40" fill="rgba(62,240,255,0.06)" stroke="rgba(62,240,255,0.5)" />
+      <text x="640" y="170" class="it" text-anchor="middle">Internet</text>
+    </g>
+    <g data-desde="4">
+      <path d="M192,99 C250,90 270,110 296,135" stroke="#ff4fd8" stroke-width="2" fill="none" marker-end="url(#rc-r)" />
+      <text x="210" y="84" class="is" fill="#ff4fd8">«no sé llegar: al router»</text>
+    </g>
+    <Flechas id="rc" />
+  </svg>
+</Ilustracion>

@@ -1,0 +1,74 @@
+---
+titulo: Bloqueo en cabeza de línea
+linea: viaje
+tramo: tcp
+tema: bloqueo-en-cabeza-de-linea
+minutos: 9
+resumen: 'Por qué un solo paquete perdido puede frenar a todos los archivos de una conexión TCP, y cómo lo resuelve QUIC con flujos independientes.'
+intro: 'TCP promete entregar los bytes en orden. Casi siempre es justo lo que quieres. Pero cuando varios archivos comparten una misma conexión, esa promesa tiene un costo escondido: un paquete perdido de uno de ellos <b>detiene a todos</b>. Se llama bloqueo en cabeza de línea, y es una de las razones por las que existe HTTP/3.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'En el paso 3, mira qué paquetes quedan esperando aunque llegaron bien. Después compáralo con los tres carriles de QUIC.'
+---
+import Hol from '../../../../components/ilustraciones/Hol.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Hol />
+
+## De dónde viene el problema
+
+Para TCP, la conexión es **un solo flujo de bytes**. No sabe que ahí dentro viajan tres archivos distintos: eso lo sabe HTTP, una capa más arriba. Si falta el byte 50 000, TCP no puede entregar el 50 001 aunque lo tenga, porque prometió entregar en orden.
+
+Con **HTTP/1.1** el problema era otro: cada conexión llevaba un archivo por vez, así que los navegadores abrían hasta 6 conexiones por sitio. **HTTP/2** mezcló todos los archivos en una sola conexión, lo que ahorra saludos, pero con pérdidas sufre el bloqueo de TCP.
+
+## La solución de QUIC
+
+**QUIC** corre sobre UDP y hace él mismo el trabajo de TCP (confirmaciones, retransmisión, congestión), pero sabe que hay varios **flujos** (*streams*) independientes. Un paquete perdido solo detiene al flujo al que pertenece. Los demás siguen entregándose. HTTP/3 usa un flujo por cada pedido.
+
+<Analogia titulo="La fila de una sola caja">
+  En un supermercado con una sola fila, si el primero tiene un problema con su tarjeta, todos esperan, aunque los de atrás tengan el dinero en la mano. Con varias cajas, el problema de uno solo frena su propia fila.
+  <Fragment slot="rompe">
+    Las cajas de un supermercado son independientes del todo. Los flujos de QUIC comparten la misma conexión, el mismo cifrado y el mismo control de congestión: una pérdida no frena a los demás flujos, pero sí hace que **toda** la conexión baje un poco el ritmo.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="¿Importa en la práctica?">
+  En una red sin pérdidas, casi nada. Con 0 % de pérdida, HTTP/2 y HTTP/3 rinden parecido. La diferencia aparece en redes móviles o Wi-Fi malos, con pérdidas de 1 o 2 %: ahí cada pérdida en HTTP/2 congela todos los archivos durante al menos una ida y vuelta.
+</Nota>
+
+<BajoElCapo titulo="El bloqueo también existe en otros lugares">
+  El nombre viene de las colas de los equipos de red, donde un paquete que no puede salir bloquea a los que esperan detrás. En la web hay bloqueo en cabeza de línea en tres niveles: en HTTP/1.1 (un pedido por vez por conexión), en TCP (un byte perdido frena el flujo) y, en menor medida, en el propio QUIC, si la compresión de cabeceras hace que un flujo dependa de otro. HTTP/3 diseñó su compresión (QPACK) para evitarlo.
+</BajoElCapo>
+
+<Miralo titulo="¿Qué protocolo usa cada archivo?">
+  En la pestaña **Network** (<kbd>F12</kbd>), haz clic derecho en los encabezados y activa la columna **Protocol**. Recarga varias webs grandes: verás `h2` (HTTP/2 sobre TCP) y `h3` (HTTP/3 sobre QUIC). Las que usan `h3` son las que se salvan del bloqueo de TCP.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="hol-que"
+    pregunta="Con HTTP/2, se pierde un paquete de una imagen. ¿Qué pasa con el CSS que viaja por la misma conexión?"
+    opciones={['No le pasa nada', 'También espera, aunque sus paquetes hayan llegado: TCP entrega en orden', 'Se descarga dos veces', 'Se cambia a otra conexión']}
+    correcta={1}
+    explicacion="TCP no sabe que son archivos distintos: hasta que llegue el paquete perdido, no entrega nada de lo que vino después."
+  />
+  <Opciones
+    id="hol-quic"
+    pregunta="¿Cómo evita QUIC el bloqueo en cabeza de línea de TCP?"
+    opciones={['No pierde nunca paquetes', 'Lleva cada pedido en un flujo independiente: una pérdida solo frena a su flujo', 'Usa más conexiones TCP', 'Comprime más los datos']}
+    correcta={1}
+    explicacion="QUIC conoce los flujos y los entrega por separado. Una pérdida solo detiene al flujo al que pertenece."
+  />
+  <Opciones
+    id="hol-cuando"
+    pregunta="¿En qué red se nota más la ventaja de HTTP/3 sobre HTTP/2?"
+    opciones={['En fibra sin pérdidas', 'En una red móvil con pérdidas frecuentes', 'En la red local de tu casa', 'No hay ninguna diferencia nunca']}
+    correcta={1}
+    explicacion="Sin pérdidas no hay bloqueo. Con pérdidas frecuentes, cada una congela todos los archivos de HTTP/2."
+  />
+</Ejercicios>

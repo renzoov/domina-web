@@ -1,0 +1,98 @@
+---
+titulo: Confirmaciones y retransmisión
+linea: viaje
+tramo: tcp
+tema: confirmaciones-y-retransmision
+minutos: 10
+resumen: 'Cómo sabe TCP qué llegó y qué no: confirmaciones acumulativas, ACK duplicados, retransmisión rápida y el tiempo de espera (RTO).'
+intro: 'Con la conexión abierta, el servidor empieza a mandar la página. Algunos paquetes se van a perder en el camino. TCP no lo evita: lo <b>detecta y lo arregla</b>, con un sistema de confirmaciones que funciona sin que el navegador ni tú se enteren.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Sigue los ACK de la derecha: cuando falta el segmento 2, fíjate en que el navegador repite <b>ack=2</b> aunque le lleguen el 3 y el 4.'
+---
+import Retransmision from '../../../../components/ilustraciones/Retransmision.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Retransmision />
+
+## Confirmaciones acumulativas
+
+El receptor no confirma cada segmento por separado: confirma **hasta dónde tiene todo en orden**. Un `ack=5` significa «tengo todo hasta el 4». Si se pierde un ACK, no pasa nada: el siguiente lo incluye.
+
+Además, el emisor no espera la confirmación de cada segmento antes de mandar el siguiente: manda varios seguidos, hasta un límite (la **ventana**, de la próxima lección). Si esperara cada ACK, cada segmento costaría una ida y vuelta.
+
+## Dos formas de detectar una pérdida
+
+- **ACK duplicados**: si llegan segmentos después de un hueco, el receptor repite el último ACK. Con **tres duplicados**, el emisor reenvía el segmento que falta enseguida. Es la **retransmisión rápida**.
+- **Tiempo de espera** (RTO, *retransmission timeout*): si no llega ninguna confirmación en un tiempo, el emisor reenvía. Es el último recurso, y es lento: como mínimo unos 200 ms, y se duplica con cada nuevo intento.
+
+<Analogia titulo="Dictar un número por teléfono">
+  Dictas un número largo de a grupos. Tu amigo repite «hasta el 4 lo tengo». Si se le cortó el grupo 2, sigue diciendo «hasta el 1 lo tengo» aunque oiga el 3 y el 4. Tú entiendes que se perdió el 2 y lo repites.
+  <Fragment slot="rompe">
+    Por teléfono, si tu amigo no dice nada, le preguntas enseguida «¿me oíste?». TCP no puede preguntar: solo puede **esperar** y reenviar. Y como no sabe si el silencio es por una pérdida o por una red lenta, cada vez espera el doble.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="SACK: decir qué llegó salteado">
+  Con el ACK acumulativo, el emisor sabe que falta el 2, pero no si llegaron el 3 y el 4. La opción **SACK** (confirmación selectiva), que hoy usan casi todos los sistemas, permite decir «tengo hasta el 1, y además del 3 al 4». Así el emisor reenvía solo lo que falta.
+</Nota>
+
+<BajoElCapo titulo="Cuánto esperar">
+  TCP mide todo el tiempo cuánto tardan las confirmaciones y calcula el RTO a partir del promedio y de cuánto varía. Si la red tiene mucho jitter, el RTO crece para no reenviar de más. Por eso las pérdidas en una red inestable duelen tanto: cada una puede costar varios cientos de milisegundos.
+</BajoElCapo>
+
+<Miralo titulo="Retransmisiones en tu equipo">
+  <Fragment slot="windows">
+    ```
+    netstat -s -p tcp
+    ```
+
+    Busca **Segmentos retransmitidos**: el número de veces que tu equipo tuvo que reenviar desde que encendiste.
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    netstat -s -p tcp | grep -i retrans
+    ```
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    nstat -az TcpRetransSegs
+    ```
+
+    También `ss -ti` muestra, por conexión, el RTT medido, el RTO y las retransmisiones.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ret-ack"
+    pregunta="El receptor tiene los segmentos 1, 2, 3 y 5 (falta el 4). ¿Qué ACK manda?"
+    opciones={['ack=6', 'ack=4: espera el 4', 'ack=5', 'No manda nada']}
+    correcta={1}
+    explicacion="El ACK dice el próximo que espera en orden: el 4. El 5 queda guardado hasta que llegue el 4."
+  />
+  <Opciones
+    id="ret-rapida"
+    pregunta="¿Qué dispara la retransmisión rápida?"
+    opciones={['Que pase un segundo', 'Tres ACK duplicados seguidos', 'Que el usuario recargue la página', 'Un mensaje del router']}
+    correcta={1}
+    explicacion="Tres ACK duplicados indican que llegaron segmentos posteriores a un hueco: el emisor reenvía el que falta sin esperar el RTO."
+  />
+  <Detective
+    id="ret-detective"
+    pregunta="Una descarga va a tirones: se frena del todo unos segundos y después sigue. En las estadísticas de la conexión ves esto. ¿Qué pasa?"
+    opciones={['El servidor está apagado', 'Se pierden paquetes y TCP espera el RTO, que crece con cada intento, antes de reenviar', 'El DNS falla', 'Falta el certificado']}
+    correcta={1}
+    pistas={['¿Qué significa que el RTO esté en 1600 ms?', 'Las retransmisiones por tiempo agotado son las lentas.']}
+    explicacion="Las retransmisiones por tiempo agotado y un RTO de 1,6 s indican pérdidas repetidas sin ACK duplicados: cada vez TCP espera más antes de reenviar. Suele ser una red muy inestable."
+  >
+    <pre slot="figura">rtt: 48 ms   rto: 1600 ms
+retransmisiones por tiempo agotado: 5</pre>
+  </Detective>
+</Ejercicios>

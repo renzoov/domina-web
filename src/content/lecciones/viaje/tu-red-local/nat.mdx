@@ -1,0 +1,95 @@
+---
+titulo: NAT
+linea: viaje
+tramo: tu-red-local
+tema: nat
+minutos: 11
+resumen: 'Cómo comparten todos los equipos de tu casa una sola IP pública: la traducción de direcciones (NAT), su tabla, por qué bloquea las conexiones entrantes y qué es el CGNAT de los proveedores.'
+intro: 'Tu laptop tiene una IP privada que no existe en internet. Aun así, sus paquetes salen y las respuestas vuelven. El truco lo hace el router, con <b>NAT</b> (<i>Network Address Translation</i>, traducción de direcciones de red): cambia las direcciones en cada paquete y lleva la cuenta de quién pidió qué.'
+guia:
+  titulo: Qué mirar en el simulador
+  texto: 'Haz que dos o tres equipos abran conexiones y mira la <b>tabla</b>. Después pulsa <b>Llega una respuesta</b> y <b>Alguien de afuera intenta entrar</b>: compara qué hace el router en cada caso.'
+---
+import Nat from '../../../../components/ilustraciones/Nat.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Nat />
+
+## Lo que hace el router con cada paquete
+
+**Al salir**, el router cambia el origen del paquete: donde decía `192.168.1.23:52114` (la IP privada y el puerto de tu laptop), pone `203.0.113.7:40001` (su IP pública y un puerto elegido por él). Y anota el cambio en su **tabla NAT**.
+
+**Al volver**, la respuesta llega a `203.0.113.7:40001`. El router busca ese puerto en su tabla, ve que es de la laptop, vuelve a cambiar el destino a `192.168.1.23:52114` y se lo entrega.
+
+Gracias a los puertos, decenas de equipos pueden salir a la vez por una sola IP pública: cada conexión tiene su propio puerto en la tabla.
+
+## Por qué existe
+
+IPv4 tiene unos 4300 millones de direcciones, y hay muchos más equipos conectados que eso. Sin NAT, cada celular, laptop y tele necesitaría su propia IP pública. NAT fue el parche que permitió que internet siguiera creciendo con IPv4. La solución de fondo es IPv6, de la próxima lección.
+
+<Analogia titulo="La central telefónica de una empresa">
+  La empresa tiene un solo número; cada empleado, un anexo. Cuando alguien llama afuera, la central anota «el anexo 23 está hablando con tal número». Si ese número devuelve la llamada, la central sabe a qué anexo pasarla.
+  <Fragment slot="rompe">
+    En una central, alguien de afuera puede llamar y pedir «comuníqueme con el anexo 23». Con NAT no: si un paquete llega sin que nadie de adentro lo haya pedido, no hay ninguna fila en la tabla y el router **no sabe a quién dárselo**. Por eso NAT bloquea, sin querer, las conexiones que vienen de afuera.
+  </Fragment>
+</Analogia>
+
+## La consecuencia: de afuera no se entra
+
+Para conexiones que tú empiezas (abrir una web, ver un video), NAT es invisible. Pero si quieres que alguien de afuera se conecte a un equipo de tu casa (un servidor de juegos, una cámara, una consola), hay que abrir una puerta a mano: la **redirección de puertos** (*port forwarding*) en el router, del tipo «lo que llegue al puerto 25565, dáselo a la `192.168.1.40`». Muchos routers lo hacen solos con un protocolo llamado UPnP, cuando un programa lo pide.
+
+<AntesYAhora titulo="Un NAT dentro de otro">
+  <Fragment slot="antes">Cada router de casa recibía su propia IP pública del proveedor.</Fragment>
+  <Fragment slot="ahora">Las direcciones IPv4 se agotaron: en América Latina, LACNIC entregó sus últimos bloques en 2020. Muchos proveedores, sobre todo los móviles, ponen a cientos de clientes detrás de una misma IP pública con un NAT propio, el **CGNAT** (NAT de grado de operador). Tu router recibe entonces una IP del rango `100.64.x.x`, y no hay redirección de puertos que valga: la puerta está en el proveedor.</Fragment>
+</AntesYAhora>
+
+<Nota titulo="NAT no es un firewall">
+  Que NAT bloquee lo que viene de afuera es un efecto secundario, no una protección pensada para eso. Los routers traen además un **firewall** de verdad, con reglas. Y con IPv6, donde no hay NAT, es el firewall el que bloquea las conexiones entrantes.
+</Nota>
+
+<BajoElCapo titulo="Videollamadas a través de NAT">
+  Si los dos lados de una videollamada están detrás de NAT, ninguno puede recibir conexiones. ¿Cómo se hablan directo? Con trucos: cada uno le pregunta a un servidor de afuera (un servidor **STUN**) qué IP y puerto públicos ve, se los pasan por el servidor de la aplicación, y los dos mandan paquetes al mismo tiempo para «abrir» la tabla NAT del otro lado. Si no funciona, el tráfico pasa por un servidor intermedio (**TURN**). Lo verás con WebRTC, en la línea de Protocolos.
+</BajoElCapo>
+
+<Miralo titulo="¿Estás detrás de CGNAT?">
+  1. Entra al panel de tu router (la IP de tu puerta de enlace en el navegador) y busca la **IP WAN** o **IP de internet**.
+  2. Busca en tu buscador «cuál es mi IP» y compara.
+  3. Si son iguales, tu router tiene IP pública propia. Si son distintas, o la del router empieza con `100.64` a `100.127`, estás detrás de un CGNAT.
+
+  Puedes probar la IP del router en el analizador de la primera lección del tramo.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="nat-que"
+    pregunta="¿Qué hace NAT con un paquete que sale de tu laptop hacia internet?"
+    opciones={['Lo cifra', 'Cambia la IP privada y el puerto de origen por la IP pública del router y un puerto suyo, y lo anota', 'Lo manda a todos los equipos', 'Le cambia la IP de destino']}
+    correcta={1}
+    explicacion="El router reescribe el origen con su IP pública y un puerto propio, y guarda la correspondencia en su tabla para devolver la respuesta."
+  />
+  <Opciones
+    id="nat-entrante"
+    pregunta="Un paquete llega de internet al router a un puerto que no está en su tabla NAT. ¿Qué pasa?"
+    opciones={['Se lo da a la laptop', 'Se lo da a todos los equipos', 'Lo descarta, porque no sabe a quién pertenece', 'Lo devuelve al remitente con un error HTTP']}
+    correcta={2}
+    explicacion="Sin una fila en la tabla (o una redirección de puertos configurada), el router no tiene a quién entregarlo."
+  />
+  <Detective
+    id="nat-detective"
+    pregunta="Configuraste la redirección del puerto 25565 en tu router para tu servidor de juegos, pero tus amigos no pueden entrar. Miras la configuración del router. ¿Qué pasa?"
+    opciones={['El servidor de juegos está mal instalado', 'Tu router tiene una IP de CGNAT: hay otro NAT en el proveedor que no controlas', 'Falta reiniciar la laptop', 'El puerto 25565 no existe']}
+    correcta={1}
+    pistas={['¿Qué rango es 100.64.x.x a 100.127.x.x?']}
+    explicacion="Con CGNAT, la IP pública es del proveedor y la comparten muchos clientes. Tu redirección solo abre la puerta de tu router, no la del proveedor. Hay que pedirle una IP pública al proveedor, usar IPv6 o un servicio de túnel."
+  >
+    <pre slot="figura">IP WAN del router:  100.72.18.4
+Redirección:        25565 → 192.168.1.40:25565</pre>
+  </Detective>
+</Ejercicios>

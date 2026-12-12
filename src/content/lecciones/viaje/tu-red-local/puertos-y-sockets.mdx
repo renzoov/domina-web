@@ -1,0 +1,119 @@
+---
+titulo: Puertos y sockets
+linea: viaje
+tramo: tu-red-local
+tema: puertos-y-sockets
+minutos: 10
+resumen: 'Qué es un puerto, cuáles son los puertos conocidos, qué son los puertos efímeros y cómo cuatro números identifican cada conexión.'
+intro: 'La IP lleva el paquete hasta la máquina correcta. Pero en tu laptop hay un navegador, una app de música y una de mensajería, todas usando la red a la vez. ¿Cómo sabe el sistema a cuál le toca cada paquete? Por el <b>puerto</b>: un número que viaja junto a la IP.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Del lado del servidor, puertos <b>fijos</b> y conocidos; del lado de tu laptop, puertos <b>efímeros</b>, uno por conexión. En el último paso, los cuatro datos que identifican una conexión.'
+---
+import Sockets from '../../../../components/ilustraciones/Sockets.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Sockets />
+
+## Puertos conocidos
+
+Un puerto es un número de 16 bits, del 0 al 65 535. Los servidores escuchan en puertos acordados, para que los clientes sepan dónde tocar:
+
+| Puerto | Servicio |
+| --- | --- |
+| **443** | HTTPS (y HTTP/3, sobre UDP) |
+| **80** | HTTP sin cifrar |
+| **53** | DNS |
+| **22** | SSH, para administrar servidores |
+| **25**, **587** | Correo (SMTP) |
+| **853** | DNS cifrado (DoT y DoQ) |
+
+Los del 0 al 1023 se llaman **bien conocidos** (*well-known*). La lista oficial la mantiene IANA. En la página **Puertos y códigos** del sitio tienes una tabla para consultar.
+
+## Puertos efímeros
+
+Tu lado de la conexión también necesita un puerto, para que la respuesta vuelva al programa correcto. El sistema operativo elige uno libre del rango alto (por ejemplo, de 49 152 a 65 535) y lo suelta cuando la conexión termina. Por eso se llaman **efímeros**: duran lo que dura la conexión.
+
+## El socket y la cuaterna
+
+Una conexión queda identificada por cuatro datos, la **cuaterna**: IP de origen, puerto de origen, IP de destino y puerto de destino.
+
+```
+192.168.1.23:52114  ↔  93.184.215.14:443
+```
+
+Cada extremo de esa conexión (una IP con un puerto) es un **socket**: el «enchufe» que el programa usa para mandar y recibir. Un servidor web puede tener miles de conexiones a la vez en su puerto 443: todas tienen el mismo destino, pero cada una tiene un origen distinto, así que son conexiones distintas.
+
+<Analogia titulo="Un edificio de oficinas">
+  La IP es la dirección del edificio; el puerto, el número de oficina. La 443 siempre es la de «páginas web», la 22 la de «administración». Tú, cuando mandas una carta, pones en el remitente tu dirección y un número de buzón temporal, para que la respuesta te llegue a ti y no a tu compañero de casa.
+  <Fragment slot="rompe">
+    En un edificio, una oficina atiende a una persona por vez. Un puerto de servidor atiende a **miles a la vez**: lo que distingue cada conversación no es el puerto de destino, sino la cuaterna completa.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El puerto en la URL">
+  Si un servidor no usa el puerto de siempre, va en la URL: `http://localhost:4321` significa «puerto 4321 de mi propio equipo». Es lo que verás al programar una web, como en el reto del tramo 0.
+</Nota>
+
+<BajoElCapo titulo="TCP y UDP tienen puertos separados">
+  El puerto 53 de TCP y el 53 de UDP son puertas distintas. El DNS usa los dos; HTTP/3 usa el 443 de **UDP**, mientras que HTTP/1.1 y HTTP/2 usan el 443 de **TCP**. Verás TCP y UDP en el tramo 6.
+</BajoElCapo>
+
+<Miralo titulo="Tus conexiones abiertas">
+  Con el navegador abierto, mira las conexiones de tu equipo:
+
+  <Fragment slot="windows">
+    ```
+    netstat -n | findstr :443
+    ```
+
+    En PowerShell también puedes usar `Get-NetTCPConnection -RemotePort 443`.
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    netstat -n -p tcp | grep .443
+    ```
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    ss -tn | grep :443
+    ```
+  </Fragment>
+
+  Cada línea es una conexión: tu IP con un puerto efímero, y la IP de un servidor con el puerto 443. Cierra una pestaña y vuelve a mirar: alguna desaparecerá.
+</Miralo>
+
+<Ejercicios>
+  <Escribe
+    id="pto-https"
+    pregunta="¿En qué puerto escucha un servidor HTTPS si la URL no dice otro?"
+    respuestas={['443']}
+    ejemplo="Un número"
+    pistas={['El de HTTP sin cifrar es el 80.']}
+    explicacion="El <b>443</b>, tanto en TCP (HTTP/1.1 y HTTP/2) como en UDP (HTTP/3)."
+  />
+  <Opciones
+    id="pto-efimero"
+    pregunta="Abres dos pestañas del mismo sitio. ¿Qué cambia entre las dos conexiones?"
+    opciones={['La IP de destino', 'El puerto de destino', 'El puerto de origen (efímero) de tu equipo', 'Nada: son la misma conexión']}
+    correcta={2}
+    explicacion="Las dos van a la misma IP y al mismo puerto 443. Lo que las distingue es el puerto efímero de tu lado."
+  />
+  <Detective
+    id="pto-detective"
+    pregunta="Quieres levantar tu proyecto web en tu laptop y aparece este error. ¿Qué pasa?"
+    opciones={['Tu laptop no tiene internet', 'Otro programa ya está escuchando en el puerto 4321: un puerto solo lo puede usar un programa a la vez', 'El puerto 4321 no existe', 'Falta el https']}
+    correcta={1}
+    pistas={['«Address already in use» significa «la dirección ya está en uso».']}
+    explicacion="Dos programas no pueden escuchar en el mismo puerto (con la misma IP). Probablemente quedó abierta otra copia del servidor. Ciérrala o usa otro puerto."
+  >
+    <pre slot="figura">Error: listen EADDRINUSE: address already in use :::4321</pre>
+  </Detective>
+</Ejercicios>

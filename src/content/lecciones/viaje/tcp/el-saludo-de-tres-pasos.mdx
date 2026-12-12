@@ -1,0 +1,94 @@
+---
+titulo: El saludo de tres pasos
+linea: viaje
+tramo: tcp
+tema: el-saludo-de-tres-pasos
+minutos: 11
+resumen: 'Cómo se abre una conexión TCP con SYN, SYN-ACK y ACK, para qué sirven los números de secuencia y cuánto cuesta el saludo en tiempo.'
+intro: 'Antes de pedir la página, tu navegador y el servidor tienen que presentarse. Lo hacen con tres mensajes: el <b>saludo de tres pasos</b> (<i>three-way handshake</i>). Es la primera ida y vuelta de toda visita a una web por TCP, y en una red lenta se nota.'
+guia:
+  titulo: Qué mirar
+  texto: 'En la ilustración, sigue los números <code>seq</code> y <code>ack</code>. Después, en el visualizador, cambia el transporte a <b>QUIC</b> y compara cuántas idas y vueltas hay antes del pedido.'
+---
+import Saludo from '../../../../components/ilustraciones/Saludo.astro';
+import Visualizador from '../../../../components/Visualizador.astro';
+import Cascada from '../../../../components/ilustraciones/Cascada.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Saludo />
+
+## Los tres mensajes
+
+1. **SYN**: el cliente pide conectarse y dice su número de secuencia inicial.
+2. **SYN-ACK**: el servidor acepta, confirma el número del cliente (sumándole 1) y dice el suyo.
+3. **ACK**: el cliente confirma el número del servidor. La conexión queda abierta.
+
+SYN y ACK son **banderas**: bits en la cabecera TCP que dicen qué tipo de segmento es. Un SYN-ACK es un segmento con las dos encendidas.
+
+## Para qué sirven los números
+
+Cada lado numera **los bytes** que manda, empezando desde un número al azar. Con eso:
+
+- El receptor sabe en qué **orden** van los datos y detecta **duplicados**.
+- El emisor sabe qué llegó: un `ack=5001` significa «recibí todo hasta el 5000, espero el 5001».
+
+El número inicial es aleatorio para que un paquete viejo de una conexión anterior no se confunda con uno nuevo, y para que nadie de afuera pueda adivinarlo y meter datos falsos en tu conexión.
+
+<Visualizador id="viz-saludo" interruptores={['transporte']} inicio="Pulsa <b>Siguiente</b> y fíjate en los pasos <b>SYN</b> y <b>SYN-ACK</b>. Después cambia a QUIC." />
+
+## Lo que cuesta
+
+El saludo tarda **una ida y vuelta** completa sin mandar ni un byte de la página. Con HTTPS sobre TCP, después viene el saludo de TLS, de otra ida y vuelta más, como verás en el tramo 7. Con QUIC, los dos saludos se hacen a la vez:
+
+<Cascada titulo="TCP + TLS: dos saludos seguidos" escenario={{ transporte: 'tcp' }} />
+<Cascada titulo="QUIC: un solo saludo" escenario={{ transporte: 'quic' }} />
+
+<Analogia titulo="Una llamada por radio">
+  —«Base, aquí patrulla, ¿me copias?» —«Te copio, patrulla, ¿me copias tú?» —«Te copio». Recién ahí se pasa el mensaje. Los dos confirmaron que oyen y que son oídos.
+  <Fragment slot="rompe">
+    Por radio se dice «te copio». En TCP, cada lado además anuncia **desde qué número** va a contar sus bytes, y el otro lo repite sumándole 1. Es lo que permite, después, saber exactamente qué llegó y qué falta.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Por eso se reutilizan las conexiones">
+  Como abrir una conexión cuesta una ida y vuelta (o dos con TLS), los navegadores la mantienen abierta y la reutilizan para muchos pedidos. Lo verás en la lección de keep-alive.
+</Nota>
+
+<BajoElCapo titulo="El ataque de inundación de SYN">
+  Cuando un servidor recibe un SYN, reserva memoria para la conexión a medio abrir y espera el ACK final. Un atacante puede mandar millones de SYN falsos y nunca completar el saludo, hasta agotar la memoria del servidor. Es la **inundación de SYN** (*SYN flood*). La defensa clásica son las **SYN cookies**: el servidor no guarda nada y codifica lo que necesita en su propio número de secuencia, para reconstruirlo cuando llegue el ACK.
+</BajoElCapo>
+
+<Miralo titulo="Mide el saludo">
+  En la pestaña **Network**, pasa el mouse por la barra de **Waterfall** del primer pedido a un sitio nuevo. El tramo **Initial connection** incluye el saludo de TCP (y el de TLS, que aparece aparte como **SSL**). Compáralo con el **ping** al mismo sitio: el saludo de TCP dura, más o menos, una ida y vuelta.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="sal-orden"
+    pregunta="Ordena el saludo de TCP."
+    elementos={['SYN: quiero conectarme, empiezo en el 1000', 'SYN-ACK: acepto, espero tu 1001, empiezo en el 5000', 'ACK: espero tu 5001', 'Datos']}
+    explicacion="SYN, SYN-ACK, ACK y recién después los datos."
+  />
+  <Escribe
+    id="sal-ack"
+    pregunta="El cliente manda un SYN con <code>seq=7000</code>. ¿Qué número va en el <code>ack</code> del SYN-ACK del servidor?"
+    respuestas={['7001']}
+    ejemplo="Un número"
+    pistas={['El ack dice el próximo número que se espera.', 'El SYN cuenta como un byte.']}
+    explicacion="El servidor confirma el SYN y espera el siguiente: <code>ack=7001</code>."
+  />
+  <Opciones
+    id="sal-costo"
+    pregunta="Con un RTT de 150 ms, ¿cuánto tarda el saludo de TCP, como mínimo, antes de poder mandar el pedido?"
+    opciones={['Nada', 'Unos 150 ms: una ida y vuelta', 'Unos 450 ms: tres viajes de ida', '1 segundo']}
+    correcta={1}
+    explicacion="El cliente puede mandar datos junto con el ACK final, así que el saludo cuesta una ida y vuelta: unos 150 ms."
+  />
+</Ejercicios>

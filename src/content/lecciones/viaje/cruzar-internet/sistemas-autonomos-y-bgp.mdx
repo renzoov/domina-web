@@ -1,0 +1,94 @@
+---
+titulo: Sistemas autónomos y BGP
+linea: viaje
+tramo: cruzar-internet
+tema: sistemas-autonomos-y-bgp
+minutos: 11
+resumen: 'Cómo se ponen de acuerdo las miles de redes de internet sobre por dónde ir: los sistemas autónomos, los anuncios de BGP, el AS path y por qué un error de BGP puede tirar medio internet.'
+intro: 'Los routers deciden con sus tablas, pero ¿quién llena esas tablas con las rutas del mundo entero? Internet no tiene un mapa central. Las redes se cuentan entre sí qué direcciones tienen, con un protocolo llamado <b>BGP</b>. Es el sistema de rutas de todo internet, y funciona a base de confianza.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Sigue el anuncio desde la red del servidor (rosado). Fíjate en cómo crece la lista de números a cada paso, y en qué camino elige tu proveedor.'
+---
+import Bgp from '../../../../components/ilustraciones/Bgp.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Bgp />
+
+## Sistemas autónomos
+
+Un **sistema autónomo** (AS) es una red bajo una sola administración, con sus propias reglas: tu proveedor, una universidad, una empresa de nube, una CDN. Cada uno tiene un número único, el **ASN**, que reparten los registros regionales (en América Latina, LACNIC).
+
+Dentro de un AS, el dueño organiza sus rutas como quiere. **Entre** sistemas autónomos se usa siempre el mismo protocolo: **BGP** (*Border Gateway Protocol*, protocolo de pasarela de frontera).
+
+## Cómo funciona BGP
+
+1. Cada AS **anuncia** los bloques de direcciones que tiene: «`93.184.215.0/24` está conmigo».
+2. Sus vecinos reenvían el anuncio a los suyos, agregando su propio número. El anuncio lleva así la lista de redes por las que pasa: el **AS path**.
+3. Cada AS que recibe varios caminos para un mismo bloque **elige uno** según sus reglas y lo instala en las tablas de sus routers.
+
+Las reglas no son solo «el más corto». Pesa mucho el **dinero**: un proveedor prefiere mandar el tráfico por un vecino con el que intercambia gratis que por uno al que le paga tránsito.
+
+<Analogia titulo="El boca a boca de un barrio">
+  Una panadería nueva le cuenta a sus vecinos: «el pan está aquí». Cada vecino se lo cuenta a otros: «la panadería está a dos cuadras, pasando por la casa de Ana». Cuando alguien quiere pan, sigue el camino que le contaron, o el más corto si le contaron varios.
+  <Fragment slot="rompe">
+    En el barrio, si alguien dice «el pan está en mi casa» y es mentira, los vecinos se dan cuenta pronto. En BGP, durante mucho tiempo nadie comprobaba los anuncios: si una red decía que unas direcciones eran suyas, el resto le creía y le mandaba el tráfico.
+  </Fragment>
+</Analogia>
+
+## Cuando BGP falla
+
+Como BGP se basa en la confianza, un error se propaga por todo el mundo en minutos:
+
+- En 2008, un proveedor de Pakistán intentó bloquear YouTube en su país anunciando sus direcciones como propias. El anuncio se escapó a internet, y YouTube dejó de funcionar en buena parte del mundo durante unas dos horas.
+- En octubre de 2021, una configuración errónea hizo que Facebook **dejara de anunciar** las rutas de sus servidores DNS. Para el resto de internet, Facebook, Instagram y WhatsApp simplemente desaparecieron durante unas seis horas.
+
+<Nota titulo="Firmas para las rutas">
+  Para frenar los anuncios falsos existe **RPKI**: cada dueño de direcciones publica un certificado que dice qué AS puede anunciarlas, y los routers descartan los anuncios que no coinciden. Su adopción creció mucho en los últimos años: hoy, la mayoría de las rutas de internet tienen esa firma.
+</Nota>
+
+<BajoElCapo titulo="BGP también se usa por dentro">
+  Además de entre redes (eBGP), las redes grandes usan BGP dentro de sí mismas (iBGP) para repartir las rutas aprendidas de afuera entre sus routers. Y los centros de datos modernos lo usan incluso entre sus servidores, por lo simple y robusto que es.
+</BajoElCapo>
+
+<Miralo titulo="¿Qué AS es tu proveedor?">
+  Busca en tu buscador «cuál es mi IP» y copia tu IP pública. Después busca «BGP lookup» o «ASN lookup» y pégala en una de esas herramientas públicas. Verás:
+  1. El **ASN** y el nombre de tu proveedor.
+  2. El **bloque** (prefijo) que anuncia y que contiene tu IP.
+  3. Con quién está conectado: sus vecinos de tránsito y de peering.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="bgp-as"
+    pregunta="¿Qué es un sistema autónomo?"
+    opciones={['Un router que funciona solo', 'Una red bajo una sola administración, con su propio número (ASN)', 'Un servidor DNS', 'Un tipo de cable']}
+    correcta={1}
+    explicacion="Un AS es una red administrada por una organización: un proveedor, una empresa, una universidad. Internet es la suma de decenas de miles de ellos."
+  />
+  <Opciones
+    id="bgp-path"
+    pregunta="Tu proveedor recibe dos anuncios para el mismo bloque: uno con AS path <code>64498 64500</code> y otro con <code>64497 64499 64500</code>. Si solo mira la longitud, ¿cuál elige?"
+    opciones={['El de tres redes', 'El de dos redes: 64498 64500', 'Los dos a la vez', 'Ninguno']}
+    correcta={1}
+    explicacion="Con todo lo demás igual, BGP prefiere el AS path más corto. En la práctica también pesan los costos y los acuerdos."
+  />
+  <Detective
+    id="bgp-detective"
+    pregunta="Un día, una app famosa desaparece de internet: ni su web ni su app cargan, en todos los países, y su dominio da «no se encontró el servidor». Ves estos datos. ¿Qué pasó, lo más probable?"
+    opciones={['Se cortó un cable submarino', 'La empresa dejó de anunciar por BGP las rutas de sus servidores, incluidos sus DNS', 'Todos los usuarios perdieron el wifi', 'Se venció su certificado HTTPS']}
+    correcta={1}
+    pistas={['Si las rutas desaparecen, ¿quién puede llegar a sus servidores DNS?']}
+    explicacion="Sin anuncios de BGP, nadie sabe cómo llegar a sus direcciones, ni siquiera a sus servidores DNS. Por eso el nombre deja de resolver en todo el mundo a la vez. Es lo que pasó con Facebook en 2021."
+  >
+    <pre slot="figura">Rutas anunciadas por el AS de la empresa:
+  hace 10 minutos: 312
+  ahora:            0</pre>
+  </Detective>
+</Ejercicios>

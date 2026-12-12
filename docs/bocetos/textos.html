@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color en el texto de las lecciones: alternativas</title>
+<meta name="claude:search" content="Diez bocetos oscuros para dar color al texto de las lecciones de un curso web: títulos, palabras clave, listas numeradas y código, para elegir por número.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fondo:#0b0617;--borde:rgba(214,160,255,.13);--borde2:rgba(214,160,255,.26);--texto:#f4edff;--cuerpo:#dcd2f6;--tenue:#c2b6e9;--l1:#ff4fd8;--l2:#3ef0ff;--l3:#ffe45c;--mono:'IBM Plex Mono',monospace;--tit:'Space Grotesk',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse 120% 60% at 50% -10%,#2c0d4d 0%,var(--fondo) 55%) fixed,var(--fondo);color:var(--cuerpo);font:17px/1.65 'IBM Plex Sans',sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:40px 20px 80px}
+h1.t{font:700 clamp(30px,5vw,44px)/1.05 var(--tit);color:var(--texto);margin:0 0 10px}
+.intro{max-width:68ch;margin:0}
+.op{margin-top:26px;border:1px solid var(--borde2);border-radius:14px;background:rgba(7,3,15,.7)}
+.op>header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--borde)}
+.op>header b{font:700 20px/1 var(--tit);color:var(--l2)}
+.op>header strong{color:var(--texto);font-weight:600}
+.op>header span{font-size:14px;color:var(--tenue);flex-basis:100%}
+.demo{padding:8px 24px 18px}
+.prosa h2{font:700 clamp(26px,3.4vw,32px)/1.1 var(--tit);letter-spacing:-.02em;margin:22px 0 10px}
+.prosa p,.prosa li{max-width:70ch} .prosa strong{font-weight:700}
+.prosa ol{padding-left:26px}
+.prosa :not(pre)>code{font-family:var(--mono);color:var(--l3);background:rgba(255,228,92,.08);padding:1px 6px;border-radius:4px;font-size:.9em}
+.actual strong{color:var(--texto)} .actual h2{color:var(--texto)}
+
+.t1 h2{background:linear-gradient(90deg,var(--l1),var(--l2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.t1 li::marker{color:var(--l3);font-family:var(--mono);font-weight:600}
+.t1 strong{color:var(--l2)} .t1 li>strong:first-child{color:var(--l1)}
+
+.t2{color:#c9b8f5} .t2 h2{color:var(--texto);padding-bottom:8px;border-bottom:3px solid var(--l1);display:inline-block}
+.t2 strong{color:#ff8fe6} .t2 li::marker{color:var(--l1)}
+
+.t3 h2{color:var(--texto)} .t3 h2::before{content:"";display:inline-block;width:12px;height:12px;margin-right:12px;background:var(--l2);transform:rotate(45deg);vertical-align:4px}
+.t3 strong{color:var(--texto);background:linear-gradient(transparent 62%,rgba(62,240,255,.32) 62%);padding:0 2px}
+.t3 li::marker{color:var(--l2)}
+
+.t4 h2{color:var(--texto)} .t4 h2::before{content:"// ";color:var(--l2);font-family:var(--mono);font-weight:400}
+.t4 ol{list-style:none;counter-reset:n;padding-left:0} .t4 li{counter-increment:n;position:relative;padding-left:46px;margin:12px 0}
+.t4 li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:rgba(255,79,216,.15);border:1px solid var(--l1);color:var(--l1);font:600 14px var(--mono)}
+.t4 li>strong:first-child{color:var(--l3)} .t4 strong{color:var(--texto)}
+
+.t5{color:#c4d3ff} .t5 h2{color:#e9f6ff;text-shadow:0 0 18px rgba(62,240,255,.35)}
+.t5 strong{color:var(--l3)} .t5 li::marker{color:var(--l2)}
+
+.t6 h2{color:#ffd6f6;text-shadow:0 0 10px rgba(255,79,216,.7),0 0 26px rgba(255,79,216,.35)}
+.t6 strong{color:#bffaff;text-shadow:0 0 8px rgba(62,240,255,.6)} .t6 li::marker{color:var(--l2);text-shadow:0 0 8px rgba(62,240,255,.6)}
+
+.t7 h2{color:var(--texto)} .t7 ol{list-style:none;padding-left:0}
+.t7 li{border-left:3px solid var(--c);padding:6px 0 6px 16px;margin:10px 0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,transparent),transparent 60%)}
+.t7 li:nth-child(3n+1){--c:var(--l1)} .t7 li:nth-child(3n+2){--c:var(--l2)} .t7 li:nth-child(3n){--c:var(--l3)}
+.t7 li>strong:first-child{color:var(--c)} .t7 strong{color:var(--texto)}
+
+.t8{counter-reset:s 2} .t8 h2{color:var(--texto);display:flex;align-items:center;gap:14px}
+.t8 h2::before{content:"03";font:600 15px var(--mono);color:var(--l2);padding:4px 8px;border:1px solid var(--l2);border-radius:6px}
+.t8 h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l2),transparent)}
+.t8 strong{color:#ffb3ef} .t8 em{color:var(--l2)} .t8 li::marker{color:var(--tenue)}
+
+.t9 h2{color:var(--l2)} .t9 strong{color:var(--l2);font-weight:600;border-bottom:1px dashed rgba(62,240,255,.6)}
+.t9 li>strong:first-child{color:var(--texto);border:0;font-family:var(--tit);font-size:1.05em} .t9 li::marker{color:var(--l1);font-weight:700}
+
+.t10{color:#d2c4f7} .t10 h2{color:var(--texto)} .t10 h2 span{color:var(--l1)}
+.t10 li>strong:first-child{color:var(--l1)} .t10 strong{color:var(--l2);font-weight:600} .t10 li::marker{color:var(--l1)}
+@media(max-width:600px){body{font-size:16px} .demo{padding:6px 16px 14px}}
+</style>
+</head>
+<body><main>
+<h1 class="t">Color en el texto de las lecciones</h1>
+<p class="intro">El mismo pedazo de la lección «Lo que pasa al pulsar Enter», con diez maneras distintas de darle color al texto. Arriba está cómo se ve hoy, para comparar. Elige por número; se pueden combinar ideas de varios.</p>
+<section class="op"><header><b>Hoy</b><strong>Cómo se ve ahora</strong><span>Texto lavanda muy claro y palabras clave en blanco.</span></header><div class="demo prosa actual"><h2>Las diez paradas</h2>
+<p>Pulsa <strong>Siguiente</strong> en el mapa y verás el viaje completo. Contado en palabras, son estas diez paradas:</p>
+<ol>
+<li><strong>Antes de salir.</strong> Tu navegador lee lo que escribiste y decide si es una dirección o una búsqueda. Si es una dirección, la completa: <code>www.ejemplo.pe</code> pasa a ser <code>https://www.ejemplo.pe/</code>.</li>
+<li><strong>¿Ya la tengo?</strong> Antes de salir a internet, revisa sus <strong>cachés</strong> (copias guardadas). Si la página está guardada y sigue fresca, el viaje se acaba aquí.</li>
+<li><strong>DNS: del nombre a la IP.</strong> Los paquetes no viajan con nombres, sino con números: las <strong>direcciones IP</strong>. El navegador le pregunta a un <strong>resolvedor DNS</strong>.</li>
+<li><strong>Tu red local.</strong> Cada mensaje sale de tu equipo hacia tu <strong>router</strong>, por Wi-Fi o por cable.</li>
+<li><strong>TLS: el candado.</strong> Acuerdan cómo <strong>cifrar</strong>, y el servidor demuestra con un <strong>certificado</strong> que es quien dice ser.</li>
+</ol>
+<p>Separarlas sirve para entender los problemas. Si WhatsApp funciona pero una página no carga, el problema probablemente no es <em>internet</em>, sino ese sitio o su servidor.</p></div></section>
+<section class="op"><header><b>T1</b><strong>Neón por niveles</strong><span>Título en degradado; cada parada con su número en amarillo; los conceptos en celeste y los inicios de cada punto en rosado.</span></header><div class="demo prosa t1"><h2>Las diez paradas</h2>
+<p>Pulsa <strong>Siguiente</strong> en el mapa y verás el viaje completo. Contado en palabras, son estas diez paradas:</p>
+<ol>
+<li><strong>Antes de salir.</strong> Tu navegador lee lo que escribiste y decide si es una dirección o una búsqueda. Si es una dirección, la completa: <code>www.ejemplo.pe</code> pasa a ser <code>https://www.ejemplo.pe/</code>.</li>
+<li><strong>¿Ya la tengo?</strong> Antes de salir a internet, revisa sus <strong>cachés</strong> (copias guardadas). Si la página está guardada y sigue fresca, el viaje se acaba aquí.</li>
+<li><strong>DNS: del nombre a la IP.</strong> Los paquetes no viajan con nombres, sino con números: las <strong>direcciones IP</strong>. El navegador le pregunta a un <strong>resolvedor DNS</strong>.</li>
+<li><strong>Tu red local.</strong> Cada mensaje sale de tu equipo hacia tu <strong>router</strong>, por Wi-Fi o por cable.</li>
+<li><strong>TLS: el candado.</strong> Acuerdan cómo <strong>cifrar</strong>, y el servidor demuestra con un <strong>certificado</strong> que es quien dice ser.</li>
+</ol>
+<p>Separarlas sirve para entender los problemas. Si WhatsApp funciona pero una página no carga, el problema probablemente no es <em>internet</em>, sino ese sitio o su servidor.</p></div></section><section class="op"><header><b>T2</b><strong>Cuerpo lavanda, claves rosadas</strong><span>El texto corrido pasa a un lavanda más saturado y las palabras clave van en rosado; el título queda blanco con una raya rosada.</span></header><div class="demo prosa t2"><h2>Las diez paradas</h2>
+<p>Pulsa <strong>Siguiente</strong> en el mapa y verás el viaje completo. Contado en palabras, son estas diez paradas:</p>
+<ol>
+<li><strong>Antes de salir.</strong> Tu navegador lee lo que escribiste y decide si es una dirección o una búsqueda. Si es una dirección, la completa: <code>www.ejemplo.pe</code> pasa a ser <code>https://www.ejemplo.pe/</code>.</li>
+<li><strong>¿Ya la tengo?</strong> Antes de salir a internet, revisa sus <strong>cachés</strong> (copias guardadas). Si la página está guardada y sigue fresca, el viaje se acaba aquí.</li>
+<li><strong>DNS: del nombre a la IP.</strong> Los paquetes no viajan con nombres, sino con números: las <strong>direcciones IP</strong>. El navegador le pregunta a un <strong>resolvedor DNS</strong>.</li>
+<li><strong>Tu red local.</strong> Cada mensaje sale de tu equipo hacia tu <strong>router</strong>, por Wi-Fi o por cable.</li>
+<li><strong>TLS: el candado.</strong> Acuerdan cómo <strong>cifrar</strong>, y el servidor demuestra con un <strong>certificado</strong> que es quien dice ser.</li>
+</ol>
+<p>Separarlas sirve para entender los problemas. Si WhatsApp funciona pero una página no carga, el problema probablemente no es <em>internet</em>, sino ese sitio o su servidor.</p></div></section><section class="op"><header><b>T3</b><strong>Resaltador</strong><span>Las palabras clave llevan una franja de resaltador celeste por debajo, como un apunte subrayado a mano.</span></header><div class="demo prosa t3"><h2>Las diez paradas</h2>
+<p>Pulsa <strong>Siguiente</strong> en el mapa y verás el viaje completo. Contado en palabras, son estas diez paradas:</p>
+<ol>
+<li><strong>Antes de salir.</strong> Tu navegador lee lo que escribiste y decide si es una dirección o una búsqueda. Si es una dirección, la completa: <code>www.ejemplo.pe</code> pasa a ser <code>https://www.ejemplo.pe/</code>.</li>
+<li><strong>¿Ya la tengo?</strong> Antes de salir a internet, revisa sus <strong>cachés</strong> (copias guardadas). Si la página está guardada y sigue fresca, el viaje se acaba aquí.</li>
+<li><strong>DNS: del nombre a la IP.</strong> Los paquetes no viajan con nombres, sino con números: las <strong>direcciones IP</strong>. El navegador le pregunta a un <strong>resolvedor DNS</strong>.</li>
+<li><strong>Tu red local.</strong> Cada mensaje sale de tu equipo hacia tu <strong>router</strong>, por Wi-Fi o por cable.</li>
+<li><strong>TLS: el candado.</strong> Acuerdan cómo <strong>cifrar</strong>, y el servidor demuestra con un <strong>certificado</strong> que es quien dice ser.</li>
+</ol>
+<p>Separarlas sirve para entender los problemas. Si WhatsApp funciona pero una página no carga, el problema probablemente no es <em>internet</em>, sino ese sitio o su servidor.</p></div></section><section class="op"><header><b>T4</b><strong>Números en fichas</strong><span>Cada punto lleva su número dentro de una ficha de color, y el inicio en amarillo. El título lleva un prefijo de código.</span></header><div class="demo prosa t4"><h2>Las diez paradas</h2>
+<p>Pulsa <strong>Siguiente</strong> en el mapa y verás el viaje completo. Contado en palabras, son estas diez paradas:</p>
+<ol>
+<li><strong>Antes de salir.</strong> Tu navegador lee lo que escribiste y decide si es una dirección o una búsqueda. Si es una dirección, la completa: <code>www.ejemplo.pe</code> pasa a ser <code>https://www.ejemplo.pe/</code>.</li>
+<li><strong>¿Ya la tengo?</strong> Antes de salir a internet, revisa sus <strong>cachés</strong> (copias guardadas). Si la página está guardada y sigue fresca, el viaje se acaba aquí.</li>
+<li><strong>DNS: del nombre a la IP.</strong> Los paquetes no viajan con nombres, sino con números: las <strong>direcciones IP</strong>. El navegador le pregunta a un <strong>resolvedor DNS</strong>.</li>
+<li><strong>Tu red local.</strong> Cada mensaje sale de tu equipo hacia tu <strong>router</strong>, por Wi-Fi o por cable.</li>
+<li><strong>TLS: el candado.</strong> Acuerdan cómo <strong>cifrar</strong>, y el servidor demuestra con un <strong>certificado</strong> que es quien dice ser.</li>
+</ol>
+<p>Separarlas sirve para entender los problemas. Si WhatsApp funciona pero una página no carga, el problema probablemente no es <em>internet</em>, sino ese sitio o su servidor.</p></div></section><section class="op"><header><b>T5</b><strong>Celeste hielo y amarillo</strong><span>El texto corrido toma un tono azul hielo, frío y limpio; las palabras clave van en amarillo neón.</span></header><div class="demo prosa t5"><h2>Las diez paradas</h2>
+<p>Pulsa <strong>Siguiente</strong> en el mapa y verás el viaje completo. Contado en palabras, son estas diez paradas:</p>
+<ol>
+<li><strong>Antes de salir.</strong> Tu navegador lee lo que escribiste y decide si es una dirección o una búsqueda. Si es una dirección, la completa: <code>www.ejemplo.pe</code> pasa a ser <code>https://www.ejemplo.pe/</code>.</li>
+<li><strong>¿Ya la tengo?</strong> Antes de salir a internet, revisa sus <strong>cachés</strong> (copias guardadas). Si la página está guardada y sigue fresca, el viaje se acaba aquí.</li>
+<li><strong>DNS: del nombre a la IP.</strong> Los paquetes no viajan con nombres, sino con números: las <strong>direcciones IP</strong>. El navegador le pregunta a un <strong>resolvedor DNS</strong>.</li>
+<li><strong>Tu red local.</strong> Cada mensaje sale de tu equipo hacia tu <strong>router</strong>, por Wi-Fi o por cable.</li>
+<li><strong>TLS: el candado.</strong> Acuerdan cómo <strong>cifrar</strong>, y el servidor demuestra con un <strong>certificado</strong> que es quien dice ser.</li>
+</ol>
+<p>Separarlas sirve para entender los problemas. Si WhatsApp funciona pero una página no carga, el problema probablemente no es <em>internet</em>, sino ese sitio o su servidor.</p></div></section><section class="op"><header><b>T6</b><strong>Brillo de neón</strong><span>Las palabras clave brillan con un halo celeste suave, como un letrero de neón; el título brilla en rosado.</span></header><div class="demo prosa t6"><h2>Las diez paradas</h2>
+<p>Pulsa <strong>Siguiente</strong> en el mapa y verás el viaje completo. Contado en palabras, son estas diez paradas:</p>
+<ol>
+<li><strong>Antes de salir.</strong> Tu navegador lee lo que escribiste y decide si es una dirección o una búsqueda. Si es una dirección, la completa: <code>www.ejemplo.pe</code> pasa a ser <code>https://www.ejemplo.pe/</code>.</li>
+<li><strong>¿Ya la tengo?</strong> Antes de salir a internet, revisa sus <strong>cachés</strong> (copias guardadas). Si la página está guardada y sigue fresca, el viaje se acaba aquí.</li>
+<li><strong>DNS: del nombre a la IP.</strong> Los paquetes no viajan con nombres, sino con números: las <strong>direcciones IP</strong>. El navegador le pregunta a un <strong>resolvedor DNS</strong>.</li>
+<li><strong>Tu red local.</strong> Cada mensaje sale de tu equipo hacia tu <strong>router</strong>, por Wi-Fi o por cable.</li>
+<li><strong>TLS: el candado.</strong> Acuerdan cómo <strong>cifrar</strong>, y el servidor demuestra con un <strong>certificado</strong> que es quien dice ser.</li>
+</ol>
+<p>Separarlas sirve para entender los problemas. Si WhatsApp funciona pero una página no carga, el problema probablemente no es <em>internet</em>, sino ese sitio o su servidor.</p></div></section><section class="op"><header><b>T7</b><strong>Barra lateral por punto</strong><span>Cada punto tiene una barra de color a la izquierda que rota entre los tres colores de las líneas; el inicio va del mismo color.</span></header><div class="demo prosa t7"><h2>Las diez paradas</h2>
+<p>Pulsa <strong>Siguiente</strong> en el mapa y verás el viaje completo. Contado en palabras, son estas diez paradas:</p>
+<ol>
+<li><strong>Antes de salir.</strong> Tu navegador lee lo que escribiste y decide si es una dirección o una búsqueda. Si es una dirección, la completa: <code>www.ejemplo.pe</code> pasa a ser <code>https://www.ejemplo.pe/</code>.</li>
+<li><strong>¿Ya la tengo?</strong> Antes de salir a internet, revisa sus <strong>cachés</strong> (copias guardadas). Si la página está guardada y sigue fresca, el viaje se acaba aquí.</li>
+<li><strong>DNS: del nombre a la IP.</strong> Los paquetes no viajan con nombres, sino con números: las <strong>direcciones IP</strong>. El navegador le pregunta a un <strong>resolvedor DNS</strong>.</li>
+<li><strong>Tu red local.</strong> Cada mensaje sale de tu equipo hacia tu <strong>router</strong>, por Wi-Fi o por cable.</li>
+<li><strong>TLS: el candado.</strong> Acuerdan cómo <strong>cifrar</strong>, y el servidor demuestra con un <strong>certificado</strong> que es quien dice ser.</li>
+</ol>
+<p>Separarlas sirve para entender los problemas. Si WhatsApp funciona pero una página no carga, el problema probablemente no es <em>internet</em>, sino ese sitio o su servidor.</p></div></section><section class="op"><header><b>T8</b><strong>Título con número de sección</strong><span>El título lleva un número de sección y una línea que se desvanece; las palabras clave van en rosado claro y la cursiva en celeste.</span></header><div class="demo prosa t8"><h2>Las diez paradas</h2>
+<p>Pulsa <strong>Siguiente</strong> en el mapa y verás el viaje completo. Contado en palabras, son estas diez paradas:</p>
+<ol>
+<li><strong>Antes de salir.</strong> Tu navegador lee lo que escribiste y decide si es una dirección o una búsqueda. Si es una dirección, la completa: <code>www.ejemplo.pe</code> pasa a ser <code>https://www.ejemplo.pe/</code>.</li>
+<li><strong>¿Ya la tengo?</strong> Antes de salir a internet, revisa sus <strong>cachés</strong> (copias guardadas). Si la página está guardada y sigue fresca, el viaje se acaba aquí.</li>
+<li><strong>DNS: del nombre a la IP.</strong> Los paquetes no viajan con nombres, sino con números: las <strong>direcciones IP</strong>. El navegador le pregunta a un <strong>resolvedor DNS</strong>.</li>
+<li><strong>Tu red local.</strong> Cada mensaje sale de tu equipo hacia tu <strong>router</strong>, por Wi-Fi o por cable.</li>
+<li><strong>TLS: el candado.</strong> Acuerdan cómo <strong>cifrar</strong>, y el servidor demuestra con un <strong>certificado</strong> que es quien dice ser.</li>
+</ol>
+<p>Separarlas sirve para entender los problemas. Si WhatsApp funciona pero una página no carga, el problema probablemente no es <em>internet</em>, sino ese sitio o su servidor.</p></div></section><section class="op"><header><b>T9</b><strong>Términos con borde punteado</strong><span>Las palabras clave van en celeste con un subrayado punteado, como términos del glosario; el inicio de cada punto queda blanco y grande.</span></header><div class="demo prosa t9"><h2>Las diez paradas</h2>
+<p>Pulsa <strong>Siguiente</strong> en el mapa y verás el viaje completo. Contado en palabras, son estas diez paradas:</p>
+<ol>
+<li><strong>Antes de salir.</strong> Tu navegador lee lo que escribiste y decide si es una dirección o una búsqueda. Si es una dirección, la completa: <code>www.ejemplo.pe</code> pasa a ser <code>https://www.ejemplo.pe/</code>.</li>
+<li><strong>¿Ya la tengo?</strong> Antes de salir a internet, revisa sus <strong>cachés</strong> (copias guardadas). Si la página está guardada y sigue fresca, el viaje se acaba aquí.</li>
+<li><strong>DNS: del nombre a la IP.</strong> Los paquetes no viajan con nombres, sino con números: las <strong>direcciones IP</strong>. El navegador le pregunta a un <strong>resolvedor DNS</strong>.</li>
+<li><strong>Tu red local.</strong> Cada mensaje sale de tu equipo hacia tu <strong>router</strong>, por Wi-Fi o por cable.</li>
+<li><strong>TLS: el candado.</strong> Acuerdan cómo <strong>cifrar</strong>, y el servidor demuestra con un <strong>certificado</strong> que es quien dice ser.</li>
+</ol>
+<p>Separarlas sirve para entender los problemas. Si WhatsApp funciona pero una página no carga, el problema probablemente no es <em>internet</em>, sino ese sitio o su servidor.</p></div></section><section class="op"><header><b>T10</b><strong>Tres colores con sentido</strong><span>Cada color dice algo: rosado para las paradas del viaje, celeste para los conceptos técnicos y amarillo para lo que escribes o ves en pantalla (el código). El cuerpo, un poco más violeta.</span></header><div class="demo prosa t10"><h2>Las diez <span>paradas</span></h2>
+<p>Pulsa <strong>Siguiente</strong> en el mapa y verás el viaje completo. Contado en palabras, son estas diez paradas:</p>
+<ol>
+<li><strong>Antes de salir.</strong> Tu navegador lee lo que escribiste y decide si es una dirección o una búsqueda. Si es una dirección, la completa: <code>www.ejemplo.pe</code> pasa a ser <code>https://www.ejemplo.pe/</code>.</li>
+<li><strong>¿Ya la tengo?</strong> Antes de salir a internet, revisa sus <strong>cachés</strong> (copias guardadas). Si la página está guardada y sigue fresca, el viaje se acaba aquí.</li>
+<li><strong>DNS: del nombre a la IP.</strong> Los paquetes no viajan con nombres, sino con números: las <strong>direcciones IP</strong>. El navegador le pregunta a un <strong>resolvedor DNS</strong>.</li>
+<li><strong>Tu red local.</strong> Cada mensaje sale de tu equipo hacia tu <strong>router</strong>, por Wi-Fi o por cable.</li>
+<li><strong>TLS: el candado.</strong> Acuerdan cómo <strong>cifrar</strong>, y el servidor demuestra con un <strong>certificado</strong> que es quien dice ser.</li>
+</ol>
+<p>Separarlas sirve para entender los problemas. Si WhatsApp funciona pero una página no carga, el problema probablemente no es <em>internet</em>, sino ese sitio o su servidor.</p></div></section>
+</main></body></html>

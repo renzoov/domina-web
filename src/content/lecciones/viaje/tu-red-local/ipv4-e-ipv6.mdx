@@ -1,0 +1,99 @@
+---
+titulo: IPv4 e IPv6
+linea: viaje
+tramo: tu-red-local
+tema: ipv4-e-ipv6
+minutos: 10
+resumen: 'Por qué se acabaron las direcciones IPv4, cómo es una dirección IPv6, cómo se abrevia, y cómo conviven las dos versiones hoy en tu equipo.'
+intro: 'IPv4 se diseñó en los años 70 con espacio para unos 4300 millones de direcciones, que entonces parecía infinito. Hoy no alcanza ni para un equipo por persona. <b>IPv6</b> es la versión nueva, con tantas direcciones que no se van a acabar, y probablemente ya la estás usando sin saberlo.'
+guia:
+  titulo: Qué mirar en el analizador
+  texto: 'Prueba una IPv4 y una IPv6. Fíjate en el tamaño: 32 bits frente a <b>128</b>. Y escribe una IPv6 abreviada con <code>::</code> para ver su forma completa.'
+---
+import Direcciones from '../../../../components/ilustraciones/Direcciones.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Direcciones inicial="2001:db8::14" />
+
+## Dos tamaños muy distintos
+
+| | IPv4 | IPv6 |
+| --- | --- | --- |
+| **Tamaño** | 32 bits | 128 bits |
+| **Cuántas hay** | Unos 4300 millones | Unos 340 sextillones (un 34 con 37 ceros) |
+| **Cómo se escribe** | Cuatro números del 0 al 255: `93.184.215.14` | Ocho grupos hexadecimales: `2001:db8:0:0:0:0:0:14` |
+| **NAT** | Casi siempre | No hace falta: cada equipo puede tener la suya |
+
+Con IPv6, tu casa no recibe una dirección pública, sino un **bloque** entero: millones de veces más direcciones que todo internet IPv4, solo para tus equipos.
+
+## Cómo se abrevia una IPv6
+
+Escribir 32 cifras hexadecimales es largo, así que hay dos reglas para acortar:
+
+1. Los **ceros a la izquierda** de cada grupo se pueden quitar: `0db8` se escribe `db8`.
+2. **Una sola vez**, una tira de grupos que valen cero se puede reemplazar por `::`.
+
+Así, `2001:0db8:0000:0000:0000:0000:0000:0014` queda en `2001:db8::14`. Y la dirección de tu propio equipo, `0:0:0:0:0:0:0:1`, queda en `::1`.
+
+<Analogia titulo="Los números de teléfono">
+  Cuando los teléfonos de una ciudad se acababan, se agregaba una cifra a todos los números. IPv6 hizo algo parecido, pero a lo grande: pasó de 32 a 128 bits, para no tener que hacerlo nunca más.
+  <Fragment slot="rompe">
+    Al agregar una cifra al teléfono, los números viejos siguen funcionando con un cambio simple. IPv4 e IPv6 **no se entienden entre sí**: son dos internets que corren en paralelo. Por eso la transición lleva décadas: los equipos y los servidores hablan las dos.
+  </Fragment>
+</Analogia>
+
+## Las dos a la vez
+
+Hoy casi todos los equipos funcionan en **doble pila** (*dual stack*): tienen una IPv4 y una IPv6 al mismo tiempo. Cuando tu navegador pregunta al DNS, pide el registro A (IPv4) y el AAAA (IPv6) del tramo 3. Si el sitio tiene los dos, prueba las dos conexiones casi a la vez y usa la que responda primero. A ese truco se le llama **Happy Eyeballs** (ojos felices): evita que una IPv6 mal configurada te haga esperar.
+
+<AntesYAhora titulo="Cuánto se usa IPv6">
+  <Fragment slot="antes">IPv6 se publicó en los años 90, pero durante mucho tiempo casi nadie lo usó: NAT alargaba la vida de IPv4 y migrar costaba.</Fragment>
+  <Fragment slot="ahora">Según las estadísticas de Google, cerca de la mitad de sus visitas en el mundo llegan por IPv6. Las redes móviles y los proveedores grandes lo usan mucho; en muchas empresas y redes antiguas todavía no está.</Fragment>
+</AntesYAhora>
+
+<Nota titulo="Las direcciones IPv6 cambian solas">
+  Para que no te puedan seguir por tu dirección, los equipos usan **direcciones temporales** de IPv6, que cambian cada tanto. Por eso en tu equipo puedes ver varias IPv6 a la vez: una estable y otras temporales.
+</Nota>
+
+<BajoElCapo titulo="IPv6 se configura solo">
+  Con IPv6, tu equipo puede armarse su propia dirección sin DHCP: el router anuncia el bloque de la red («todos los de aquí empiezan con `2001:db8:a:b`») y cada equipo completa el resto. Se llama **SLAAC** (autoconfiguración sin estado). Además, todo equipo con IPv6 tiene siempre una dirección de **enlace local** (`fe80::…`) para hablar con sus vecinos, y en vez de ARP usa un mecanismo parecido llamado *Neighbor Discovery*.
+</BajoElCapo>
+
+<Miralo titulo="¿Tienes IPv6?">
+  1. Busca en tu buscador «test IPv6» y entra a una página de prueba: te dirá si te conectas por IPv6.
+  2. En la terminal, mira tus direcciones: en Windows, `ipconfig` (líneas **Vínculo: dirección IPv6 local** y **Dirección IPv6**); en macOS, `ifconfig en0 | grep inet6`; en Linux, `ip -6 addr`.
+
+  Si solo ves direcciones `fe80::`, tu equipo tiene IPv6 local, pero tu red no tiene IPv6 hacia internet.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ip6-bits"
+    pregunta="¿Cuántos bits tiene una dirección IPv6?"
+    opciones={['32', '48', '64', '128']}
+    correcta={3}
+    explicacion="IPv6 tiene 128 bits, cuatro veces más que los 32 de IPv4. Por eso el registro DNS de IPv6 se llama AAAA."
+  />
+  <Escribe
+    id="ip6-abrevia"
+    pregunta="Abrevia <code>2001:0db8:0000:0000:0000:0000:0000:0001</code> lo más posible."
+    respuestas={['2001:db8::1']}
+    ejemplo="Usa :: una sola vez"
+    pistas={['Quita los ceros a la izquierda de cada grupo.', 'Reemplaza la tira de grupos en cero por ::.']}
+    explicacion="<code>2001:db8::1</code>: <code>0db8</code> pierde su cero inicial, los seis grupos en cero se vuelven <code>::</code> y <code>0001</code> queda en <code>1</code>."
+  />
+  <Opciones
+    id="ip6-nat"
+    pregunta="¿Por qué con IPv6 casi nunca hace falta NAT?"
+    opciones={['Porque IPv6 cifra todo', 'Porque hay direcciones de sobra: cada equipo puede tener una pública', 'Porque IPv6 no usa routers', 'Porque IPv6 es más rápido']}
+    correcta={1}
+    explicacion="NAT existe porque faltan direcciones IPv4. Con IPv6, cada casa recibe un bloque enorme y cada equipo puede tener la suya."
+  />
+</Ejercicios>

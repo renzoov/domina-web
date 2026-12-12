@@ -1,0 +1,87 @@
+---
+// Simulador de NAT: cada equipo de la casa abre una conexión y el router la anota en su tabla,
+// cambiando la IP privada y el puerto por su IP pública y un puerto propio. Al volver la
+// respuesta, la tabla dice a qué equipo devolverla.
+const EQUIPOS = [
+  { n: 'Laptop', ip: '192.168.1.23' },
+  { n: 'Celular', ip: '192.168.1.37' },
+  { n: 'Tele', ip: '192.168.1.52' },
+];
+---
+<figure class="nat" data-nat data-pagefind-ignore>
+  <figcaption class="etiqueta">La tabla del router (NAT)</figcaption>
+  <p class="n-ayuda">Haz que cada equipo abra una conexión con el servidor <code>93.184.215.14:443</code>, y después que llegue una respuesta.</p>
+  <div class="n-botones">
+    {EQUIPOS.map((e, i) => <button type="button" class="n-btn" data-abre={i}>{e.n} abre una conexión</button>)}
+    <button type="button" class="n-btn n-resp" data-responde>Llega una respuesta</button>
+    <button type="button" class="n-btn n-ext" data-extrano>Alguien de afuera intenta entrar</button>
+    <button type="button" class="n-btn n-rein" data-reinicia>Reiniciar</button>
+  </div>
+  <div class="n-paquete" data-paquete aria-live="polite">Todavía no salió ningún paquete.</div>
+  <div class="n-tabla-caja">
+    <table class="n-tabla">
+      <thead><tr><th>Adentro (privada)</th><th>Afuera (pública)</th><th>Servidor</th></tr></thead>
+      <tbody data-filas><tr class="n-vacia"><td colspan="3">La tabla está vacía.</td></tr></tbody>
+    </table>
+  </div>
+</figure>
+<script>
+  const EQUIPOS = [
+    { n: 'Laptop', ip: '192.168.1.23' },
+    { n: 'Celular', ip: '192.168.1.37' },
+    { n: 'Tele', ip: '192.168.1.52' },
+  ];
+  const PUBLICA = '203.0.113.7';
+  document.querySelectorAll<HTMLElement>('[data-nat]').forEach((f) => {
+    const filas = f.querySelector<HTMLElement>('[data-filas]')!;
+    const caja = f.querySelector<HTMLElement>('[data-paquete]')!;
+    let tabla: { eq: number; pPriv: number; pPub: number }[] = [];
+    let siguientePub = 40001;
+    const pintar = (resaltar = -1) => {
+      filas.innerHTML = tabla.length
+        ? tabla.map((t, i) => `<tr class="${i === resaltar ? 'n-luz' : ''}"><td>${EQUIPOS[t.eq].n} · ${EQUIPOS[t.eq].ip}:${t.pPriv}</td><td>${PUBLICA}:${t.pPub}</td><td>93.184.215.14:443</td></tr>`).join('')
+        : '<tr class="n-vacia"><td colspan="3">La tabla está vacía.</td></tr>';
+    };
+    const paquete = (html: string) => { caja.innerHTML = html; };
+    f.addEventListener('click', (ev) => {
+      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      if (b.dataset.abre !== undefined) {
+        const eq = Number(b.dataset.abre);
+        const pPriv = 50000 + Math.floor(Math.random() * 9000);
+        tabla.push({ eq, pPriv, pPub: siguientePub++ });
+        const t = tabla[tabla.length - 1];
+        paquete(`<b>Sale:</b> de <code>${EQUIPOS[eq].ip}:${pPriv}</code> → el router lo reescribe como <code>${PUBLICA}:${t.pPub}</code> y lo anota en la tabla.`);
+        pintar(tabla.length - 1);
+      }
+      if (b.dataset.responde !== undefined) {
+        if (!tabla.length) { paquete('No hay ninguna conexión abierta: primero haz que un equipo abra una.'); return; }
+        const i = Math.floor(Math.random() * tabla.length), t = tabla[i];
+        paquete(`<b>Llega:</b> del servidor a <code>${PUBLICA}:${t.pPub}</code> → la tabla dice que es de la <b>${EQUIPOS[t.eq].n}</b>: el router lo reenvía a <code>${EQUIPOS[t.eq].ip}:${t.pPriv}</code>.`);
+        pintar(i);
+      }
+      if (b.dataset.extrano !== undefined) {
+        paquete(`<b>Llega:</b> un paquete a <code>${PUBLICA}:8080</code> que nadie pidió → no está en la tabla, así que el router <b>no sabe a quién dárselo</b> y lo descarta.`);
+        pintar();
+      }
+      if (b.dataset.reinicia !== undefined) { tabla = []; siguientePub = 40001; paquete('Todavía no salió ningún paquete.'); pintar(); }
+    });
+  });
+</script>
+<style>
+  .nat { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .n-ayuda { margin: 10px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+  .n-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .n-btn { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #c56cf0; background: rgba(197, 108, 240, 0.12); color: var(--texto); font: 600 0.88rem/1 var(--texto-fuente); cursor: pointer; }
+  .n-resp { border-color: var(--l2); background: rgba(62, 240, 255, 0.1); }
+  .n-ext { border-color: var(--mal); background: rgba(255, 122, 142, 0.1); }
+  .n-rein { margin-left: auto; border-color: var(--borde-2); background: var(--superficie-2); }
+  .n-paquete { margin-top: 12px; padding: 10px 14px; border-radius: 10px; border-left: 3px solid var(--l2); background: rgba(7, 3, 15, 0.6); color: var(--cuerpo); font-size: 0.93rem; min-height: 2.6em; }
+  .n-paquete :global(b) { color: var(--texto); }
+  .n-tabla-caja { margin-top: 12px; overflow-x: auto; }
+  .n-tabla { width: 100%; border-collapse: collapse; font: 400 0.82rem var(--mono); min-width: 520px; }
+  .n-tabla th { text-align: left; padding: 8px 10px; color: var(--tenue); font-weight: 400; border-bottom: 1px solid var(--borde-2); }
+  .n-tabla :global(td) { padding: 8px 10px; color: var(--texto); border-bottom: 1px solid var(--borde); }
+  .n-tabla :global(.n-vacia td) { color: var(--tenue); }
+  .n-tabla :global(.n-luz td) { background: rgba(62, 240, 255, 0.1); }
+</style>

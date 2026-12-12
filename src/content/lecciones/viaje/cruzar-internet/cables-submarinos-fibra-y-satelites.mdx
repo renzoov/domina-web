@@ -1,0 +1,84 @@
+---
+titulo: 'Cables submarinos, fibra y satélites'
+linea: viaje
+tramo: cruzar-internet
+tema: cables-submarinos-fibra-y-satelites
+minutos: 10
+resumen: 'Por dónde viajan de verdad los paquetes entre países: la fibra óptica, los cables submarinos y los satélites, y el límite que pone la velocidad de la luz.'
+intro: 'Se habla de «la nube», pero casi todo internet viaja por <b>cables</b>: hilos de vidrio del grosor de un pelo, enterrados bajo las calles y tendidos en el fondo del mar. En esta lección ves por dónde cruza tu paquete los continentes, y por qué hay una demora que ningún avance va a poder eliminar.'
+guia:
+  titulo: Qué mirar en la calculadora
+  texto: 'Elige destinos cada vez más lejanos y compara los medios. Con el <b>geoestacionario</b>, fíjate en que el destino casi no importa: la distancia al espacio lo domina todo.'
+---
+import Distancia from '../../../../components/ilustraciones/Distancia.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Distancia />
+
+## La fibra óptica
+
+Un cable de fibra lleva la información como **pulsos de luz** dentro de un hilo de vidrio. La luz rebota por dentro del hilo sin escaparse y puede recorrer decenas de kilómetros antes de necesitar un amplificador. Cada hilo lleva varios colores de luz a la vez, y cada color es un canal: un solo cable submarino moderno transporta cientos de terabits por segundo.
+
+Pero la luz dentro del vidrio no va a su velocidad máxima: va a unos **200 000 km por segundo**, dos tercios de la velocidad en el vacío. Eso pone un piso a la latencia: de Lima a Miami (unos 4200 km) son al menos 21 ms de ida, y 42 de ida y vuelta, aunque los equipos fueran infinitamente rápidos.
+
+## Los cables submarinos
+
+Más del 95 % del tráfico entre continentes viaja por **cables submarinos**: hay más de 500 en servicio en el mundo. Van apoyados en el fondo del mar, con la grosor de una manguera en aguas profundas, y más blindados cerca de la costa, donde los amenazan las anclas y las redes de pesca. Esa es, de hecho, la causa más común de averías.
+
+La costa del Pacífico de Sudamérica está unida por varios cables que bajan desde Estados Unidos y Panamá y llegan a Perú, Chile y Ecuador. Por eso, para muchas webs, el camino desde Lima pasa por Miami.
+
+<Analogia titulo="Una carretera con límite de velocidad">
+  Puedes ensanchar una autopista para que pasen más autos (más ancho de banda), pero no puedes hacer que cada auto llegue antes de lo que permite el límite de velocidad y la distancia. La fibra es esa autopista: cada año pasan más datos, pero el viaje de un extremo al otro no se acorta.
+  <Fragment slot="rompe">
+    En una carretera, un auto más rápido llega antes. En la fibra no hay un «más rápido»: la luz ya va al máximo posible en el vidrio. Para bajar la latencia solo queda **acortar el camino**: cables más rectos, servidores más cerca de ti (las CDN) o menos idas y vueltas (como QUIC).
+  </Fragment>
+</Analogia>
+
+<AntesYAhora titulo="Internet por satélite">
+  <Fragment slot="antes">Los satélites de internet eran **geoestacionarios**, a 36 000 km de altura. Cada paquete sube y baja esa distancia dos veces, y la ida y vuelta supera los 600 ms. Servía para lugares sin cables, pero era muy lento para navegar.</Fragment>
+  <Fragment slot="ahora">Las constelaciones de **órbita baja**, a unos 550 km, como Starlink, dan latencias de unas pocas decenas de milisegundos. Son muy útiles en zonas rurales, la selva o el mar, aunque los cables siguen llevando casi todo el tráfico del mundo.</Fragment>
+</AntesYAhora>
+
+<Nota titulo="El ancho de banda no es la latencia">
+  Un cable nuevo puede multiplicar la capacidad entre dos países, pero si sigue la misma ruta, la latencia no cambia. Es la diferencia entre ancho de banda y latencia del tramo 1, ahora a escala de continentes.
+</Nota>
+
+<BajoElCapo titulo="¿Cómo se repara un cable en el fondo del mar?">
+  Un barco especial ubica la avería, levanta el cable con un garfio desde miles de metros de profundidad, corta el tramo dañado, empalma uno nuevo a bordo y lo vuelve a bajar. Puede tardar días o semanas. Mientras tanto, el tráfico se reparte por otros cables: por eso, cuando uno se corta, internet suele ir más lento, pero rara vez se cae del todo.
+</BajoElCapo>
+
+<Miralo titulo="El mapa de los cables">
+  Busca en tu buscador «submarine cable map» y abre el mapa interactivo de cables submarinos. Busca tu país: haz clic en cada cable que llega y mira de dónde viene, cuándo se instaló y quiénes son sus dueños. Después compara con la calculadora de arriba: ¿qué destino tiene un cable directo desde tu país?
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cab-mar"
+    pregunta="¿Por dónde viaja casi todo el tráfico de internet entre continentes?"
+    opciones={['Por satélites', 'Por cables de fibra óptica submarinos', 'Por ondas de radio', 'Por cables de cobre']}
+    correcta={1}
+    explicacion="Más del 95 % del tráfico entre continentes va por cables submarinos de fibra. Los satélites llevan una parte mucho menor."
+  />
+  <Escribe
+    id="cab-ms"
+    pregunta="La luz en la fibra recorre unos 200 000 km por segundo. ¿Cuántos milisegundos tarda, como mínimo, en recorrer 1000 km? Escribe solo el número."
+    respuestas={['5', '5 ms']}
+    ejemplo="Un número"
+    pistas={['200 000 km en 1000 ms son 200 km por milisegundo.']}
+    explicacion="200 km por milisegundo: 1000 km ÷ 200 = <b>5 ms</b>. Por cada 1000 km, 10 ms más de ida y vuelta."
+  />
+  <Opciones
+    id="cab-bajar"
+    pregunta="Una web alojada en Tokio tarda mucho en abrir desde Lima. ¿Qué la acercaría más?"
+    opciones={['Contratar más megas', 'Servir la página desde un servidor más cercano, por ejemplo con una CDN', 'Cambiar el navegador', 'Usar un satélite geoestacionario']}
+    correcta={1}
+    explicacion="La distancia pone un piso a la latencia que ningún plan de internet puede bajar. Hay que acercar el servidor."
+  />
+</Ejercicios>

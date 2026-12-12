@@ -1,0 +1,115 @@
+---
+titulo: DHCP
+linea: viaje
+tramo: tu-red-local
+tema: dhcp
+minutos: 9
+resumen: 'Cómo consigue tu equipo una IP al conectarse a una red: los cuatro mensajes de DHCP, qué datos entrega y qué pasa cuando falla.'
+intro: 'Nunca escribiste a mano la IP de tu celular, y sin embargo tiene una distinta en tu casa, en la universidad y en el café. Se la presta la red cada vez que te conectas, con un protocolo llamado <b>DHCP</b> (<i>Dynamic Host Configuration Protocol</i>, protocolo de configuración dinámica de equipos).'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Son cuatro mensajes. Fíjate en cuáles van <b>a toda la red</b> (líneas punteadas) y por qué: al principio, el celular no sabe a quién hablarle.'
+---
+import Dhcp from '../../../../components/ilustraciones/Dhcp.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Dhcp />
+
+## Los cuatro mensajes
+
+Se recuerdan con una palabra: **DORA**.
+
+1. **Discover** (descubrir): «¿hay algún servidor DHCP?». Va a todos, porque el equipo no sabe quién es el servidor ni tiene IP propia.
+2. **Offer** (ofrecer): el servidor propone una IP libre.
+3. **Request** (pedir): el equipo acepta esa oferta, otra vez en voz alta.
+4. **Ack** (confirmar): el servidor la confirma y entrega el paquete completo de configuración.
+
+## Qué te entrega DHCP
+
+No solo la IP. Con el **Ack** llega todo lo que tu equipo necesita para salir a internet:
+
+| Dato | Ejemplo | Para qué sirve |
+| --- | --- | --- |
+| **IP** | `192.168.1.37` | Tu dirección en la red |
+| **Máscara** | `255.255.255.0` | Qué direcciones son vecinas |
+| **Puerta de enlace** | `192.168.1.1` | A quién darle lo que va afuera |
+| **Servidores DNS** | `192.168.1.1` o los del proveedor | A quién preguntar los nombres (el tramo 3) |
+| **Arrendamiento** | 24 horas | Cuánto dura el préstamo |
+
+Por eso, sin DHCP, tu equipo no sabría ni su IP, ni su puerta de enlace, ni a qué resolvedor preguntar.
+
+<Analogia titulo="La recepción de un hotel">
+  Llegas al hotel y preguntas en voz alta en el lobby: «¿dónde está la recepción?». El recepcionista te ofrece la habitación 37; aceptas; te entrega la llave, el número del wifi y el horario del desayuno. La habitación es tuya hasta el día de salida.
+  <Fragment slot="rompe">
+    En el hotel, al salir, devuelves la llave. Tu celular casi nunca avisa que se va: simplemente se desconecta, y el router recupera esa IP cuando vence el arrendamiento. Mientras sigas conectado, tu equipo pide **renovar** antes de que venza, en silencio.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="IP fija para la impresora">
+  Si una IP cambia cada tanto, ¿cómo encuentras a la impresora o a un servidor de tu casa? Se configura una **reserva** en el router: «a esta MAC dale siempre la `192.168.1.40`». Sigue siendo DHCP, pero con una IP fija para ese equipo.
+</Nota>
+
+<BajoElCapo titulo="La IP 169.254: cuando DHCP falla">
+  Si tu equipo pide una IP y nadie contesta, se pone una sola, del rango `169.254.x.x` (de **enlace local**). Con ella solo puede hablar con otros equipos que estén en la misma situación. Si ves una dirección `169.254…` en tu equipo, el problema no es internet: es que no consiguió una IP del router. Reinicia el Wi-Fi o revisa el cable.
+</BajoElCapo>
+
+<Miralo titulo="Pide una IP nueva">
+  <Fragment slot="windows">
+    ```
+    ipconfig /all
+    ipconfig /release
+    ipconfig /renew
+    ```
+
+    En `ipconfig /all` busca **Concesión obtenida** y **La concesión expira**: son las fechas del arrendamiento. `/release` devuelve la IP y `/renew` pide una nueva: ahí ocurre DORA. Ojo, te quedas sin internet unos segundos.
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    ipconfig getpacket en0
+    ```
+
+    Muestra el último Ack que recibió tu Mac: `yiaddr` es tu IP, `router` la puerta de enlace, `domain_name_server` los DNS y `lease_time` el arrendamiento en segundos.
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    nmcli device show
+    ```
+
+    Muestra la IP, la puerta de enlace y los DNS que recibió cada interfaz. Con systemd-networkd, `networkctl status` da datos parecidos.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="dhcp-orden"
+    pregunta="Ordena los mensajes de DHCP."
+    elementos={['Discover: ¿hay algún servidor DHCP?', 'Offer: te ofrezco la 192.168.1.37', 'Request: quiero la 192.168.1.37', 'Ack: es tuya, con la puerta de enlace y los DNS']}
+    explicacion="DORA: Discover, Offer, Request y Ack."
+  />
+  <Opciones
+    id="dhcp-broadcast"
+    pregunta="¿Por qué el primer mensaje de DHCP se manda a toda la red?"
+    opciones={['Para que sea más rápido', 'Porque el equipo todavía no tiene IP ni sabe quién es el servidor', 'Para avisar a los vecinos', 'Porque DHCP no usa IP']}
+    correcta={1}
+    explicacion="Sin IP y sin saber dónde está el servidor, la única opción es preguntarle a todos a la vez (broadcast)."
+  />
+  <Detective
+    id="dhcp-detective"
+    pregunta="Una laptop no tiene internet. En el Wi-Fi dice «conectado», pero ves esta configuración. ¿Qué pasó?"
+    opciones={['El DNS está caído', 'La laptop no recibió respuesta de DHCP y se puso una IP de enlace local', 'La web que quería abrir no existe', 'El proveedor cortó el servicio']}
+    correcta={1}
+    pistas={['¿Qué significa una IP que empieza con 169.254?', 'Fíjate en que no hay puerta de enlace.']}
+    explicacion="Una IP <code>169.254.x.x</code> y sin puerta de enlace significa que DHCP no respondió. Sin puerta de enlace, nada puede salir de la red."
+  >
+    <pre slot="figura">Dirección IPv4:  169.254.83.12
+Máscara:         255.255.0.0
+Puerta enlace:   (ninguna)</pre>
+  </Detective>
+</Ejercicios>

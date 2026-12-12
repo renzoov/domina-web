@@ -1,0 +1,79 @@
+---
+titulo: IXP y peering
+linea: viaje
+tramo: cruzar-internet
+tema: ixp-y-peering
+minutos: 9
+resumen: 'Cómo se conectan físicamente las redes de internet: tránsito pagado, peering y los puntos de intercambio (IXP) que evitan que el tráfico local dé la vuelta por otro país.'
+intro: 'BGP dice por dónde ir, pero las redes tienen que estar conectadas de verdad, con cables. ¿Cómo se conecta el proveedor de tu casa con el de la web que visitas? A veces, pagándole a un tercero; a veces, intercambiando gratis en un mismo edificio. Eso decide si tu paquete cruza la ciudad o el continente.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara la distancia del paso 2 (el viaje a Miami) con la del paso 4 (el cruce en Lima). Las dos webs están en la misma ciudad.'
+---
+import Ixp from '../../../../components/ilustraciones/Ixp.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ixp />
+
+## Tránsito y peering
+
+Dos redes pueden conectarse de dos maneras:
+
+- **Tránsito**: una red le **paga** a otra más grande para que lleve su tráfico a todo internet. Es lo que hace tu proveedor con los grandes operadores internacionales.
+- **Peering**: dos redes intercambian **su propio tráfico** entre sí, casi siempre sin cobrarse, porque a las dos les conviene. Tu proveedor y una CDN, por ejemplo: él ahorra tránsito y la CDN llega más rápido a sus usuarios.
+
+Las redes más grandes del mundo, las de «nivel 1» (*tier 1*), no le pagan tránsito a nadie: llegan a todo internet solo con peering entre ellas.
+
+## Los puntos de intercambio
+
+Hacer un cable propio con cada red vecina es caro. Un **IXP** (*Internet Exchange Point*) resuelve eso: es un lugar, casi siempre un centro de datos, con un gran equipo de red al que muchas redes conectan sus routers. Desde ahí, cada una puede hacer peering con todas las demás a través de una sola conexión.
+
+En América Latina, los IXP crecieron mucho en la última década. El de São Paulo, parte de **IX.br**, está entre los más grandes del mundo por volumen de tráfico, y hay puntos de intercambio en Lima, Santiago, Bogotá, Buenos Aires y otras ciudades.
+
+<Analogia titulo="Un mercado mayorista">
+  En vez de que cada productor lleve su mercadería a cada tienda, todos van a un mismo mercado y ahí intercambian. Un IXP es el mercado mayorista de internet: las redes llevan sus routers a un solo lugar y se pasan el tráfico entre ellas.
+  <Fragment slot="rompe">
+    En el mercado se compra y se vende. En el peering, casi siempre, nadie le paga a nadie: cada red lleva el tráfico de la otra porque gana lo mismo que da. Cuando el intercambio es muy desparejo, ahí sí aparecen los acuerdos pagados.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Por qué importa para tu latencia">
+  Si tu proveedor y el de la web no se conectan en tu ciudad, tu paquete puede salir del país y volver. Unos miles de kilómetros más son decenas de milisegundos más en cada ida y vuelta, y ya viste en el tramo 1 cuántas idas y vueltas tiene cargar una página.
+</Nota>
+
+<BajoElCapo titulo="Las CDN dentro de tu proveedor">
+  Las empresas de contenido más grandes van un paso más allá: instalan sus propios servidores **dentro** de la red de los proveedores, en sus centros de datos. Cuando miras un video popular, muchas veces viene de un servidor que está en tu propia ciudad, en la red de tu proveedor, sin cruzar ningún IXP. Lo verás en la línea de Infraestructura, en el tramo de CDN.
+</BajoElCapo>
+
+<Miralo titulo="Busca los IXP de tu país">
+  Busca en tu buscador «PeeringDB» y entra a esa base de datos pública, donde las redes publican dónde están conectadas. Busca tu país o tu ciudad en la sección de **Exchanges** (puntos de intercambio) y fíjate cuántas redes están conectadas a cada uno. Después busca el nombre de tu proveedor: verás en qué IXP está presente.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ixp-peering"
+    pregunta="¿Qué es el peering?"
+    opciones={['Pagarle a una red grande para llegar a todo internet', 'Que dos redes intercambien directamente su tráfico entre sí, casi siempre sin cobrarse', 'Un tipo de cable', 'Cifrar el tráfico entre dos redes']}
+    correcta={1}
+    explicacion="En el peering, dos redes se pasan su propio tráfico directamente. Pagar para llegar a todo internet es tránsito."
+  />
+  <Opciones
+    id="ixp-para-que"
+    pregunta="Tu proveedor y el de una web peruana se conectan en un IXP de Lima. ¿Qué ganas tú?"
+    opciones={['Más megas en tu plan', 'Menos latencia, porque el tráfico no sale del país', 'Un certificado gratis', 'Que la página quede en caché']}
+    correcta={1}
+    explicacion="El tráfico se cruza en la misma ciudad en vez de dar la vuelta por otro país: menos kilómetros, menos milisegundos."
+  />
+  <Opciones
+    id="ixp-tier1"
+    pregunta="¿Qué tienen de especial las redes de «nivel 1»?"
+    opciones={['Son las más baratas', 'Llegan a todo internet solo con peering, sin pagarle tránsito a nadie', 'Son las de los gobiernos', 'No usan BGP']}
+    correcta={1}
+    explicacion="Son tan grandes que entre ellas cubren todo internet: no necesitan comprarle tránsito a nadie."
+  />
+</Ejercicios>

@@ -1,0 +1,52 @@
+---
+// Confirmaciones y retransmisión: el receptor confirma lo que tiene en orden (ACK acumulativo);
+// un hueco produce ACK repetidos, y tres repetidos disparan la retransmisión rápida.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'El servidor manda cuatro segmentos seguidos, sin esperar confirmación de cada uno. Cada segmento lleva su número: el del primer byte que trae.',
+  'El receptor confirma con <b>ACK</b> el próximo byte que espera. El segmento 1 llegó: <code>ack=2</code>, «espero el 2».',
+  'El 2 se perdió. Llegan el 3 y el 4, pero el receptor no puede confirmarlos «en orden»: repite <code>ack=2</code> cada vez. Son <b>ACK duplicados</b>.',
+  'Con tres ACK duplicados, el emisor entiende que el 2 se perdió y lo <b>reenvía enseguida</b>, sin esperar. El receptor ya tenía el 3 y el 4 guardados: ahora confirma todo junto, <code>ack=5</code>.',
+  'Si no llega ningún ACK (por ejemplo, se perdió el último segmento), el emisor espera un tiempo, el <b>RTO</b>, y reenvía. Esa espera es mucho más larga que una ida y vuelta.',
+];
+const ida = [60, 84, 108, 132];
+---
+<Ilustracion titulo="Confirmaciones y retransmisión" pasos={PASOS}>
+  <svg viewBox="0 0 720 360" role="img" aria-label="Diagrama de tiempo: segmentos 1 a 4, el 2 se pierde, ACK duplicados y retransmisión del 2.">
+    <text x="110" y="30" class="it" text-anchor="middle">Servidor</text>
+    <text x="610" y="30" class="it" text-anchor="middle">Navegador</text>
+    <path d="M110,44 V310 M610,44 V310" stroke="rgba(214,160,255,0.45)" stroke-width="2" />
+    {ida.map((y, i) => (
+      <g>
+        {i === 1
+          ? <g><path d={`M112,${y} L330,${y + 14}`} stroke="#ff7a8e" stroke-width="2" stroke-dasharray="5 4" /><text x="342" y={y + 18} class="ix" fill="#ff7a8e">✕ se perdió</text></g>
+          : <path d={`M112,${y} L606,${y + 30}`} stroke="#3ef0ff" stroke-width="1.8" marker-end="url(#rt-c)" />}
+        <text x="100" y={y + 4} class="ix" text-anchor="end" fill="#3ef0ff">seg {i + 1}</text>
+      </g>
+    ))}
+    <g data-desde="1">
+      <path d="M608,96 L114,152" stroke="#5cf2a6" stroke-width="1.6" marker-end="url(#rt-v)" />
+      <text x="620" y="100" class="ix" fill="#5cf2a6">ack=2</text>
+    </g>
+    <g data-desde="2">
+      <path d="M608,144 L114,184" stroke="#ffe45c" stroke-width="1.6" marker-end="url(#rt-a)" />
+      <path d="M608,166 L114,206" stroke="#ffe45c" stroke-width="1.6" marker-end="url(#rt-a)" />
+      <text x="620" y="148" class="ix" fill="#ffe45c">ack=2 (dup)</text>
+      <text x="620" y="170" class="ix" fill="#ffe45c">ack=2 (dup)</text>
+      <text x="620" y="194" class="ix" fill="#ffe45c">… y otro más</text>
+    </g>
+    <g data-desde="3">
+      <path d="M112,226 L606,256" stroke="#ff4fd8" stroke-width="2.4" marker-end="url(#rt-r)" />
+      <text x="100" y="230" class="ix" text-anchor="end" fill="#ff4fd8">seg 2 otra vez</text>
+      <path d="M608,262 L114,300" stroke="#5cf2a6" stroke-width="2" marker-end="url(#rt-v)" />
+      <text x="620" y="266" class="ix" fill="#5cf2a6">ack=5: todo</text>
+    </g>
+    <g data-desde="4">
+      <rect x="245" y="314" width="230" height="40" rx="8" fill="rgba(255,228,92,0.08)" stroke="#ffe45c" stroke-dasharray="4 3" />
+      <text x="360" y="332" class="ix" text-anchor="middle" fill="#ffe45c">sin ningún ACK: esperar el RTO</text>
+      <text x="360" y="346" class="ix" text-anchor="middle">(al menos 200 ms, a veces 1 s)</text>
+    </g>
+    <Flechas id="rt" />
+  </svg>
+</Ilustracion>

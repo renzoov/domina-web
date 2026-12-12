@@ -1,0 +1,84 @@
+---
+titulo: Por qué hace falta una conexión
+linea: viaje
+tramo: tcp
+tema: por-que-hace-falta-una-conexion
+minutos: 9
+resumen: 'Qué le falta a IP para llevar una página web, qué agrega TCP encima y qué significa que TCP sea «orientado a la conexión».'
+intro: 'Tu paquete ya sabe cruzar internet. Pero IP solo promete intentarlo: puede perder paquetes, duplicarlos o desordenarlos. Para llevar una página, que tiene que llegar entera y en orden, hace falta algo más. Ese algo es <b>TCP</b> (<i>Transmission Control Protocol</i>), y lo primero que hace es abrir una <b>conexión</b>.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara los paquetes sueltos del principio con el «tubo» del final. Fíjate en las dos cajas punteadas: el estado que guarda cada punta.'
+---
+import SinConexion from '../../../../components/ilustraciones/SinConexion.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<SinConexion />
+
+## Lo que IP no hace
+
+En el tramo 5 viste que IP hace «su mejor esfuerzo». Para una página web eso deja cuatro problemas sin resolver:
+
+1. **Pérdidas**: un paquete puede no llegar nunca.
+2. **Desorden**: los paquetes pueden llegar en otro orden.
+3. **Duplicados**: un mismo paquete puede llegar dos veces.
+4. **Ritmo**: nada impide que el servidor mande más rápido de lo que tu equipo, o la red, puede recibir.
+
+## Lo que agrega TCP
+
+TCP vive solo en las dos **puntas**, tu equipo y el servidor; los routers del medio no lo usan. Sobre los paquetes sueltos de IP construye un **flujo de bytes fiable**:
+
+- **Numera** cada byte, para ordenar y detectar duplicados.
+- **Confirma** lo que recibe, para que el emisor sepa qué llegó.
+- **Reenvía** lo que se perdió.
+- **Regula el ritmo**: no manda más de lo que el receptor puede guardar (control de flujo) ni de lo que la red aguanta (control de congestión).
+
+Para todo eso, cada punta necesita recordar en qué número va, qué confirmó la otra y cuánto espacio le queda. Ese estado compartido es la **conexión**, y por eso TCP es un protocolo **orientado a la conexión**.
+
+<Analogia titulo="Una llamada frente a una carta">
+  Mandar cartas sueltas es como IP: las echas al buzón y esperas que lleguen. Una llamada telefónica es como TCP: primero se establece, los dos saben que el otro está ahí, si no entiendes algo pides que te lo repitan, y al final se cuelga.
+  <Fragment slot="rompe">
+    Una llamada reserva una línea solo para ti. Una conexión TCP **no reserva nada en la red**: los paquetes siguen viajando sueltos, por caminos compartidos. La «conexión» es solo un acuerdo y unos datos guardados en las dos puntas.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Las capas, otra vez">
+  Es el modelo de capas del tramo 1: IP, en la capa de **internet**, lleva paquetes de máquina a máquina. TCP, en la de **transporte**, lleva bytes de programa a programa, usando los puertos del tramo 4. HTTP va encima, en la de **aplicación**, y no tiene que preocuparse por nada de esto.
+</Nota>
+
+<BajoElCapo titulo="El que lo inventó todo">
+  TCP se describió en 1974, en un artículo de Vint Cerf y Bob Kahn, como un solo protocolo que hacía de todo. Unos años después se partió en dos: IP para el reparto y TCP para la fiabilidad. De ahí viene el nombre **TCP/IP**. La idea de dejar la red simple y la inteligencia en las puntas sigue intacta cincuenta años después.
+</BajoElCapo>
+
+<Miralo titulo="Las conexiones de tu navegador">
+  Con el navegador abierto, abre la pestaña **Network** (<kbd>F12</kbd>), haz clic derecho sobre los encabezados de la tabla y activa la columna **Connection ID**. Recarga una página: verás que muchos archivos comparten el mismo número. Todos viajaron por la **misma conexión**.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="con-falta"
+    pregunta="¿Cuál de estas cosas hace TCP y no IP?"
+    opciones={['Llevar el paquete hasta la máquina correcta', 'Volver a mandar los datos que se perdieron', 'Elegir el camino entre routers', 'Traducir nombres en IP']}
+    correcta={1}
+    explicacion="Llevar paquetes y elegir caminos es trabajo de IP y los routers. TCP agrega, en las puntas, el reenvío de lo perdido, el orden y el control del ritmo."
+  />
+  <Opciones
+    id="con-donde"
+    pregunta="¿Dónde se guarda el estado de una conexión TCP?"
+    opciones={['En los routers del camino', 'En las dos puntas: tu equipo y el servidor', 'En el DNS', 'En el IXP']}
+    correcta={1}
+    explicacion="Los routers no saben nada de las conexiones TCP. El estado vive solo en los dos extremos."
+  />
+  <Ordena
+    id="con-capas"
+    pregunta="Ordena de arriba abajo lo que pasa con una página cuando la manda el servidor."
+    elementos={['HTTP arma la respuesta', 'TCP la parte en segmentos numerados', 'IP pone cada segmento en un paquete con la dirección de destino', 'El enlace lo manda por el cable o el aire']}
+    explicacion="Aplicación, transporte, internet y enlace: cada capa envuelve a la anterior."
+  />
+</Ejercicios>

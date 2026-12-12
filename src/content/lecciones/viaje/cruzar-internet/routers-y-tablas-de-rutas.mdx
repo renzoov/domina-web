@@ -1,0 +1,114 @@
+---
+titulo: Routers y tablas de rutas
+linea: viaje
+tramo: cruzar-internet
+tema: routers-y-tablas-de-rutas
+minutos: 10
+resumen: 'Cómo decide un router hacia dónde mandar cada paquete: la tabla de rutas, los prefijos, la regla del prefijo más largo y la ruta por defecto.'
+intro: 'Entre tu casa y el servidor hay unos 10 o 20 routers. Ninguno conoce el camino completo: cada uno solo decide el <b>siguiente salto</b>, en microsegundos, mirando una tabla. Esa tabla y la regla para leerla son el corazón de internet.'
+guia:
+  titulo: Qué mirar en la tabla
+  texto: 'Prueba las IP de ejemplo. Fíjate en que a veces <b>coinciden varias filas</b>, y en cuál gana. Con <code>8.8.8.8</code>, mira qué pasa cuando ninguna específica coincide.'
+---
+import TablaRutas from '../../../../components/ilustraciones/TablaRutas.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<TablaRutas />
+
+## Qué hace un router
+
+Un router tiene varias conexiones (sus **interfaces**) y una **tabla de rutas**. Por cada paquete que llega:
+
+1. Lee la **IP de destino**.
+2. Busca en su tabla qué filas coinciden.
+3. Elige la mejor y manda el paquete por esa salida, hacia el siguiente router.
+4. Le resta 1 al TTL.
+
+No guarda nada del paquete ni recuerda haberlo visto: decide y olvida. Un router de un proveedor grande hace esto cientos de millones de veces por segundo.
+
+## Prefijos: rutas para grupos de direcciones
+
+Una fila no habla de una IP, sino de un **bloque**: `93.184.215.0/24` significa «todas las direcciones que empiezan con los mismos 24 bits que `93.184.215.0`», o sea, de `93.184.215.0` a `93.184.215.255`. El número después de la barra es el largo del **prefijo**: cuanto más grande, más chico y específico es el bloque.
+
+| Prefijo | Direcciones que cubre |
+| --- | --- |
+| `/32` | Una sola |
+| `/24` | 256 |
+| `/16` | 65 536 |
+| `/0` | Todas |
+
+## La regla del prefijo más largo
+
+Si coinciden varias filas, gana la **más específica**: la de prefijo más largo. Así un proveedor puede decir «todo `93.184.0.0/16` va a Miami, salvo `93.184.215.0/24`, que tengo directo en Lima».
+
+Y si no coincide ninguna específica, queda la **ruta por defecto**, `0.0.0.0/0`, que coincide con todo: «si no sé, mándalo a mi proveedor». Es la misma idea que la puerta de enlace de tu casa del tramo 4: tu equipo tiene una tabla de rutas mínima, con su red local y una ruta por defecto.
+
+<Analogia titulo="Los carteles de una autopista">
+  En un cruce hay carteles: «Arequipa →», «Sur →», «Todas las direcciones ←». Si vas a Arequipa, sigues el cartel de Arequipa aunque Arequipa también esté en el sur: el más específico gana. Si tu destino no aparece en ningún cartel, sigues «todas las direcciones».
+  <Fragment slot="rompe">
+    Los carteles no cambian. Las tablas de los routers **se actualizan solas** todo el tiempo: los routers se avisan entre sí cuando un enlace se cae o aparece uno nuevo. Dentro de una red se usan protocolos como OSPF; entre redes distintas, BGP, de la próxima lección.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="La tabla de internet entera">
+  Los routers del centro de internet no tienen ruta por defecto: tienen una fila para **cada bloque** anunciado en el mundo. En 2025, la tabla completa de IPv4 superaba el millón de filas, y la de IPv6, las 200 000. Por eso esos routers usan memoria especial, muy rápida.
+</Nota>
+
+<BajoElCapo titulo="Así se escribe la máscara">
+  El `/24` y la máscara `255.255.255.0` que viste en el tramo 4 son lo mismo escrito de dos maneras: 24 bits en 1 seguidos de 8 en 0. Un `/16` es `255.255.0.0`; un `/26`, `255.255.255.192`. La notación con barra se llama **CIDR** y es la que se usa hoy.
+</BajoElCapo>
+
+<Miralo titulo="La tabla de rutas de tu equipo">
+  <Fragment slot="windows">
+    ```
+    route print -4
+    ```
+
+    En **Rutas activas**, la fila con destino `0.0.0.0` y máscara `0.0.0.0` es tu ruta por defecto: su **Puerta de enlace** es tu router.
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    netstat -rn -f inet
+    ```
+
+    La fila `default` es tu ruta por defecto.
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    ip route
+    ```
+
+    La línea `default via …` es tu ruta por defecto; las demás, tus redes locales.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="rut-gana"
+    pregunta="Un paquete va a <code>10.20.30.40</code>. La tabla tiene <code>10.0.0.0/8</code>, <code>10.20.0.0/16</code> y <code>0.0.0.0/0</code>. ¿Cuál se usa?"
+    opciones={['10.0.0.0/8', '10.20.0.0/16', '0.0.0.0/0', 'Las tres a la vez']}
+    correcta={1}
+    explicacion="Coinciden las tres, pero gana la más específica: <code>10.20.0.0/16</code>, con el prefijo más largo."
+  />
+  <Escribe
+    id="rut-cuantas"
+    pregunta="¿Cuántas direcciones IPv4 cubre un bloque <code>/24</code>?"
+    respuestas={['256']}
+    ejemplo="Un número"
+    pistas={['Quedan 32 − 24 = 8 bits libres.', '2 elevado a 8.']}
+    explicacion="Con 8 bits libres hay 2⁸ = <b>256</b> direcciones."
+  />
+  <Opciones
+    id="rut-defecto"
+    pregunta="¿Para qué sirve la ruta <code>0.0.0.0/0</code>?"
+    opciones={['Para bloquear todo', 'Es la ruta por defecto: coincide con cualquier destino que no tenga una ruta más específica', 'Para la red local', 'Para el DNS']}
+    correcta={1}
+    explicacion="Con prefijo 0 coincide con todo, pero es la menos específica: solo se usa si ninguna otra fila coincide."
+  />
+</Ejercicios>

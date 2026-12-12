@@ -1,0 +1,36 @@
+---
+// traceroute: manda paquetes con un TTL cada vez mayor; cada router que lo agota responde
+// «se acabó el tiempo», y así se descubre cada salto del camino.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Cada paquete IP lleva un contador, el <b>TTL</b> (<i>Time To Live</i>): cada router que lo pasa le resta 1, y si llega a 0, lo tira y le avisa al remitente con un mensaje <b>ICMP</b> «tiempo excedido». Así un paquete perdido en un círculo no da vueltas para siempre.',
+  '<code>traceroute</code> usa ese truco. Primero manda un paquete con <b>TTL 1</b>: el primer router (el de tu casa) le resta 1, llega a 0 y responde. Ya sabes quién es el salto 1 y cuánto tardó.',
+  'Después, con <b>TTL 2</b>: el primer router lo deja pasar y el segundo, el de tu proveedor, responde. Salto 2.',
+  'Y así sucesivamente, sumando 1 cada vez, hasta que responde el <b>destino</b>. La lista de quienes respondieron es el camino, con el tiempo de ida y vuelta hasta cada uno.',
+];
+const SALTOS = [[150, 'router de casa'], [290, 'proveedor'], [430, 'tránsito'], [570, 'destino']] as const;
+---
+<Ilustracion titulo="Cómo funciona traceroute" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tu equipo manda paquetes con TTL 1, 2, 3 y 4; cada router responde cuando el TTL llega a cero.">
+    <rect x="20" y="40" width="90" height="50" rx="10" class="caja" />
+    <text x="65" y="70" class="is" text-anchor="middle">Tu equipo</text>
+    <path d="M110,65 H600" class="il" />
+    {SALTOS.map(([x, n], i) => (
+      <g>
+        <circle cx={x} cy="65" r="16" fill="#120a26" stroke={i === 3 ? '#ff4fd8' : 'rgba(214,160,255,0.6)'} />
+        <text x={x} y="70" class="ix" text-anchor="middle">{i + 1}</text>
+        <text x={x} y="104" class="ix" text-anchor="middle">{n}</text>
+      </g>
+    ))}
+    {[1, 2, 3, 4].map((n, i) => (
+      <g data-desde={i === 0 ? 0 : i}>
+        <path d={`M110,${130 + i * 40} H${SALTOS[i][0] - 18}`} stroke="#3ef0ff" stroke-width="2" marker-end="url(#tc-c)" />
+        <text x="118" y={124 + i * 40} class="ix" fill="#3ef0ff">TTL {n}</text>
+        <path d={`M${SALTOS[i][0] - 18},${144 + i * 40} H118`} stroke={i === 3 ? '#5cf2a6' : '#ffe45c'} stroke-width="1.6" stroke-dasharray="5 3" marker-end={`url(#tc-${i === 3 ? 'v' : 'a'})`} />
+        <text x={SALTOS[i][0]} y={148 + i * 40} class="ix" fill={i === 3 ? '#5cf2a6' : '#ffe45c'}>{i === 3 ? ' respuesta del destino' : ' «TTL a 0»'}</text>
+      </g>
+    ))}
+    <Flechas id="tc" />
+  </svg>
+</Ilustracion>

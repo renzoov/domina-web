@@ -1,0 +1,49 @@
+---
+// keep-alive y cierre: la conexión se reutiliza para varios pedidos; al final, cada lado cierra
+// su mitad con FIN y quien cerró primero espera en TIME_WAIT. RST corta de golpe.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Con la conexión abierta, el navegador no la cierra después del primer archivo: la <b>reutiliza</b> para pedir el CSS, las imágenes y los scripts. Se ahorra un saludo nuevo por cada uno. Eso es mantener la conexión viva (<b>keep-alive</b>).',
+  'Cuando ya no la necesita, un lado manda <b>FIN</b>: «no tengo nada más que enviar». El otro confirma con un ACK. Esa mitad de la conexión queda cerrada.',
+  'El otro lado, cuando termina, manda su propio <b>FIN</b> y recibe su ACK. Son cuatro mensajes, porque cada dirección se cierra por separado.',
+  'Quien cerró primero espera un rato en <b>TIME_WAIT</b> (de segundos a un par de minutos), por si llega algún paquete atrasado de esta conexión. Y si algo sale mal, cualquiera puede cortar de golpe con un <b>RST</b>, sin despedirse.',
+];
+---
+<Ilustracion titulo="keep-alive y FIN" pasos={PASOS}>
+  <svg viewBox="0 0 720 320" role="img" aria-label="Diagrama de tiempo: varios pedidos por la misma conexión, después FIN y ACK en cada dirección, y la espera TIME_WAIT.">
+    <text x="110" y="30" class="it" text-anchor="middle">Navegador</text>
+    <text x="610" y="30" class="it" text-anchor="middle">Servidor</text>
+    <path d="M110,44 V310 M610,44 V310" stroke="rgba(214,160,255,0.45)" stroke-width="2" />
+    <g data-desde="0">
+      {['GET /', 'GET /estilos.css', 'GET /foto.webp'].map((t, i) => (
+        <g>
+          <path d={`M112,${56 + i * 30} L606,${66 + i * 30}`} stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#ci-c)" />
+          <text x="300" y={56 + i * 30} class="ix" fill="#3ef0ff">{t}</text>
+        </g>
+      ))}
+      <text x="630" y="96" class="ix" fill="#5cf2a6">la misma</text>
+      <text x="630" y="110" class="ix" fill="#5cf2a6">conexión</text>
+    </g>
+    <g data-desde="1">
+      <path d="M112,160 L606,176" stroke="#ff4fd8" stroke-width="2" marker-end="url(#ci-r)" />
+      <text x="360" y="160" class="is" text-anchor="middle" fill="#ff4fd8">FIN</text>
+      <path d="M608,182 L114,198" stroke="#5cf2a6" stroke-width="1.6" marker-end="url(#ci-v)" />
+      <text x="360" y="204" class="ix" text-anchor="middle" fill="#5cf2a6">ACK</text>
+    </g>
+    <g data-desde="2">
+      <path d="M608,218 L114,234" stroke="#ff4fd8" stroke-width="2" marker-end="url(#ci-r)" />
+      <text x="360" y="220" class="is" text-anchor="middle" fill="#ff4fd8">FIN</text>
+      <path d="M112,240 L606,256" stroke="#5cf2a6" stroke-width="1.6" marker-end="url(#ci-v)" />
+      <text x="360" y="264" class="ix" text-anchor="middle" fill="#5cf2a6">ACK</text>
+    </g>
+    <g data-desde="3">
+      <rect x="20" y="246" width="80" height="54" rx="8" fill="rgba(255,228,92,0.1)" stroke="#ffe45c" stroke-dasharray="4 3" />
+      <text x="60" y="270" class="ix" text-anchor="middle" fill="#ffe45c">TIME_WAIT</text>
+      <text x="60" y="286" class="ix" text-anchor="middle">espera</text>
+      <rect x="450" y="276" width="140" height="30" rx="8" fill="rgba(255,122,142,0.1)" stroke="#ff7a8e" />
+      <text x="520" y="296" class="ix" text-anchor="middle" fill="#ff7a8e">RST: corte de golpe</text>
+    </g>
+    <Flechas id="ci" />
+  </svg>
+</Ilustracion>

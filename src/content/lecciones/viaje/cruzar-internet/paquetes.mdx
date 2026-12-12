@@ -1,0 +1,92 @@
+---
+titulo: Paquetes
+linea: viaje
+tramo: cruzar-internet
+tema: paquetes
+minutos: 9
+resumen: 'Por qué los datos viajan partidos en paquetes, qué lleva la cabecera IP de cada uno, y qué significa que IP haga «su mejor esfuerzo».'
+intro: 'Tu paquete ya salió de casa. Ahora empieza el tramo largo: cruzar internet, de router en router, hasta el servidor. Antes de seguirlo, conviene entender qué es exactamente lo que viaja: no una página entera, sino muchos <b>paquetes</b> independientes.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en el orden en que llegan los paquetes y en el que se pierde. IP no promete nada de eso: el arreglo viene después.'
+---
+import Paquetes from '../../../../components/ilustraciones/Paquetes.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import SeElPaquete from '../../../../components/ejercicios/SeElPaquete.astro';
+
+<Paquetes />
+
+## Por qué partir los datos
+
+La red telefónica antigua reservaba un circuito entero para cada llamada, aunque nadie hablara. Internet hace lo contrario: parte todo en **paquetes** y los mezcla con los de todo el mundo por los mismos cables. Eso tiene ventajas:
+
+- **Se comparte mejor**: ningún enlace queda reservado y vacío. Mientras tú lees, tus cables llevan los paquetes de otros.
+- **Se esquivan problemas**: si un enlace se cae, los siguientes paquetes toman otro camino.
+- **Un error cuesta poco**: si un paquete se daña, se reenvía ese, no el archivo entero.
+
+## Qué lleva la cabecera IP
+
+Cada paquete lleva al principio una **cabecera IP** con todo lo necesario para viajar solo:
+
+| Campo | Para qué sirve |
+| --- | --- |
+| **IP de origen** | A quién responder |
+| **IP de destino** | Adónde va |
+| **TTL** | Cuántos saltos le quedan antes de descartarse (lo verás con traceroute) |
+| **Protocolo** | Qué lleva dentro: TCP, UDP… |
+| **Tamaño** | Cuántos bytes ocupa |
+
+Después de la cabecera van los datos: un pedazo de la respuesta HTTP, metido dentro de un segmento TCP. Es la encapsulación del tramo 1.
+
+<Analogia titulo="Mudanza en varios autos">
+  Para mudarte, repartes las cajas en varios autos, numeradas, cada una con la dirección nueva. Cada auto toma la ruta que prefiera según el tráfico. Al llegar, alguien ordena las cajas por número y nota si falta alguna.
+  <Fragment slot="rompe">
+    En una mudanza, si falta una caja llamas al chofer. IP no se entera de nada: no numera ni cuenta los paquetes. Esa contabilidad la hace **TCP**, en las puntas, como verás en el tramo 6. Los routers del medio solo miran la dirección y despachan.
+  </Fragment>
+</Analogia>
+
+## El mejor esfuerzo
+
+IP hace lo que se llama **entrega de mejor esfuerzo** (*best effort*): intenta llevar cada paquete, pero no garantiza que llegue, ni que llegue una sola vez, ni en orden. Esa simpleza es a propósito: los routers del medio pueden ser rápidos y tontos, y la inteligencia queda en los extremos, en tu equipo y en el servidor.
+
+<Nota titulo="¿Qué tan grande es un paquete?">
+  Casi siempre, como mucho **1500 bytes** en total, cabeceras incluidas: es la MTU típica de Ethernet y del Wi-Fi. Lo verás en la última lección del tramo.
+</Nota>
+
+<BajoElCapo titulo="IPv4 e IPv6 por dentro">
+  La cabecera de IPv4 tiene 20 bytes como mínimo; la de IPv6, 40 fijos, por las direcciones más largas. IPv6 además simplificó la cabecera: quitó campos que los routers tenían que revisar en cada salto, como la suma de comprobación, para que el trabajo de cada router sea más rápido.
+</BajoElCapo>
+
+<Miralo titulo="Cuenta los paquetes">
+  En la pestaña **Network** (<kbd>F12</kbd>), mira la columna **Size** de un archivo de unos 150 KB. Divide entre 1,5 KB: son unos 100 paquetes, cada uno con su cabecera, para un solo archivo. Si quieres verlos de verdad, uno por uno, el programa gratuito **Wireshark** captura cada paquete que entra y sale de tu equipo.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="paq-por-que"
+    pregunta="¿Cuál es una ventaja de mandar los datos en paquetes?"
+    opciones={['Que los datos viajan cifrados', 'Que los enlaces se comparten entre muchos y, si uno se cae, los paquetes toman otro camino', 'Que nunca se pierde nada', 'Que siempre llegan en orden']}
+    correcta={1}
+    explicacion="Los paquetes permiten compartir los cables y esquivar fallas. No garantizan orden ni entrega: eso lo agrega TCP."
+  />
+  <Opciones
+    id="paq-esfuerzo"
+    pregunta="IP hace una entrega de «mejor esfuerzo». ¿Qué significa?"
+    opciones={['Que garantiza que todo llegue', 'Que intenta entregar cada paquete, pero puede perderlos, duplicarlos o desordenarlos', 'Que solo funciona de noche', 'Que cifra lo que puede']}
+    correcta={1}
+    explicacion="IP no promete nada más que intentarlo. El orden y la entrega garantizada son trabajo de TCP, en las puntas."
+  />
+  <SeElPaquete
+    id="paq-camino"
+    pregunta="Eres el primer paquete de la conexión (el SYN). Tu navegador ya sabe la IP. Haz clic en el lugar al que vas después, salto a salto, hasta el servidor."
+    escenario={{ dns: 'navegador' }}
+    desde={3}
+    hasta={3}
+    explicacion="Tu navegador, tu router, tu proveedor, internet (los routers de tránsito) y el servidor. Cada salto es un router que decide el siguiente."
+  />
+</Ejercicios>

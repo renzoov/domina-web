@@ -1,0 +1,72 @@
+---
+// Distancia y latencia: elige un destino y un medio, y mira la latencia mínima que impone la
+// física. La luz en la fibra recorre unos 200 000 km por segundo; las rutas reales son más largas.
+const DESTINOS = [
+  { n: 'Santiago de Chile', km: 2460 },
+  { n: 'Bogotá', km: 1880 },
+  { n: 'Miami', km: 4200 },
+  { n: 'São Paulo', km: 3470 },
+  { n: 'Madrid', km: 9500 },
+  { n: 'Tokio', km: 15500 },
+];
+---
+<figure class="dis" data-dis data-pagefind-ignore>
+  <figcaption class="etiqueta">¿Cuánto tarda la luz? Desde Lima</figcaption>
+  <div class="d-fila">
+    <label>Destino
+      <select data-destino>{DESTINOS.map((d, i) => <option value={d.km} selected={i === 2}>{d.n} · {d.km.toLocaleString('es')} km</option>)}</select>
+    </label>
+    <div class="d-medios" role="radiogroup" aria-label="Medio">
+      <button type="button" role="radio" aria-checked="true" data-medio="fibra">Fibra</button>
+      <button type="button" role="radio" aria-checked="false" data-medio="leo">Satélite de órbita baja</button>
+      <button type="button" role="radio" aria-checked="false" data-medio="geo">Satélite geoestacionario</button>
+    </div>
+  </div>
+  <div class="d-res">
+    <p><span>Ida, como mínimo</span><b data-ida></b></p>
+    <p><span>Ida y vuelta (lo que mide ping)</span><b data-rtt></b></p>
+    <p><span>En la práctica, unas</span><b data-real></b></p>
+  </div>
+  <p class="d-nota" data-nota></p>
+</figure>
+<script>
+  const FIBRA = 200000, AIRE = 300000;
+  document.querySelectorAll<HTMLElement>('[data-dis]').forEach((f) => {
+    const sel = f.querySelector<HTMLSelectElement>('[data-destino]')!;
+    let medio = 'fibra';
+    const ms = (n: number) => `${n < 10 ? n.toFixed(1).replace('.', ',') : Math.round(n).toLocaleString('es')} ms`;
+    const pintar = () => {
+      const km = Number(sel.value);
+      let ida: number, nota: string;
+      if (medio === 'fibra') { ida = (km / FIBRA) * 1000; nota = 'La luz en la fibra va a unos 200 000 km/s, dos tercios de su velocidad en el vacío. Los cables no van en línea recta y cada router suma algo, por eso lo real es mayor.'; }
+      else if (medio === 'leo') { ida = ((km * 1.1 + 2 * 550) / AIRE) * 1000; nota = 'Los satélites de órbita baja vuelan a unos 550 km. El tramo por el espacio va a la velocidad de la luz en el vacío, pero hay que subir, saltar entre satélites o bajar a una estación en tierra.'; }
+      else { ida = ((2 * 36000) / AIRE) * 1000 + (km / FIBRA) * 1000; nota = 'Un geoestacionario está a 36 000 km. Cada ida sube de tu antena al satélite y baja a una estación en tierra: 72 000 km, solo eso son 240 ms. Esa distancia pesa más que el destino.'; }
+      f.querySelector('[data-ida]')!.textContent = ms(ida);
+      f.querySelector('[data-rtt]')!.textContent = ms(ida * 2);
+      f.querySelector('[data-real]')!.textContent = `${ms(ida * 2 * 1.5)} de ping`;
+      f.querySelector('[data-nota]')!.textContent = nota;
+    };
+    sel.addEventListener('change', pintar);
+    f.querySelectorAll<HTMLButtonElement>('[data-medio]').forEach((b) => b.addEventListener('click', () => {
+      medio = b.dataset.medio!;
+      f.querySelectorAll('[data-medio]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      pintar();
+    }));
+    pintar();
+  });
+</script>
+<style>
+  .dis { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .d-fila { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 12px; }
+  label { display: grid; gap: 6px; font: 400 0.78rem var(--mono); color: var(--tenue); min-width: 0; }
+  select { min-height: 44px; max-width: 100%; padding: 0 10px; border-radius: 8px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto); font: 400 15px var(--mono); }
+  .d-medios { display: flex; flex-wrap: wrap; gap: 6px; }
+  .d-medios button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.86rem/1 var(--texto-fuente); cursor: pointer; }
+  .d-medios button[aria-checked='true'] { border-color: var(--l2); background: rgba(62, 240, 255, 0.12); color: var(--l2); }
+  .d-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 14px; }
+  .d-res p { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--hondo); border: 1px solid var(--borde); display: grid; gap: 4px; }
+  .d-res span { font: 400 0.74rem var(--mono); color: var(--tenue); }
+  .d-res b { font: 700 1.25rem var(--titulo); color: var(--texto); }
+  .d-res p:nth-child(2) b { color: var(--l3); }
+  .d-nota { margin: 12px 0 0; color: var(--cuerpo); font-size: 0.93rem; }
+</style>

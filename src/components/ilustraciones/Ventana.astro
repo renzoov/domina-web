@@ -1,0 +1,76 @@
+---
+// Ventana y control de flujo: con una ventana fija, el emisor manda como mucho esa cantidad por
+// ida y vuelta. Velocidad máxima = ventana / RTT. Para llenar un enlace hace falta una ventana
+// del tamaño del producto ancho de banda × demora (BDP).
+const VENTANAS = [64, 256, 1024, 4096];
+const RTTS = [10, 40, 150, 600];
+---
+<figure class="ve" data-ve data-pagefind-ignore>
+  <figcaption class="etiqueta">Ventana, ida y vuelta y velocidad</figcaption>
+  <div class="v-ctrl">
+    <div>
+      <p class="v-lab" id="ve-v">Ventana del receptor</p>
+      <div class="v-grupo" role="radiogroup" aria-labelledby="ve-v">
+        {VENTANAS.map((v, i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-v={v}>{v >= 1024 ? `${v / 1024} MB` : `${v} KB`}</button>)}
+      </div>
+    </div>
+    <div>
+      <p class="v-lab" id="ve-r">Ida y vuelta (RTT)</p>
+      <div class="v-grupo" role="radiogroup" aria-labelledby="ve-r">
+        {RTTS.map((r, i) => <button type="button" role="radio" aria-checked={i === 2 ? 'true' : 'false'} data-r={r}>{r} ms{r === 10 ? ' · misma ciudad' : r === 40 ? ' · país vecino' : r === 150 ? ' · otro continente' : ' · satélite'}</button>)}
+      </div>
+    </div>
+  </div>
+  <div class="v-barra" aria-hidden="true"><span data-barra></span></div>
+  <div class="v-res">
+    <p><span>Velocidad máxima con esa ventana</span><b data-max></b></p>
+    <p><span>Tu enlace</span><b>500 Mbps</b></p>
+    <p><span>Ventana necesaria para llenarlo (BDP)</span><b data-bdp></b></p>
+  </div>
+  <p class="v-nota" data-nota aria-live="polite"></p>
+</figure>
+<script>
+  const ENLACE = 500; // Mbps
+  document.querySelectorAll<HTMLElement>('[data-ve]').forEach((f) => {
+    let v = 64, r = 150;
+    const mb = (n: number) => (n >= 100 ? Math.round(n).toLocaleString('es') : n.toFixed(1).replace('.', ',')) + ' Mbps';
+    const kb = (n: number) => (n >= 1024 ? (n / 1024).toFixed(1).replace('.', ',') + ' MB' : Math.round(n) + ' KB');
+    const pintar = () => {
+      const max = (v * 1024 * 8) / (r / 1000) / 1e6;
+      const real = Math.min(max, ENLACE);
+      const bdp = (ENLACE * 1e6 * (r / 1000)) / 8 / 1024;
+      f.querySelector('[data-max]')!.textContent = mb(max);
+      f.querySelector('[data-bdp]')!.textContent = kb(bdp);
+      f.querySelector<HTMLElement>('[data-barra]')!.style.width = `${(real / ENLACE) * 100}%`;
+      f.querySelector('[data-nota]')!.innerHTML = max >= ENLACE
+        ? `La ventana alcanza: el emisor nunca se queda esperando confirmaciones y el límite es tu enlace de ${ENLACE} Mbps.`
+        : `El emisor manda ${kb(v)}, se queda <b>esperando</b> la confirmación durante ${r} ms y recién ahí sigue. Usa solo el ${Math.round((max / ENLACE) * 100)} % de tu enlace.`;
+    };
+    f.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      const grupo = b.parentElement!;
+      grupo.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      if (b.dataset.v) v = Number(b.dataset.v); else r = Number(b.dataset.r);
+      pintar();
+    });
+    pintar();
+  });
+</script>
+<style>
+  .ve { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .v-ctrl { display: grid; gap: 12px; margin-top: 12px; }
+  .v-lab { margin: 0 0 6px; font: 400 0.78rem var(--mono); color: var(--tenue); }
+  .v-grupo { display: flex; flex-wrap: wrap; gap: 6px; }
+  .v-grupo button { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 400 0.84rem var(--mono); cursor: pointer; }
+  .v-grupo button[aria-checked='true'] { border-color: var(--l2); background: rgba(62, 240, 255, 0.12); color: var(--l2); }
+  .v-barra { margin-top: 14px; height: 12px; border-radius: 999px; background: var(--hondo); border: 1px solid var(--borde); overflow: hidden; }
+  .v-barra span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--l1), var(--l2)); transition: width 0.4s ease; }
+  .v-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 14px; }
+  .v-res p { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--hondo); border: 1px solid var(--borde); display: grid; gap: 4px; }
+  .v-res span { font: 400 0.74rem var(--mono); color: var(--tenue); }
+  .v-res b { font: 700 1.2rem var(--titulo); color: var(--texto); }
+  .v-res p:first-child b { color: var(--l3); }
+  .v-nota { margin: 12px 0 0; color: var(--cuerpo); font-size: 0.93rem; }
+  .v-nota :global(b) { color: var(--l3); }
+</style>

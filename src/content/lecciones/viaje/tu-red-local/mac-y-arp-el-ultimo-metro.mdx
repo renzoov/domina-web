@@ -1,0 +1,96 @@
+---
+titulo: 'MAC y ARP: el último metro'
+linea: viaje
+tramo: tu-red-local
+tema: mac-y-arp-el-ultimo-metro
+minutos: 10
+resumen: 'Qué es una dirección MAC, cómo averigua tu equipo la MAC del router con ARP y por qué en cada salto cambia la MAC pero no la IP.'
+intro: 'Tu laptop sabe que tiene que darle el paquete al router, <code>192.168.1.1</code>. Pero dentro de una red local, el Wi-Fi y el cable no entregan por IP: entregan por <b>dirección MAC</b>. Falta un último dato, y para conseguirlo existe <b>ARP</b>.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'En el paso 4, fíjate en los dos destinos de la <b>trama</b>: el de afuera (MAC, rosado) y el de adentro (IP, celeste). Son destinos distintos, y es a propósito.'
+---
+import Arp from '../../../../components/ilustraciones/Arp.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Arp />
+
+## La dirección MAC
+
+Cada tarjeta de red (la del Wi-Fi, la del cable) tiene una **dirección MAC** (*Media Access Control*): 48 bits escritos como seis pares hexadecimales, por ejemplo `3c:22:fb:7a:91:0e`. Los tres primeros pares identifican al fabricante; los otros tres, a la tarjeta.
+
+| | Dirección IP | Dirección MAC |
+| --- | --- | --- |
+| **Sirve para** | Llegar al destino final, cruzando redes | Llegar al siguiente equipo, dentro de una red |
+| **Cambia** | Según la red a la que te conectes | Viene de fábrica (aunque se puede cambiar) |
+| **Capa** | Internet | Enlace |
+
+Es la capa de **enlace** del modelo TCP/IP del tramo 1: la que mueve tramas de un equipo al de al lado.
+
+## ARP: de la IP a la MAC
+
+ARP es una pregunta a toda la red local: «¿quién tiene la `192.168.1.1`? Que me diga su MAC». El dueño de esa IP responde, y tu equipo lo anota en su **tabla ARP** por unos minutos. Las siguientes tramas salen directo.
+
+Fíjate en el parecido con el DNS: los dos traducen un tipo de dirección en otro. El DNS traduce nombres en IP para cruzar internet; ARP traduce IP en MAC para el último metro.
+
+## Sobres que cambian en cada salto
+
+Un paquete viaja así: el **paquete IP** (con la IP del servidor como destino) va dentro de una **trama** de enlace (con la MAC del siguiente equipo como destino). Es la encapsulación del tramo 1.
+
+En cada router del camino pasa lo mismo: abre la trama, mira la IP de destino, decide el siguiente salto, y mete el paquete en una **trama nueva**, con la MAC del siguiente equipo. La IP de destino viaja intacta de punta a punta; la MAC cambia en cada tramo.
+
+<Analogia titulo="Un paquete por correo con postas">
+  La dirección final está escrita en la caja y nunca cambia. Pero en cada posta, el encargado pega una etiqueta nueva: «para el camión 12», «para la oficina de Arequipa». La etiqueta (la MAC) solo dice a quién entregarlo ahora; la dirección (la IP) dice adónde va.
+  <Fragment slot="rompe">
+    En el correo, la etiqueta vieja se tapa con la nueva. En la red, la trama vieja **se tira entera** y se arma otra, que puede ser de otro tipo: el paquete puede viajar en una trama Wi-Fi, después en una de fibra y después en una de cable, sin que la IP se entere.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Tu celular cambia de MAC">
+  Como la MAC venía de fábrica, servía para seguirte: una tienda podía reconocer tu celular cada vez que pasabas cerca de su Wi-Fi. Por eso iOS y Android usan hoy una **MAC aleatoria** distinta para cada red. Si configuraste una reserva de IP en tu router y deja de funcionar, puede ser por esto.
+</Nota>
+
+<BajoElCapo titulo="El engaño de ARP">
+  ARP cree lo que le dicen: no comprueba que quien responde sea de verdad el dueño de esa IP. En una red compartida, un atacante puede contestar «la `192.168.1.1` soy yo» y recibir todo el tráfico de sus vecinos. Se llama **envenenamiento de ARP** (*ARP spoofing*). Es una de las razones por las que el cifrado de HTTPS importa incluso en una red local, como la de un café.
+</BajoElCapo>
+
+<Miralo titulo="Tu tabla ARP">
+  Abre una terminal y escribe (funciona igual en Windows, macOS y Linux):
+
+  ```
+  arp -a
+  ```
+
+  Verás las IP de los equipos de tu red con los que hablaste hace poco y sus MAC. La de tu puerta de enlace siempre está ahí. En Linux, `ip neigh` da lo mismo con otro formato.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="arp-que"
+    pregunta="¿Para qué sirve ARP?"
+    opciones={['Para traducir nombres en IP', 'Para averiguar la dirección MAC de una IP de la red local', 'Para pedir una IP al router', 'Para cifrar el Wi-Fi']}
+    correcta={1}
+    explicacion="ARP traduce IP en MAC dentro de la red local. Traducir nombres es trabajo del DNS; pedir una IP, de DHCP."
+  />
+  <Opciones
+    id="arp-cambia"
+    pregunta="Un paquete viaja de tu laptop a un servidor cruzando 10 routers. ¿Qué pasa con las direcciones de destino?"
+    opciones={['Las dos cambian en cada salto', 'La IP de destino se mantiene; la MAC de destino cambia en cada salto', 'La MAC se mantiene; la IP cambia', 'Ninguna cambia']}
+    correcta={1}
+    explicacion="La IP dice el destino final y no cambia. La MAC dice el próximo salto, así que cada router pone una nueva."
+  />
+  <Escribe
+    id="arp-bits"
+    pregunta="¿Cuántos bits tiene una dirección MAC? Escribe el número."
+    respuestas={['48']}
+    ejemplo="Un número"
+    pistas={['Son seis pares hexadecimales, y cada par es un byte.']}
+    explicacion="Seis bytes de 8 bits: <b>48 bits</b>."
+  />
+</Ejercicios>

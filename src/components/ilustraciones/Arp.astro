@@ -1,0 +1,48 @@
+---
+// MAC y ARP: dentro de la red local, los paquetes van por dirección MAC. ARP averigua la MAC
+// de una IP, y en cada salto la etiqueta MAC cambia mientras la IP de destino sigue igual.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Tu laptop quiere mandar un paquete a internet, así que se lo da a la puerta de enlace, <code>192.168.1.1</code>. Pero en la red local los equipos se encuentran por otra dirección: la <b>MAC</b>, grabada en cada tarjeta de red.',
+  'Para averiguarla usa <b>ARP</b> (<i>Address Resolution Protocol</i>): pregunta a toda la red «¿quién tiene la <code>192.168.1.1</code>?». Todos los equipos la escuchan.',
+  'Solo el router contesta: «soy yo, mi MAC es <code>a4:2b:8c:10:00:01</code>». La laptop lo anota en su <b>tabla ARP</b> para no volver a preguntar en un rato.',
+  'Ahora arma la <b>trama</b>: por fuera, la MAC del router como destino; por dentro, el paquete IP con la IP del <b>servidor</b> como destino. La MAC es el próximo salto; la IP, el destino final.',
+  'En cada salto, el router quita la etiqueta MAC y pone una nueva para el siguiente tramo. La IP de destino no cambia en todo el viaje. Por eso a ARP se le llama «el último metro»: solo sirve dentro de una misma red.',
+];
+---
+<Ilustracion titulo="MAC y ARP" pasos={PASOS}>
+  <svg viewBox="0 0 720 320" role="img" aria-label="La laptop pregunta por ARP la MAC del router y arma una trama con la MAC del router y la IP del servidor.">
+    <rect x="30" y="40" width="160" height="62" rx="10" class="caja" />
+    <text x="46" y="64" class="it">Laptop</text>
+    <text x="46" y="86" class="ix">MAC 3c:22:fb:7a:91:0e</text>
+    <rect x="30" y="130" width="160" height="50" rx="10" class="caja" />
+    <text x="46" y="160" class="is">Celular</text>
+    <rect x="510" y="40" width="180" height="62" rx="10" fill="rgba(62,240,255,0.07)" stroke="#3ef0ff" />
+    <text x="526" y="64" class="it">Router</text>
+    <text x="526" y="81" class="ix">192.168.1.1</text>
+    <g data-desde="1" data-hasta="2">
+      <path d="M192,60 H500" stroke="#ff4fd8" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#ar-r)" />
+      <path d="M110,104 V126" stroke="#ff4fd8" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#ar-r)" />
+      <text x="346" y="52" class="is" text-anchor="middle" fill="#ff4fd8">ARP: ¿quién tiene la 192.168.1.1?</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <path d="M508,86 H202" stroke="#3ef0ff" stroke-width="2" marker-end="url(#ar-c)" />
+      <text x="356" y="106" class="is" text-anchor="middle" fill="#3ef0ff">soy yo: a4:2b:8c:10:00:01</text>
+      <text x="526" y="95" class="ix" fill="#3ef0ff">a4:2b:8c:10:00:01</text>
+    </g>
+    <g data-desde="3">
+      <rect x="120" y="200" width="480" height="96" rx="12" fill="rgba(255,79,216,0.07)" stroke="#ff4fd8" />
+      <text x="138" y="222" class="ix" fill="#ff4fd8">TRAMA (red local)</text>
+      <text x="138" y="244" class="is">MAC destino: <tspan fill="#ff4fd8">a4:2b:8c:10:00:01</tspan> (el router)</text>
+      <rect x="138" y="254" width="444" height="32" rx="8" fill="rgba(62,240,255,0.08)" stroke="#3ef0ff" />
+      <text x="152" y="275" class="is">PAQUETE IP · destino: <tspan fill="#3ef0ff">93.184.215.14</tspan> (el servidor)</text>
+    </g>
+    <g data-desde="4">
+      <text x="616" y="230" class="ix" fill="#ffe45c">la MAC cambia</text>
+      <text x="616" y="246" class="ix" fill="#ffe45c">en cada salto</text>
+      <text x="616" y="276" class="ix" fill="#3ef0ff">la IP, nunca</text>
+    </g>
+    <Flechas id="ar" />
+  </svg>
+</Ilustracion>

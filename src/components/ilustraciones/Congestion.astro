@@ -1,0 +1,154 @@
+---
+// Congestión: la ventana de congestión (segmentos en vuelo) de Reno, CUBIC y BBR en las primeras
+// 40 idas y vueltas, sobre un mismo camino. Modelo simplificado, con números redondos: la cola del
+// router se llena con 52 segmentos y el camino lleva 40 sin hacer cola (el BDP).
+const CAP = 52, BDP = 40, N = 40;
+type Punto = { t: number; w: number; perdida: boolean };
+
+function reno(): Punto[] {
+  const p: Punto[] = []; let w = 1, umbral = 64;
+  for (let t = 0; t <= N; t++) {
+    const perdida = w > CAP;
+    p.push({ t, w: Math.round(w * 10) / 10, perdida });
+    if (perdida) { umbral = w / 2; w = umbral; } else if (w < umbral) w = Math.min(w * 2, umbral); else w += 1;
+  }
+  return p;
+}
+function cubic(): Punto[] {
+  const p: Punto[] = []; let w = 1, desde = -1, wmax = CAP; const C = 0.25;
+  for (let t = 0; t <= N; t++) {
+    if (desde >= 0) { const K = Math.cbrt((wmax * 0.3) / C); w = C * (t - desde - K) ** 3 + wmax; }
+    const perdida = w > CAP;
+    p.push({ t, w: Math.round(w * 10) / 10, perdida });
+    if (perdida) { wmax = Math.min(w, CAP); desde = t; w = wmax * 0.7; } else if (desde < 0) w = w * 2;
+  }
+  return p;
+}
+function bbr(): Punto[] {
+  const arranque = [1, 2, 4, 8, 16, 32, 48, 40];
+  const ciclo = [BDP * 1.25, BDP * 0.75, BDP, BDP, BDP, BDP, BDP, BDP];
+  return Array.from({ length: N + 1 }, (_, t) => ({ t, w: t < arranque.length ? arranque[t] : ciclo[(t - arranque.length) % 8], perdida: false }));
+}
+const SERIES = {
+  reno: { nombre: 'Reno', datos: reno(), texto: 'El clásico. Arranca duplicando la ventana en cada ida y vuelta (<b>arranque lento</b>); cuando se pierde un paquete, la corta a la mitad y vuelve a crecer de a <b>un segmento</b> por vuelta. Dibuja dientes de sierra lentos: en caminos largos y rápidos tarda muchísimo en volver a llenar el enlace.' },
+  cubic: { nombre: 'CUBIC', datos: cubic(), texto: 'El de Linux, Windows y macOS por defecto. Tras una pérdida baja menos (al 70 %) y vuelve a crecer con una curva cúbica: rápido al principio, <b>se frena cerca</b> del punto donde perdió la última vez y, si no hay pérdida, acelera otra vez. Pasa más tiempo cerca del límite.' },
+  bbr: { nombre: 'BBR', datos: bbr(), texto: 'De Google. No espera a perder paquetes: <b>mide</b> el ancho de banda y la ida y vuelta mínima, y manda justo lo que el camino lleva sin hacer cola. Cada 8 vueltas prueba un poco más (+25 %) y después un poco menos, para ver si cambió algo. Mantiene las colas casi vacías.' },
+};
+// Geometría del gráfico
+const X0 = 52, X1 = 700, Y0 = 280, Y1 = 22, YMAX = 64;
+const x = (t: number) => X0 + (t / N) * (X1 - X0);
+const y = (w: number) => Y0 - (Math.min(w, YMAX) / YMAX) * (Y0 - Y1);
+const linea = (d: Punto[]) => d.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p.w).toFixed(1)}`).join(' ');
+const datos = Object.fromEntries(Object.entries(SERIES).map(([k, s]) => [k, s.datos]));
+---
+<figure class="cg" data-cg data-datos={JSON.stringify(datos)} data-x0={X0} data-x1={X1} data-n={N} data-pagefind-ignore>
+  <figcaption class="etiqueta">Ventana de congestión en las primeras 40 idas y vueltas</figcaption>
+  <div class="cg-algos" role="radiogroup" aria-label="Algoritmo de congestión">
+    {Object.entries(SERIES).map(([k, s], i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-algo={k}>{s.nombre}</button>)}
+  </div>
+  <div class="cg-lienzo">
+    <svg viewBox="0 0 720 320" role="img" aria-label="Gráfico de líneas: segmentos en vuelo por ida y vuelta para el algoritmo elegido. La tabla de datos está debajo.">
+      {[0, 16, 32, 48, 64].map((v) => <g><path d={`M${X0},${y(v)} H${X1}`} stroke="rgba(214,160,255,0.1)" /><text x={X0 - 8} y={y(v) + 4} class="cg-eje" text-anchor="end">{v}</text></g>)}
+      {[0, 10, 20, 30, 40].map((t) => <text x={x(t)} y={Y0 + 20} class="cg-eje" text-anchor="middle">{t}</text>)}
+      <text x={X0} y="314" class="cg-eje">idas y vueltas →</text>
+      <text x="14" y={Y1 - 6} class="cg-eje">segmentos en vuelo</text>
+      <path d={`M${X0},${y(CAP)} H${X1}`} stroke="#c2b6e9" stroke-dasharray="6 5" stroke-width="1.2" />
+      <text x={X1} y={y(CAP) - 6} class="cg-eje" text-anchor="end">se llena la cola del router (52)</text>
+      <path d={`M${X0},${y(BDP)} H${X1}`} stroke="#c2b6e9" stroke-dasharray="2 4" stroke-width="1.2" opacity="0.8" />
+      <text x={X1} y={y(BDP) + 15} class="cg-eje" text-anchor="end">lo que el camino lleva sin cola (40)</text>
+      {Object.entries(SERIES).map(([k, s], i) => (
+        <g data-serie={k} style={i !== 0 ? 'display:none' : undefined}>
+          <path d={linea(s.datos)} stroke="#3ef0ff" stroke-width="2" fill="none" stroke-linejoin="round" />
+          {s.datos.filter((p) => p.perdida).map((p, j) => (
+            <g>
+              <path d={`M${x(p.t)},${y(p.w) - 6} l6,6 l-6,6 l-6,-6 z`} fill="#ffe45c" stroke="#0b0617" stroke-width="2" />
+              {j === 0 && <text x={x(p.t) + 9} y={y(p.w) - 8} class="cg-eje cg-perdida">pérdida</text>}
+            </g>
+          ))}
+        </g>
+      ))}
+      <g data-cruz style="display:none">
+        <path data-cruz-l d={`M0,${Y1} V${Y0}`} stroke="rgba(244,237,255,0.5)" />
+        <circle data-cruz-p r="5" fill="#3ef0ff" stroke="#0b0617" stroke-width="2" />
+      </g>
+      <rect x={X0} y={Y1} width={X1 - X0} height={Y0 - Y1} fill="transparent" data-zona />
+    </svg>
+    <p class="cg-tip" data-tip hidden></p>
+  </div>
+  <p class="cg-texto" data-texto set:html={SERIES.reno.texto} />
+  {Object.entries(SERIES).map(([k, s]) => <template data-texto-de={k} set:html={s.texto} />)}
+  <details class="cg-tabla">
+    <summary>Ver los datos en una tabla</summary>
+    {Object.entries(SERIES).map(([k, s], i) => (
+      <div data-tabla={k} hidden={i !== 0}>
+        <table>
+          <thead><tr><th>Ida y vuelta</th><th>Segmentos en vuelo ({s.nombre})</th><th>Pérdida</th></tr></thead>
+          <tbody>{s.datos.map((p) => <tr><td>{p.t}</td><td>{p.w.toLocaleString('es')}</td><td>{p.perdida ? 'sí' : ''}</td></tr>)}</tbody>
+        </table>
+      </div>
+    ))}
+  </details>
+  <p class="cg-aviso">Modelo simplificado con números redondos, para comparar la forma de cada algoritmo.</p>
+</figure>
+<script>
+  type Punto = { t: number; w: number; perdida: boolean };
+  document.querySelectorAll<HTMLElement>('[data-cg]').forEach((f) => {
+    const datos: Record<string, Punto[]> = JSON.parse(f.dataset.datos!);
+    const X0 = Number(f.dataset.x0), X1 = Number(f.dataset.x1), N = Number(f.dataset.n);
+    let algo = 'reno';
+    const svg = f.querySelector('svg')!;
+    const cruz = f.querySelector<SVGGElement>('[data-cruz]')!;
+    const tip = f.querySelector<HTMLElement>('[data-tip]')!;
+    const y = (w: number) => 280 - (Math.min(w, 64) / 64) * 258;
+    f.querySelectorAll<HTMLButtonElement>('[data-algo]').forEach((b) => b.addEventListener('click', () => {
+      algo = b.dataset.algo!;
+      f.querySelectorAll('[data-algo]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      f.querySelectorAll<SVGGElement>('[data-serie]').forEach((g) => { g.style.display = g.dataset.serie === algo ? '' : 'none'; });
+      f.querySelectorAll<HTMLElement>('[data-tabla]').forEach((t) => (t.hidden = t.dataset.tabla !== algo));
+      f.querySelector('[data-texto]')!.innerHTML = f.querySelector<HTMLTemplateElement>(`[data-texto-de="${algo}"]`)!.innerHTML;
+    }));
+    const mover = (e: PointerEvent) => {
+      const r = svg.getBoundingClientRect();
+      const vx = ((e.clientX - r.left) / r.width) * 720;
+      const t = Math.max(0, Math.min(N, Math.round(((vx - X0) / (X1 - X0)) * N)));
+      const p = datos[algo][t];
+      const px = X0 + (t / N) * (X1 - X0);
+      cruz.style.display = '';
+      cruz.querySelector('[data-cruz-l]')!.setAttribute('transform', `translate(${px},0)`);
+      const c = cruz.querySelector('[data-cruz-p]')!; c.setAttribute('cx', String(px)); c.setAttribute('cy', String(y(p.w)));
+      tip.hidden = false;
+      tip.innerHTML = `Vuelta <b>${p.t}</b> · ${p.w.toLocaleString('es')} segmentos${p.perdida ? ' · <i>pérdida</i>' : ''}`;
+      const izq = (px / 720) * r.width;
+      tip.style.left = `${Math.min(Math.max(izq, 90), r.width - 90)}px`;
+      tip.style.top = `${(y(p.w) / 320) * r.height}px`;
+    };
+    const salir = () => { cruz.style.display = 'none'; tip.hidden = true; };
+    const zona = f.querySelector<SVGRectElement>('[data-zona]')!;
+    zona.addEventListener('pointermove', mover);
+    zona.addEventListener('pointerdown', mover);
+    zona.addEventListener('pointerleave', salir);
+    salir();
+  });
+</script>
+<style>
+  .cg { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .cg-algos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .cg-algos button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.88rem var(--mono); cursor: pointer; }
+  .cg-algos button[aria-checked='true'] { border-color: var(--l2); background: rgba(62, 240, 255, 0.12); color: var(--l2); }
+  .cg-lienzo { position: relative; margin-top: 10px; overflow-x: auto; }
+  svg { display: block; width: 100%; min-width: 560px; height: auto; touch-action: pan-y; }
+  .cg-eje { font: 400 11px var(--mono); fill: var(--tenue); }
+  .cg-perdida { fill: var(--texto); }
+  .cg-tip { position: absolute; transform: translate(-50%, calc(-100% - 12px)); margin: 0; padding: 6px 10px; border-radius: 8px; background: #160c2e; border: 1px solid var(--borde-2); color: var(--texto); font: 400 0.8rem var(--mono); white-space: nowrap; pointer-events: none; }
+  .cg-tip :global(b) { color: var(--l2); }
+  .cg-tip :global(i) { color: var(--l3); font-style: normal; }
+  .cg-texto { margin: 10px 0 0; color: var(--cuerpo); }
+  .cg-texto :global(b) { color: var(--l2); }
+  .cg-tabla { margin-top: 12px; }
+  .cg-tabla summary { cursor: pointer; color: var(--tenue); font: 400 0.82rem var(--mono); }
+  .cg-tabla div { max-height: 260px; overflow-y: auto; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { text-align: left; padding: 6px 10px; font: 400 0.74rem var(--mono); color: var(--tenue); border-bottom: 1px solid var(--borde-2); position: sticky; top: 0; background: #0d0720; }
+  td { padding: 4px 10px; color: var(--cuerpo); border-bottom: 1px solid var(--borde); }
+  .cg-aviso { margin: 10px 0 0; font: 400 0.74rem var(--mono); color: var(--tenue); }
+</style>

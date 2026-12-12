@@ -1,0 +1,54 @@
+---
+// Wi-Fi y cable: el aire es un medio compartido (los equipos se turnan y hay interferencias);
+// el cable es un camino propio para cada equipo.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Con <b>Wi-Fi</b>, todos tus equipos hablan con el router por el <b>mismo aire</b>, en una misma frecuencia (un canal). Si dos hablan a la vez, se pisan: por eso se turnan.',
+  'Y el aire no es solo tuyo: las redes de tus vecinos, en el mismo canal, también compiten. Las paredes y la distancia debilitan la señal; el microondas mete ruido en 2,4 GHz.',
+  'Con <b>cable</b> (Ethernet), cada equipo tiene su propio camino hasta el router. No se turna con nadie, puede enviar y recibir a la vez y casi no hay interferencias.',
+  'El resultado: el cable da una latencia <b>estable</b>, siempre parecida; el Wi-Fi tiene más altibajos (<b>jitter</b>), aunque sus megas en un buen momento puedan ser parecidos.',
+];
+// Arcos de una señal de radio alrededor de un punto
+const ondas = (cx: number, cy: number) => [18, 32, 46].map((r) => `M${cx - r * 0.7},${cy - r * 0.7} A${r},${r} 0 0 1 ${cx + r * 0.7},${cy - r * 0.7}`);
+---
+<Ilustracion titulo="Wi-Fi y cable" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="A la izquierda, tres equipos comparten el aire con el router; a la derecha, cada equipo tiene un cable propio.">
+    <text x="180" y="28" class="it" text-anchor="middle">Wi-Fi</text>
+    <text x="540" y="28" class="it" text-anchor="middle">Cable</text>
+    <path d="M360,20 V290" stroke="rgba(214,160,255,0.2)" />
+    <rect x="130" y="120" width="100" height="44" rx="10" fill="rgba(62,240,255,0.07)" stroke="#3ef0ff" />
+    <text x="180" y="147" class="is" text-anchor="middle">Router</text>
+    {ondas(180, 118).map((d) => <path d={d} stroke="#3ef0ff" stroke-width="1.6" fill="none" opacity="0.7" />)}
+    {[[40, 230], [140, 250], [240, 230]].map(([x, y], i) => (
+      <g>
+        <rect x={x} y={y} width="80" height="34" rx="8" class="caja" />
+        <text x={x + 40} y={y + 22} class="ix" text-anchor="middle">{['laptop', 'celular', 'tele'][i]}</text>
+      </g>
+    ))}
+    <g data-desde="0" data-hasta="0"><text x="180" y="210" class="ix" text-anchor="middle" fill="#ffe45c">uno a la vez · turnos</text></g>
+    <g data-desde="1">
+      {[...ondas(60, 90), ...ondas(300, 80)].map((d) => <path d={d} stroke="#ff7a8e" stroke-width="1.6" fill="none" opacity="0.7" />)}
+      <text x="60" y="54" class="ix" text-anchor="middle" fill="#ff7a8e">vecino</text>
+      <text x="300" y="44" class="ix" text-anchor="middle" fill="#ff7a8e">vecino</text>
+      <text x="180" y="210" class="ix" text-anchor="middle" fill="#ff7a8e">turnos + interferencias</text>
+    </g>
+    <g data-desde="2">
+      <rect x="490" y="80" width="100" height="44" rx="10" fill="rgba(62,240,255,0.07)" stroke="#3ef0ff" />
+      <text x="540" y="107" class="is" text-anchor="middle">Router</text>
+      {[[410, 230], [500, 250], [590, 230]].map(([x, y], i) => (
+        <g>
+          <path d={`M${x + 40},${y} L${505 + i * 35},124`} stroke="#5cf2a6" stroke-width="2.4" />
+          <rect x={x} y={y} width="80" height="34" rx="8" class="caja" />
+          <text x={x + 40} y={y + 22} class="ix" text-anchor="middle">{['laptop', 'consola', 'tele'][i]}</text>
+        </g>
+      ))}
+      <text x="540" y="160" class="ix" text-anchor="middle" fill="#5cf2a6">un camino propio cada uno</text>
+    </g>
+    <g data-desde="3">
+      <path d="M40,60 l14,-10 l14,16 l14,-22 l14,24 l14,-14 l14,8" stroke="#ffe45c" stroke-width="1.6" fill="none" transform="translate(70,0)" />
+      <text x="180" y="78" class="ix" text-anchor="middle" fill="#ffe45c">latencia con altibajos</text>
+      <path d="M470,56 H610" stroke="#5cf2a6" stroke-width="1.6" />
+      <text x="540" y="46" class="ix" text-anchor="middle" fill="#5cf2a6">latencia estable</text>
+    </g>
+  </svg>
+</Ilustracion>

@@ -1,0 +1,13 @@
+---
+// Puntas de flecha para los dibujos: un <defs> con un marcador por color. Cada dibujo pasa su
+// propio prefijo para que los id no choquen. Uso: marker-end="url(#<id>-c)".
+//   r rosado · c celeste · a amarillo · v verde · m rojo · g gris · p violeta
+interface Props { id: string }
+const { id } = Astro.props;
+const COLORES = { r: '#ff4fd8', c: '#3ef0ff', a: '#ffe45c', v: '#5cf2a6', m: '#ff7a8e', g: '#c2b6e9', p: '#c56cf0' };
+---
+<defs>
+  {Object.entries(COLORES).map(([k, c]) => (
+    <marker id={`${id}-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill={c} /></marker>
+  ))}
+</defs>

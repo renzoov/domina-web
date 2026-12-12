@@ -86,7 +86,8 @@ kbd {
 .boton:hover { color: #1a0218; filter: brightness(1.08); }
 .boton.sec { background: transparent; color: var(--texto); border: 1px solid var(--borde-2); box-shadow: none; }
 .boton.sec:hover { border-color: var(--l2); }
-.boton kbd { background: rgba(26, 2, 24, 0.16); border-color: rgba(26, 2, 24, 0.3); color: inherit; }
+/* La tecla dentro del botón rosado: oscura, para que no se pierda rosado sobre rosado */
+.boton kbd { background: #1a0218; border-color: #1a0218; border-bottom-color: #000; color: #ffc6f2; }
 .barra-prog { display: block; height: 6px; border-radius: 3px; background: rgba(214, 160, 255, 0.12); overflow: hidden; }
 .barra-prog > i { display: block; height: 100%; width: 0; background: var(--c, var(--linea)); box-shadow: 0 0 10px var(--c, var(--linea)); transition: width 0.4s; }
 

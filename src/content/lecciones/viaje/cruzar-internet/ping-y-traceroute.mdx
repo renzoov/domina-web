@@ -1,0 +1,120 @@
+---
+titulo: ping y traceroute
+linea: viaje
+tramo: cruzar-internet
+tema: ping-y-traceroute
+minutos: 10
+resumen: 'Las dos herramientas clásicas para mirar el camino: ping, para medir la ida y vuelta, y traceroute, para ver cada router del camino gracias al TTL.'
+intro: 'Todo lo de este tramo pasa dentro de cables y routers que no puedes ver. Pero hay dos herramientas, presentes en cualquier sistema, que te dejan medirlo: <b>ping</b> te dice cuánto tarda la ida y vuelta, y <b>traceroute</b> te muestra cada router por el que pasa tu paquete.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en el número <b>TTL</b> de cada intento y en quién responde. Cada respuesta amarilla es un router que se presenta.'
+---
+import Traceroute from '../../../../components/ilustraciones/Traceroute.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## ping: ¿estás ahí?
+
+`ping` manda un pequeño mensaje **ICMP** «eco» a una dirección, y el destino responde. Mide el tiempo entre la ida y la vuelta: el **RTT** (*round-trip time*, tiempo de ida y vuelta).
+
+```
+ping example.com
+Respuesta desde 93.184.215.14: bytes=32 tiempo=142ms TTL=52
+```
+
+Te dice tres cosas: si el destino responde, cuánto tarda la ida y vuelta, y, si mandas varios, si se pierde alguno.
+
+## traceroute: el camino, salto a salto
+
+<Traceroute />
+
+El resultado es una lista: un renglón por router, con su nombre o su IP y el tiempo hasta él (normalmente se mide tres veces):
+
+```
+ 1  192.168.1.1          1 ms
+ 2  10.20.0.1            8 ms
+ 3  lim-core1.isp.pe    12 ms
+ 4  mia-ix.transit.net  64 ms
+ 5  93.184.215.14       66 ms
+```
+
+Fíjate en el salto entre el 3 y el 4: de 12 a 64 ms. Ahí el paquete cruzó un cable submarino de Lima a Miami.
+
+<Analogia titulo="Un juego de llamadas">
+  Quieres saber por qué pueblos pasa un camino. Mandas un mensajero con la orden «camina una hora y avísame dónde estás»; después otro con «camina dos horas», y así. Cada aviso te dice un pueblo más del camino.
+  <Fragment slot="rompe">
+    Tus mensajeros siguen todos el mismo camino. En internet no está garantizado: cada intento puede tomar una ruta un poco distinta, así que traceroute a veces mezcla routers de caminos diferentes. Y la ruta de vuelta puede ser otra completamente distinta.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Los asteriscos no siempre son un problema">
+  Si un renglón muestra `* * *`, ese router no respondió. Muchos routers y servidores **ignoran** los mensajes ICMP a propósito, o les dan poca prioridad. Si después del asterisco los siguientes saltos responden, el camino funciona: solo ese router es tímido. Lo mismo pasa con `ping`: que un servidor no responda no significa que esté caído.
+</Nota>
+
+<BajoElCapo titulo="El TTL que te devuelve ping">
+  El `TTL=52` de la respuesta de ping dice cuánto le quedaba al paquete de vuelta. Como los sistemas suelen empezar con 64, 128 o 255, puedes adivinar: si empezó en 64 y llegó con 52, pasó por 12 routers. Y el valor inicial da una pista del sistema: Linux y macOS suelen usar 64; Windows, 128.
+</BajoElCapo>
+
+<Miralo titulo="Traza el camino a un sitio">
+  <Fragment slot="windows">
+    ```
+    ping example.com
+    tracert example.com
+    ```
+
+    En Windows se escribe `tracert`. Puede tardar un minuto.
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    ping -c 5 example.com
+    traceroute example.com
+    ```
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    ping -c 5 example.com
+    traceroute example.com
+    ```
+
+    Si no tienes `traceroute`, instálalo o usa `tracepath`, que viene en muchas distribuciones.
+  </Fragment>
+
+  Busca el salto donde el tiempo da un salto grande: ahí suele estar un cruce largo, como un cable submarino.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="trc-ping"
+    pregunta="¿Qué mide ping?"
+    opciones={['La velocidad de descarga', 'El tiempo de ida y vuelta hasta un destino, y si responde', 'Cuántos routers hay en el camino', 'La IP pública de tu casa']}
+    correcta={1}
+    explicacion="ping mide el RTT, el tiempo de ida y vuelta, y si el destino responde. Contar los routers es trabajo de traceroute."
+  />
+  <Opciones
+    id="trc-ttl"
+    pregunta="¿Qué truco usa traceroute para descubrir cada router?"
+    opciones={['Les pregunta su nombre por DNS', 'Manda paquetes con TTL 1, 2, 3… y cada router que lo agota responde', 'Lee la tabla de rutas de cada router', 'Usa BGP']}
+    correcta={1}
+    explicacion="Cada router le resta 1 al TTL; el que lo deja en 0 lo descarta y avisa. Subiendo el TTL de a uno, responde cada router del camino."
+  />
+  <Detective
+    id="trc-detective"
+    pregunta="Una web lenta. Haces traceroute y ves esto. ¿Dónde se va la mayor parte del tiempo?"
+    opciones={['En tu router de casa', 'Entre el salto 3 y el 4: un cruce largo, probablemente a otro continente', 'En el salto 5, el servidor', 'En los asteriscos del salto 2']}
+    correcta={1}
+    pistas={['Mira cuánto sube el tiempo entre cada salto y el siguiente.', 'Los asteriscos solo dicen que ese router no responde.']}
+    explicacion="Hasta el salto 3 son 14 ms; en el 4 ya son 162. Ese salto de unos 150 ms es un cruce muy largo, por ejemplo hasta Europa. Una CDN más cercana lo evitaría."
+  >
+    <pre slot="figura"> 1  192.168.1.1      1 ms
+ 2  * * *
+ 3  lim-core.isp.pe  14 ms
+ 4  mad-ix.net      162 ms
+ 5  servidor        165 ms</pre>
+  </Detective>
+</Ejercicios>

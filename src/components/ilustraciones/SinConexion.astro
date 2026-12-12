@@ -1,0 +1,46 @@
+---
+// Por qué hace falta una conexión: IP manda paquetes sueltos sin memoria; TCP agrega, en las
+// dos puntas, un estado compartido (números, confirmaciones, búferes) que convierte eso en un flujo fiable.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Solo con IP, tu equipo lanza paquetes sueltos. Nadie lleva la cuenta: si uno se pierde, se duplica o llega desordenado, nadie se entera.',
+  'Para una página web eso no sirve: necesitas <b>todos</b> los bytes, <b>en orden</b> y <b>una sola vez</b>. Un byte perdido puede romper un archivo entero.',
+  '<b>TCP</b> resuelve eso con una <b>conexión</b>: antes de mandar datos, las dos puntas se ponen de acuerdo y cada una guarda un estado: qué número de byte va, qué confirmó la otra y cuánto espacio le queda.',
+  'Con ese estado, el que recibe confirma lo que le llegó, el que envía reenvía lo que falta y la aplicación ve un <b>flujo continuo de bytes</b>, como si fuera un tubo. Los routers del medio no saben nada de esto.',
+];
+---
+<Ilustracion titulo="Por qué hace falta una conexión" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Dos equipos: primero se lanzan paquetes sueltos; después, con TCP, cada punta guarda un estado y los datos fluyen como un tubo.">
+    <rect x="20" y="100" width="120" height="70" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="80" y="140" class="it" text-anchor="middle">Tu equipo</text>
+    <rect x="580" y="100" width="120" height="70" rx="12" class="caja" stroke="#ff4fd8" />
+    <text x="640" y="140" class="it" text-anchor="middle">Servidor</text>
+    <g data-desde="0" data-hasta="1">
+      {[[200, 90], [290, 150], [380, 110], [470, 170]].map(([x, y], i) => <g><rect x={x} y={y} width="28" height="22" rx="4" fill={i === 2 ? 'none' : '#3ef0ff'} stroke={i === 2 ? '#ff7a8e' : 'none'} stroke-dasharray="3 3" opacity="0.85" /><text x={x + 14} y={y + 15} class="ix" text-anchor="middle" fill={i === 2 ? '#ff7a8e' : '#0b0617'}>{[1, 2, 3, 4][i]}</text></g>)}
+      <text x="360" y="230" class="is" text-anchor="middle">paquetes sueltos · nadie lleva la cuenta</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <text x="394" y="100" class="ix" text-anchor="middle" fill="#ff7a8e">¿y el 3?</text>
+      <text x="360" y="254" class="ix" text-anchor="middle" fill="#ffe45c">falta: todo, en orden, una sola vez</text>
+    </g>
+    <g data-desde="2">
+      <rect x="20" y="186" width="120" height="70" rx="8" fill="rgba(197,108,240,0.1)" stroke="#c56cf0" stroke-dasharray="4 3" />
+      <text x="30" y="206" class="ix">envío: byte 4381</text>
+      <text x="30" y="224" class="ix">confirmado: 2921</text>
+      <text x="30" y="242" class="ix">ventana: 64 KB</text>
+      <rect x="580" y="186" width="120" height="70" rx="8" fill="rgba(255,79,216,0.1)" stroke="#ff4fd8" stroke-dasharray="4 3" />
+      <text x="590" y="206" class="ix">espero: 2921</text>
+      <text x="590" y="224" class="ix">búfer: 64 KB</text>
+      <text x="590" y="242" class="ix">enviaré: 1001</text>
+      <text x="360" y="286" class="ix" text-anchor="middle" fill="#e6c2ff">cada punta guarda su estado</text>
+    </g>
+    <g data-desde="3">
+      <rect x="140" y="118" width="440" height="34" rx="17" fill="rgba(62,240,255,0.1)" stroke="#3ef0ff" />
+      <text x="360" y="140" class="is" text-anchor="middle" fill="#3ef0ff">flujo de bytes, en orden y completo</text>
+      <path d="M560,92 C470,62 250,62 160,92" stroke="#5cf2a6" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#sc-v)" />
+      <text x="360" y="58" class="ix" text-anchor="middle" fill="#5cf2a6">«recibí hasta el byte 2920»</text>
+    </g>
+    <Flechas id="sc" />
+  </svg>
+</Ilustracion>

@@ -1,0 +1,104 @@
+---
+titulo: UDP
+linea: viaje
+tramo: tcp
+tema: udp
+minutos: 9
+resumen: 'El otro protocolo de transporte: UDP, sin conexión ni garantías. Cuándo conviene, quién lo usa y por qué QUIC está construido encima.'
+intro: 'Todo lo que viste en este tramo (saludo, confirmaciones, ventanas) tiene un costo en tiempo. A veces ese costo no vale la pena: una consulta DNS cabe en un solo paquete, y en una videollamada un dato reenviado ya llega tarde. Para esos casos existe <b>UDP</b>: el transporte que no promete nada, y por eso es rápido.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara los dos lados: cuántos mensajes hacen falta antes del primer dato en cada uno, y qué pasa con el paquete perdido en UDP.'
+---
+import Udp from '../../../../components/ilustraciones/Udp.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Udp />
+
+## TCP frente a UDP
+
+| | TCP | UDP |
+| --- | --- | --- |
+| **Conexión** | Sí: saludo de tres pasos | No: se manda y listo |
+| **Entrega** | Garantizada, en orden, sin duplicados | Sin garantías |
+| **Unidad** | Un flujo de bytes | Mensajes sueltos (datagramas) |
+| **Ritmo** | Control de flujo y de congestión | Ninguno: lo decide la aplicación |
+| **Cabecera** | 20 bytes o más | 8 bytes |
+
+UDP solo agrega a IP dos cosas: los **puertos**, para llegar al programa correcto, y una **suma de comprobación**, para descartar datagramas dañados.
+
+## Quién usa UDP
+
+- **DNS**: una pregunta y una respuesta, cada una en un paquete. Con TCP, el saludo costaría más que la consulta. Si no hay respuesta, se vuelve a preguntar.
+- **Videollamadas, voz y juegos**: lo que importa es lo **más reciente**. Un dato reenviado llega tarde y no sirve.
+- **QUIC** y, por lo tanto, **HTTP/3**.
+
+## QUIC: TCP hecho de nuevo, sobre UDP
+
+¿Por qué QUIC usa UDP en vez de mejorar TCP? Porque TCP está implementado dentro del sistema operativo de miles de millones de equipos, y en muchos equipos de red del camino que lo inspeccionan. Cambiarlo tarda décadas. UDP, en cambio, pasa por casi todas partes y deja que todo lo demás lo haga la aplicación.
+
+Así QUIC reconstruye, encima de UDP, lo que hace TCP (confirmaciones, retransmisión, control de congestión) y agrega lo que TCP no tiene: el cifrado integrado, un solo saludo, flujos independientes y conexiones que sobreviven a un cambio de red, como pasar del Wi-Fi a los datos móviles.
+
+<Analogia titulo="Gritar por la ventana">
+  UDP es gritarle algo a un vecino por la ventana: no hace falta tocar el timbre, saludar ni esperar a que conteste. Si no te oyó, vuelves a gritar, o lo dejas pasar.
+  <Fragment slot="rompe">
+    Si gritas mucho, molestas y nadie te frena. UDP tampoco frena solo: si una aplicación manda a lo loco, puede saturar la red. Por eso las aplicaciones serias sobre UDP, como QUIC o las videollamadas, traen **su propio** control de congestión.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Por qué el DNS a veces usa TCP">
+  Si una respuesta DNS es muy grande (por ejemplo, con las firmas de DNSSEC), no cabe cómoda en un datagrama. El servidor responde «truncado», y el resolvedor repite la pregunta por **TCP**. Por eso el DNS usa el puerto 53 de los dos protocolos.
+</Nota>
+
+<BajoElCapo titulo="UDP y los ataques de amplificación">
+  Como UDP no tiene saludo, nadie comprueba que el remitente sea quien dice ser. Un atacante puede mandar preguntas pequeñas con la IP de su víctima como origen a servidores que responden con mucho más tamaño: la víctima recibe una avalancha de respuestas que nunca pidió. Es un **ataque de amplificación**. QUIC lo evita: antes de validar al cliente, el servidor no puede responder con más de tres veces lo que recibió.
+</BajoElCapo>
+
+<Miralo titulo="Tus conexiones UDP">
+  <Fragment slot="windows">
+    ```
+    netstat -a -n -p udp
+    ```
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    netstat -n -p udp
+    ```
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    ss -uan
+    ```
+  </Fragment>
+
+  Con una web que use HTTP/3 abierta (en la columna **Protocol** de Network dice `h3`), busca una línea con el puerto **443** de destino: esa es tu conexión QUIC, sobre UDP.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="udp-que"
+    pregunta="¿Cuál de estas cosas hace UDP?"
+    opciones={['Reenvía los datagramas perdidos', 'Entrega en orden', 'Lleva los datos al programa correcto con los puertos', 'Abre una conexión antes de mandar']}
+    correcta={2}
+    explicacion="UDP solo agrega puertos y una suma de comprobación. Todo lo demás, si hace falta, lo hace la aplicación."
+  />
+  <Opciones
+    id="udp-voz"
+    pregunta="¿Por qué las videollamadas suelen usar UDP y no TCP?"
+    opciones={['Porque UDP es más seguro', 'Porque un dato reenviado llegaría tarde: es mejor saltarlo y seguir con lo más reciente', 'Porque TCP no funciona con video', 'Porque UDP tiene más ancho de banda']}
+    correcta={1}
+    explicacion="En tiempo real, esperar una retransmisión congela la imagen. Es mejor perder un pedacito y seguir."
+  />
+  <Opciones
+    id="udp-quic"
+    pregunta="¿Por qué QUIC está construido sobre UDP en vez de cambiar TCP?"
+    opciones={['Porque UDP es más nuevo', 'Porque TCP vive en los sistemas operativos y en equipos del camino, y cambiarlo tardaría décadas; sobre UDP, QUIC puede evolucionar en las aplicaciones', 'Porque UDP cifra', 'Porque TCP no usa puertos']}
+    correcta={1}
+    explicacion="UDP pasa por casi toda la red y no impone nada. Encima de él, QUIC puede rehacer y mejorar lo que hace TCP sin esperar a que cambie todo internet."
+  />
+</Ejercicios>

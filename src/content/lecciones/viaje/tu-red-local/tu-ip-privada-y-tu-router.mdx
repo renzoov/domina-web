@@ -1,0 +1,115 @@
+---
+titulo: Tu IP privada y tu router
+linea: viaje
+tramo: tu-red-local
+tema: tu-ip-privada-y-tu-router
+minutos: 10
+resumen: 'Qué es tu IP privada, por qué no es la misma que ve internet, qué hace el router como puerta de enlace y cómo ver tus direcciones.'
+intro: 'Con la IP del servidor en la mano, tu navegador por fin manda un paquete. El primer tramo del viaje es el más corto: de tu equipo a tu <b>router</b>, dentro de tu casa. En este tramo vas a ver todo lo que pasa en ese primer metro, empezando por una sorpresa: la IP de tu equipo no es la que ve internet.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en las dos caras del router: la IP de <b>adentro</b> (violeta) y la de <b>afuera</b> (celeste). Después, prueba el analizador con la IP de tu propio equipo.'
+---
+import RedCasa from '../../../../components/ilustraciones/RedCasa.astro';
+import Direcciones from '../../../../components/ilustraciones/Direcciones.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<RedCasa />
+
+## Dos tipos de dirección
+
+- **Privadas**: se usan dentro de una red local (tu casa, una oficina, un café). Hay tres rangos reservados: `10.x.x.x`, de `172.16.x.x` a `172.31.x.x`, y `192.168.x.x`. No son únicas: tu red y la de tu vecino pueden usar exactamente las mismas, porque nunca salen a internet.
+- **Públicas**: son únicas en todo el mundo y cualquier equipo de internet puede mandarles paquetes. Tu proveedor le da una a tu router (o comparte una entre varios clientes, como verás en la lección de NAT).
+
+## El router: la puerta de la casa
+
+El router de tu casa en realidad hace varios trabajos a la vez: es punto de acceso Wi-Fi, reparte IP (DHCP), traduce direcciones (NAT) y muchas veces hace de resolvedor DNS. Pero su trabajo principal está en su nombre: **enrutar**, decidir hacia dónde va cada paquete.
+
+Tu equipo sigue una regla simple:
+
+1. Si el destino está **en mi red** (por ejemplo, la impresora en `192.168.1.40`), le hablo directo.
+2. Si **no está**, se lo doy a la **puerta de enlace** (*default gateway*): el router. Él sabrá qué hacer.
+
+Para internet, casi todo cae en el caso 2.
+
+<Analogia titulo="La recepción de un edificio">
+  Dentro del edificio, los departamentos tienen números como «4B», que se repiten en todos los edificios de la ciudad. Para mandar una carta afuera, la dejas en recepción, y la recepción la despacha con la dirección del edificio. Afuera nadie conoce el «4B»: solo la dirección de la calle.
+  <Fragment slot="rompe">
+    En un edificio, la carta de respuesta trae escrito «para el 4B». En internet no: la respuesta llega a la IP pública del router, sin decir para qué equipo es. El router tiene que **recordar** quién pidió qué. Ese truco se llama NAT y tiene su propia lección.
+  </Fragment>
+</Analogia>
+
+<Direcciones />
+
+<Nota titulo="La máscara de red">
+  Junto a tu IP verás una **máscara**, como `255.255.255.0`, o escrita como `/24`. Dice qué parte de la IP es «la red» y cuál «el equipo». Con `/24`, los tres primeros números son la red: todos los `192.168.1.x` son vecinos y se hablan directo. Es la forma en que tu equipo aplica la regla de arriba.
+</Nota>
+
+<BajoElCapo titulo="¿Cómo sé cuál es mi IP pública?">
+  Tu equipo no la sabe: solo conoce su IP privada. Para saber la pública hay que preguntarle a alguien de afuera qué dirección ve llegar. Por eso existen páginas que te la muestran (busca «cuál es mi IP»). Si esa IP no coincide con la que muestra tu router en su configuración, tu proveedor te tiene detrás de un NAT propio (CGNAT).
+</BajoElCapo>
+
+<Miralo titulo="Tu IP y tu puerta de enlace">
+  <Fragment slot="windows">
+    En una terminal (Símbolo del sistema o PowerShell):
+
+    ```
+    ipconfig
+    ```
+
+    Busca **Dirección IPv4**, **Máscara de subred** y **Puerta de enlace predeterminada** en el adaptador que estés usando (Wi-Fi o Ethernet).
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    ipconfig getifaddr en0
+    route -n get default
+    ```
+
+    La primera te da la IP del Wi-Fi (`en0`); la segunda, en la línea `gateway`, tu puerta de enlace.
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    ip -4 addr
+    ip route
+    ```
+
+    En `ip route`, la línea que empieza con `default via` dice cuál es tu puerta de enlace.
+  </Fragment>
+
+  Si escribes la IP de la puerta de enlace en el navegador (casi siempre `192.168.1.1` o `192.168.0.1`), llegas al panel de configuración de tu router.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ipp-privada"
+    pregunta="¿Cuál de estas direcciones es privada?"
+    opciones={['8.8.8.8', '192.168.0.15', '93.184.215.14', '1.1.1.1']}
+    correcta={1}
+    explicacion="<code>192.168.x.x</code> es uno de los tres rangos privados. Las demás son públicas."
+  />
+  <Opciones
+    id="ipp-gateway"
+    pregunta="Tu laptop (<code>192.168.1.23</code>) quiere mandar un paquete a <code>93.184.215.14</code>. ¿A quién se lo entrega?"
+    opciones={['Directo al servidor', 'A la puerta de enlace: el router', 'Al DNS', 'A todos los equipos de la red']}
+    correcta={1}
+    explicacion="El servidor no está en la red local, así que la laptop se lo da a la puerta de enlace, que se encarga de sacarlo a internet."
+  />
+  <Detective
+    id="ipp-detective"
+    pregunta="Una amiga dice que «su IP es 192.168.1.10» y quiere que te conectes a su servidor de juegos desde tu casa. No funciona. ¿Por qué?"
+    opciones={['Su servidor está apagado', 'Esa IP es privada: solo vale dentro de la red de su casa', 'Le falta el https', 'Tu router está mal configurado']}
+    correcta={1}
+    pistas={['¿Desde dónde se puede llegar a una IP 192.168.x.x?']}
+    explicacion="Una IP privada solo existe dentro de su red. Desde afuera hay que usar su IP pública, y que su router deje pasar la conexión (lo verás en NAT)."
+  >
+    <pre slot="figura">Dirección IPv4: 192.168.1.10
+Máscara:        255.255.255.0
+Puerta enlace:  192.168.1.1</pre>
+  </Detective>
+</Ejercicios>

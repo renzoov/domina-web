@@ -1,0 +1,41 @@
+---
+// El saludo de tres pasos con números de secuencia: SYN, SYN-ACK, ACK, y recién después los datos.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Tu navegador elige un número inicial al azar, por ejemplo <b>1000</b>, y manda un <b>SYN</b> (sincronizar): «quiero conectarme; mis bytes empiezan a contarse desde el 1000».',
+  'El servidor responde con un <b>SYN-ACK</b>: «de acuerdo, recibí tu 1000, espero el 1001 (<code>ack=1001</code>); mis bytes empiezan en el <b>5000</b>».',
+  'Tu navegador cierra el saludo con un <b>ACK</b>: «recibí tu 5000, espero el 5001». La conexión queda <b>establecida</b> en las dos puntas.',
+  'Recién ahora viajan datos: con HTTPS, el saludo de TLS; después, el pedido HTTP. El saludo de TCP costó <b>una ida y vuelta entera</b> sin mandar ni un byte útil.',
+];
+const Y = [70, 120, 170, 230];
+---
+<Ilustracion titulo="El saludo de tres pasos" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Diagrama de tiempo: SYN con seq 1000, SYN-ACK con seq 5000 y ack 1001, ACK con ack 5001, y después los datos.">
+    <text x="110" y="30" class="it" text-anchor="middle">Navegador</text>
+    <text x="610" y="30" class="it" text-anchor="middle">Servidor</text>
+    <path d="M110,44 V290 M610,44 V290" stroke="rgba(214,160,255,0.45)" stroke-width="2" />
+    <g data-desde="0">
+      <path d={`M112,${Y[0]} L606,${Y[0] + 26}`} stroke="#3ef0ff" stroke-width="2" marker-end="url(#sa-c)" />
+      <text x="360" y={Y[0] - 2} class="is" text-anchor="middle" fill="#3ef0ff">SYN · seq=1000</text>
+    </g>
+    <g data-desde="1">
+      <path d={`M608,${Y[1] + 4} L114,${Y[1] + 30}`} stroke="#ff4fd8" stroke-width="2" marker-end="url(#sa-r)" />
+      <text x="360" y={Y[1] + 4} class="is" text-anchor="middle" fill="#ff4fd8">SYN-ACK · seq=5000 · ack=1001</text>
+    </g>
+    <g data-desde="2">
+      <path d={`M112,${Y[2] + 8} L606,${Y[2] + 34}`} stroke="#3ef0ff" stroke-width="2" marker-end="url(#sa-c)" />
+      <text x="360" y={Y[2] + 8} class="is" text-anchor="middle" fill="#3ef0ff">ACK · ack=5001</text>
+      <text x="40" y={Y[2] + 14} class="ix" fill="#5cf2a6">establecida</text>
+      <text x="630" y={Y[2] + 40} class="ix" fill="#5cf2a6">establecida</text>
+    </g>
+    <g data-desde="3">
+      <path d={`M112,${Y[3] + 12} L606,${Y[3] + 38}`} stroke="#5cf2a6" stroke-width="2.4" marker-end="url(#sa-v)" />
+      <text x="360" y={Y[3] + 12} class="is" text-anchor="middle" fill="#5cf2a6">datos: TLS, después HTTP</text>
+      <path d="M86,70 V200" stroke="#ffe45c" stroke-width="2" />
+      <text x="78" y="130" class="ix" text-anchor="end" fill="#ffe45c">1 ida</text>
+      <text x="78" y="144" class="ix" text-anchor="end" fill="#ffe45c">y vuelta</text>
+    </g>
+    <Flechas id="sa" />
+  </svg>
+</Ilustracion>

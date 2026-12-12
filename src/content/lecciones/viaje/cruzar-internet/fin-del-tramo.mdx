@@ -1,0 +1,90 @@
+---
+titulo: 'Fin del tramo: cruzar internet'
+linea: viaje
+tramo: cruzar-internet
+tema: fin-del-tramo
+minutos: 14
+reto: true
+resumen: 'Reto del tramo 5: misiones con conexiones lentas y casos de rutas, BGP, IXP, cables, traceroute, pérdida, jitter y MTU.'
+intro: 'Cruzar internet es la parte del viaje que más tiempo se lleva y la que menos controlas. En las <b>misiones</b> vas a ver cuánto pesa la distancia en conexiones lentas y qué se puede hacer desde tu lado. Después vienen los casos, con traceroutes y pings de verdad.'
+guia:
+  titulo: Cómo funcionan las misiones
+  texto: 'Cambia los interruptores hasta que todos los objetivos tengan <b>✓</b> y pulsa <b>Comprobar la misión</b>. Con satélite, cada ida y vuelta cuesta más de medio segundo.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Mision from '../../../../components/ejercicios/Mision.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import SeElPaquete from '../../../../components/ejercicios/SeElPaquete.astro';
+
+<Ejercicios titulo="Las misiones" enLinea>
+  <Mision
+    id="reto5-satelite"
+    titulo="Medio segundo por vuelta"
+    escenario={{ red: 'satelite' }}
+    enunciado="Estás en un pueblo con internet satelital geoestacionario: la página tarda 2745 ms. Consigue que tarde menos de 2200 ms sin renunciar al candado."
+    interruptores={['dns', 'transporte', 'https']}
+    objetivos={[{ tipo: 'totalMax', ms: 2200 }, { tipo: 'cifrado' }]}
+    solucion={{ transporte: 'quic' }}
+    pistas={['Con satélite, cada ida y vuelta cuesta unos 650 ms. ¿Qué te ahorra una?']}
+    explicacion="Con HTTP/3 te ahorras una ida y vuelta entera (2101 ms); con la IP en el navegador te ahorras la consulta DNS (2053 ms). En satélite, cada vuelta ahorrada vale más de medio segundo."
+  />
+  <Mision
+    id="reto5-movil"
+    titulo="Del 4G a la fibra"
+    escenario={{ red: 'movil' }}
+    enunciado="Con 4G, la página tarda 550 ms. Consigue que tarde menos de 320 ms, más rápido que la fibra sin trucos, y con candado."
+    interruptores={['dns', 'transporte', 'https']}
+    objetivos={[{ tipo: 'totalMax', ms: 320 }, { tipo: 'cifrado' }]}
+    solucion={{ dns: 'navegador', transporte: 'quic' }}
+    pistas={['Necesitas sumar dos ahorros.']}
+    explicacion="Con la IP en el navegador y HTTP/3 baja a 314 ms. Con una conexión lenta, ahorrar idas y vueltas rinde más que cualquier otra cosa."
+  />
+  <SeElPaquete
+    id="reto5-paquete"
+    pregunta="Eres la respuesta del servidor al SYN (el SYN-ACK). Vuelve salto a salto hasta el navegador."
+    escenario={{ dns: 'navegador' }}
+    desde={4}
+    hasta={4}
+    explicacion="La vuelta recorre el camino al revés: internet, tu proveedor, tu router y tu navegador."
+  />
+</Ejercicios>
+
+## Los casos
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Detective
+    id="reto5-traceroute"
+    pregunta="Desde Lima, una web alojada también en Lima tiene 90 ms de ping. Haces traceroute. ¿Qué está pasando?"
+    opciones={['El servidor es lento', 'El tráfico sale del país y vuelve: los dos proveedores no se conectan en Lima', 'Hay pérdida de paquetes', 'El DNS tarda']}
+    correcta={1}
+    pistas={['Mira los nombres de los saltos 4 y 5.']}
+    explicacion="El paquete va a Miami y vuelve a Lima. Si los dos proveedores hicieran peering en un IXP local, el ping bajaría a unos pocos milisegundos."
+  >
+    <pre slot="figura"> 3  lim-core.prov-a.pe    6 ms
+ 4  mia-ix.transito.net  46 ms
+ 5  mia-gw.prov-b.pe     47 ms
+ 6  lim-web.prov-b.pe    90 ms</pre>
+  </Detective>
+  <Opciones
+    id="reto5-prefijo"
+    pregunta="Un router tiene <code>200.0.0.0/8</code> hacia el enlace A y <code>200.48.0.0/16</code> hacia el enlace B. ¿Por dónde sale un paquete para <code>200.48.9.1</code>?"
+    opciones={['Por el enlace A', 'Por el enlace B, la ruta más específica', 'Por los dos', 'Se descarta']}
+    correcta={1}
+    explicacion="Coinciden las dos rutas, pero gana el prefijo más largo: <code>/16</code>, el enlace B."
+  />
+  <Opciones
+    id="reto5-llamada"
+    pregunta="Tu videollamada se escucha entrecortada. El test da 300 Mbps, 25 ms de ping y 60 ms de jitter. ¿Qué es lo más probable?"
+    opciones={['Te faltan megas', 'El jitter: la latencia varía mucho y los paquetes de voz llegan desparejos', 'El ping es muy alto', 'El DNS']}
+    correcta={1}
+    explicacion="300 Mbps y 25 ms son buenos números. Pero 60 ms de jitter significa que la demora salta mucho: la voz llega a destiempo. Suele ser el Wi-Fi o una cola llena (bufferbloat)."
+  />
+  <Opciones
+    id="reto5-bgp"
+    pregunta="¿Qué tienen en común la caída de YouTube en 2008 y la de Facebook en 2021?"
+    opciones={['Un cable submarino cortado', 'Un problema de BGP: anuncios de rutas equivocados o retirados', 'Un ataque al DNS raíz', 'Certificados vencidos']}
+    correcta={1}
+    explicacion="En las dos, el problema fue BGP: en 2008, un anuncio falso de las direcciones de YouTube; en 2021, Facebook retiró sus propias rutas."
+  />
+</Ejercicios>

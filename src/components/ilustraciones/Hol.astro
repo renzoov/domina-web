@@ -1,0 +1,47 @@
+---
+// Bloqueo en cabeza de línea: tres archivos van mezclados por una sola conexión TCP; un paquete
+// perdido detiene a todos. Con QUIC, cada archivo es un flujo independiente.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Con HTTP/2, tres archivos (el CSS, una imagen y un script) viajan <b>mezclados</b> por una sola conexión TCP, en pedacitos intercalados.',
+  'Se pierde un paquete del <b>CSS</b>. Los paquetes siguientes llegan bien, incluidos los de la imagen y el script.',
+  'Pero TCP entrega los bytes <b>en orden</b>: hasta que no llegue de nuevo el paquete perdido, no le pasa nada más al navegador. La imagen y el script, que estaban completos, <b>esperan</b>. Eso es el bloqueo en cabeza de línea.',
+  'Con <b>QUIC</b> (HTTP/3), cada archivo es un <b>flujo</b> separado dentro de la conexión. Una pérdida en el CSS solo detiene al CSS: la imagen y el script se entregan apenas llegan.',
+];
+const C = { css: '#ff4fd8', img: '#3ef0ff', js: '#ffe45c' };
+const ORDEN: (keyof typeof C)[] = ['css', 'img', 'js', 'css', 'img', 'js', 'css', 'img', 'js'];
+---
+<Ilustracion titulo="Bloqueo en cabeza de línea" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Arriba, una conexión TCP con paquetes de tres archivos mezclados que se detienen por una pérdida; abajo, QUIC con tres flujos independientes.">
+    <g>
+      <text x="20" y="36" class="ix">CSS</text><rect x="56" y="26" width="14" height="14" rx="3" fill={C.css} />
+      <text x="90" y="36" class="ix">imagen</text><rect x="146" y="26" width="14" height="14" rx="3" fill={C.img} />
+      <text x="180" y="36" class="ix">script</text><rect x="236" y="26" width="14" height="14" rx="3" fill={C.js} />
+    </g>
+    <text x="20" y="84" class="is">TCP</text>
+    <rect x="70" y="64" width="520" height="34" rx="17" fill="rgba(214,160,255,0.06)" stroke="rgba(214,160,255,0.35)" />
+    <rect x="610" y="58" width="90" height="46" rx="10" class="caja" />
+    <text x="655" y="86" class="ix" text-anchor="middle">navegador</text>
+    {ORDEN.map((k, i) => (
+      <rect x={86 + i * 54} y="72" width="40" height="18" rx="4" fill={i === 3 ? 'none' : C[k]} stroke={i === 3 ? C.css : 'none'} stroke-dasharray="3 3" opacity={i === 3 ? 1 : 0.85} data-desde={i === 3 ? 1 : undefined} />
+    ))}
+    <rect x={86 + 3 * 54} y="72" width="40" height="18" rx="4" fill={C.css} opacity="0.85" data-desde="0" data-hasta="0" />
+    <g data-desde="1">
+      <text x={106 + 3 * 54} y="118" class="ix" text-anchor="middle" fill="#ff7a8e">✕ perdido</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <rect x={80 + 4 * 54} y="66" width={5 * 54 - 4} height="30" rx="8" fill="rgba(255,122,142,0.12)" stroke="#ff7a8e" />
+      <text x={80 + 4 * 54 + (5 * 54) / 2} y="140" class="is" text-anchor="middle" fill="#ff7a8e">todos esperan al perdido</text>
+    </g>
+    <g data-desde="3">
+      <text x="20" y="200" class="is">QUIC</text>
+      {(['css', 'img', 'js'] as const).map((k, f) => (
+        <g>
+          <rect x="70" y={176 + f * 34} width="520" height="26" rx="13" fill="rgba(214,160,255,0.05)" stroke="rgba(214,160,255,0.3)" />
+          {[0, 1, 2].map((j) => <rect x={90 + j * 120 + f * 30} y={180 + f * 34} width="40" height="18" rx="4" fill={k === 'css' && j === 1 ? 'none' : C[k]} stroke={k === 'css' && j === 1 ? C.css : 'none'} stroke-dasharray="3 3" opacity="0.85" />)}
+          <text x="604" y={194 + f * 34} class="ix" fill={k === 'css' ? '#ff7a8e' : '#5cf2a6'}>{k === 'css' ? 'espera' : '✓ entregado'}</text>
+        </g>
+      ))}
+    </g>
+  </svg>
+</Ilustracion>

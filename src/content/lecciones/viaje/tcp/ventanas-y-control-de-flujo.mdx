@@ -1,0 +1,100 @@
+---
+titulo: Ventanas y control de flujo
+linea: viaje
+tramo: tcp
+tema: ventanas-y-control-de-flujo
+minutos: 10
+resumen: 'Cuánto puede mandar TCP sin esperar confirmación: la ventana del receptor, el control de flujo, el producto ancho de banda por demora y por qué una ventana chica limita la velocidad.'
+intro: 'TCP manda varios segmentos seguidos sin esperar cada confirmación. Pero ¿cuántos? Si manda de más, el receptor no tiene dónde guardarlos; si manda de menos, desperdicia la conexión. El límite se llama <b>ventana</b>, y con ella aparece una fórmula que explica por qué una descarga lejana puede ir lenta aunque tengas muchos megas.'
+guia:
+  titulo: Qué mirar en la calculadora
+  texto: 'Con la ventana de <b>64 KB</b>, sube el RTT y mira cómo cae la velocidad. Después busca la ventana que llena el enlace con 150 ms.'
+---
+import Ventana from '../../../../components/ilustraciones/Ventana.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+## La ventana del receptor
+
+Cada vez que el receptor manda un ACK, también dice cuánto espacio libre le queda en su búfer: la **ventana**. «Puedes mandarme 64 KB más». El emisor no puede tener en vuelo, sin confirmar, más que eso. Si la aplicación del receptor está ocupada y no lee los datos, el búfer se llena, la ventana baja, y puede llegar a 0: el emisor se detiene hasta que haya espacio.
+
+A esto se le llama **control de flujo**: que el emisor no ahogue al **receptor**. (Que no ahogue a la **red** es otra cosa, el control de congestión, de la próxima lección.)
+
+## La velocidad máxima
+
+Si el emisor manda una ventana completa y tiene que esperar la confirmación, en cada ida y vuelta pasa, como mucho, una ventana:
+
+**velocidad máxima = ventana ÷ RTT**
+
+<Ventana />
+
+Para aprovechar todo el enlace, la ventana tiene que cubrir todo lo que «cabe» en el camino durante una ida y vuelta: el **producto ancho de banda por demora** (*BDP*, *bandwidth-delay product*). Con 500 Mbps y 150 ms de RTT son unos 9 MB en vuelo.
+
+<Analogia titulo="Una cinta transportadora entre dos edificios">
+  Mandas cajas por una cinta larga. El receptor te ha dicho «en mi depósito caben 10 cajas». Puedes poner 10 en la cinta, pero después tienes que esperar a que te avise que vació lugar. Si la cinta es muy larga, la mayor parte del tiempo está vacía, esperando el aviso.
+  <Fragment slot="rompe">
+    En el ejemplo, un depósito más grande cuesta plata. En TCP, agrandar la ventana es casi gratis: es memoria del sistema. Por eso los sistemas modernos la **ajustan solos**, y crece hasta varios megabytes cuando la conexión lo necesita.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El viejo límite de 64 KB">
+  La cabecera TCP original guardaba la ventana en 16 bits: como mucho, 64 KB. Con una ida y vuelta de 150 ms, eso no pasa de unos 3,5 Mbps. Se arregló con la opción **window scaling** (escalado de ventana), que se acuerda en el saludo y permite ventanas de hasta 1 GB.
+</Nota>
+
+<BajoElCapo titulo="La ventana cero y la sonda">
+  Si el receptor anuncia ventana 0, el emisor espera. Pero ¿y si se pierde el ACK que dice «ya hay espacio»? Los dos se quedarían esperando para siempre. Para evitarlo, el emisor manda cada tanto una **sonda de ventana**: un segmento mínimo que obliga al receptor a responder con su ventana actual.
+</BajoElCapo>
+
+<Miralo titulo="La ventana, en tu equipo">
+  <Fragment slot="windows">
+    ```
+    netsh interface tcp show global
+    ```
+
+    La línea **Nivel de ajuste automático de la ventana de recepción** debería decir `normal`: Windows agranda la ventana solo.
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    sysctl net.inet.tcp.autorcvbufmax
+    ```
+
+    El tamaño máximo hasta el que macOS deja crecer el búfer de recepción, en bytes.
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    sysctl net.ipv4.tcp_rmem
+    ```
+
+    Tres números: el mínimo, el inicial y el máximo del búfer de recepción, en bytes.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ven-flujo"
+    pregunta="¿Para qué sirve el control de flujo?"
+    opciones={['Para que el emisor no mande más de lo que el receptor puede guardar', 'Para cifrar los datos', 'Para elegir el camino', 'Para que la red no se congestione']}
+    correcta={0}
+    explicacion="El control de flujo protege al receptor. Proteger a la red es el control de congestión."
+  />
+  <Escribe
+    id="ven-calculo"
+    pregunta="Con una ventana de 100 KB y un RTT de 100 ms, ¿cuántos KB por segundo se pueden mandar como mucho? Escribe solo el número."
+    respuestas={['1000', '1.000']}
+    ejemplo="Un número"
+    pistas={['Por cada ida y vuelta pasa una ventana.', '¿Cuántas idas y vueltas de 100 ms hay en un segundo?']}
+    explicacion="Diez idas y vueltas por segundo × 100 KB = <b>1000 KB/s</b>, unos 8 Mbps."
+  />
+  <Opciones
+    id="ven-lejos"
+    pregunta="Con la misma ventana, una descarga desde Tokio va mucho más lenta que una desde tu ciudad. ¿Por qué?"
+    opciones={['Porque los servidores de Tokio son peores', 'Porque el RTT es mucho mayor, y la velocidad máxima es ventana ÷ RTT', 'Porque el DNS tarda más', 'Porque hay menos megas']}
+    correcta={1}
+    explicacion="Con más RTT, el emisor pasa más tiempo esperando confirmaciones. Hace falta una ventana más grande para compensar."
+  />
+</Ejercicios>
