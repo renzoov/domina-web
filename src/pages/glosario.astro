@@ -1,10 +1,90 @@
 ---
+// Glosario: cada término con su nombre en inglés, una definición corta y la lección que lo explica.
+// Ordenado alfabéticamente, con índice de letras y un buscador. Cada término tiene un ancla
+// (/glosario#slug) para enlazarlo desde las lecciones.
 import Base from '../layouts/Base.astro';
 import MenuLinea from '../components/MenuLinea.astro';
-import EnObras from '../components/EnObras.astro';
-import { LINEAS } from '../data/temario';
+import Apoyo from '../components/Apoyo.astro';
+import { LINEAS, aSlug } from '../data/temario';
+import { GLOSARIO, comprobarRutas } from '../data/apoyo';
+import { rutasValidas } from '../lib/rutas';
+
+comprobarRutas(GLOSARIO.map((g) => g.ruta), await rutasValidas(), 'Glosario');
+const letra = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0).toUpperCase();
+const orden = [...GLOSARIO].sort((a, b) => a.t.localeCompare(b.t, 'es', { sensitivity: 'base' }));
+const grupos = new Map<string, typeof orden>();
+orden.forEach((g) => {
+  const l = /[A-Z]/.test(letra(g.t)) ? letra(g.t) : '#';
+  grupos.set(l, [...(grupos.get(l) ?? []), g]);
+});
+const slugs = orden.map((g) => aSlug(g.t));
+const repetido = slugs.find((s, i) => slugs.indexOf(s) !== i);
+if (repetido) throw new Error(`Glosario: dos términos con el mismo ancla «${repetido}»`);
 ---
-<Base titulo="Glosario · domina.web" descripcion="Cada término del curso, con su nombre en inglés, su traducción y una explicación corta. Las lecciones enlazan aquí la primera vez que lo usan.">
+<Base titulo="Glosario · domina.web" descripcion="Los términos del curso, con su nombre en inglés, una definición corta y la lección que los explica.">
   <MenuLinea slot="lado" l={LINEAS[0]} aqui="/glosario" />
-  <EnObras etiqueta="Para el camino" titulo="Glosario" texto="Cada término del curso, con su nombre en inglés, su traducción y una explicación corta. Las lecciones enlazan aquí la primera vez que lo usan." />
+  <Apoyo titulo="Glosario" texto={`Los ${orden.length} términos que más aparecen en el curso, con su nombre en inglés cuando se usa así en la práctica. Cada uno lleva a la lección donde se explica a fondo.`}>
+    <label class="filtro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+      <input type="search" placeholder="Busca un término, en español o en inglés…" data-gl-buscar aria-label="Buscar en el glosario" />
+    </label>
+    <nav class="letras" aria-label="Letras">
+      {[...grupos.keys()].map((l) => <a href={`#letra-${l}`} data-gl-letra={l}>{l}</a>)}
+    </nav>
+    {[...grupos.entries()].map(([l, ts]) => (
+      <section class="grupo" data-gl-grupo>
+        <h2 id={`letra-${l}`}>{l}</h2>
+        <dl>
+          {ts.map((g) => (
+            <div class="termino" id={aSlug(g.t)} data-gl-termino>
+              <dt>{g.t}{g.en && <span class="en" lang="en">{g.en}</span>}</dt>
+              <dd>{g.def} <a href={g.ruta}>Ver la lección →</a></dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+    <p class="vacio" data-gl-vacio hidden>Ningún término coincide. ¿Falta alguno? Avísanos desde el pie de la página.</p>
+  </Apoyo>
 </Base>
+
+<script>
+  const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const buscar = document.querySelector<HTMLInputElement>('[data-gl-buscar]')!;
+  const grupos = [...document.querySelectorAll<HTMLElement>('[data-gl-grupo]')];
+  buscar.addEventListener('input', () => {
+    const q = normal(buscar.value.trim());
+    let total = 0;
+    grupos.forEach((g) => {
+      let n = 0;
+      g.querySelectorAll<HTMLElement>('[data-gl-termino]').forEach((t) => {
+        // Busca en el término y su nombre en inglés primero; la definición también cuenta
+        const ok = !q || normal(t.textContent ?? '').includes(q);
+        t.hidden = !ok;
+        if (ok) n++;
+      });
+      g.hidden = n === 0;
+      total += n;
+    });
+    document.querySelector<HTMLElement>('[data-gl-vacio]')!.hidden = total > 0;
+  });
+  // Al llegar con #termino, lo resalta
+  const t = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (t?.matches('[data-gl-termino]')) t.classList.add('marcado');
+</script>
+
+<style>
+  .letras { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 10px; }
+  .letras a { display: grid; place-items: center; min-width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--borde); font: 600 0.88rem var(--mono); text-decoration: none; }
+  .letras a:hover { border-color: var(--l2); }
+  .grupo[hidden] { display: none; }
+  .grupo h2 { font-size: 1.3rem; margin: 28px 0 10px; color: var(--l1); scroll-margin-top: calc(var(--alto-cabecera) + 16px); }
+  dl { margin: 0; display: grid; gap: 8px; }
+  .termino { padding: 10px 16px; border-radius: 12px; border: 1px solid var(--borde); background: var(--superficie); scroll-margin-top: calc(var(--alto-cabecera) + 16px); }
+  .termino[hidden] { display: none; }
+  .termino.marcado, .termino:target { border-color: var(--l3); box-shadow: 0 0 0 1px var(--l3); }
+  dt { font: 700 1.02rem var(--titulo); color: var(--texto); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .en { font: 400 0.8rem var(--mono); color: var(--l2); }
+  dd { margin: 4px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+  dd a { font-size: 0.86rem; white-space: nowrap; }
+</style>

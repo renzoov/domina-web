@@ -1,10 +1,53 @@
 ---
+// Mapa del viaje: el visualizador completo con todos los interruptores, y las 10 paradas, cada una
+// enlazada a los tramos que la explican. Las rutas se comprueban al compilar.
 import Base from '../layouts/Base.astro';
 import MenuLinea from '../components/MenuLinea.astro';
-import EnObras from '../components/EnObras.astro';
+import Apoyo from '../components/Apoyo.astro';
+import Visualizador from '../components/Visualizador.astro';
 import { LINEAS } from '../data/temario';
+import { PARADAS, AL_COSTADO, comprobarRutas } from '../data/apoyo';
+import { rutasValidas } from '../lib/rutas';
+
+comprobarRutas([...PARADAS.flatMap((p) => p.tramos.map((t) => t.ruta)), ...AL_COSTADO.map((a) => a.ruta)], await rutasValidas(), 'Mapa del viaje');
 ---
 <Base titulo="Mapa del viaje · domina.web" descripcion="El recorrido completo, de Enter al píxel, en un solo mapa interactivo: cada parada enlaza a su tramo.">
   <MenuLinea slot="lado" l={LINEAS[0]} aqui="/mapa" />
-  <EnObras etiqueta="Para el camino" titulo="Mapa del viaje" texto="El recorrido completo, de Enter al píxel, en un solo mapa interactivo: cada parada enlaza a su tramo." />
+  <Apoyo titulo="Mapa del viaje" texto="El recorrido completo de una página, de Enter al píxel. Avanza paso a paso con <b>Siguiente</b> o las flechas del teclado, y cambia el escenario con los interruptores para ver cómo cambia el viaje.">
+    <Visualizador id="mapa-completo" interruptores={['dns', 'cacheNavegador', 'https', 'transporte', 'red']} />
+
+    <h2>Las 10 paradas</h2>
+    <ol class="paradas">
+      {PARADAS.map((p) => (
+        <li>
+          <span class="num" aria-hidden="true"><span>{p.n}</span></span>
+          <div>
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+            <p class="tramos">{p.tramos.map((t) => <a href={t.ruta}>{t.titulo}</a>)}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <h2>Al costado del camino</h2>
+    <p class="nota">Lo que no es una parada, pero está en todo el recorrido:</p>
+    <ul class="costado">
+      {AL_COSTADO.map((a) => <li><a href={a.ruta}>{a.titulo}</a></li>)}
+    </ul>
+  </Apoyo>
 </Base>
+
+<style>
+  .paradas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .paradas li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 14px 16px; border-radius: var(--radio); border: 1px solid var(--borde); background: var(--superficie); }
+  .num { display: grid; place-items: center; width: 26px; height: 26px; transform: rotate(45deg); border: 1.5px solid var(--l1); border-radius: 6px; margin: 6px 0 0 5px; font: 700 0.82rem var(--mono); color: var(--l1); }
+  .num > span { transform: rotate(-45deg); }
+  .paradas h3 { font-size: 1.05rem; margin: 2px 0 4px; }
+  .paradas p { margin: 0; color: var(--cuerpo); font-size: 0.94rem; }
+  .tramos { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px !important; font-size: 0.88rem !important; }
+  .nota { color: var(--cuerpo); margin: 0 0 10px; }
+  .costado { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .costado a { display: inline-block; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--borde-2); text-decoration: none; font-size: 0.92rem; }
+  .costado a:hover { border-color: var(--l2); }
+</style>

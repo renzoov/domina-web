@@ -1,0 +1,24 @@
+---
+// Envoltorio de las páginas para el camino (mapa, socorro, puertos y códigos, glosario, progreso):
+// alineado a la izquierda junto al menú, como las lecciones, con etiqueta, título y entrada.
+interface Props { titulo: string; texto: string }
+const { titulo, texto } = Astro.props;
+---
+<main id="contenido" class="apoyo" tabindex="-1">
+  <p class="etiqueta">Para el camino</p>
+  <h1>{titulo}</h1>
+  <p class="entrada" set:html={texto} />
+  <slot />
+</main>
+
+<style>
+  .apoyo { width: 100%; max-width: 980px; padding: clamp(24px, 5vw, 56px) var(--margen) 72px; outline: none; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 10px 0 14px; background: linear-gradient(90deg, var(--l1), #c56cf0 55%, var(--l2)); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; }
+  .entrada { color: var(--cuerpo); max-width: 66ch; font-size: 1.08rem; margin: 0 0 28px; }
+  .apoyo :global(h2) { font-size: 1.5rem; margin: 40px 0 14px; }
+  .apoyo :global(.filtro) { display: flex; gap: 10px; align-items: center; max-width: 520px; margin: 0 0 22px; padding: 0 14px; min-height: 46px; border-radius: 12px; border: 1px solid var(--borde-2); background: var(--hondo); }
+  .apoyo :global(.filtro:focus-within) { border-color: var(--l2); }
+  .apoyo :global(.filtro input) { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--texto); font: 400 1rem var(--texto-fuente); outline: none; }
+  .apoyo :global(.filtro svg) { width: 18px; height: 18px; stroke: var(--tenue); fill: none; stroke-width: 2; flex: none; }
+  .apoyo :global(.vacio) { color: var(--tenue); font-style: italic; }
+</style>

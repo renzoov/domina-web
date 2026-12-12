@@ -48,3 +48,24 @@ export function borrarProgreso() {
   guardar({ visitadas: [], ejercicios: [], leidas: [] });
   document.dispatchEvent(new CustomEvent('domina:progreso'));
 }
+
+/** Copia descargable: todo el progreso como texto JSON, con la fecha */
+export function exportar(): string {
+  return JSON.stringify({ curso: 'domina-web', version: 1, fecha: new Date().toISOString(), ...leer() }, null, 2);
+}
+
+/** Restaura una copia. Junta lo que ya había con lo de la copia (no borra nada). Devuelve false si no es válida. */
+export function importar(texto: string): boolean {
+  let c: unknown;
+  try { c = JSON.parse(texto); } catch { return false; }
+  const lista = (v: unknown) => (Array.isArray(v) && v.every((x) => typeof x === 'string') ? (v as string[]) : null);
+  const o = c as Record<string, unknown>;
+  if (!o || o.curso !== 'domina-web') return false;
+  const vis = lista(o.visitadas), eje = lista(o.ejercicios), lei = lista(o.leidas ?? []);
+  if (!vis || !eje || !lei) return false;
+  const p = leer();
+  const unir = (a: string[], b: string[]) => [...new Set([...a, ...b])];
+  guardar({ visitadas: unir(p.visitadas, vis), ejercicios: unir(p.ejercicios, eje), leidas: unir(p.leidas, lei) });
+  document.dispatchEvent(new CustomEvent('domina:progreso'));
+  return true;
+}

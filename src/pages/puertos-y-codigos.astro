@@ -1,10 +1,132 @@
 ---
+// Puertos y códigos: referencia rápida de puertos, códigos de estado y cabeceras, con un buscador
+// que filtra las tres tablas a la vez. Cada fila enlaza a la lección que la explica.
 import Base from '../layouts/Base.astro';
 import MenuLinea from '../components/MenuLinea.astro';
-import EnObras from '../components/EnObras.astro';
+import Apoyo from '../components/Apoyo.astro';
 import { LINEAS } from '../data/temario';
+import { PUERTOS, CODIGOS, CABECERAS, comprobarRutas } from '../data/apoyo';
+import { rutasValidas } from '../lib/rutas';
+
+comprobarRutas([...PUERTOS, ...CODIGOS, ...CABECERAS].flatMap((x) => (x.ruta ? [x.ruta] : [])), await rutasValidas(), 'Puertos y códigos');
+const FAMILIAS: Record<number, [string, string]> = {
+  1: ['1xx · Informativos', 'Todavía no es la respuesta final.'],
+  2: ['2xx · Éxito', 'Salió bien.'],
+  3: ['3xx · Redirecciones', 'Ve a buscarlo a otro lado, o usa tu copia.'],
+  4: ['4xx · Error del cliente', 'El problema está en la petición.'],
+  5: ['5xx · Error del servidor', 'El problema está del otro lado.'],
+};
+const COLOR: Record<number, string> = { 1: '#c2b6e9', 2: '#5cf2a6', 3: '#3ef0ff', 4: '#ffe45c', 5: '#ff7a8e' };
 ---
-<Base titulo="Puertos y códigos · domina.web" descripcion="Referencia rápida de los puertos más usados, los códigos de estado de HTTP y las cabeceras que vas a ver en las lecciones.">
+<Base titulo="Puertos y códigos · domina.web" descripcion="Referencia rápida de puertos, códigos de estado HTTP y cabeceras, cada uno con su lección.">
   <MenuLinea slot="lado" l={LINEAS[0]} aqui="/puertos-y-codigos" />
-  <EnObras etiqueta="Para el camino" titulo="Puertos y códigos" texto="Referencia rápida de los puertos más usados, los códigos de estado de HTTP y las cabeceras que vas a ver en las lecciones." />
+  <Apoyo titulo="Puertos y códigos" texto="Para tener a mano: los puertos más comunes, los códigos de estado de HTTP y las cabeceras que más vas a ver en la pestaña Network. Cada nombre lleva a la lección que lo explica.">
+    <label class="filtro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+      <input type="search" placeholder="Busca: 443, 304, Cache-Control, correo…" data-pc-buscar aria-label="Buscar en las tablas" />
+    </label>
+    <nav class="saltos" aria-label="Secciones">
+      <a href="#puertos">Puertos</a><a href="#codigos">Códigos de estado</a><a href="#cabeceras">Cabeceras</a>
+    </nav>
+
+    <h2 id="puertos">Puertos</h2>
+    <div class="tabla-env">
+      <table data-pc-tabla>
+        <thead><tr><th>Puerto</th><th>Transporte</th><th>Protocolo</th><th>Para qué</th></tr></thead>
+        <tbody>
+          {PUERTOS.map((p) => (
+            <tr>
+              <td class="num">{p.n}</td>
+              <td class="mono">{p.proto}</td>
+              <td>{p.ruta ? <a href={p.ruta}>{p.nombre}</a> : p.nombre}</td>
+              <td>{p.uso}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="codigos">Códigos de estado</h2>
+    <dl class="familias">
+      {Object.entries(FAMILIAS).map(([k, [t, d]]) => (
+        <div style={`--c:${COLOR[Number(k)]}`}><dt>{t}</dt><dd>{d}</dd></div>
+      ))}
+    </dl>
+    <div class="tabla-env">
+      <table data-pc-tabla>
+        <thead><tr><th>Código</th><th>Nombre</th><th>Qué significa</th></tr></thead>
+        <tbody>
+          {CODIGOS.map((c) => (
+            <tr style={`--c:${COLOR[Math.floor(c.n / 100)]}`}>
+              <td class="num cod">{c.n}</td>
+              <td>{c.ruta ? <a href={c.ruta}>{c.nombre}</a> : c.nombre}</td>
+              <td>{c.uso}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="cabeceras">Cabeceras</h2>
+    <div class="tabla-env">
+      <table data-pc-tabla>
+        <thead><tr><th>Cabecera</th><th>Va en</th><th>Para qué</th></tr></thead>
+        <tbody>
+          {CABECERAS.map((c) => (
+            <tr>
+              <td class="mono">{c.ruta ? <a href={c.ruta}>{c.n}</a> : c.n}</td>
+              <td class="lado">{c.lado}</td>
+              <td>{c.uso}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="vacio" data-pc-vacio hidden>Nada coincide con tu búsqueda.</p>
+  </Apoyo>
 </Base>
+
+<script>
+  const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const buscar = document.querySelector<HTMLInputElement>('[data-pc-buscar]')!;
+  const tablas = [...document.querySelectorAll<HTMLTableElement>('[data-pc-tabla]')];
+  buscar.addEventListener('input', () => {
+    const q = normal(buscar.value.trim());
+    let total = 0;
+    tablas.forEach((t) => {
+      let n = 0;
+      t.querySelectorAll<HTMLTableRowElement>('tbody tr').forEach((tr) => {
+        const ok = !q || normal(tr.textContent ?? '').includes(q);
+        tr.hidden = !ok;
+        if (ok) n++;
+      });
+      // Si una tabla queda vacía, se esconde con su título
+      const env = t.closest<HTMLElement>('.tabla-env')!;
+      env.hidden = n === 0;
+      total += n;
+    });
+    document.querySelector<HTMLElement>('[data-pc-vacio]')!.hidden = total > 0;
+  });
+</script>
+
+<style>
+  .saltos { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 8px; }
+  .saltos a { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--borde-2); text-decoration: none; font-size: 0.88rem; }
+  .saltos a:hover { border-color: var(--l2); }
+  h2 { scroll-margin-top: calc(var(--alto-cabecera) + 16px); }
+  .tabla-env { overflow-x: auto; border-radius: var(--radio); border: 1px solid var(--borde); background: var(--superficie); }
+  .tabla-env[hidden] { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+  th { text-align: left; padding: 10px 14px; font: 600 0.72rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--tenue); border-bottom: 1px solid var(--borde-2); white-space: nowrap; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--borde); color: var(--cuerpo); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: rgba(214, 160, 255, 0.04); }
+  .num { font: 600 0.92rem var(--mono); color: var(--l3); white-space: nowrap; }
+  .cod { color: var(--c); }
+  .mono { font-family: var(--mono); font-size: 0.86rem; white-space: nowrap; }
+  .lado { font-size: 0.84rem; color: var(--tenue); white-space: nowrap; }
+  .familias { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 0 0 14px; }
+  .familias div { padding: 8px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); background: color-mix(in srgb, var(--c) 6%, transparent); }
+  .familias dt { font: 600 0.84rem var(--mono); color: var(--c); }
+  .familias dd { margin: 2px 0 0; font-size: 0.86rem; color: var(--cuerpo); }
+</style>
