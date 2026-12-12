@@ -29,7 +29,7 @@ const orden = datos.flatMap((d) => d.tramos.flatMap((t) => t.lecciones.map((x) =
 ---
 <Base titulo="Mi progreso · domina.web" descripcion="Lo que llevas del curso, guardado solo en este navegador.">
   <MenuLinea slot="lado" l={LINEAS[0]} aqui="/progreso" />
-  <Apoyo titulo="Mi progreso" texto="Lo que llevas de cada línea. Se guarda solo en este navegador: no hay cuentas ni servidor. Una lección cuenta como leída cuando marcas el check del final.">
+  <Apoyo titulo="Mi progreso" indexar={false} texto="Lo que llevas de cada línea. Se guarda solo en este navegador: no hay cuentas ni servidor. Una lección cuenta como leída cuando marcas el check del final.">
     <div class="resumen">
       <div><b data-pr-lec>0</b><span>de {totalLec} lecciones leídas</span></div>
       <div><b data-pr-ej>0</b><span>de {totalEj} ejercicios resueltos</span></div>

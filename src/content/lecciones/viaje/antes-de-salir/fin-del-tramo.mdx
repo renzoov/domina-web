@@ -67,9 +67,9 @@ import Detective from '../../../../components/ejercicios/Detective.astro';
     pistas={['Mira la columna del tiempo: ¿hubo viaje?']}
     explicacion="Un <code>307 Internal Redirect</code> sin tiempo de red lo genera el propio navegador: el sitio está en su lista de HSTS, así que cambió <code>http</code> por <code>https</code> antes de salir."
   >
-    <pre slot="figura">Name        Status                    Time
+    <pre slot="figura">{`Name        Status                    Time
 banco.pe    307 Internal Redirect     0 ms
-banco.pe    200                       184 ms</pre>
+banco.pe    200                       184 ms`}</pre>
   </Detective>
   <Opciones
     id="reto2-barra"

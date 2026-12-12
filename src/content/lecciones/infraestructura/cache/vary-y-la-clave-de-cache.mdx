@@ -86,9 +86,9 @@ Si la respuesta depende de una cabecera con demasiados valores, la solución es 
     pistas={['¿De qué cabecera de la petición depende esta respuesta?', '¿La CDN lo sabe?']}
     explicacion="Sin Vary, la CDN cree que todas las peticiones a <code>/</code> son iguales. Con <code>Vary: Accept-Language</code> guarda una copia por idioma (mejor aún: normalizada a los idiomas que tiene el sitio)."
   >
-    <pre slot="figura">GET /
+    <pre slot="figura">{`GET /
 ← Content-Language: en
 ← Cache-Control: public, s-maxage=600
-← Vary: Accept-Encoding</pre>
+← Vary: Accept-Encoding`}</pre>
   </Detective>
 </Ejercicios>

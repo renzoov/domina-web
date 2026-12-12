@@ -82,11 +82,11 @@ Un buen log es **estructurado** (campos con nombre, no solo una frase), lleva la
     pistas={['¿Qué tramo se repite?', '¿Cuánto suma todo junto?']}
     explicacion="Es el clásico problema N+1: una consulta por cada producto en vez de una sola para todos. La traza lo muestra como una escalera de tramos cortos."
   >
-    <pre slot="figura">POST /checkout                       4,1 s
+    <pre slot="figura">{`POST /checkout                       4,1 s
   gateway                            4,1 s
     tienda                           4,0 s
       inventario (producto 1)        0,1 s
       inventario (producto 2)        0,1 s
-      … 38 consultas más iguales     3,8 s</pre>
+      … 38 consultas más iguales     3,8 s`}</pre>
   </Detective>
 </Ejercicios>

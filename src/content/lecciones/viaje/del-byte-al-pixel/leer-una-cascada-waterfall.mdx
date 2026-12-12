@@ -82,8 +82,8 @@ import Detective from '../../../../components/ejercicios/Detective.astro';
     pistas={['¿Qué fila tiene fases que las demás no tienen?', '¿Cuándo empieza esa fila?']}
     explicacion="La fuente se descubre tarde y además paga 110 ms de saludos con otro dominio. Servirla desde el propio dominio y precargarla la adelanta mucho."
   >
-    <pre slot="figura">index.html           DNS 30 · conexión 40 · TLS 40 · espera 150 · descarga 30
+    <pre slot="figura">{`index.html           DNS 30 · conexión 40 · TLS 40 · espera 150 · descarga 30
 estilos.css                                     espera 50 · descarga 20
-fonts.ejemplo/x.woff2  (empieza a los 370 ms) DNS 30 · conexión 40 · TLS 40 · espera 40</pre>
+fonts.ejemplo/x.woff2  (empieza a los 370 ms) DNS 30 · conexión 40 · TLS 40 · espera 40`}</pre>
   </Detective>
 </Ejercicios>

@@ -85,9 +85,9 @@ En HTTP/1.0, la petición solo decía la ruta: `GET /hola.html`. Pero un mismo s
     pistas={['¿Qué versión de HTTP declara?', '¿Qué exige esa versión?']}
     explicacion="Una petición HTTP/1.1 sin <code>Host</code> es inválida, y el servidor responde 400."
   >
-    <pre slot="figura">GET /index.html HTTP/1.1
+    <pre slot="figura">{`GET /index.html HTTP/1.1
 Accept: text/html
 (línea vacía)
-← HTTP/1.1 400 Bad Request</pre>
+← HTTP/1.1 400 Bad Request`}</pre>
   </Detective>
 </Ejercicios>

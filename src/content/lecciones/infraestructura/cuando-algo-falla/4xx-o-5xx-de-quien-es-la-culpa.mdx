@@ -92,8 +92,8 @@ Una página de error de 502 puede venir de la CDN, del balanceador o de un proxy
     pistas={['¿Qué dice el balanceador sobre la conexión?', '¿Qué le pasó a la aplicación a esa misma hora?']}
     explicacion="El 502 lo armó el balanceador, pero la causa estaba detrás: la aplicación murió por falta de memoria."
   >
-    <pre slot="figura">balanceador  14:21:07  502  upstream: connection refused
+    <pre slot="figura">{`balanceador  14:21:07  502  upstream: connection refused
 aplicación   14:21:06  Out of memory: proceso terminado
-aplicación   14:21:19  servidor escuchando en :3000</pre>
+aplicación   14:21:19  servidor escuchando en :3000`}</pre>
   </Detective>
 </Ejercicios>

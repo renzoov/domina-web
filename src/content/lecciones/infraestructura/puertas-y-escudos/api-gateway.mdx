@@ -84,9 +84,9 @@ Por dentro, sí: un gateway es un proxy inverso con funciones pensadas para APIs
     pistas={['¿Qué significa 429?', 'Mira cuántas llamadas le quedan.']}
     explicacion="La solución es repartir las llamadas en el tiempo, respetar <code>Retry-After</code>, o subir de plan."
   >
-    <pre slot="figura">10:00:01  200  x-ratelimit-remaining: 3
+    <pre slot="figura">{`10:00:01  200  x-ratelimit-remaining: 3
 10:00:01  200  x-ratelimit-remaining: 0
 10:00:02  429  retry-after: 58
-10:00:02  429  retry-after: 58</pre>
+10:00:02  429  retry-after: 58`}</pre>
   </Detective>
 </Ejercicios>

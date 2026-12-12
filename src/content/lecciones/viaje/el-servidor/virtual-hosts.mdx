@@ -91,7 +91,7 @@ Si llega una petición con un `Host` que no coincide con ninguno, el servidor us
     pistas={['¿Qué hace el servidor cuando ningún server_name coincide?']}
     explicacion="Si ningún virtual host coincide con el Host, responde el sitio por defecto. Aquí el bloque de la tienda tiene el nombre mal escrito."
   >
-    <pre slot="figura">server &#123; listen 443 ssl default_server; server_name blog.ejemplo; … &#125;
-server &#123; listen 443 ssl; server_name tineda.ejemplo; … &#125;</pre>
+    <pre slot="figura">{`server { listen 443 ssl default_server; server_name blog.ejemplo; … }
+server { listen 443 ssl; server_name tineda.ejemplo; … }`}</pre>
   </Detective>
 </Ejercicios>

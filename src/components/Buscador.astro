@@ -110,7 +110,7 @@
       lista.replaceChildren(...datos.map(resultado));
       lista.hidden = !datos.length;
       avisar(datos.length
-        ? `${r.results.length === 1 ? '1 resultado' : `${r.results.length} resultados`}${r.results.length > MAX ? `, se ven los ${MAX} mejores` : ''}.`
+        ? `${r.results.length === 1 ? '1 resultado' : `${r.results.length} resultados`}${r.results.length > MAX ? `, se ven los ${MAX} mejores (Enter para verlos todos)` : ''}.`
         : `Nada con «${texto}». Prueba con otra palabra, o mira el Glosario.`);
     }
 
@@ -129,6 +129,10 @@
         e.preventDefault();
         if (i === 0) q.focus();
         else todos[i - 1].focus();
+      } else if (e.key === 'Enter' && document.activeElement === q && q.value.trim()) {
+        // Enter lleva a la página del buscador, con todos los resultados y filtros
+        e.preventDefault();
+        location.href = `/buscar?q=${encodeURIComponent(q.value.trim())}`;
       } else if (e.key === 'Escape') {
         if (q.value) { q.value = ''; vaciar(); }
         q.focus();

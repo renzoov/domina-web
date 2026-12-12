@@ -46,7 +46,7 @@ const estaciones = [
   <MenuLinea slot="lado" l={l} tramo={t.slug} aqui={aqui} />
 
   <main id="contenido" class:list={['leccion', { 'es-reto': d.reto }]} data-ruta={aqui} tabindex="-1">
-    <div class="texto" data-pagefind-body data-pagefind-meta={`seccion:${d.reto ? 'Reto' : 'Tramo'} ${t.n} · ${t.titulo}`}>
+    <div class="texto" data-pagefind-body data-pagefind-filter={`linea:${l.titulo}`} data-pagefind-meta={`seccion:${d.reto ? 'Reto' : 'Tramo'} ${t.n} · ${t.titulo}`}>
       <nav class="cartel" aria-label="Dónde estás" data-pagefind-ignore>
         <span class="c-donde">{l.titulo} · Tramo {t.n}</span>
         <ol class="c-via">

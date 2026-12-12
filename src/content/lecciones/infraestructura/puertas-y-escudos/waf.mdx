@@ -77,9 +77,9 @@ Un WAF decide por patrones, y a veces se equivoca: un cliente que escribe en un 
     pistas={['¿Qué suele haber en un archivo .env?', '¿Y en la carpeta .git?']}
     explicacion="Son escaneos automáticos que buscan archivos olvidados con secretos. Lo correcto es que esos archivos no estén en la carpeta pública; el WAF corta el escaneo de paso."
   >
-    <pre slot="figura">403  GET /.env
+    <pre slot="figura">{`403  GET /.env
 403  GET /.git/config
 403  GET /backup.sql
-403  GET /config.php.bak</pre>
+403  GET /config.php.bak`}</pre>
   </Detective>
 </Ejercicios>

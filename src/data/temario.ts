@@ -97,4 +97,5 @@ export const APOYO = [
   { ruta: '/puertos-y-codigos', titulo: 'Puertos y códigos' },
   { ruta: '/glosario', titulo: 'Glosario' },
   { ruta: '/progreso', titulo: 'Mi progreso' },
+  { ruta: '/buscar', titulo: 'Buscador' },
 ];

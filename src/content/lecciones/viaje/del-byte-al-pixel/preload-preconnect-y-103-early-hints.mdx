@@ -97,11 +97,11 @@ El navegador aprovecha la espera del servidor para ir pidiendo el CSS y abrir la
     pistas={['Si todo es prioritario, ¿qué es prioritario?']}
     explicacion="Las pistas sirven para dos o tres recursos críticos. Aquí se precargan cosas que no se usan arriba de la pantalla, y le roban ancho de banda a la imagen principal."
   >
-    <pre slot="figura">&lt;link rel="preload" href="/fuentes/a.woff2" as="font" crossorigin&gt;
-&lt;link rel="preload" href="/fuentes/b.woff2" as="font" crossorigin&gt;
-&lt;link rel="preload" href="/fuentes/c.woff2" as="font" crossorigin&gt;
-&lt;link rel="preload" href="/js/chat.js" as="script"&gt;
-&lt;link rel="preload" href="/js/analitica.js" as="script"&gt;
-&lt;link rel="preload" href="/img/pie-de-pagina.avif" as="image"&gt;</pre>
+    <pre slot="figura">{`<link rel="preload" href="/fuentes/a.woff2" as="font" crossorigin>
+<link rel="preload" href="/fuentes/b.woff2" as="font" crossorigin>
+<link rel="preload" href="/fuentes/c.woff2" as="font" crossorigin>
+<link rel="preload" href="/js/chat.js" as="script">
+<link rel="preload" href="/js/analitica.js" as="script">
+<link rel="preload" href="/img/pie-de-pagina.avif" as="image">`}</pre>
   </Detective>
 </Ejercicios>

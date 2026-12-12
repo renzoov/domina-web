@@ -94,8 +94,8 @@ Se combinan con comas: `Cache-Control: private, max-age=600`.
     pistas={['¿Qué hace no-store?']}
     explicacion="Con <code>no-store</code> nunca se guarda. Para un archivo que no cambia: nombre con versión y <code>public, max-age=31536000, immutable</code>."
   >
-    <pre slot="figura">GET /logo.png
+    <pre slot="figura">{`GET /logo.png
 ← 200 OK · 80 KB
-← Cache-Control: no-store</pre>
+← Cache-Control: no-store`}</pre>
   </Detective>
 </Ejercicios>

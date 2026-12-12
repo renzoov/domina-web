@@ -33,9 +33,9 @@ import Direcciones from '../../../../components/ilustraciones/Direcciones.astro'
     pistas={['El router responde, así que la red local funciona.', 'Pero nada de afuera responde, ni siquiera por IP.']}
     explicacion="Tiene IP y llega al router: la red local está bien. Pero no llega a una IP de internet (sin usar DNS), así que el corte está en la salida: el módem, el cable del proveedor o el servicio. Es momento de llamar al proveedor."
   >
-    <pre slot="figura">ipconfig        → IPv4 192.168.1.34 · puerta 192.168.1.1
+    <pre slot="figura">{`ipconfig        → IPv4 192.168.1.34 · puerta 192.168.1.1
 ping 192.168.1.1  → respuesta en 2 ms
-ping 1.1.1.1      → tiempo de espera agotado</pre>
+ping 1.1.1.1      → tiempo de espera agotado`}</pre>
   </Detective>
   <Opciones
     id="reto4-varios"

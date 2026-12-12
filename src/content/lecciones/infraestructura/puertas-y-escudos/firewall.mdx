@@ -94,9 +94,9 @@ import Detective from '../../../../components/ejercicios/Detective.astro';
     pistas={['¿Qué puerto usa PostgreSQL?', '¿Desde dónde se permite?']}
     explicacion="Una base de datos nunca debería estar abierta a internet. Se limita a las IP de los servidores que la usan."
   >
-    <pre slot="figura">1  cualquiera        TCP 443    permitir
+    <pre slot="figura">{`1  cualquiera        TCP 443    permitir
 2  200.48.11.0/24    TCP 22     permitir
 3  cualquiera        TCP 5432   permitir
-4  cualquiera        cualquiera negar</pre>
+4  cualquiera        cualquiera negar`}</pre>
   </Detective>
 </Ejercicios>

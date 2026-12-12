@@ -92,9 +92,9 @@ Cuando algo se ve viejo, lo primero es averiguar **qué caché** dio la respuest
     pistas={['¿Quién puede guardar una respuesta marcada public?', 'Mira la cabecera age.']}
     explicacion="Con <code>public</code>, la CDN guardó la página personal de alguien y la sirvió durante su vida útil. Las páginas personales van con <code>private</code> (o <code>no-store</code>)."
   >
-    <pre slot="figura">GET /carrito
+    <pre slot="figura">{`GET /carrito
 ← Cache-Control: public, max-age=300
 ← age: 212
-← x-cache: HIT</pre>
+← x-cache: HIT`}</pre>
   </Detective>
 </Ejercicios>

@@ -32,11 +32,11 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
     pistas={['Cuenta los bytes del cuerpo.', '¿Qué dice Content-Length?']}
     explicacion="Con una conexión persistente, el cliente confía en Content-Length para saber dónde termina. Si el número está mal, espera hasta su límite de tiempo."
   >
-    <pre slot="figura">HTTP/1.1 200 OK
+    <pre slot="figura">{`HTTP/1.1 200 OK
 Content-Type: text/html
 Content-Length: 120
 (línea vacía)
-&lt;h1&gt;Hola&lt;/h1&gt;</pre>
+<h1>Hola</h1>`}</pre>
   </Detective>
   <Escribe
     id="reto18-hex"
@@ -61,14 +61,14 @@ Content-Length: 120
     pistas={['¿Cómo debe terminar una respuesta chunked?', '¿Lo ves al final?']}
     explicacion="Sin el pedazo <code>0</code>, la respuesta está incompleta. El 200 se mandó al principio, antes del error. Un buen cliente debería avisar que la descarga quedó truncada."
   >
-    <pre slot="figura">HTTP/1.1 200 OK
+    <pre slot="figura">{`HTTP/1.1 200 OK
 Transfer-Encoding: chunked
 …
 1f4
 fila 9998;…
 1f4
 fila 9999;…
-(la conexión se cierra)</pre>
+(la conexión se cierra)`}</pre>
   </Detective>
   <Opciones
     id="reto18-hoy"

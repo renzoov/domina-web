@@ -103,8 +103,8 @@ Con `Accept`, `Accept-Language` y `Accept-Encoding`, el navegador dice qué pref
     pistas={['¿Cuántos segundos son 31 536 000?', 'Con <code>immutable</code>, el navegador ni siquiera revalida.']}
     explicacion="<code>max-age=31536000</code> es un año. Los navegadores usan su copia sin preguntar. La solución habitual: cambiar el nombre del archivo en cada versión (<code>estilos.a3f9c2.css</code>), como hace el tramo 2 con las cachés."
   >
-    <pre slot="figura">GET /estilos.css
+    <pre slot="figura">{`GET /estilos.css
 ← 200 OK
-← Cache-Control: public, max-age=31536000, immutable</pre>
+← Cache-Control: public, max-age=31536000, immutable`}</pre>
   </Detective>
 </Ejercicios>

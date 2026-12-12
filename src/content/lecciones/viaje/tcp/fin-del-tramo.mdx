@@ -67,9 +67,9 @@ import Detective from '../../../../components/ejercicios/Detective.astro';
     pistas={['¿Qué protocolo está usando?', 'Si se congelan todas a la vez, comparten algo.']}
     explicacion="Con HTTP/2 todo viaja por una sola conexión TCP: una pérdida bloquea a todos los archivos. Con HTTP/3 cada uno va en su propio flujo."
   >
-    <pre slot="figura">Protocol: h2   (todos los archivos)
+    <pre slot="figura">{`Protocol: h2   (todos los archivos)
 Connection ID: 4182 (todos los archivos)
-Pérdida en la red: 2 %</pre>
+Pérdida en la red: 2 %`}</pre>
   </Detective>
   <Opciones
     id="reto6-udp"

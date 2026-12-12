@@ -87,7 +87,7 @@ Su pariente: `stale-if-error=86400`. Si al revalidar el servidor **falla** (un 5
     pistas={['¿Cuántos segundos son 86 400?', '¿Es un dato donde unos minutos de atraso no importan?']}
     explicacion="El stock cambia todo el tiempo: necesita una ventana muy corta, o ninguna, y revalidación. Un día de tolerancia es demasiado para ese dato."
   >
-    <pre slot="figura">GET /productos/42/stock
-← Cache-Control: max-age=30, stale-while-revalidate=86400</pre>
+    <pre slot="figura">{`GET /productos/42/stock
+← Cache-Control: max-age=30, stale-while-revalidate=86400`}</pre>
   </Detective>
 </Ejercicios>

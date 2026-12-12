@@ -85,9 +85,9 @@ El último caso es el más peligroso: un problema externo, que el balanceador no
     pistas={['¿Qué revisa /salud?', '¿Ese servicio es compartido por todos los servidores?']}
     explicacion="Un chequeo de salud debe revisar lo que hace que ese servidor no pueda atender. Una dependencia compartida y no esencial lo convierte en un interruptor que apaga todo el sitio."
   >
-    <pre slot="figura">/salud → revisa: proceso ✓ · base ✓ · correo-externo ✓
+    <pre slot="figura">{`/salud → revisa: proceso ✓ · base ✓ · correo-externo ✓
 15:02  correo-externo: tiempo agotado
 15:02  servidor 1, 2, 3, 4: /salud → 500
-15:02  balanceador: 0 servidores sanos → 503</pre>
+15:02  balanceador: 0 servidores sanos → 503`}</pre>
   </Detective>
 </Ejercicios>

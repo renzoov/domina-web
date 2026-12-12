@@ -32,9 +32,9 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
     pistas={['¿El nombre del CSS cambió con la versión?', '¿Cuánto tiempo se cachea?']}
     explicacion="Con <code>immutable</code> y un año de caché, el archivo debe llevar una huella en el nombre (tramo 11 y 16). Si se llama igual, nadie pide la versión nueva."
   >
-    <pre slot="figura">GET /index.html    200   cache-control: no-cache          (versión nueva)
+    <pre slot="figura">{`GET /index.html    200   cache-control: no-cache          (versión nueva)
 GET /estilos.css   200   cache-control: max-age=31536000, immutable
-                         age: 2 592 000                   (versión vieja)</pre>
+                         age: 2 592 000                   (versión vieja)`}</pre>
   </Detective>
   <Opciones
     id="reto17-503"
@@ -51,10 +51,10 @@ GET /estilos.css   200   cache-control: max-age=31536000, immutable
     pistas={['¿Qué métrica cambió a la misma hora?', '¿De quién depende la API?']}
     explicacion="La métrica que cambió a la vez señala el lugar; los logs y trazas de la base dirán por qué (una consulta nueva sin índice, por ejemplo)."
   >
-    <pre slot="figura">                    13:00     14:00
+    <pre slot="figura">{`                    13:00     14:00
 API p99             180 ms    3 200 ms
 CPU de la API       35 %      30 %
-consultas a la BD   p99 20 ms p99 2 900 ms</pre>
+consultas a la BD   p99 20 ms p99 2 900 ms`}</pre>
   </Detective>
   <Escribe
     id="reto17-504"

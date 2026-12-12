@@ -103,3 +103,8 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Primera aparición de un término del glosario en una lección (src/lib/enlaces-glosario.mjs):
+   conserva el color del texto y se distingue con un subrayado punteado celeste */
+a.glosa { color: inherit; text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, var(--l2) 70%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+a.glosa:hover { color: var(--l2); text-decoration-style: solid; }

@@ -59,8 +59,8 @@ import Detective from '../../../../components/ejercicios/Detective.astro';
     pistas={['¿Cuántos certificados manda el servidor?', 'Algunos navegadores de escritorio completan la cadena solos; otros no.']}
     explicacion="Sin el intermedio, la cadena no llega a ninguna raíz. Algunos navegadores lo buscan solos o lo tienen guardado, otros no. Hay que configurar el servidor con la cadena completa."
   >
-    <pre slot="figura">Certificados enviados por el servidor: 1
-  0  www.misitio.pe   (emisor: CA Intermedia R7)</pre>
+    <pre slot="figura">{`Certificados enviados por el servidor: 1
+  0  www.misitio.pe   (emisor: CA Intermedia R7)`}</pre>
   </Detective>
   <Opciones
     id="reto7-renovar"

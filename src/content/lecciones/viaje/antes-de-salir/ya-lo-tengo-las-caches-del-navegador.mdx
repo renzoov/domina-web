@@ -108,8 +108,8 @@ Si el archivo no cambió, el servidor responde **`304 Not Modified`**: una respu
     pistas={['86 400 segundos son un día.']}
     explicacion="Con <code>max-age=86400</code>, la copia es fresca por un día: el navegador la usa sin preguntar. Por eso los sitios cambian el nombre del archivo en cada versión (<code>estilos.v2.css</code>): un nombre nuevo no está en ninguna caché."
   >
-    <pre slot="figura">HTTP/2 200
+    <pre slot="figura">{`HTTP/2 200
 content-type: text/css
-cache-control: max-age=86400</pre>
+cache-control: max-age=86400`}</pre>
   </Detective>
 </Ejercicios>

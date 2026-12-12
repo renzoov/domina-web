@@ -39,9 +39,9 @@ import Detective from '../../../../components/ejercicios/Detective.astro';
     pistas={['¿Dónde escribe la app los archivos?', '¿Qué pasa con el disco de un contenedor al reemplazarlo?']}
     explicacion="Lo escrito dentro de un contenedor muere con él. Los archivos de usuarios van a un almacenamiento de objetos o a un volumen persistente."
   >
-    <pre slot="figura">imagen: tienda:2.4
+    <pre slot="figura">{`imagen: tienda:2.4
 avatares → /app/subidos/   (dentro del contenedor)
-despliegue: reemplaza los contenedores por tienda:2.5</pre>
+despliegue: reemplaza los contenedores por tienda:2.5`}</pre>
   </Detective>
   <Opciones
     id="reto16-api"

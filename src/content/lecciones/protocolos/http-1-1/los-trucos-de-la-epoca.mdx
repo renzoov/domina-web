@@ -77,8 +77,8 @@ En HTTP/2 (el próximo tramo), todas las peticiones viajan juntas por una sola c
     pistas={['¿Cuántos archivos de CSS hay?', '¿Qué pasa con la caché cuando cambia un byte?']}
     explicacion="Es el costo de concatenar todo. Con HTTP/2 se puede partir en archivos por sección, y un cambio solo invalida la parte que cambió."
   >
-    <pre slot="figura">antes:   todo.8a1f.css   900 KB   (en caché)
-cambio:  .boton {'{'} color: … {'}'}
-después: todo.c03d.css   900 KB   (se descarga de nuevo)</pre>
+    <pre slot="figura">{`antes:   todo.8a1f.css   900 KB   (en caché)
+cambio:  .boton { color: … }
+después: todo.c03d.css   900 KB   (se descarga de nuevo)`}</pre>
   </Detective>
 </Ejercicios>

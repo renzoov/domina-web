@@ -32,9 +32,9 @@ import Detective from '../../../../components/ejercicios/Detective.astro';
     pistas={['¿Quién se identifica en la cabecera server?', '¿Qué significa Bad Gateway?']}
     explicacion="El 502 lo generó el intermediario: pidió a la aplicación y no recibió una respuesta válida. Hay que revisar si la aplicación está viva y si el proxy apunta al puerto correcto."
   >
-    <pre slot="figura">← 502 Bad Gateway
+    <pre slot="figura">{`← 502 Bad Gateway
 ← server: nginx
-&lt;html&gt;&lt;h1&gt;502 Bad Gateway&lt;/h1&gt;&lt;hr&gt;nginx&lt;/html&gt;</pre>
+<html><h1>502 Bad Gateway</h1><hr>nginx</html>`}</pre>
   </Detective>
   <Escribe
     id="reto12-connect"
@@ -52,8 +52,8 @@ import Detective from '../../../../components/ejercicios/Detective.astro';
     pistas={['¿Podría pasar lo mismo con HTTPS?']}
     explicacion="Sin cifrado, cualquier intermediario puede cambiar la página. Con HTTPS, el cambio rompería la conexión."
   >
-    <pre slot="figura">http://recetas.ejemplo/torta
-&lt;script src="http://anuncios-wifi.ejemplo/inserta.js"&gt;&lt;/script&gt;  ← al final del HTML</pre>
+    <pre slot="figura">{`http://recetas.ejemplo/torta
+<script src="http://anuncios-wifi.ejemplo/inserta.js"></script>  ← al final del HTML`}</pre>
   </Detective>
   <Opciones
     id="reto12-vpn"

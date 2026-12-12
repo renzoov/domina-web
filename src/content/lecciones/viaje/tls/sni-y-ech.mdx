@@ -83,8 +83,8 @@ Firefox y Chrome ya lo soportan, y CDN como Cloudflare lo ofrecen para los sitio
     pistas={['El contenido va cifrado, pero hay un dato del saludo que no.']}
     explicacion="Sin ECH, el nombre viaja a la vista en el ClientHello. El filtro lo lee y corta la conexión, sin tocar el cifrado."
   >
-    <pre slot="figura">10:42  192.168.5.33 → 104.16.12.8:443
+    <pre slot="figura">{`10:42  192.168.5.33 → 104.16.12.8:443
        TLS ClientHello  SNI=videos.ejemplo
-       acción: BLOQUEAR (categoría: streaming)</pre>
+       acción: BLOQUEAR (categoría: streaming)`}</pre>
   </Detective>
 </Ejercicios>

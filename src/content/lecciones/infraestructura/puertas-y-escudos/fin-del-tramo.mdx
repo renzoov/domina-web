@@ -39,10 +39,10 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
     pistas={['¿Cuántas compras hizo cada cuenta?', '¿Una persona puede comprar tan rápido?']}
     explicacion="Los acaparadores usan bots. Un límite de entradas por cuenta, desafíos en la cola y detección de huellas automáticas son la defensa."
   >
-    <pre slot="figura">cuenta     compras   tiempo entre compras   huella
+    <pre slot="figura">{`cuenta     compras   tiempo entre compras   huella
 rev_01     240       0,2 s                  librería
 rev_02     236       0,2 s                  librería
-ana.r      2         —                      navegador</pre>
+ana.r      2         —                      navegador`}</pre>
   </Detective>
   <Escribe
     id="reto15-429"
@@ -67,9 +67,9 @@ ana.r      2         —                      navegador</pre>
     pistas={['¿El tráfico es malicioso o solo excesivo?', '¿Qué identifica al cliente?']}
     explicacion="Puede ser un error en un bucle del cliente. Un límite por clave protege a todos, sin bloquear a nadie para siempre."
   >
-    <pre slot="figura">clave          peticiones/min
+    <pre slot="figura">{`clave          peticiones/min
 cli_8f2c       48 000
 cli_19ab          310
-cli_77de          290</pre>
+cli_77de          290`}</pre>
   </Detective>
 </Ejercicios>

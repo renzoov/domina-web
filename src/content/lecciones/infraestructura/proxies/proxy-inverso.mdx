@@ -90,9 +90,9 @@ Cada `location` manda una parte del sitio a un servicio distinto. Para el navega
     pistas={['¿Quién escribió esa cabecera?']}
     explicacion="Si el proxy deja pasar la cabecera del cliente, cualquiera la falsifica. El proxy debe borrarla y escribir la IP real."
   >
-    <pre slot="figura">POST /api/login   X-Forwarded-For: 11.22.33.1
+    <pre slot="figura">{`POST /api/login   X-Forwarded-For: 11.22.33.1
 POST /api/login   X-Forwarded-For: 11.22.33.2
 POST /api/login   X-Forwarded-For: 11.22.33.3
-(todas desde la misma conexión)</pre>
+(todas desde la misma conexión)`}</pre>
   </Detective>
 </Ejercicios>

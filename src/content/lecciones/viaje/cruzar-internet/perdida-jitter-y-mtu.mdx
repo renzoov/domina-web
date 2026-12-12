@@ -94,7 +94,7 @@ A ese ajuste se le llama **descubrimiento de la MTU del camino** (*Path MTU Disc
     pistas={['La VPN agrega cabeceras a cada paquete.', 'Las páginas grandes usan paquetes de tamaño completo.']}
     explicacion="El túnel resta espacio a cada paquete. Si los avisos ICMP están bloqueados, los paquetes de 1500 bytes se pierden en silencio y las páginas grandes no terminan. Se arregla bajando la MTU o permitiendo esos avisos."
   >
-    <pre slot="figura">Interfaz de la VPN:  MTU 1400
-Firewall:            bloquear todo ICMP</pre>
+    <pre slot="figura">{`Interfaz de la VPN:  MTU 1400
+Firewall:            bloquear todo ICMP`}</pre>
   </Detective>
 </Ejercicios>

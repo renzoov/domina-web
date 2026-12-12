@@ -48,9 +48,9 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
     pistas={['¿Qué atributos les faltan a los scripts?', '¿Qué bloquea el pintado?']}
     explicacion="Los scripts sin <code>defer</code> detienen la lectura del HTML. Con <code>defer</code> en los scripts y el CSS servido desde el propio dominio, la ruta crítica se acorta mucho."
   >
-    <pre slot="figura">&lt;link rel="stylesheet" href="https://cdn.otro.ejemplo/tema.css"&gt;
-&lt;script src="/js/libreria-grande.js"&gt;&lt;/script&gt;
-&lt;script src="/js/app.js"&gt;&lt;/script&gt;</pre>
+    <pre slot="figura">{`<link rel="stylesheet" href="https://cdn.otro.ejemplo/tema.css">
+<script src="/js/libreria-grande.js"></script>
+<script src="/js/app.js"></script>`}</pre>
   </Detective>
   <Opciones
     id="reto10-cls"
@@ -74,8 +74,8 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
     pistas={['Cada dominio nuevo paga sus saludos.']}
     explicacion="Cada dominio paga DNS, conexión y TLS. Con HTTP/2 o HTTP/3, una sola conexión sirve para todo lo propio."
   >
-    <pre slot="figura">cdn1.ejemplo · cdn2.ejemplo · fuentes.otro · analitica.otro
+    <pre slot="figura">{`cdn1.ejemplo · cdn2.ejemplo · fuentes.otro · analitica.otro
 chat.otro · anuncios.otro · mapas.otro
-(cada una: DNS + conexión + TLS antes de pedir nada)</pre>
+(cada una: DNS + conexión + TLS antes de pedir nada)`}</pre>
   </Detective>
 </Ejercicios>

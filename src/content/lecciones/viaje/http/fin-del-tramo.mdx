@@ -52,10 +52,10 @@ import Detective from '../../../../components/ejercicios/Detective.astro';
     pistas={['¿Con qué dígito empieza el código?']}
     explicacion="Los 5xx son errores del servidor. La petición llegó bien; el programa del servidor falló. Hay que mirar sus registros (lo verás en el tramo 9)."
   >
-    <pre slot="figura">GET /api/productos
+    <pre slot="figura">{`GET /api/productos
 ← 500 Internal Server Error
 ← Content-Type: application/json
-cuerpo: error · database connection refused</pre>
+cuerpo: error · database connection refused`}</pre>
   </Detective>
   <Opciones
     id="reto8-metodo"
@@ -80,7 +80,7 @@ cuerpo: error · database connection refused</pre>
     pistas={['¿Qué atributos protegen una cookie de sesión?']}
     explicacion="Sin <code>Secure</code>, podría viajar por HTTP; sin <code>HttpOnly</code>, un script inyectado la lee. Con cualquiera de las dos, alguien podría robar la sesión."
   >
-    <pre slot="figura">Set-Cookie: sesion=8f2c; Path=/; Max-Age=86400</pre>
+    <pre slot="figura">{`Set-Cookie: sesion=8f2c; Path=/; Max-Age=86400`}</pre>
   </Detective>
   <Opciones
     id="reto8-compresion"

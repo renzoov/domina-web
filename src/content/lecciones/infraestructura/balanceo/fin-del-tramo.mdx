@@ -32,8 +32,8 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
     pistas={['¿Dónde se guardan las sesiones?', '¿Cada servidor sabe lo que guardó otro?']}
     explicacion="Con sesiones en la memoria de cada proceso y reparto por turnos, cada clic puede caer en un servidor que no conoce tu carrito."
   >
-    <pre slot="figura">balanceador: por turnos · sin afinidad
-app: sesiones = memoria del proceso</pre>
+    <pre slot="figura">{`balanceador: por turnos · sin afinidad
+app: sesiones = memoria del proceso`}</pre>
   </Detective>
   <Opciones
     id="reto14-l7"
@@ -58,9 +58,9 @@ app: sesiones = memoria del proceso</pre>
     pistas={['¿Qué revisa /salud?', '¿Y qué necesita ese servidor para atender de verdad?']}
     explicacion="El chequeo tiene que revisar lo que el servidor necesita sí o sí. Un chequeo pasivo, que mire los 500 reales, también lo habría sacado."
   >
-    <pre slot="figura">/salud           → 200 OK   (responde: «vivo»)
+    <pre slot="figura">{`/salud           → 200 OK   (responde: «vivo»)
 /productos       → 500   base de datos: conexión rechazada
-/carrito         → 500   base de datos: conexión rechazada</pre>
+/carrito         → 500   base de datos: conexión rechazada`}</pre>
   </Detective>
   <Opciones
     id="reto14-region"

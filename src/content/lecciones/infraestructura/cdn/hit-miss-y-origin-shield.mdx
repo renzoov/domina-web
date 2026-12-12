@@ -96,9 +96,9 @@ Las CDN informan qué pasó en cabeceras como `cf-cache-status`, `x-cache` o la 
     pistas={['¿Qué dice el estado de caché?', '¿Qué hay en la respuesta que la vuelve personal?']}
     explicacion="Una respuesta con <code>Set-Cookie</code> parece personal, y la CDN la deja pasar (BYPASS). Las páginas públicas no deberían crear una sesión para cada visitante."
   >
-    <pre slot="figura">GET /productos/42
+    <pre slot="figura">{`GET /productos/42
 ← cache-control: public, s-maxage=600
 ← set-cookie: sesion=91ab; Path=/
-← cf-cache-status: BYPASS</pre>
+← cf-cache-status: BYPASS`}</pre>
   </Detective>
 </Ejercicios>

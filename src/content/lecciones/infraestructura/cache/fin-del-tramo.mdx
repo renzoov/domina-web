@@ -42,8 +42,8 @@ import Detective from '../../../../components/ejercicios/Detective.astro';
     pistas={['¿Qué cachés borra una purga?', '¿Cuánto tiempo puede guardarla el navegador?']}
     explicacion="La purga vacía la CDN, pero los navegadores usan su copia una hora. Para el HTML conviene <code>max-age=0</code> (o muy corto) con <code>s-maxage</code> para la CDN."
   >
-    <pre slot="figura">GET /
-← Cache-Control: public, max-age=3600</pre>
+    <pre slot="figura">{`GET /
+← Cache-Control: public, max-age=3600`}</pre>
   </Detective>
   <Opciones
     id="reto11-nocache"
@@ -68,8 +68,8 @@ import Detective from '../../../../components/ejercicios/Detective.astro';
     pistas={['Compara las dos cabeceras Vary.']}
     explicacion="Con <code>Vary: Cookie</code>, casi cada petición tiene una clave nueva. Hay que quitarlo y separar lo personal de lo público."
   >
-    <pre slot="figura">antes: Vary: Accept-Encoding
-ahora: Vary: Accept-Encoding, Cookie</pre>
+    <pre slot="figura">{`antes: Vary: Accept-Encoding
+ahora: Vary: Accept-Encoding, Cookie`}</pre>
   </Detective>
   <Opciones
     id="reto11-swr"

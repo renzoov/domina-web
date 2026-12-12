@@ -32,9 +32,9 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
     pistas={['¿Qué decide a qué PoP llega cada paquete con anycast?']}
     explicacion="BGP no mide kilómetros. La CDN y el proveedor tienen que ajustar sus anuncios o conectarse directamente en el IXP local."
   >
-    <pre slot="figura"> 6  lima-ix.proveedor.pe       4 ms
+    <pre slot="figura">{` 6  lima-ix.proveedor.pe       4 ms
  7  miami.transito.net         68 ms
- 8  pop-mia.cdn.ejemplo        69 ms</pre>
+ 8  pop-mia.cdn.ejemplo        69 ms`}</pre>
   </Detective>
   <Opciones
     id="reto13-escudo"
@@ -59,10 +59,10 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
     pistas={['¿De qué cabecera de la petición depende el formato?']}
     explicacion="Sin Vary, la caché guarda una sola versión: la primera que se pidió. Hay que variar por <code>Accept</code> o por formato normalizado."
   >
-    <pre slot="figura">GET /portada.jpg?ancho=800
+    <pre slot="figura">{`GET /portada.jpg?ancho=800
 ← content-type: image/avif
 ← cache-control: public, max-age=86400
-(sin Vary)</pre>
+(sin Vary)`}</pre>
   </Detective>
   <Opciones
     id="reto13-edge"
