@@ -1,0 +1,41 @@
+---
+// Túneles con CONNECT: el navegador le pide al proxy un túnel hacia host:443; después pasa el TLS
+// de punta a punta por adentro y el proxy solo reenvía bytes que no puede leer.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Con HTTPS, el navegador no puede pedirle la página al proxy: el proxy no tiene el certificado del sitio. Entonces le pide otra cosa, un <b>túnel</b>: <code>CONNECT www.ejemplo.pe:443</code>.',
+  'El proxy abre una conexión TCP hacia ese sitio y responde <b>200 Connection Established</b>: «listo, todo lo que me mandes lo reenvío tal cual».',
+  'Por adentro del túnel, el navegador hace el saludo de TLS <b>directamente con el sitio</b>, con su certificado de verdad. El proxy solo pasa bytes cifrados de un lado a otro: sabe a qué sitio vas, pero no qué pides.',
+  'Con HTTP/3, el mismo truco existe para UDP: <b>CONNECT-UDP</b>, de la familia <b>MASQUE</b>. Permite túneles de QUIC a través de un proxy, y es la base de los sistemas de privacidad de la última lección.',
+];
+---
+<Ilustracion titulo="Un túnel por el proxy" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="El navegador pide CONNECT al proxy, el proxy responde 200 y el TLS viaja por adentro del túnel hasta el sitio.">
+    <text x="90" y="30" class="it" text-anchor="middle">Navegador</text>
+    <text x="360" y="30" class="it" text-anchor="middle">Proxy</text>
+    <text x="630" y="30" class="it" text-anchor="middle">Sitio</text>
+    <path d="M90,42 V290 M360,42 V290 M630,42 V290" stroke="rgba(214,160,255,0.45)" stroke-width="2" />
+    <g data-desde="0">
+      <path d="M94,70 L356,82" stroke="#3ef0ff" stroke-width="2" marker-end="url(#tu-c)" />
+      <text x="225" y="66" class="is" text-anchor="middle" fill="#3ef0ff">CONNECT www.ejemplo.pe:443</text>
+    </g>
+    <g data-desde="1">
+      <path d="M364,96 L626,96" stroke="#c56cf0" stroke-width="1.6" stroke-dasharray="5 4" />
+      <text x="495" y="88" class="ix" text-anchor="middle" fill="#c56cf0">abre TCP</text>
+      <path d="M356,112 L94,124" stroke="#5cf2a6" stroke-width="2" marker-end="url(#tu-v)" />
+      <text x="225" y="112" class="is" text-anchor="middle" fill="#5cf2a6">200 Connection Established</text>
+    </g>
+    <g data-desde="2">
+      <rect x="90" y="150" width="540" height="64" rx="32" fill="rgba(255,228,92,0.06)" stroke="#ffe45c" />
+      <path d="M100,182 H620" stroke="#ffe45c" stroke-width="2.2" marker-end="url(#tu-a)" />
+      <text x="360" y="172" class="is" text-anchor="middle" fill="#ffe45c">TLS de punta a punta</text>
+      <text x="360" y="204" class="ix" text-anchor="middle">el proxy solo reenvía bytes cifrados 🔒</text>
+    </g>
+    <g data-desde="3">
+      <text x="360" y="252" class="is" text-anchor="middle" fill="#ff4fd8">HTTP/3: CONNECT-UDP (MASQUE)</text>
+      <text x="360" y="272" class="ix" text-anchor="middle">túneles de QUIC por un proxy</text>
+    </g>
+    <Flechas id="tu" />
+  </svg>
+</Ilustracion>

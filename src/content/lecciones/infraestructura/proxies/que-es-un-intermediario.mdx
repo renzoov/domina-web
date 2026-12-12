@@ -1,0 +1,86 @@
+---
+titulo: Qué es un intermediario
+linea: infraestructura
+tramo: proxies
+tema: que-es-un-intermediario
+minutos: 8
+resumen: 'Qué es un proxy: un programa que se pone en medio de la conversación, las dos conexiones que crea, lo que puede hacer y la diferencia entre proxy directo e inverso.'
+intro: 'En El viaje, tu navegador hablaba directo con el servidor. En la práctica, casi siempre hay alguien en el medio: la CDN, el balanceador, el proxy de tu trabajo. A todos se les llama <b>proxies</b>, y entender qué hacen explica media infraestructura de la web.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Cuenta las conexiones antes y después del proxy. Y fíjate en quién lo pone en cada caso.'
+---
+import Intermediario from '../../../../components/ilustraciones/Intermediario.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Intermediario />
+
+## Dos conexiones
+
+Un proxy no es un cable: es un programa que **termina** una conexión y **abre** otra. Para el navegador, el proxy es el servidor; para el servidor, el proxy es el cliente. Por eso puede leer, guardar y cambiar lo que pasa, siempre que no vaya cifrado de punta a punta.
+
+## Los tipos de proxy
+
+| Tipo | Lo pone | Sirve a | Ejemplos |
+| --- | --- | --- | --- |
+| **Directo** | El lado del cliente | Los usuarios de una red | Proxy de una empresa o una escuela |
+| **Inverso** | El lado del servidor | Un sitio | Nginx delante de la app, una CDN, un balanceador |
+| **Transparente** | La red, sin avisar | Quien controla la red | Desvío del router de un hotel |
+
+En las próximas lecciones vas a ver cada uno, y después los proxies que sirven para la **privacidad**: túneles, VPN, Tor y relés.
+
+<Analogia titulo="El intérprete">
+  En una reunión entre dos personas que hablan idiomas distintos, el intérprete escucha a una y le habla a la otra. Ninguna habla directamente con la otra: las dos hablan con el intérprete.
+  <Fragment slot="rompe">
+    Un intérprete solo traduce. Un proxy puede hacer muchas más cosas con lo que escucha: guardarlo para responder él mismo la próxima vez, decidir no transmitirlo, anotarlo o agregarle información. Y con HTTPS de punta a punta, ni siquiera entiende lo que pasa por él.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Las cabeceras de los intermediarios">
+  Los proxies suelen dejar huellas: `Via` dice por qué intermediarios pasó el mensaje, y `X-Forwarded-For` (o la estándar `Forwarded`) dice cuál era la IP del cliente original. Las verás en el proxy inverso.
+</Nota>
+
+<BajoElCapo titulo="De dónde viene la palabra">
+  *Proxy* es una palabra inglesa antigua que significa «apoderado»: alguien autorizado a actuar en nombre de otro, como cuando votas por poder. Un proxy de red hace exactamente eso: habla con el servidor en tu nombre, o atiende a los clientes en nombre del servidor.
+</BajoElCapo>
+
+<Miralo titulo="Los intermediarios de una respuesta">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://www.wikipedia.org/ | grep -iE "via|x-cache|server|age"
+    ```
+
+    Esas cabeceras las agregan proxies del camino: la caché de Wikipedia y su servidor web.
+  </Fragment>
+
+  En la pestaña **Network**, busca en las respuestas cabeceras como `via`, `x-cache`, `x-served-by` o `server`.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="inter-dos"
+    pregunta="Con un proxy en el medio, ¿cuántas conexiones hay entre tu navegador y el servidor?"
+    opciones={['Una', 'Dos: navegador–proxy y proxy–servidor', 'Ninguna', 'Tres siempre']}
+    correcta={1}
+    explicacion="El proxy termina tu conexión y abre otra hacia el servidor."
+  />
+  <Opciones
+    id="inter-inverso"
+    pregunta="Una CDN que atiende a los visitantes en nombre de tu sitio es un proxy…"
+    opciones={['Directo', 'Inverso', 'Transparente', 'No es un proxy']}
+    correcta={1}
+    explicacion="La pone el lado del servidor, delante de él: es un proxy inverso."
+  />
+  <Opciones
+    id="inter-https"
+    pregunta="Un proxy recibe una conexión HTTPS cifrada de punta a punta entre el navegador y el sitio. ¿Qué puede hacer con el contenido?"
+    opciones={['Leerlo y cambiarlo', 'Nada: solo reenvía bytes que no puede leer', 'Guardarlo en caché', 'Comprimirlo']}
+    correcta={1}
+    explicacion="Sin las claves de TLS, el proxy solo ve bytes cifrados. Lo verás en la lección de túneles."
+  />
+</Ejercicios>

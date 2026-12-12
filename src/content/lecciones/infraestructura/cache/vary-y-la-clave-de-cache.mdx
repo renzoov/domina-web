@@ -1,0 +1,94 @@
+---
+titulo: Vary y la clave de caché
+linea: infraestructura
+tramo: cache
+tema: vary-y-la-clave-de-cache
+minutos: 9
+resumen: 'Cómo decide una caché si dos peticiones son «la misma»: la clave de caché, la cabecera Vary, los errores clásicos con cookies y User-Agent, y cómo normalizar.'
+intro: 'Una caché responde con una copia cuando la petición es «la misma» que una anterior. Pero ¿qué es la misma? Si la página cambia según el idioma, la compresión o si iniciaste sesión, la caché tiene que saberlo. Se lo dice la cabecera <code>Vary</code>.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en cómo cambia la <b>clave</b> de la copia cuando aparece <code>Vary</code>, y en el peligro del último paso.'
+---
+import ClaveCache from '../../../../components/ilustraciones/ClaveCache.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<ClaveCache />
+
+## La clave
+
+Por defecto, una caché identifica cada copia con el **método** y la **URL completa**, con los parámetros: `/buscar?q=gatos` y `/buscar?q=perros` son copias distintas. `Vary` agrega a esa clave las cabeceras de la petición que nombra.
+
+## Vary bueno, Vary malo
+
+| Cabecera | Valores posibles | ¿Buena idea? |
+| --- | --- | --- |
+| `Vary: Accept-Encoding` | Unos pocos (br, gzip, zstd) | Sí, y es casi obligatoria si comprimes |
+| `Vary: Accept-Language` | Muchos, pero se pueden agrupar | Con cuidado |
+| `Vary: User-Agent` | Miles de textos distintos | No: casi nunca acierta |
+| `Vary: Cookie` | Uno por visitante | No: equivale a no cachear |
+
+Si la respuesta depende de una cabecera con demasiados valores, la solución es **normalizar**: que la CDN reduzca el valor a unas pocas categorías (por ejemplo, de mil User-Agent a «móvil» o «escritorio») antes de armar la clave.
+
+<Analogia titulo="Las fotocopias por idioma">
+  En la recepción hay una pila de folletos. Si el folleto existe en español y en inglés, tiene que haber dos pilas, y el recepcionista pregunta el idioma antes de darte uno.
+  <Fragment slot="rompe">
+    Dos pilas está bien. Pero si el folleto llevara impreso el nombre de cada visitante, habría que tener una pila por persona, y ya no tendría sentido tener folletos preparados. `Vary: Cookie` es eso: una «pila» por visitante.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Olvidarse de Vary también rompe">
+  Si el servidor elige la versión según una cabecera y **no** lo avisa con `Vary`, la caché mezcla versiones: la primera petición decide qué ven todos. Clásico: la página móvil servida a computadoras porque el primer visitante de esa hora entró desde un celular.
+</Nota>
+
+<BajoElCapo titulo="Envenenamiento de caché">
+  Si una caché usa en la respuesta una cabecera que **no** está en la clave, un atacante puede mandar una petición con un valor malicioso en esa cabecera (por ejemplo, un dominio falso para las URL de los scripts). La caché guarda la respuesta envenenada bajo la clave normal y se la sirve a todos. Por eso la regla es estricta: todo lo que cambia la respuesta tiene que estar en la clave.
+</BajoElCapo>
+
+<Miralo titulo="El Vary de una respuesta">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://www.wikipedia.org/ | grep -i vary
+    ```
+
+    Casi todos los sitios responden al menos `vary: accept-encoding`.
+  </Fragment>
+
+  En la pestaña **Network**, busca la cabecera `vary` en las respuestas de páginas y de archivos estáticos.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="vary-clave"
+    pregunta="Por defecto, ¿qué forma la clave de caché?"
+    opciones={['La IP del visitante', 'El método y la URL completa', 'Solo el dominio', 'El User-Agent']}
+    correcta={1}
+    explicacion="Método más URL, parámetros incluidos. Vary le suma las cabeceras que nombra."
+  />
+  <Opciones
+    id="vary-cookie"
+    pregunta="¿Por qué <code>Vary: Cookie</code> suele ser mala idea en una CDN?"
+    opciones={['Porque borra las cookies', 'Porque cada visitante tiene cookies distintas: casi cada petición es una clave nueva y la caché casi nunca acierta', 'Porque no es una cabecera válida', 'Porque desactiva HTTPS']}
+    correcta={1}
+    explicacion="Una copia por visitante equivale a no cachear. Es mejor separar lo personal y cachear solo lo que es igual para todos."
+  />
+  <Detective
+    id="vary-detective"
+    pregunta="Algunos visitantes ven tu sitio en inglés aunque su navegador está en español. El servidor elige el idioma con Accept-Language. Miras la respuesta que guarda la CDN. ¿Qué falta?"
+    opciones={['Content-Type', 'Vary: Accept-Language: la CDN guarda una sola copia, en el idioma del primero que la pidió', 'Un ETag', 'Más max-age']}
+    correcta={1}
+    pistas={['¿De qué cabecera de la petición depende esta respuesta?', '¿La CDN lo sabe?']}
+    explicacion="Sin Vary, la CDN cree que todas las peticiones a <code>/</code> son iguales. Con <code>Vary: Accept-Language</code> guarda una copia por idioma (mejor aún: normalizada a los idiomas que tiene el sitio)."
+  >
+    <pre slot="figura">GET /
+← Content-Language: en
+← Cache-Control: public, s-maxage=600
+← Vary: Accept-Encoding</pre>
+  </Detective>
+</Ejercicios>

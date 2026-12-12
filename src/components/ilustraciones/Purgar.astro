@@ -1,0 +1,44 @@
+---
+// Invalidar y purgar: copias repartidas en muchos bordes de la CDN; purgar por URL, por etiqueta o
+// todo; y la alternativa que evita purgar: nombres de archivo con versión.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Cambiaste el precio en la página de una oferta, pero la CDN tiene copias en decenas de ciudades, cada una fresca por una hora más. Hasta que venzan, todos ven el precio viejo.',
+  '<b>Purgar</b> es pedirle a la CDN que borre esas copias ya. Se puede por <b>URL</b> (esta página), por <b>etiqueta</b> (todas las páginas marcadas «producto-42») o <b>todo</b>. La orden llega a todos los bordes en segundos.',
+  'Después de purgar, la siguiente visita en cada ciudad es un fallo: va al origen, trae la versión nueva y la guarda. Purgar todo de golpe puede mandar una avalancha de pedidos al origen.',
+  'Para los archivos estáticos hay algo mejor que purgar: ponerles la <b>versión en el nombre</b> (<code>estilos.a3f9.css</code>). Cada cambio es un archivo nuevo, se puede guardar un año, y el HTML apunta al nombre nuevo. Nunca hay que borrar nada.',
+];
+const BORDES = [[300, 60, 'Lima'], [430, 46, 'Bogotá'], [560, 66, 'Miami'], [330, 190, 'Santiago'], [470, 210, 'São Paulo'], [610, 186, 'Madrid']] as const;
+---
+<Ilustracion titulo="Invalidar y purgar" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Copias en seis bordes de una CDN; una orden de purga las borra; o el archivo cambia de nombre con cada versión.">
+    <rect x="20" y="110" width="150" height="60" rx="12" class="caja" stroke="#ff4fd8" />
+    <text x="95" y="138" class="is" text-anchor="middle" fill="#ff4fd8">Origen</text>
+    <text x="95" y="156" class="ix" text-anchor="middle">precio: S/ 99</text>
+    {BORDES.map(([x, y, n]) => (
+      <g>
+        <rect x={x - 48} y={y} width="96" height="44" rx="10" class="caja" stroke="#3ef0ff" />
+        <text x={x} y={y + 19} class="ix" text-anchor="middle" fill="#3ef0ff">{n}</text>
+        <g data-desde="0" data-hasta="1"><text x={x} y={y + 35} class="ix" text-anchor="middle" fill="#ff7a8e">S/ 120</text></g>
+        <g data-desde="2"><text x={x} y={y + 35} class="ix" text-anchor="middle" fill="#5cf2a6">S/ 99</text></g>
+      </g>
+    ))}
+    <g data-desde="0" data-hasta="0">
+      <text x="460" y="150" class="ix" text-anchor="middle" fill="#ff7a8e">copias viejas, frescas 1 h más</text>
+    </g>
+    <g data-desde="1" data-hasta="2">
+      <path d="M174,140 C240,140 300,140 360,140" stroke="#ffe45c" stroke-width="2" marker-end="url(#pg-a)" />
+      <text x="270" y="130" class="ix" text-anchor="middle" fill="#ffe45c">purgar</text>
+      <text x="460" y="146" class="ix" text-anchor="middle" fill="#ffe45c">URL · etiqueta · todo</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <text x="460" y="166" class="ix" text-anchor="middle">la siguiente visita trae la nueva</text>
+    </g>
+    <g data-desde="3">
+      <text x="20" y="276" class="is" fill="#5cf2a6">estilos.a3f9.css → estilos.7c21.css</text>
+      <text x="420" y="276" class="ix">archivo nuevo: nada que purgar</text>
+    </g>
+    <Flechas id="pg" />
+  </svg>
+</Ilustracion>

@@ -1,0 +1,81 @@
+---
+titulo: 'Fin del tramo: caché a fondo'
+linea: infraestructura
+tramo: cache
+tema: fin-del-tramo
+minutos: 12
+reto: true
+resumen: 'Reto del tramo 11: una misión con la caché del navegador y casos de Cache-Control, revalidación, Vary, particiones y purgas.'
+intro: 'Ya sabes cómo piensan las cachés. La misión te pide lo que más vale de todo el tramo: no salir a la red. Después vienen los casos, con cabeceras reales para leer como un detective.'
+guia:
+  titulo: Cómo funcionan las misiones
+  texto: 'Cambia los interruptores hasta que todos los objetivos tengan <b>✓</b> y pulsa <b>Comprobar la misión</b>.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Mision from '../../../../components/ejercicios/Mision.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejercicios titulo="La misión" enLinea>
+  <Mision
+    id="reto11-movil"
+    titulo="La copia que gana a la red"
+    escenario={{ red: 'movil' }}
+    enunciado="En 4G, la página tarda 550 ms. Haz que aparezca en menos de 100 ms. Ninguna mejora de red alcanza: piensa en una copia con max-age que sigue fresca."
+    interruptores={['dns', 'transporte', 'cacheNavegador']}
+    objetivos={[{ tipo: 'totalMax', ms: 100 }]}
+    solucion={{ cacheNavegador: true }}
+    pistas={['Con la IP en caché y QUIC, todavía pasas los 300 ms.', '¿Qué copia evita salir a la red?']}
+    explicacion="Con una copia fresca en la caché del navegador no hay ninguna petición. En una red móvil, la diferencia es de más de cinco veces."
+  />
+</Ejercicios>
+
+## Los casos
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Detective
+    id="reto11-html"
+    pregunta="Publicaste un cambio urgente en la portada hace diez minutos, purgaste la CDN y aun así algunos visitantes siguen viendo la versión vieja. Miras la respuesta del HTML. ¿Por qué?"
+    opciones={['La purga no funcionó', 'Los navegadores guardaron el HTML por una hora (max-age=3600), y la purga de la CDN no llega a sus copias', 'Falta Vary', 'El certificado']}
+    correcta={1}
+    pistas={['¿Qué cachés borra una purga?', '¿Cuánto tiempo puede guardarla el navegador?']}
+    explicacion="La purga vacía la CDN, pero los navegadores usan su copia una hora. Para el HTML conviene <code>max-age=0</code> (o muy corto) con <code>s-maxage</code> para la CDN."
+  >
+    <pre slot="figura">GET /
+← Cache-Control: public, max-age=3600</pre>
+  </Detective>
+  <Opciones
+    id="reto11-nocache"
+    pregunta="¿Qué diferencia hay entre <code>no-cache</code> y <code>no-store</code>?"
+    opciones={['Ninguna', 'no-cache guarda la copia pero revalida antes de usarla; no-store no la guarda nunca', 'no-store guarda pero no-cache no', 'no-cache es solo para CDN']}
+    correcta={1}
+    explicacion="La confusión clásica: <code>no-cache</code> sí guarda. Para que nada quede guardado, <code>no-store</code>."
+  />
+  <Escribe
+    id="reto11-304"
+    pregunta="El navegador revalida su copia con If-None-Match y no cambió nada. ¿Qué código de estado recibe?"
+    respuestas={['304']}
+    ejemplo="Un número"
+    pistas={['Not Modified.']}
+    explicacion="<b>304 Not Modified</b>: sin cuerpo, usa tu copia."
+  />
+  <Detective
+    id="reto11-vary"
+    pregunta="La tasa de aciertos de tu CDN cayó del 92 % al 3 % después de un cambio en el servidor. Comparas una respuesta de antes y una de ahora. ¿Qué cambió?"
+    opciones={['El max-age', 'Se agregó Cookie a Vary: ahora cada visitante tiene su propia clave de caché', 'Se quitó HTTPS', 'Se cambió el ETag']}
+    correcta={1}
+    pistas={['Compara las dos cabeceras Vary.']}
+    explicacion="Con <code>Vary: Cookie</code>, casi cada petición tiene una clave nueva. Hay que quitarlo y separar lo personal de lo público."
+  >
+    <pre slot="figura">antes: Vary: Accept-Encoding
+ahora: Vary: Accept-Encoding, Cookie</pre>
+  </Detective>
+  <Opciones
+    id="reto11-swr"
+    pregunta="Tu blog recibe picos enormes de visitas y, cuando la portada vence, el origen se satura un instante. ¿Qué agregarías al Cache-Control de la portada?"
+    opciones={['no-store', 'stale-while-revalidate, para entregar la copia vieja mientras se revalida en segundo plano', 'private', 'Vary: User-Agent']}
+    correcta={1}
+    explicacion="Con <code>stale-while-revalidate</code>, nadie espera al vencer: la caché revalida una vez por detrás y sigue sirviendo."
+  />
+</Ejercicios>

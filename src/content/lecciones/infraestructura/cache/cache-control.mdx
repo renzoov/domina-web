@@ -1,0 +1,101 @@
+---
+titulo: Cache-Control
+linea: infraestructura
+tramo: cache
+tema: cache-control
+minutos: 10
+resumen: 'La cabecera que manda en todas las cachés: max-age, s-maxage, no-cache, no-store, private, public e immutable, con un simulador para ver qué hace cada caché.'
+intro: 'Cada caché del camino toma la misma decisión: ¿guardo esta respuesta?, ¿por cuánto tiempo?, ¿la uso sin preguntar? Las instrucciones vienen del servidor, en una sola cabecera: <code>Cache-Control</code>. Es la cabecera más importante de este tramo.'
+guia:
+  titulo: Qué mirar en el simulador
+  texto: 'Prueba cada cabecera y mueve el tiempo. Compara lo que hace el <b>navegador</b> con lo que hace la <b>CDN</b>: no siempre coinciden.'
+---
+import SimuladorCache from '../../../../components/ilustraciones/SimuladorCache.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<SimuladorCache />
+
+## Las directivas
+
+| Directiva | Qué dice |
+| --- | --- |
+| `max-age=N` | La copia es **fresca** durante N segundos: se puede usar sin preguntar |
+| `s-maxage=N` | Lo mismo, pero solo para cachés **compartidas** (CDN, proxies); manda sobre `max-age` en ellas |
+| `no-cache` | Se puede guardar, pero hay que **revalidar** antes de cada uso |
+| `no-store` | **No guardar** nunca, en ninguna caché |
+| `private` | Solo la caché del **navegador** puede guardarla |
+| `public` | Cualquier caché puede guardarla, incluso respuestas que normalmente no se guardan |
+| `immutable` | El contenido no va a cambiar nunca: ni siquiera al recargar hace falta revalidar |
+
+Se combinan con comas: `Cache-Control: private, max-age=600`.
+
+## Las combinaciones más comunes
+
+| Para | Cabecera |
+| --- | --- |
+| Archivos con versión en el nombre (`app.a3f9.js`) | `public, max-age=31536000, immutable` |
+| Páginas HTML públicas | `max-age=0, s-maxage=60` o `no-cache` |
+| Páginas personales (cuenta, carrito) | `private, no-cache` |
+| Datos sensibles (banco, salud) | `no-store` |
+
+<Analogia titulo="La fecha de vencimiento">
+  Un yogur dice «consumir antes del 20 de diciembre». Hasta esa fecha lo comes sin pensarlo; después, lo hueles antes de decidir. `max-age` es esa fecha, y revalidar es oler el yogur.
+  <Fragment slot="rompe">
+    El yogur tiene una sola fecha para todos. En HTTP, la misma respuesta puede traer fechas distintas para cada tipo de caché: con `s-maxage`, la CDN guarda una hora lo que tu navegador solo guarda un minuto. Así, purgando la CDN, el sitio puede corregir rápido sin depender de los navegadores.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="no-cache no significa «no guardar»">
+  Es la confusión más común del tema. `no-cache` **sí** guarda la copia: solo obliga a preguntar antes de usarla. El que no guarda nada es `no-store`. Si tu intención es que un dato sensible no quede en el disco, la directiva correcta es `no-store`.
+</Nota>
+
+<BajoElCapo titulo="Si no hay Cache-Control">
+  Si una respuesta no trae `Cache-Control` ni `Expires`, las cachés pueden adivinar una vida útil: la regla habitual es el 10 % del tiempo transcurrido desde `Last-Modified`. Un archivo que no cambió en diez días se considera fresco un día. Es la **caché heurística**, y es la razón por la que un sitio sin cabeceras de caché a veces se ve viejo «sin motivo». Mejor siempre decirlo explícitamente.
+</BajoElCapo>
+
+<Miralo titulo="El Cache-Control de un sitio">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://www.wikipedia.org/ | grep -i cache-control
+    ```
+
+    Compara el HTML con un archivo estático del mismo sitio: casi siempre el estático tiene un `max-age` mucho más largo.
+  </Fragment>
+
+  En la pestaña **Network**, abre el HTML y después una imagen o un script, y compara su `cache-control`.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ccon-nostore"
+    pregunta="Una página muestra resultados de exámenes médicos. ¿Qué directiva evita que quede guardada en cualquier caché, incluido el disco del equipo?"
+    opciones={['no-cache', 'no-store', 'private', 'max-age=0']}
+    correcta={1}
+    explicacion="Solo <code>no-store</code> prohíbe guardarla. <code>no-cache</code> y <code>max-age=0</code> la guardan, aunque revaliden antes de usarla."
+  />
+  <Opciones
+    id="ccon-smaxage"
+    pregunta="Con <code>Cache-Control: max-age=60, s-maxage=3600</code>, ¿cuánto tiempo considera fresca la copia una CDN?"
+    opciones={['60 segundos', '3600 segundos (una hora)', 'No la guarda', 'Para siempre']}
+    correcta={1}
+    explicacion="En las cachés compartidas, <code>s-maxage</code> manda sobre <code>max-age</code>. El navegador, que es privado, usa los 60 segundos."
+  />
+  <Detective
+    id="ccon-detective"
+    pregunta="Cada vez que alguien abre tu sitio, el navegador vuelve a descargar el logo de 80 KB, aunque nunca cambia. Miras su respuesta. ¿Qué cambiarías?"
+    opciones={['Nada, está bien', 'Ponerle versión al nombre y un max-age largo: hoy no-store impide guardarlo', 'Quitarle Content-Type', 'Usar POST']}
+    correcta={1}
+    pistas={['¿Qué hace no-store?']}
+    explicacion="Con <code>no-store</code> nunca se guarda. Para un archivo que no cambia: nombre con versión y <code>public, max-age=31536000, immutable</code>."
+  >
+    <pre slot="figura">GET /logo.png
+← 200 OK · 80 KB
+← Cache-Control: no-store</pre>
+  </Detective>
+</Ejercicios>

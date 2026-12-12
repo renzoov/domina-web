@@ -1,0 +1,101 @@
+---
+// Simulador de caché: eliges una cabecera Cache-Control y cuánto tiempo pasó desde que se guardó la
+// copia; el navegador (caché privada) y la CDN (caché compartida) deciden qué hacer con ella.
+interface Props { titulo?: string; inicial?: number }
+const { titulo = 'Simulador de caché', inicial = 0 } = Astro.props;
+const CABECERAS = [
+  'max-age=60',
+  'no-cache',
+  'no-store',
+  'private, max-age=600',
+  'max-age=60, s-maxage=3600',
+  'max-age=60, stale-while-revalidate=300',
+];
+---
+<figure class="sc" data-sc data-pagefind-ignore>
+  <figcaption class="etiqueta">{titulo}</figcaption>
+  <p class="sc-rot">La respuesta trae esta cabecera:</p>
+  <div class="sc-cab" role="radiogroup" aria-label="Cabecera Cache-Control">
+    {CABECERAS.map((c, i) => <button type="button" role="radio" aria-checked={i === inicial ? 'true' : 'false'} data-cc={c}>{c}</button>)}
+  </div>
+  <pre class="sc-linea">Cache-Control: <b data-sc-linea>{CABECERAS[inicial]}</b></pre>
+  <label class="sc-tiempo">
+    <span>Tiempo desde que se guardó la copia: <b data-sc-t>0 s</b></span>
+    <input type="range" min="0" max="900" step="10" value="30" data-sc-rango />
+  </label>
+  <div class="sc-cajas">
+    {[['nav', 'Navegador', 'caché privada'], ['cdn', 'CDN', 'caché compartida']].map(([k, t, s]) => (
+      <div class="sc-caja" data-caja={k}>
+        <p class="sc-quien"><b>{t}</b> <span>{s}</span></p>
+        <p class="sc-estado" data-estado aria-live="polite"></p>
+        <p class="sc-que" data-que></p>
+      </div>
+    ))}
+  </div>
+</figure>
+<script>
+  type Res = [string, string, string];
+  const tiempo = (s: number) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`);
+  function decidir(cc: string, t: number, compartida: boolean): Res {
+    const num = (k: string) => { const m = cc.match(new RegExp(`(?:^|[ ,])${k}=(\\d+)`)); return m ? Number(m[1]) : null; };
+    const tiene = (k: string) => new RegExp(`(?:^|[ ,])${k}(?:[ ,]|$)`).test(cc);
+    if (tiene('no-store')) return ['n', 'No la guarda', 'Con <code>no-store</code> nadie guarda copia: cada visita va hasta el servidor.'];
+    if (compartida && tiene('private')) return ['n', 'No la guarda', 'Con <code>private</code>, solo la caché del navegador puede guardarla: es una respuesta personal.'];
+    if (tiene('no-cache')) return ['r', 'Revalida siempre', 'La guarda, pero pregunta cada vez antes de usarla. Si no cambió, el servidor responde <b>304</b>, sin cuerpo.'];
+    const s = compartida ? num('s-maxage') : null;
+    const vida = s ?? num('max-age') ?? 0;
+    const swr = num('stale-while-revalidate') ?? 0;
+    const de = s !== null ? '<code>s-maxage</code>, que es solo para cachés compartidas' : '<code>max-age</code>';
+    if (t < vida) return ['f', 'Fresca: la usa', `Según ${de}, vale ${tiempo(vida)}. La usa sin preguntar a nadie. Le quedan ${tiempo(vida - t)}.`];
+    if (t < vida + swr) return ['v', 'Vieja, pero al instante', `Ya venció, pero <code>stale-while-revalidate</code> le permite entregar la copia vieja <b>ya</b> y revalidar en segundo plano. Quien visita no espera.`];
+    return ['r', 'Vencida: revalida', `Pasó su vida útil (${tiempo(vida)}). Antes de usarla pregunta al servidor con <code>If-None-Match</code>: <b>304</b> si no cambió, <b>200</b> con la nueva si cambió.`];
+  }
+  document.querySelectorAll<HTMLElement>('[data-sc]').forEach((f) => {
+    const rango = f.querySelector<HTMLInputElement>('[data-sc-rango]')!;
+    let cc = f.querySelector<HTMLElement>('[aria-checked="true"]')!.dataset.cc!;
+    const pintar = () => {
+      const t = Number(rango.value);
+      f.querySelector('[data-sc-t]')!.textContent = tiempo(t);
+      f.querySelector('[data-sc-linea]')!.textContent = cc;
+      f.querySelectorAll<HTMLElement>('[data-caja]').forEach((c) => {
+        const [k, e, q] = decidir(cc, t, c.dataset.caja === 'cdn');
+        const est = c.querySelector<HTMLElement>('[data-estado]')!;
+        est.textContent = e; est.dataset.k = k;
+        c.querySelector('[data-que]')!.innerHTML = q;
+      });
+    };
+    f.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cc]');
+      if (!b) return;
+      cc = b.dataset.cc!;
+      f.querySelectorAll('[data-cc]').forEach((x) => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+      pintar();
+    });
+    rango.addEventListener('input', pintar);
+    pintar();
+  });
+</script>
+<style>
+  .sc { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .sc-rot { margin: 12px 0 8px; font: 400 0.8rem var(--mono); color: var(--tenue); }
+  .sc-cab { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sc-cab button { min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 400 0.8rem var(--mono); cursor: pointer; }
+  .sc-cab button:hover { color: var(--texto); border-color: var(--l2); }
+  .sc-cab button[aria-checked='true'] { border-color: var(--l2); color: var(--l2); background: rgba(62, 240, 255, 0.12); }
+  .sc-linea { margin: 12px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--hondo); border: 1px solid var(--borde); font: 400 0.86rem var(--mono); color: var(--cuerpo); overflow-x: auto; }
+  .sc-linea b { color: var(--l3); font-weight: 600; }
+  .sc-tiempo { display: grid; gap: 6px; margin-top: 14px; font: 400 0.84rem var(--mono); color: var(--cuerpo); }
+  .sc-tiempo b { color: var(--texto); }
+  .sc-tiempo input { width: 100%; accent-color: var(--l2); }
+  .sc-cajas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .sc-caja { padding: 12px 14px; border-radius: 10px; background: var(--hondo); border: 1px solid var(--borde); }
+  .sc-quien { margin: 0; }
+  .sc-quien b { font: 700 1rem var(--titulo); color: var(--texto); }
+  .sc-quien span { font: 400 0.76rem var(--mono); color: var(--tenue); }
+  .sc-estado { margin: 8px 0 0; display: inline-block; padding: 3px 10px; border-radius: 999px; font: 600 0.84rem var(--mono); border: 1px solid currentColor; }
+  .sc-estado[data-k='f'] { color: var(--ok); } .sc-estado[data-k='v'] { color: var(--l3); }
+  .sc-estado[data-k='r'] { color: var(--l2); } .sc-estado[data-k='n'] { color: var(--mal); }
+  .sc-que { margin: 8px 0 0; font-size: 0.93rem; color: var(--cuerpo); }
+  .sc-que :global(code) { font-size: 0.85em; }
+  @media (max-width: 620px) { .sc-cajas { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,88 @@
+---
+titulo: Proxy directo
+linea: infraestructura
+tramo: proxies
+tema: proxy-directo
+minutos: 8
+resumen: 'El proxy que pone una organización para que sus equipos salgan a internet: cómo se configura (manual, PAC, WPAD), el 407, el filtrado y qué ve con HTTPS.'
+intro: 'En muchas empresas, universidades y colegios, tu computadora no sale directo a internet: todo pasa primero por un <b>proxy directo</b>. Lo ponen para controlar, filtrar y registrar el tráfico de su red, y tu navegador sabe que existe porque alguien lo configuró.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en que todos los equipos llegan a internet con la <b>misma IP</b>, y en lo que el proxy no puede ver con HTTPS.'
+---
+import ProxyDirecto from '../../../../components/ilustraciones/ProxyDirecto.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<ProxyDirecto />
+
+## Cómo lo encuentra el navegador
+
+- **A mano**: en la configuración del sistema pones `proxy.oficina:3128`.
+- **Archivo PAC** (*Proxy Auto-Config*): un pequeño programa en JavaScript que decide, para cada dirección, si va directo o por qué proxy. Por ejemplo, la intranet directo y el resto por el proxy.
+- **WPAD**: el equipo busca solo el archivo PAC en la red, con DNS o DHCP. Es cómodo, pero si alguien en la red se hace pasar por ese servidor, puede desviar todo el tráfico; por eso muchas organizaciones lo desactivan.
+
+## Qué puede hacer
+
+| Con HTTP sin cifrar | Con HTTPS |
+| --- | --- |
+| Ver y registrar cada URL y su contenido | Ver solo a qué sitio vas (con CONNECT) |
+| Bloquear páginas por su contenido | Bloquear sitios enteros por nombre |
+| Guardar copias para todos | Nada: no puede leer la respuesta |
+
+<Analogia titulo="La recepción de un edificio de oficinas">
+  Para mandar un paquete desde la oficina, no sales a la calle: lo dejas en la recepción del edificio, que lo despacha. La recepción anota qué mandaste, a quién, y puede negarse a enviar ciertas cosas.
+  <Fragment slot="rompe">
+    La recepción ve lo que hay en el paquete si no está cerrado. Con HTTPS, el paquete va **sellado**: la recepción ve el destinatario escrito afuera, pero no lo que hay adentro. Para ver adentro, la organización tiene que hacer inspección TLS, que verás en el proxy transparente.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El proxy también puede ser una salida">
+  Algunos servicios venden proxies directos para salir a internet «desde» otro país o con otras IP: para probar cómo se ve un sitio desde allá, o para recorrer páginas a escala. Técnicamente son lo mismo: un intermediario que habla con el sitio en tu nombre.
+</Nota>
+
+<BajoElCapo titulo="Los códigos del proxy">
+  Hay un código de estado reservado para los proxies: **407 Proxy Authentication Required**, el hermano del 401. Y cuando el proxy no logra hablar con el servidor, responde él mismo con **502 Bad Gateway** o **504 Gateway Timeout**, los códigos que viste en el tramo 8. Por eso un 502 puede venir de un intermediario, no del sitio.
+</BajoElCapo>
+
+<Miralo titulo="La configuración de proxy de tu equipo">
+  <Fragment slot="windows">
+    **Configuración → Red e Internet → Proxy**. Verás si hay un script de configuración (PAC) o un proxy manual.
+  </Fragment>
+  <Fragment slot="mac">
+    **Ajustes del Sistema → Red →** tu conexión **→ Detalles → Proxies**.
+  </Fragment>
+  <Fragment slot="linux">
+    En la terminal, `env | grep -i proxy`: muchos programas usan las variables `http_proxy` y `https_proxy`.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="pdir-ip"
+    pregunta="Cincuenta personas de una oficina navegan a través del mismo proxy. ¿Qué IP ven los sitios?"
+    opciones={['La de cada computadora', 'La del proxy, la misma para todas', 'Ninguna', 'La del router de cada piso']}
+    correcta={1}
+    explicacion="El proxy habla con los sitios en nombre de todos. Por eso, si uno abusa, el sitio puede bloquear a toda la oficina."
+  />
+  <Opciones
+    id="pdir-https"
+    pregunta="Con HTTPS, ¿qué puede saber el proxy de la empresa sobre tu visita a <code>banco.ejemplo</code>?"
+    opciones={['Tu contraseña', 'Que te conectaste a banco.ejemplo, pero no qué hiciste adentro', 'Tu saldo', 'Nada en absoluto']}
+    correcta={1}
+    explicacion="Ve el destino (en el pedido CONNECT), pero el contenido viaja cifrado entre tu navegador y el banco."
+  />
+  <Escribe
+    id="pdir-407"
+    pregunta="¿Qué código de estado responde un proxy que necesita que te identifiques?"
+    respuestas={['407']}
+    ejemplo="Un número"
+    pistas={['Es de la familia 4xx.', 'Es el hermano del 401.']}
+    explicacion="<b>407 Proxy Authentication Required</b>. Las credenciales van en <code>Proxy-Authorization</code>."
+  />
+</Ejercicios>

@@ -1,0 +1,91 @@
+---
+titulo: ETag, Last-Modified y 304
+linea: infraestructura
+tramo: cache
+tema: etag-last-modified-y-304
+minutos: 9
+resumen: 'Cómo se revalida una copia vencida: las huellas ETag, las fechas Last-Modified, las peticiones condicionales y la respuesta 304 sin cuerpo.'
+intro: 'Cuando una copia vence, no hace falta tirarla. El navegador puede preguntar «¿sigue siendo esta versión?», y si la respuesta es sí, el servidor contesta con tres números y nada más. Es la <b>revalidación</b>, y ahorra muchísimos bytes.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara el tamaño de la respuesta <b>304</b> con el de la primera <b>200</b>. Y fíjate en lo que no se ahorra.'
+---
+import Revalidar from '../../../../components/ilustraciones/Revalidar.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Revalidar />
+
+## Dos formas de identificar una versión
+
+| En la respuesta | En la pregunta | Compara |
+| --- | --- | --- |
+| `ETag: "a3f9"` | `If-None-Match: "a3f9"` | Una huella de la versión |
+| `Last-Modified: Wed, 10 Dec 2026 14:00:00 GMT` | `If-Modified-Since: Wed, 10 Dec 2026 14:00:00 GMT` | La fecha del último cambio |
+
+El **ETag** es más preciso: puede ser un hash del contenido, como la huella de los certificados del tramo 7, o un número de versión. **Last-Modified** solo tiene precisión de segundos y depende de que el reloj del servidor marque bien. Si están los dos, manda el ETag.
+
+## Lo que se ahorra y lo que no
+
+- **Se ahorran los bytes**: un 304 no trae cuerpo. Para un archivo de 2 MB, la diferencia es enorme.
+- **No se ahorra el viaje**: sigue siendo una ida y vuelta completa (y, si no hay conexión abierta, también DNS, TCP y TLS).
+
+Por eso lo ideal para los estáticos es no tener que revalidar nunca: nombre con versión y `max-age` largo.
+
+<Analogia titulo="¿Hay una edición nueva?">
+  Tienes la guía de la ciudad edición 2025. En vez de comprar la guía otra vez, llamas a la editorial: «tengo la 2025, ¿hay una más nueva?». Si no la hay, te dicen «no, sigue usando la tuya», y la llamada dura diez segundos.
+  <Fragment slot="rompe">
+    Llamar sigue costando la llamada: aunque la respuesta sea corta, tienes que marcar y esperar a que contesten. En una red móvil lenta, esa espera pesa más que los bytes ahorrados. Por eso revalidar es bueno, pero no tener que preguntar es mejor.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="ETag fuerte y débil">
+  Un ETag que empieza con `W/` (por ejemplo, `W/"a3f9"`) es **débil**: dice «es equivalente», no «es idéntico byte a byte». Sirve, por ejemplo, cuando la misma página se puede comprimir con gzip o con Brotli: los bytes cambian, pero el contenido es el mismo.
+</Nota>
+
+<BajoElCapo titulo="El ETag y los servidores en grupo">
+  Algunos servidores calculaban el ETag con datos de la propia máquina, como el número interno del archivo en el disco. Con varios servidores detrás de un balanceador, cada uno daba un ETag distinto para el mismo archivo, y las revalidaciones fallaban siempre: cada 304 posible se volvía un 200 completo. Por eso hoy se recomienda calcularlo a partir del contenido.
+</BajoElCapo>
+
+<Miralo titulo="Un 304 de verdad">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://example.com/
+    curl -sI https://example.com/ -H 'If-None-Match: "ETAG"'
+    ```
+
+    Copia el valor de `etag` de la primera respuesta en lugar de ETAG (con las comillas). La segunda debería responder `304`.
+  </Fragment>
+
+  En el navegador: en la pestaña **Network**, recarga una página con <kbd>F5</kbd> y busca filas con estado `304`.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="etag-304"
+    pregunta="El navegador manda <code>If-None-Match: &quot;a3f9&quot;</code> y el archivo no cambió. ¿Qué recibe?"
+    opciones={['200 con el archivo completo', '304 Not Modified, sin cuerpo', '404', 'Un error']}
+    correcta={1}
+    explicacion="La versión coincide: el servidor responde 304 y el navegador usa su copia."
+  />
+  <Opciones
+    id="etag-ahorro"
+    pregunta="¿Qué NO ahorra una revalidación con respuesta 304?"
+    opciones={['Los bytes del archivo', 'La ida y vuelta al servidor', 'El ancho de banda', 'Volver a descargar la imagen']}
+    correcta={1}
+    explicacion="El 304 no trae cuerpo, pero la pregunta y la respuesta tienen que viajar igual."
+  />
+  <Escribe
+    id="etag-cabecera"
+    pregunta="¿En qué cabecera manda el navegador el ETag de su copia para revalidarla?"
+    respuestas={['If-None-Match', 'if-none-match']}
+    ejemplo="El nombre de una cabecera"
+    pistas={['Empieza con If-.', '«Si ninguno coincide…»']}
+    explicacion="<code>If-None-Match</code>: «mándamelo solo si ninguna versión coincide con esta»."
+  />
+</Ejercicios>

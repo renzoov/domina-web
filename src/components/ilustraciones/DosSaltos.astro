@@ -1,0 +1,50 @@
+---
+// Private Relay, MASQUE y Oblivious HTTP: separar «quién eres» de «qué pides» entre dos operadores
+// distintos. Relé de dos saltos para conexiones; OHTTP para peticiones sueltas.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'La idea de fondo: que <b>nadie</b> tenga las dos piezas, quién eres (tu IP) y qué pides (el sitio). Se reparten entre dos operadores distintos, que no se cuentan nada.',
+  'En un <b>relé de dos saltos</b> como iCloud Private Relay, tu conexión pasa cifrada por el relé 1, que ve tu IP pero no el destino, y por el relé 2, que ve el destino pero no tu IP. Los túneles usan MASQUE sobre HTTP/3.',
+  'Para peticiones sueltas existe <b>Oblivious HTTP</b> (OHTTP): el cliente cifra la petición entera con la clave de una <b>pasarela</b> y la manda a través de un <b>relé</b>. El relé ve quién envía pero no puede leer la petición; la pasarela la lee pero no sabe quién la mandó.',
+  'OHTTP se usa para cosas como informes de errores o consultas a servicios de seguridad, donde la pregunta es sensible pero no hace falta una conexión. El límite de todos estos sistemas: si los dos operadores se pusieran de acuerdo, podrían unir las piezas.',
+];
+---
+<Ilustracion titulo="Separar quién y qué" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tú, el relé 1 que ve tu IP, el relé 2 que ve el destino, y el sitio; abajo, Oblivious HTTP con un relé y una pasarela.">
+    <g data-desde="0">
+      <rect x="20" y="70" width="110" height="56" rx="12" class="caja" stroke="#c56cf0" />
+      <text x="75" y="103" class="it" text-anchor="middle">Tú</text>
+      <rect x="590" y="70" width="110" height="56" rx="12" class="caja" stroke="#ff4fd8" />
+      <text x="645" y="103" class="it" text-anchor="middle">Sitio</text>
+      <text x="75" y="50" class="ix" text-anchor="middle" fill="#c56cf0">quién eres</text>
+      <text x="645" y="50" class="ix" text-anchor="middle" fill="#ff4fd8">qué pides</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <rect x="190" y="70" width="140" height="56" rx="12" class="caja" stroke="#3ef0ff" />
+      <text x="260" y="96" class="is" text-anchor="middle" fill="#3ef0ff">Relé 1</text>
+      <text x="260" y="114" class="ix" text-anchor="middle">ve tu IP · no el sitio</text>
+      <rect x="390" y="70" width="140" height="56" rx="12" class="caja" stroke="#ffe45c" />
+      <text x="460" y="96" class="is" text-anchor="middle" fill="#ffe45c">Relé 2</text>
+      <text x="460" y="114" class="ix" text-anchor="middle">ve el sitio · no tu IP</text>
+      <path d="M134,98 H184 M334,98 H384 M534,98 H584" stroke="#5cf2a6" stroke-width="2" marker-end="url(#ds-v)" />
+      <text x="360" y="160" class="ix" text-anchor="middle" fill="#5cf2a6">túneles cifrados · MASQUE sobre HTTP/3</text>
+    </g>
+    <g data-desde="2">
+      <rect x="190" y="70" width="140" height="56" rx="12" class="caja" stroke="#3ef0ff" />
+      <text x="260" y="96" class="is" text-anchor="middle" fill="#3ef0ff">Relé OHTTP</text>
+      <text x="260" y="114" class="ix" text-anchor="middle">ve quién · no qué</text>
+      <rect x="390" y="70" width="140" height="56" rx="12" class="caja" stroke="#ffe45c" />
+      <text x="460" y="96" class="is" text-anchor="middle" fill="#ffe45c">Pasarela</text>
+      <text x="460" y="114" class="ix" text-anchor="middle">ve qué · no quién</text>
+      <path d="M134,98 H184 M334,98 H384 M534,98 H584" stroke="#ff4fd8" stroke-width="2" marker-end="url(#ds-r)" />
+      <rect x="140" y="140" width="250" height="34" rx="8" fill="rgba(255,79,216,0.08)" stroke="#ff4fd8" stroke-dasharray="4 3" />
+      <text x="265" y="162" class="ix" text-anchor="middle" fill="#ff4fd8">petición cifrada para la pasarela 🔒</text>
+    </g>
+    <g data-desde="3">
+      <text x="360" y="220" class="is" text-anchor="middle" fill="#5cf2a6">nadie tiene las dos piezas</text>
+      <text x="360" y="244" class="ix" text-anchor="middle">salvo que los dos operadores se pongan de acuerdo</text>
+    </g>
+    <Flechas id="ds" />
+  </svg>
+</Ilustracion>

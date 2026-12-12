@@ -1,0 +1,43 @@
+---
+// Por qué cachear: sin caché, cada visita llega al servidor de origen; con caché, la mayoría se
+// responde cerca y el origen solo atiende lo que falta (la tasa de aciertos).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  '<b>Sin caché</b>: cada una de las 1000 visitas de este minuto viaja hasta el servidor de origen, que arma la respuesta 1000 veces. Lejos, lento y caro.',
+  '<b>Con una caché</b> cerca de los usuarios (por ejemplo, una CDN), la primera visita pide la página al origen y la caché <b>guarda una copia</b>. Las siguientes se responden desde la copia.',
+  'Si 950 de cada 1000 peticiones se responden desde la copia, la <b>tasa de aciertos</b> (<i>hit ratio</i>) es del 95 %. El origen solo atiende 50: veinte veces menos trabajo.',
+  'Tres ganancias a la vez: <b>menos espera</b> (la copia está cerca), <b>menos carga</b> en el servidor y <b>menos datos</b> cruzando internet. El precio: la copia puede quedar <b>vieja</b>. Todo el tramo trata de manejar ese precio.',
+];
+const USUARIOS = [40, 80, 120, 160, 200, 240];
+---
+<Ilustracion titulo="La petición más barata" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Mil visitas: sin caché llegan todas al origen; con caché, el 95 % se responde desde la copia y el origen atiende 50.">
+    {USUARIOS.map((y) => <circle cx="40" cy={y} r="9" fill="rgba(197,108,240,0.35)" stroke="#c56cf0" />)}
+    <text x="40" y="276" class="ix" text-anchor="middle">1000 visitas</text>
+    <rect x="560" y="110" width="140" height="70" rx="12" class="caja" stroke="#ff4fd8" />
+    <text x="630" y="140" class="it" text-anchor="middle">Origen</text>
+    <g data-desde="0" data-hasta="0">
+      {USUARIOS.map((y) => <path d={`M54,${y} L552,145`} stroke="#ff4fd8" stroke-width="1.2" opacity="0.7" />)}
+      <text x="630" y="162" class="ix" text-anchor="middle" fill="#ff7a8e">1000 respuestas</text>
+      <text x="300" y="50" class="is" text-anchor="middle" fill="#ff7a8e">todas llegan hasta el origen</text>
+    </g>
+    <g data-desde="1">
+      <rect x="260" y="105" width="150" height="80" rx="12" class="caja" stroke="#3ef0ff" />
+      <text x="335" y="136" class="it" text-anchor="middle">Caché</text>
+      <text x="335" y="156" class="ix" text-anchor="middle">copia guardada</text>
+      {USUARIOS.map((y) => <path d={`M54,${y} L254,145`} stroke="#3ef0ff" stroke-width="1.2" opacity="0.7" />)}
+      <path d="M414,145 H552" stroke="#ff4fd8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#pq-r)" />
+    </g>
+    <g data-desde="2">
+      <text x="335" y="214" class="is" text-anchor="middle" fill="#5cf2a6">950 aciertos · 95 %</text>
+      <text x="483" y="134" class="ix" text-anchor="middle" fill="#ff4fd8">50 fallos</text>
+      <text x="630" y="162" class="ix" text-anchor="middle" fill="#5cf2a6">50 respuestas</text>
+    </g>
+    <g data-desde="3">
+      <text x="200" y="260" class="ix" fill="#5cf2a6">✓ menos espera · ✓ menos carga · ✓ menos datos</text>
+      <text x="200" y="280" class="ix" fill="#ffe45c">✗ la copia puede quedar vieja</text>
+    </g>
+    <Flechas id="pq" />
+  </svg>
+</Ilustracion>

@@ -1,0 +1,47 @@
+---
+// Proxy directo: los equipos de una organización salen a internet por él. Se configura en el equipo
+// (a mano, con un archivo PAC o por WPAD), puede exigir identificarse (407) y filtrar.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'En una empresa o una universidad, los equipos no salen directo a internet: salen por un <b>proxy directo</b> (<i>forward proxy</i>). El navegador sabe que existe porque está <b>configurado</b>: a mano, con un archivo PAC o descubriéndolo solo (WPAD).',
+  'El proxy puede pedir que te identifiques: responde <b>407 Proxy Authentication Required</b> hasta que mandas tus credenciales en <code>Proxy-Authorization</code>.',
+  'Después aplica las reglas de la organización: <b>bloquea</b> ciertos sitios, <b>anota</b> quién visitó qué y, con HTTP sin cifrar, puede guardar copias para todos. Con HTTPS solo ve a qué sitio vas, no qué haces adentro.',
+  'Para los sitios, todas esas visitas vienen de la <b>misma IP</b>: la del proxy. Por eso, a veces, toda una oficina queda bloqueada en un sitio por lo que hizo un solo equipo.',
+];
+const EQUIPOS = [70, 130, 190];
+---
+<Ilustracion titulo="Proxy directo" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tres equipos de una oficina salen a internet por un proxy configurado, que pide identificarse, filtra y registra.">
+    <rect x="10" y="30" width="420" height="230" rx="14" fill="rgba(197,108,240,0.04)" stroke="rgba(197,108,240,0.45)" stroke-dasharray="6 5" />
+    <text x="26" y="52" class="ix" fill="#c56cf0">LA OFICINA</text>
+    {EQUIPOS.map((y, i) => (
+      <g>
+        <rect x="30" y={y} width="110" height="40" rx="8" class="caja" stroke="#c56cf0" />
+        <text x="85" y={y + 25} class="ix" text-anchor="middle">equipo {i + 1}</text>
+        <path d={`M144,${y + 20} L264,145`} stroke="#3ef0ff" stroke-width="1.5" marker-end="url(#pd-c)" />
+      </g>
+    ))}
+    <rect x="270" y="115" width="140" height="60" rx="12" class="caja" stroke="#ffe45c" />
+    <text x="340" y="142" class="it" text-anchor="middle">Proxy</text>
+    <text x="340" y="160" class="ix" text-anchor="middle">proxy.oficina:3128</text>
+    <rect x="560" y="115" width="140" height="60" rx="12" class="caja" stroke="#ff4fd8" />
+    <text x="630" y="150" class="it" text-anchor="middle">Internet</text>
+    <path d="M414,145 H554" stroke="#3ef0ff" stroke-width="2" marker-end="url(#pd-c)" />
+    <g data-desde="0">
+      <text x="85" y="250" class="ix" text-anchor="middle" fill="#c56cf0">configurado: PAC / WPAD</text>
+    </g>
+    <g data-desde="1">
+      <text x="340" y="96" class="ix" text-anchor="middle" fill="#ff7a8e">407 → identifícate</text>
+    </g>
+    <g data-desde="2">
+      <text x="340" y="198" class="ix" text-anchor="middle" fill="#ffe45c">filtra · registra</text>
+      <text x="340" y="216" class="ix" text-anchor="middle" fill="#ffe45c">cachea (solo HTTP)</text>
+    </g>
+    <g data-desde="3">
+      <text x="630" y="200" class="ix" text-anchor="middle" fill="#ff4fd8">todos llegan con</text>
+      <text x="630" y="218" class="ix" text-anchor="middle" fill="#ff4fd8">la IP del proxy</text>
+    </g>
+    <Flechas id="pd" />
+  </svg>
+</Ilustracion>

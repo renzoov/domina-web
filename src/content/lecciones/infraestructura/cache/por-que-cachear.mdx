@@ -1,0 +1,80 @@
+---
+titulo: Por qué cachear
+linea: infraestructura
+tramo: cache
+tema: por-que-cachear
+minutos: 8
+resumen: 'Qué gana la web guardando copias: menos espera, menos carga y menos datos; la tasa de aciertos, y el precio de cachear, que es servir algo viejo.'
+intro: 'En El viaje viste que la petición más rápida es la que no se hace. En esta línea vas a ver las piezas que hacen eso posible a escala gigante, empezando por la más importante: la <b>caché</b>, una copia guardada cerca de quien la necesita.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Cuenta cuántas peticiones llegan al origen con y sin caché. Fíjate en el precio que aparece al final.'
+---
+import PorQueCachear from '../../../../components/ilustraciones/PorQueCachear.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<PorQueCachear />
+
+## Tres ganancias
+
+- **Menos espera**: la copia está más cerca que el servidor, a veces en tu propio equipo. Un acierto en la caché del navegador cuesta milisegundos; ir al origen del otro lado del continente, cientos.
+- **Menos carga**: cada acierto es una petición que el servidor no tiene que atender. Un sitio que en un pico recibe diez mil visitas por segundo puede funcionar con unos pocos servidores si el 99 % sale de la caché.
+- **Menos datos**: lo que no viaja no se paga. Para el sitio, menos ancho de banda; para ti, menos megas del plan.
+
+## Aciertos y fallos
+
+Cuando la caché tiene una copia válida, es un **acierto** (*hit*). Cuando no la tiene o está vencida, es un **fallo** (*miss*): hay que ir a buscarla. La **tasa de aciertos** es el porcentaje de aciertos sobre el total, y es el número que más miran quienes operan una CDN.
+
+## El precio: copias viejas
+
+Una copia es una foto del pasado. Si el original cambia, la copia queda **vieja** (*stale*). Todo lo que viene en este tramo responde a una sola pregunta: ¿cuánto tiempo se puede confiar en una copia, y cómo se entera la caché de que cambió?
+
+<Analogia titulo="La fotocopia del horario">
+  En vez de ir a la oficina a preguntar el horario de atención cada vez, sacas una fotocopia del cartel y la pegas en tu refrigerador. Mirarla es instantáneo.
+  <Fragment slot="rompe">
+    Si la oficina cambia el horario, tu fotocopia no se entera. En la web pasa igual, pero el servidor puede decirle a cada copia **cuánto tiempo vale** y cómo comprobar si sigue al día. La fotocopia no trae esas instrucciones; una respuesta HTTP sí.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="No todo se puede cachear">
+  Tu saldo bancario, tu carrito o una búsqueda recién hecha son personales o cambian a cada instante: guardarlos en una caché compartida sería un error grave (otros verían tus datos). Lo que mejor se cachea es lo que es **igual para todos** y **cambia poco**: imágenes, estilos, scripts, páginas públicas.
+</Nota>
+
+<BajoElCapo titulo="Las dos cosas difíciles">
+  Entre programadores circula un chiste: «Solo hay dos cosas difíciles en informática: invalidar cachés y ponerles nombre a las cosas». Guardar copias es fácil; saber exactamente cuándo dejar de usarlas es lo que causa los errores más raros, como un sitio que se ve viejo solo para algunas personas.
+</BajoElCapo>
+
+<Miralo titulo="Aciertos en tu navegador">
+  En la pestaña **Network**, recarga una página que ya visitaste (sin marcar **Disable cache**). En la columna **Size**, las filas que dicen `(memory cache)` o `(disk cache)` son aciertos: no salieron a la red. Compara la columna **Time** de esas filas con las demás.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cach-hit"
+    pregunta="Una CDN recibió 10 000 peticiones y 9 000 se respondieron desde sus copias. ¿Cuál es la tasa de aciertos?"
+    opciones={['9 %', '10 %', '90 %', '99 %']}
+    correcta={2}
+    explicacion="9000 aciertos de 10 000 peticiones: 90 %. Las otras 1000 fueron fallos y llegaron al origen."
+  />
+  <Opciones
+    id="cach-precio"
+    pregunta="¿Cuál es el principal riesgo de cachear?"
+    opciones={['Que la página pese más', 'Servir una copia vieja después de que el original cambió', 'Que se pierda el candado', 'Que el DNS falle']}
+    correcta={1}
+    explicacion="La copia no se entera sola de los cambios. Por eso el servidor dice cuánto vale cada copia y cómo revalidarla."
+  />
+  <Escribe
+    id="cach-miss"
+    pregunta="¿Cómo se llama en inglés cuando la caché no tiene la copia y hay que ir a buscarla?"
+    respuestas={['miss', 'Miss', 'cache miss']}
+    ejemplo="Una palabra en inglés"
+    pistas={['Lo contrario de hit.']}
+    explicacion="Un <b>miss</b> (fallo): la petición sigue hasta el siguiente nivel, o hasta el origen."
+  />
+</Ejercicios>

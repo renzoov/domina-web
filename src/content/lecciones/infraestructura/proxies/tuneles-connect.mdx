@@ -1,0 +1,94 @@
+---
+titulo: 'Túneles: CONNECT'
+linea: infraestructura
+tramo: proxies
+tema: tuneles-connect
+minutos: 8
+resumen: 'Cómo pasa HTTPS a través de un proxy sin que lo pueda leer: el método CONNECT, el túnel de bytes, sus límites y su versión para QUIC, CONNECT-UDP.'
+intro: 'Si el proxy no tiene el certificado del sitio, ¿cómo puede tu navegador usar HTTPS a través de él? Pidiéndole algo distinto: no una página, sino un <b>túnel</b>. El proxy conecta los dos extremos y se queda a un costado, pasando bytes que no entiende.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en con quién hace el saludo de TLS el navegador: con el proxy o con el sitio.'
+---
+import Tunel from '../../../../components/ilustraciones/Tunel.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Tunel />
+
+## El intercambio
+
+```
+CONNECT www.ejemplo.pe:443 HTTP/1.1
+Host: www.ejemplo.pe:443
+Proxy-Authorization: Basic …
+
+HTTP/1.1 200 Connection Established
+```
+
+Después de ese 200, la conexión deja de ser HTTP para el proxy: todo lo que pasa son los bytes del TLS entre el navegador y el sitio. El proxy los reenvía en las dos direcciones hasta que alguno cierra.
+
+## Lo que ve y lo que no
+
+| El proxy ve | El proxy no ve |
+| --- | --- |
+| El sitio y el puerto (`www.ejemplo.pe:443`) | Las URL que pides adentro |
+| Cuánto tráfico pasa y cuándo | Las cabeceras, las cookies, el contenido |
+| Tu IP | Si el certificado es válido (lo comprueba tu navegador) |
+
+<Analogia titulo="El ascensor de servicio">
+  Le pides al conserje que te abra el ascensor de servicio que va directo al piso 12. Él te abre, aprieta el botón y se queda abajo. No sabe de qué hablas en el piso 12.
+  <Fragment slot="rompe">
+    El conserje podría subir contigo. El proxy, una vez abierto el túnel, **no** puede meterse en la conversación sin romper el TLS, y si lo intenta, el navegador lo detecta. Lo que sí puede es negarse a abrir el ascensor: bloquear el CONNECT a ciertos sitios.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Proxies que limitan los puertos">
+  Un túnel CONNECT puede llevar cualquier protocolo, no solo HTTPS. Por eso los proxies suelen permitirlo solo hacia el puerto 443: si dejaran conectar a cualquier puerto, se podrían usar para mandar correo basura o saltarse otras reglas de la red.
+</Nota>
+
+<BajoElCapo titulo="MASQUE: túneles para QUIC">
+  CONNECT abre un túnel TCP. Pero HTTP/3 viaja sobre UDP, y un túnel TCP no le sirve. Por eso se definió **CONNECT-UDP**, parte de la familia **MASQUE**: el cliente le pide al proxy, por HTTP/3, que reenvíe datagramas UDP hacia un destino. Así una conexión QUIC entera puede pasar por un proxy, y es la base de los relés de privacidad de la última lección.
+</BajoElCapo>
+
+<Miralo titulo="El CONNECT por dentro">
+  <Fragment slot="terminal">
+    Si tienes acceso a un proxy (por ejemplo, el de tu trabajo):
+
+    ```
+    curl -v -x http://proxy.oficina:3128 https://example.com/ -o /dev/null
+    ```
+
+    En la salida verás la línea `CONNECT example.com:443` y el `200 Connection established`, antes del saludo de TLS. (En Windows usa `-o NUL`.)
+  </Fragment>
+
+  En el navegador no se ve: DevTools muestra la petición al sitio, no el túnel.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="tun-orden"
+    pregunta="Ordena lo que pasa al abrir una página HTTPS a través de un proxy."
+    elementos={['El navegador manda CONNECT www.ejemplo.pe:443 al proxy', 'El proxy abre una conexión TCP hacia el sitio', 'El proxy responde 200 Connection Established', 'El navegador hace el saludo de TLS con el sitio, por el túnel', 'Navegador y sitio hablan HTTP cifrado; el proxy solo reenvía bytes']}
+    explicacion="Primero el túnel, después el TLS de punta a punta por adentro."
+  />
+  <Opciones
+    id="tun-ve"
+    pregunta="Por un túnel CONNECT entras a <code>tienda.ejemplo/carrito</code>. ¿Qué sabe el proxy?"
+    opciones={['Que entraste al carrito', 'Que te conectaste a tienda.ejemplo:443, pero no qué página pediste', 'Tu contraseña', 'El contenido del carrito']}
+    correcta={1}
+    explicacion="La ruta <code>/carrito</code> viaja dentro del TLS. El proxy solo vio el destino del CONNECT."
+  />
+  <Opciones
+    id="tun-udp"
+    pregunta="¿Para qué existe CONNECT-UDP?"
+    opciones={['Para cifrar UDP', 'Para pasar por un proxy conexiones que van sobre UDP, como las de HTTP/3 y QUIC', 'Para reemplazar al DNS', 'Para comprimir']}
+    correcta={1}
+    explicacion="CONNECT clásico solo abre túneles TCP. CONNECT-UDP, de MASQUE, permite túneles para QUIC."
+  />
+</Ejercicios>

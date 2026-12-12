@@ -1,0 +1,84 @@
+---
+titulo: Proxy transparente
+linea: infraestructura
+tramo: proxies
+tema: proxy-transparente
+minutos: 8
+resumen: 'El proxy que nadie configuró: cómo la red desvía el tráfico, qué puede hacer con HTTP, por qué HTTPS lo frena, los portales cautivos y la inspección TLS de las empresas.'
+intro: 'Hay proxies que tu equipo no conoce. La red desvía tu tráfico hacia ellos sin avisar, y tu navegador cree que habla directo con el sitio. Con HTTP sin cifrar, eso les daba poder total. Con HTTPS, mucho menos, salvo en un caso que conviene conocer.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara lo que puede hacer el proxy con HTTP, con HTTPS y con la CA de la empresa instalada.'
+---
+import ProxyTransparente from '../../../../components/ilustraciones/ProxyTransparente.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<ProxyTransparente />
+
+## Lo que hacía con HTTP
+
+Cuando la web era HTTP sin cifrar, un proxy transparente podía:
+
+- **Insertar** contenido en páginas ajenas: algunos operadores móviles agregaban anuncios o barras propias.
+- **Recomprimir** imágenes para ahorrar datos, empeorando su calidad sin que el sitio lo supiera.
+- **Espiar** cada página visitada y cada formulario enviado.
+
+Todo eso es imposible con HTTPS: el contenido está cifrado y firmado, y cualquier cambio rompe la conexión.
+
+## El portal cautivo
+
+En el Wi-Fi de un hotel o un aeropuerto, antes de dejarte navegar te muestran una página para aceptar condiciones. Es un proxy transparente que desvía todo hacia esa página. Con HTTPS ya no puede «colarse» en el sitio que pediste, así que los sistemas operativos prueban una dirección HTTP especial al conectarse: si la respuesta no es la esperada, saben que hay un portal y te lo abren en una ventana.
+
+<Analogia titulo="El desvío en la carretera">
+  Vas manejando hacia otra ciudad y, sin que te des cuenta, un desvío te hace pasar por un control. No lo elegiste, ni siquiera sabías que existía.
+  <Fragment slot="rompe">
+    En un control de carretera pueden revisar todo el auto. Con HTTPS, el proxy solo puede leer la dirección del destino escrita afuera (el SNI). Abrir el paquete sin romper el sello solo es posible si **tu equipo** confía en la llave del control: eso es la inspección TLS.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="La inspección TLS, y cómo notarla">
+  En equipos de empresa, con la CA corporativa instalada, el proxy puede leer tu tráfico HTTPS sin que el navegador se queje. Se nota mirando el certificado de un sitio: en vez de una CA conocida, el emisor es la propia empresa o el fabricante del filtro. En un equipo personal, una CA desconocida instalada es una mala señal.
+</Nota>
+
+<BajoElCapo titulo="Por qué la inspección TLS es delicada">
+  El proxy pasa a ser el que valida los certificados de verdad: si lo hace mal (aceptando certificados vencidos o falsos), todos los equipos quedan expuestos aunque el navegador muestre el candado. Además, algunos sitios y aplicaciones que fijan sus certificados dejan de funcionar. Por eso las empresas suelen exceptuar bancos, salud y servicios sensibles.
+</BajoElCapo>
+
+<Miralo titulo="¿Quién firmó el certificado?">
+  Haz clic en el icono a la izquierda de la dirección, entra a la información de la conexión y abre el certificado. Mira el **emisor** (*issued by*). En tu casa verás CA conocidas, como Let's Encrypt, DigiCert o Google Trust Services. En una red de empresa con inspección, verás el nombre de la empresa o de su filtro.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ptra-config"
+    pregunta="¿Qué diferencia a un proxy transparente de uno directo?"
+    opciones={['Es más rápido', 'Nadie lo configura en el equipo: la red desvía el tráfico hacia él', 'Solo funciona con HTTPS', 'Lo pone el sitio web']}
+    correcta={1}
+    explicacion="El directo está configurado en el equipo; el transparente intercepta sin que el equipo lo sepa."
+  />
+  <Opciones
+    id="ptra-https"
+    pregunta="Un proxy transparente intenta cambiar una página HTTPS. ¿Qué pasa?"
+    opciones={['Lo logra sin que se note', 'No puede: no tiene la clave del sitio, y si se hace pasar por él, el navegador muestra un error de certificado', 'La página carga más rápido', 'Se cambia a HTTP solo']}
+    correcta={1}
+    explicacion="Sin una CA en la que el equipo confíe, el proxy no puede fabricar un certificado válido para el sitio."
+  />
+  <Detective
+    id="ptra-detective"
+    pregunta="En la computadora del trabajo, abres el certificado de tu banco y ves esto. ¿Qué significa?"
+    opciones={['El banco fue hackeado', 'La empresa hace inspección TLS: su proxy fabrica certificados con una CA corporativa instalada en tu equipo', 'Un error del navegador', 'El certificado venció']}
+    correcta={1}
+    pistas={['¿Quién firmó el certificado?', '¿Por qué el navegador no muestra un error?']}
+    explicacion="El emisor es la propia empresa. El navegador confía porque esa CA está instalada en el equipo. La empresa puede ver ese tráfico."
+  >
+    <pre slot="figura">Emitido para:  www.banco.ejemplo
+Emitido por:   Empresa SAC - Inspección TLS CA
+Válido hasta:  mañana</pre>
+  </Detective>
+</Ejercicios>

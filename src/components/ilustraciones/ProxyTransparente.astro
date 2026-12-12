@@ -1,0 +1,45 @@
+---
+// Proxy transparente: la red desvía el tráfico al proxy sin que el equipo lo sepa. Con HTTP ve todo;
+// con HTTPS solo el nombre, salvo que el equipo confíe en una CA de la organización (inspección TLS).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Un proxy <b>transparente</b> no se configura en ningún equipo: el router de la red <b>desvía</b> todo el tráfico de los puertos 80 y 443 hacia él. Tu navegador cree que va directo al sitio.',
+  'Con <b>HTTP sin cifrar</b>, ve y puede cambiar todo: así funcionaban las páginas de bienvenida del Wi-Fi de hoteles y aeropuertos, y algunos operadores que insertaban anuncios en páginas ajenas.',
+  'Con <b>HTTPS</b>, solo ve a qué sitio vas (por el SNI). No puede leer ni cambiar nada: si intenta hacerse pasar por el sitio, no tiene su certificado y el navegador muestra un error.',
+  'Algunas empresas hacen <b>inspección TLS</b>: instalan en sus equipos una CA propia, y el proxy fabrica al vuelo certificados para cada sitio. El navegador los acepta porque confía en esa CA. Funciona solo en equipos que la organización controla.',
+];
+---
+<Ilustracion titulo="Proxy transparente" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="El router desvía el tráfico a un proxy sin que el equipo lo sepa; con HTTP ve todo, con HTTPS solo el nombre, salvo con una CA propia instalada.">
+    <rect x="20" y="110" width="130" height="60" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="85" y="138" class="it" text-anchor="middle">Equipo</text>
+    <text x="85" y="156" class="ix" text-anchor="middle">«voy directo»</text>
+    <rect x="200" y="115" width="110" height="50" rx="10" class="caja" />
+    <text x="255" y="145" class="is" text-anchor="middle">Router</text>
+    <rect x="570" y="110" width="130" height="60" rx="12" class="caja" stroke="#ff4fd8" />
+    <text x="635" y="145" class="it" text-anchor="middle">Sitio</text>
+    <path d="M154,140 H194" stroke="#3ef0ff" stroke-width="2" marker-end="url(#pt-c)" />
+    <rect x="360" y="40" width="150" height="56" rx="12" class="caja" stroke="#ffe45c" />
+    <text x="435" y="66" class="it" text-anchor="middle">Proxy</text>
+    <text x="435" y="84" class="ix" text-anchor="middle">invisible</text>
+    <path d="M314,130 L356,88" stroke="#ffe45c" stroke-width="2" marker-end="url(#pt-a)" />
+    <path d="M514,80 L566,128" stroke="#ffe45c" stroke-width="2" marker-end="url(#pt-a)" />
+    <text x="300" y="104" class="ix" text-anchor="end" fill="#ffe45c">desvía :80 y :443</text>
+    <g data-desde="1" data-hasta="1">
+      <text x="435" y="200" class="is" text-anchor="middle" fill="#ff7a8e">HTTP: lo ve y lo cambia todo</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <text x="435" y="200" class="is" text-anchor="middle" fill="#5cf2a6">HTTPS: solo ve el nombre (SNI)</text>
+      <text x="435" y="222" class="ix" text-anchor="middle">si finge ser el sitio → error de certificado</text>
+    </g>
+    <g data-desde="3">
+      <text x="435" y="200" class="is" text-anchor="middle" fill="#ffe45c">inspección TLS</text>
+      <text x="435" y="222" class="ix" text-anchor="middle">CA de la empresa instalada en el equipo</text>
+      <text x="435" y="240" class="ix" text-anchor="middle">→ el proxy fabrica certificados</text>
+      <rect x="20" y="196" width="130" height="34" rx="8" class="caja" stroke="#ffe45c" />
+      <text x="85" y="218" class="ix" text-anchor="middle" fill="#ffe45c">CA de la empresa</text>
+    </g>
+    <Flechas id="pt" />
+  </svg>
+</Ilustracion>

@@ -1,0 +1,95 @@
+---
+// ¿Quién ve qué?: eliges cómo te conectas (directo, proxy, VPN, Tor, relé de dos saltos) y una tabla
+// muestra qué sabe cada parte del camino: tu IP, qué sitio visitas y qué haces adentro.
+// Se asume HTTPS en todos los casos.
+type V = 's' | 'n' | 'p';
+interface Fila { quien: string; ip: V; sitio: V; dentro: V }
+interface Modo { k: string; n: string; filas: Fila[]; nota: string }
+const MODOS: Modo[] = [
+  { k: 'directo', n: 'Directo', filas: [
+    { quien: 'Tu red (Wi-Fi, proveedor)', ip: 's', sitio: 's', dentro: 'n' },
+    { quien: 'El sitio', ip: 's', sitio: 's', dentro: 's' },
+  ], nota: 'Tu red ve tu IP y, por el DNS y el SNI, a qué sitio vas (salvo con DNS cifrado y ECH). Con HTTPS no ve qué haces adentro. El sitio ve todo, tu IP incluida.' },
+  { k: 'proxy', n: 'Proxy', filas: [
+    { quien: 'Tu red', ip: 's', sitio: 's', dentro: 'n' },
+    { quien: 'El proxy', ip: 's', sitio: 's', dentro: 'n' },
+    { quien: 'El sitio', ip: 'n', sitio: 's', dentro: 's' },
+  ], nota: 'El sitio ve la IP del proxy, no la tuya. El proxy sabe quién eres y adónde vas. Tu red también ve el destino: el pedido CONNECT suele viajar sin cifrar hasta el proxy.' },
+  { k: 'vpn', n: 'VPN', filas: [
+    { quien: 'Tu red', ip: 's', sitio: 'n', dentro: 'n' },
+    { quien: 'El servidor VPN', ip: 's', sitio: 's', dentro: 'n' },
+    { quien: 'El sitio', ip: 'n', sitio: 's', dentro: 's' },
+  ], nota: 'Tu red solo ve un túnel cifrado hacia la VPN. Pero la VPN ve tu IP y todos los sitios que visitas: le trasladas la confianza que antes le tenías a tu proveedor.' },
+  { k: 'tor', n: 'Tor', filas: [
+    { quien: 'Tu red', ip: 's', sitio: 'n', dentro: 'n' },
+    { quien: 'Relé de entrada', ip: 's', sitio: 'n', dentro: 'n' },
+    { quien: 'Relé del medio', ip: 'n', sitio: 'n', dentro: 'n' },
+    { quien: 'Relé de salida', ip: 'n', sitio: 's', dentro: 'n' },
+    { quien: 'El sitio', ip: 'n', sitio: 's', dentro: 's' },
+  ], nota: 'Tres relés de voluntarios, con tres capas de cifrado. Ninguno sabe a la vez quién eres y adónde vas. El precio: es bastante más lento, y muchos sitios tratan con desconfianza el tráfico de Tor.' },
+  { k: 'rele', n: 'Relé de dos saltos', filas: [
+    { quien: 'Tu red', ip: 's', sitio: 'n', dentro: 'n' },
+    { quien: 'Relé 1 (de entrada)', ip: 's', sitio: 'n', dentro: 'n' },
+    { quien: 'Relé 2 (de salida)', ip: 'p', sitio: 's', dentro: 'n' },
+    { quien: 'El sitio', ip: 'p', sitio: 's', dentro: 's' },
+  ], nota: 'Como iCloud Private Relay: dos empresas distintas. La primera ve tu IP pero no el destino; la segunda ve el destino pero no tu IP, solo tu región aproximada, para que el sitio te muestre contenido local. Es rápido porque usa QUIC y MASQUE.' },
+];
+const ICONO: Record<V, string> = { s: 've', n: 'no ve', p: 'región' };
+---
+<figure class="qv" data-qv data-pagefind-ignore>
+  <figcaption class="etiqueta">¿Quién ve qué? · siempre con HTTPS</figcaption>
+  <div class="qv-modos" role="radiogroup" aria-label="Cómo te conectas">
+    {MODOS.map((m, i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-modo={m.k}>{m.n}</button>)}
+  </div>
+  {MODOS.map((m, i) => (
+    <div class="qv-panel" data-panel={m.k} hidden={i !== 0}>
+      <div class="qv-tabla-caja">
+        <table>
+          <thead><tr><th scope="col">Quién</th><th scope="col">Tu IP</th><th scope="col">Qué sitio</th><th scope="col">Qué haces adentro</th></tr></thead>
+          <tbody>
+            {m.filas.map((f) => (
+              <tr>
+                <th scope="row">{f.quien}</th>
+                {[f.ip, f.sitio, f.dentro].map((v) => <td><span class={`qv-v ${v}`}>{ICONO[v]}</span></td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="qv-nota">{m.nota}</p>
+    </div>
+  ))}
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-qv]').forEach((f) => {
+    f.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-modo]');
+      if (!b) return;
+      f.querySelectorAll('[data-modo]').forEach((x) => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+      f.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.modo));
+    });
+  });
+</script>
+<style>
+  .qv { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .qv-modos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .qv-modos button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.86rem var(--texto-fuente); cursor: pointer; }
+  .qv-modos button:hover { color: var(--texto); border-color: var(--l2); }
+  .qv-modos button[aria-checked='true'] { border-color: var(--l2); color: var(--l2); background: rgba(62, 240, 255, 0.12); }
+  .qv-tabla-caja { margin-top: 14px; overflow-x: auto; border-radius: 10px; border: 1px solid var(--borde); }
+  table { width: 100%; min-width: 460px; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--borde); }
+  thead th { font: 400 0.74rem var(--mono); color: var(--tenue); background: var(--superficie); }
+  tbody th { font-weight: 600; color: var(--texto); }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+  .qv-v { display: inline-block; min-width: 64px; padding: 2px 10px; border-radius: 999px; text-align: center; font: 600 0.78rem var(--mono); border: 1px solid currentColor; }
+  .qv-v.s { color: var(--mal); } .qv-v.n { color: var(--ok); } .qv-v.p { color: var(--l3); }
+  .qv-nota { margin: 12px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+  /* En el teléfono la tabla entra entera: celdas y etiquetas más compactas */
+  @media (max-width: 560px) {
+    table { min-width: 0; font-size: 0.82rem; }
+    th, td { padding: 8px 6px; }
+    thead th { font-size: 0.66rem; }
+    .qv-v { min-width: 0; padding: 2px 7px; font-size: 0.7rem; white-space: nowrap; }
+  }
+</style>

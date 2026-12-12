@@ -1,0 +1,41 @@
+---
+// ETag, Last-Modified y 304: la primera respuesta trae la huella; al vencer, el navegador pregunta
+// «¿sigue siendo esta?» y recibe 304 sin cuerpo, o 200 con la versión nueva.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Primera visita: el servidor manda <code>estilos.css</code> (18 KB) con dos datos para el futuro: <code>ETag: "a3f9"</code>, una huella de esta versión, y <code>Last-Modified</code>, cuándo cambió por última vez.',
+  'Una hora después, la copia ya venció. El navegador no la tira: pregunta <b>con condición</b>. Manda <code>If-None-Match: "a3f9"</code>: «dámelo solo si ya no es esta versión».',
+  'No cambió: el servidor responde <b>304 Not Modified</b>, sin cuerpo. Unos 200 bytes en vez de 18 KB. El navegador vuelve a usar su copia y la marca fresca otra vez.',
+  'Si hubiera cambiado, el servidor respondería <b>200</b> con el archivo nuevo y una huella nueva, <code>"7c21"</code>. La revalidación ahorra bytes, pero no el viaje: sigue costando una ida y vuelta.',
+];
+---
+<Ilustracion titulo="Preguntar con condición" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Diálogo entre navegador y servidor: 200 con ETag, después If-None-Match y 304 sin cuerpo, o 200 con una huella nueva.">
+    <text x="120" y="30" class="it" text-anchor="middle">Navegador</text>
+    <text x="600" y="30" class="it" text-anchor="middle">Servidor</text>
+    <path d="M120,42 V290 M600,42 V290" stroke="rgba(214,160,255,0.45)" stroke-width="2" />
+    <g data-desde="0">
+      <path d="M598,62 L124,82" stroke="#5cf2a6" stroke-width="2.2" marker-end="url(#rv-v)" />
+      <text x="360" y="60" class="is" text-anchor="middle" fill="#5cf2a6">200 OK · 18 KB · ETag: "a3f9"</text>
+      <text x="20" y="104" class="ix" fill="#c56cf0">copia: "a3f9"</text>
+    </g>
+    <g data-desde="1">
+      <text x="20" y="140" class="ix" fill="#ffe45c">1 hora después: vencida</text>
+      <path d="M124,152 L596,172" stroke="#3ef0ff" stroke-width="2" marker-end="url(#rv-c)" />
+      <text x="360" y="152" class="is" text-anchor="middle" fill="#3ef0ff">GET · If-None-Match: "a3f9"</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <path d="M598,186 L124,206" stroke="#ffe45c" stroke-width="2" marker-end="url(#rv-a)" />
+      <text x="360" y="186" class="is" text-anchor="middle" fill="#ffe45c">304 Not Modified · sin cuerpo</text>
+      <text x="20" y="234" class="ix" fill="#5cf2a6">usa su copia: ~200 bytes en vez de 18 KB</text>
+    </g>
+    <g data-desde="3">
+      <path d="M598,186 L124,206" stroke="#ff4fd8" stroke-width="2.2" marker-end="url(#rv-r)" />
+      <text x="360" y="186" class="is" text-anchor="middle" fill="#ff4fd8">200 OK · archivo nuevo · ETag: "7c21"</text>
+      <text x="20" y="234" class="ix" fill="#ff4fd8">reemplaza la copia por "7c21"</text>
+      <text x="360" y="276" class="ix" text-anchor="middle">en los dos casos: una ida y vuelta</text>
+    </g>
+    <Flechas id="rv" />
+  </svg>
+</Ilustracion>

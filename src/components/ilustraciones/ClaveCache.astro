@@ -1,0 +1,53 @@
+---
+// Vary y la clave de caché: la caché guarda cada copia bajo una clave (método + URL) y Vary le suma
+// cabeceras de la petición. Sin Vary, se mezclan versiones; con Vary: Cookie, la caché no sirve.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Una caché guarda cada copia bajo una <b>clave</b>. Por defecto, la clave es el método y la URL: <code>GET https://ejemplo.pe/</code>. Si llega otra petición con la misma clave, recibe la misma copia.',
+  'Problema: la página existe en español y en inglés según <code>Accept-Language</code>. Si la caché solo mira la URL, puede darle la versión en inglés a quien la pidió en español.',
+  'Con <code>Vary: Accept-Language</code>, el servidor avisa: «mi respuesta depende de esta cabecera». La caché la suma a la clave y guarda una copia por idioma.',
+  'Cuidado con lo que se pone en Vary. <code>Vary: Cookie</code> o <code>Vary: User-Agent</code> crean una copia casi por visitante: la tasa de aciertos se desploma. Lo mejor es variar por pocas cabeceras, con pocos valores posibles.',
+];
+const FILAS = [
+  { y: 150, k: 'GET /  ·  es', c: '#5cf2a6' },
+  { y: 194, k: 'GET /  ·  en', c: '#3ef0ff' },
+];
+---
+<Ilustracion titulo="La clave de caché" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="La caché guarda copias bajo una clave hecha del método, la URL y las cabeceras que indica Vary.">
+    <rect x="400" y="40" width="300" height="220" rx="14" fill="rgba(62,240,255,0.04)" stroke="rgba(62,240,255,0.45)" />
+    <text x="416" y="62" class="ix" fill="#3ef0ff">CACHÉ · clave → copia</text>
+    <g data-desde="0" data-hasta="1">
+      <rect x="416" y="80" width="268" height="40" rx="8" class="caja" />
+      <text x="430" y="105" class="is">GET https://ejemplo.pe/</text>
+      <text x="670" y="105" class="ix" text-anchor="end" fill="#3ef0ff">→ copia</text>
+    </g>
+    <g data-desde="0">
+      <text x="20" y="62" class="is">Petición</text>
+      <text x="20" y="86" class="ix">GET / · Host: ejemplo.pe</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <text x="20" y="130" class="ix">Accept-Language: es</text>
+      <text x="20" y="160" class="is" fill="#ff7a8e">recibe la copia en inglés ✗</text>
+    </g>
+    <g data-desde="2">
+      <text x="20" y="130" class="ix" fill="#ffe45c">respuesta: Vary: Accept-Language</text>
+      <rect x="416" y="80" width="268" height="40" rx="8" class="caja" />
+      <text x="430" y="105" class="is">GET https://ejemplo.pe/</text>
+      <text x="670" y="105" class="ix" text-anchor="end" fill="#ffe45c">+ idioma</text>
+      {FILAS.map((f) => (
+        <g>
+          <rect x="416" y={f.y - 22} width="268" height="34" rx="8" class="caja" stroke={f.c} />
+          <text x="430" y={f.y} class="is" fill={f.c}>{f.k}</text>
+          <text x="670" y={f.y} class="ix" text-anchor="end">→ copia</text>
+        </g>
+      ))}
+      <text x="20" y="160" class="is" fill="#5cf2a6">cada idioma, su copia ✓</text>
+    </g>
+    <g data-desde="3">
+      <text x="20" y="214" class="is" fill="#ff7a8e">Vary: Cookie</text>
+      <text x="20" y="236" class="ix">una copia por visitante:</text>
+      <text x="20" y="254" class="ix">la caché casi nunca acierta</text>
+    </g>
+  </svg>
+</Ilustracion>

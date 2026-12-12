@@ -1,0 +1,100 @@
+---
+titulo: Todas las cachés del camino
+linea: infraestructura
+tramo: cache
+tema: todas-las-caches-del-camino
+minutos: 9
+resumen: 'Las cachés que hay entre tú y el servidor, de la memoria del navegador a la caché inversa, cuáles son privadas y cuáles compartidas, y cómo saber cuál respondió.'
+intro: 'No hay una caché: hay una fila de ellas, desde tu equipo hasta el servidor. Una petición las recorre en orden y se detiene en la primera que tenga una copia válida. Saber cuáles hay, y de quién es cada una, explica la mayoría de los misterios del tipo «a mí me sale distinto».'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en la línea de arriba: qué cachés son <b>privadas</b> (solo tuyas) y cuáles <b>compartidas</b> (de muchos).'
+---
+import CapasCache from '../../../../components/ilustraciones/CapasCache.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<CapasCache />
+
+## Privadas y compartidas
+
+La diferencia más importante entre cachés es **de quién** son las copias:
+
+| | Privada | Compartida |
+| --- | --- | --- |
+| **Ejemplos** | Navegador, service worker | Proxy, CDN, caché inversa |
+| **Guarda copias de** | Un solo usuario | Muchos usuarios |
+| **Puede guardar respuestas personales** | Sí | No: otros las verían |
+| **Se controla con** | `max-age`, `private` | `s-maxage`, `public` |
+
+Por eso una respuesta con datos de tu cuenta tiene que marcarse `private`: puede quedar en tu navegador, pero nunca en una CDN.
+
+## ¿Quién respondió?
+
+Cuando algo se ve viejo, lo primero es averiguar **qué caché** dio la respuesta. Hay pistas en las cabeceras:
+
+- `age: 340`: la copia lleva 340 segundos guardada en una caché compartida.
+- `x-cache: HIT` o `cf-cache-status: HIT`: la CDN la tenía (los nombres varían según la CDN).
+- `cache-status`: la cabecera estándar, que cada caché del camino completa con lo que hizo.
+
+<Analogia titulo="Buscar un libro">
+  Primero miras en tu mochila. Si no está, en tu estantería. Después en la biblioteca del barrio, después en la central, y como último recurso se lo pides a la editorial.
+  <Fragment slot="rompe">
+    Los libros de la biblioteca los puede leer cualquiera, pero nadie deja su diario personal en la biblioteca del barrio. Las cachés compartidas tienen ese mismo límite: si por error guardan algo personal, se lo entregan a desconocidos.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Las cachés del proveedor casi desaparecieron">
+  Hace veinte años, muchos proveedores de internet tenían proxies con caché para ahorrar ancho de banda. Con HTTPS en casi toda la web, ya no pueden ver el contenido, y mucho menos guardarlo. Hoy las cachés compartidas que importan son las que el sitio contrata o instala: CDN y cachés inversas.
+</Nota>
+
+<BajoElCapo titulo="El escudo de la CDN">
+  Una CDN puede tener cientos de bordes. Si cada uno, al fallar, fuera al origen, un archivo nuevo provocaría cientos de pedidos al origen a la vez. El **escudo** (*shield* o *tiered cache*) es un nivel intermedio: los bordes le preguntan a él, y solo él va al origen. El origen recibe un pedido en vez de cientos.
+</BajoElCapo>
+
+<Miralo titulo="Las cabeceras de caché">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://www.wikipedia.org/ | grep -iE "age|cache"
+    ```
+
+    Repite el comando varias veces y mira cómo cambia `age`. Si baja a 0, alguna caché acaba de traer una copia nueva.
+  </Fragment>
+
+  En el navegador: pestaña **Network**, abre cualquier archivo y busca en **Response Headers** `age`, `x-cache`, `cf-cache-status` o `cache-status`.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="capa-privada"
+    pregunta="¿Cuál de estas cachés es <b>privada</b>?"
+    opciones={['La CDN', 'La caché del navegador', 'El proxy de la empresa', 'La caché inversa del sitio']}
+    correcta={1}
+    explicacion="La del navegador solo guarda lo de un usuario. Las otras sirven las mismas copias a mucha gente."
+  />
+  <Opciones
+    id="capa-orden"
+    pregunta="Una petición recorre las cachés en orden. ¿Dónde se detiene?"
+    opciones={['Siempre en el origen', 'En la primera caché que tenga una copia válida', 'En la CDN, siempre', 'En la última caché']}
+    correcta={1}
+    explicacion="El primer acierto corta el recorrido: las cachés de atrás y el origen ni se enteran."
+  />
+  <Detective
+    id="capa-detective"
+    pregunta="Una persona dice que en tu sitio vio el nombre y el carrito de <b>otro usuario</b>. Miras la respuesta de la página del carrito. ¿Qué pasó?"
+    opciones={['Un error del navegador de esa persona', 'La página del carrito se marcó public y la CDN guardó la copia de un usuario y se la dio a otros', 'Un problema de DNS', 'El certificado venció']}
+    correcta={1}
+    pistas={['¿Quién puede guardar una respuesta marcada public?', 'Mira la cabecera age.']}
+    explicacion="Con <code>public</code>, la CDN guardó la página personal de alguien y la sirvió durante su vida útil. Las páginas personales van con <code>private</code> (o <code>no-store</code>)."
+  >
+    <pre slot="figura">GET /carrito
+← Cache-Control: public, max-age=300
+← age: 212
+← x-cache: HIT</pre>
+  </Detective>
+</Ejercicios>

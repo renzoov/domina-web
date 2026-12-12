@@ -1,0 +1,93 @@
+---
+titulo: stale-while-revalidate
+linea: infraestructura
+tramo: cache
+tema: stale-while-revalidate
+minutos: 8
+resumen: 'Cómo entregar una copia vieja al instante y actualizarla en segundo plano: stale-while-revalidate, stale-if-error y cuándo conviene cada uno.'
+intro: 'Cuando una copia vence, alguien tiene que esperar la revalidación: el primer visitante que llega después. Con <code>stale-while-revalidate</code>, ese visitante tampoco espera: recibe la copia vieja al instante, y la caché se actualiza sola, por detrás.'
+guia:
+  titulo: Qué mirar en el simulador
+  texto: 'Ya viene elegida la última cabecera. Mueve el tiempo más allá del minuto y mira la franja donde la respuesta es <b>vieja, pero al instante</b>.'
+---
+import SimuladorCache from '../../../../components/ilustraciones/SimuladorCache.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<SimuladorCache titulo="Simulador: stale-while-revalidate" inicial={5} />
+
+## Tres momentos de una copia
+
+Con `Cache-Control: max-age=60, stale-while-revalidate=300`:
+
+| Tiempo | Estado | Qué hace la caché |
+| --- | --- | --- |
+| 0 a 60 s | Fresca | La entrega sin preguntar |
+| 60 a 360 s | Vieja, pero aceptable | La entrega **ya** y revalida en segundo plano |
+| Más de 360 s | Vencida | Espera la revalidación antes de responder |
+
+La copia vieja se entrega una vez; mientras tanto, la caché trae la nueva, y los siguientes visitantes reciben la actualizada.
+
+## stale-if-error
+
+Su pariente: `stale-if-error=86400`. Si al revalidar el servidor **falla** (un 500, o no responde), la caché puede seguir entregando la copia vieja hasta un día más. Una caída del origen se vuelve invisible para quien lee contenido público.
+
+<Analogia titulo="El diario del kiosco">
+  Llegas al kiosco a las 9 y el diario de hoy todavía no llegó. El vendedor te da el de ayer «mientras tanto» y pide el nuevo por teléfono. Cuando llega el siguiente cliente, ya tiene el de hoy.
+  <Fragment slot="rompe">
+    Un diario de ayer es claramente de ayer. Una página web vieja no lo dice: puede mostrar un precio que ya cambió. Por eso `stale-while-revalidate` se usa con ventanas cortas y para contenido donde unos minutos de atraso no dañan, no para un stock o un saldo.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Dónde funciona">
+  Las CDN lo implementan casi todas, y es ahí donde más rinde: el primer visitante después del vencimiento no paga la espera. Los navegadores Chromium y Firefox también lo respetan en su caché. Cuando el sitio necesita control fino, muchas CDN aceptan además su propia cabecera, como `CDN-Cache-Control`.
+</Nota>
+
+<BajoElCapo titulo="La estampida">
+  Sin `stale-while-revalidate`, cuando una página muy visitada vence, las mil peticiones de ese segundo pueden ir todas al origen a la vez: una **estampida** (*thundering herd*). Las cachés modernas juntan esas peticiones en una sola (*request collapsing*), y con `stale-while-revalidate` además nadie espera: una sola revalidación en segundo plano, y todos reciben la copia vieja mientras tanto.
+</BajoElCapo>
+
+<Miralo titulo="Búscalo en sitios reales">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://www.wikipedia.org/ | grep -i cache-control
+    ```
+
+    Prueba con varios sitios grandes de noticias o tiendas: muchos usan `stale-while-revalidate` en su HTML.
+  </Fragment>
+
+  En la pestaña **Network**, busca `stale-while-revalidate` en el `cache-control` de las respuestas (puedes filtrar por texto en la caja de búsqueda del panel).
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="swr-que"
+    pregunta="Con <code>max-age=60, stale-while-revalidate=300</code>, llega una visita a los 120 segundos. ¿Qué pasa?"
+    opciones={['Espera la revalidación', 'Recibe la copia vieja al instante y la caché revalida en segundo plano', 'Recibe un error', 'La caché no tenía nada']}
+    correcta={1}
+    explicacion="120 s está entre los 60 de vida y los 360 de tolerancia: se entrega la vieja ya y se actualiza por detrás."
+  />
+  <Opciones
+    id="swr-error"
+    pregunta="¿Para qué sirve <code>stale-if-error</code>?"
+    opciones={['Para mostrar errores más claros', 'Para seguir entregando la copia vieja si el servidor falla al revalidar', 'Para borrar la caché', 'Para cifrar la copia']}
+    correcta={1}
+    explicacion="Si el origen está caído, la caché sigue sirviendo lo último que tenía durante el tiempo indicado."
+  />
+  <Detective
+    id="swr-detective"
+    pregunta="Una tienda puso esta cabecera en la página de stock de un producto en oferta. Hay quejas: gente que compra algo que «había» y resulta agotado. ¿Qué pasa?"
+    opciones={['Nada que ver con la caché', 'Con stale-while-revalidate de un día, la CDN puede mostrar un stock viejo de hasta 24 horas', 'El servidor está lento', 'Falta HTTPS']}
+    correcta={1}
+    pistas={['¿Cuántos segundos son 86 400?', '¿Es un dato donde unos minutos de atraso no importan?']}
+    explicacion="El stock cambia todo el tiempo: necesita una ventana muy corta, o ninguna, y revalidación. Un día de tolerancia es demasiado para ese dato."
+  >
+    <pre slot="figura">GET /productos/42/stock
+← Cache-Control: max-age=30, stale-while-revalidate=86400</pre>
+  </Detective>
+</Ejercicios>

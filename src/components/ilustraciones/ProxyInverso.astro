@@ -1,0 +1,44 @@
+---
+// Proxy inverso: el sitio pone un intermediario delante de sus servidores. Internet solo ve el proxy;
+// él termina el TLS, cachea, filtra y reparte, y avisa la IP real con X-Forwarded-For.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Desde internet, el sitio parece un solo servidor: <code>www.ejemplo.pe</code>. Pero esa IP es la de un <b>proxy inverso</b> (Nginx, HAProxy, Envoy o una CDN). Los servidores de verdad están detrás, en una red privada, sin IP pública.',
+  'El proxy <b>termina el TLS</b>, mira la ruta y decide a dónde mandar cada pedido: <code>/api</code> a los servidores de la API, <code>/imagenes</code> a un almacenamiento, el resto a la aplicación web.',
+  'De paso: guarda copias (caché inversa), comprime, frena ataques y reparte la carga entre varias copias de cada servidor. Lo verás en los tramos de CDN, balanceo y escudos.',
+  'Como los servidores de atrás solo ven la IP del proxy, este les avisa quién era el cliente con una cabecera: <code>X-Forwarded-For: 190.236.14.8</code> (o la estándar, <code>Forwarded</code>). Sin eso, los logs dirían que todas las visitas vienen del proxy.',
+];
+const DESTINOS = [[60, '/api', 'API'], [130, '/imagenes', 'Almacenamiento'], [200, '/', 'App web']] as const;
+---
+<Ilustracion titulo="Proxy inverso" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Internet llega a un proxy inverso que reparte por ruta entre la API, el almacenamiento y la aplicación web, en una red privada.">
+    <rect x="20" y="110" width="120" height="60" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="80" y="138" class="is" text-anchor="middle">Internet</text>
+    <text x="80" y="156" class="ix" text-anchor="middle">190.236.14.8</text>
+    <rect x="200" y="105" width="150" height="70" rx="12" class="caja" stroke="#ffe45c" />
+    <text x="275" y="134" class="it" text-anchor="middle">Proxy inverso</text>
+    <text x="275" y="154" class="ix" text-anchor="middle">www.ejemplo.pe :443</text>
+    <path d="M144,140 H194" stroke="#3ef0ff" stroke-width="2" marker-end="url(#pi-c)" />
+    <rect x="400" y="30" width="300" height="240" rx="14" fill="rgba(255,79,216,0.04)" stroke="rgba(255,79,216,0.45)" stroke-dasharray="6 5" />
+    <text x="416" y="52" class="ix" fill="#ff4fd8">RED PRIVADA · sin IP pública</text>
+    <g data-desde="1">
+      {DESTINOS.map(([y, r, n]) => (
+        <g>
+          <path d={`M354,140 L534,${y + 22}`} stroke="#ff4fd8" stroke-width="1.5" marker-end="url(#pi-r)" />
+          <rect x="540" y={y} width="140" height="44" rx="10" class="caja" stroke="#ff4fd8" />
+          <text x="610" y={y + 27} class="is" text-anchor="middle">{n}</text>
+          <text x="440" y={y + 30 + (y === 130 ? 8 : 0)} class="ix" fill="#ff4fd8">{r}</text>
+        </g>
+      ))}
+    </g>
+    <g data-desde="2">
+      <text x="275" y="200" class="ix" text-anchor="middle" fill="#ffe45c">TLS · caché · filtro</text>
+      <text x="275" y="218" class="ix" text-anchor="middle" fill="#ffe45c">reparto de carga</text>
+    </g>
+    <g data-desde="3">
+      <text x="550" y="264" class="ix" text-anchor="middle" fill="#3ef0ff">X-Forwarded-For: 190.236.14.8</text>
+    </g>
+    <Flechas id="pi" />
+  </svg>
+</Ilustracion>

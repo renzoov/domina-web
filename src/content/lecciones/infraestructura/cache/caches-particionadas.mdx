@@ -1,0 +1,76 @@
+---
+titulo: Cachés particionadas
+linea: infraestructura
+tramo: cache
+tema: caches-particionadas
+minutos: 8
+resumen: 'Por qué los navegadores ya no comparten la caché entre sitios: el espionaje por tiempos, la partición por sitio de arriba y qué cambió para las librerías en CDN públicas.'
+intro: 'Hasta hace unos años, si dos sitios usaban la misma librería desde la misma CDN, tu navegador la descargaba una vez y la reaprovechaba. Sonaba perfecto, pero dejaba que cualquier sitio averiguara qué otros sitios habías visitado. Hoy cada sitio tiene su propia caché.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara la caché de antes, con <b>una</b> copia compartida, con la de ahora, con un <b>compartimiento</b> por sitio.'
+---
+import Particion from '../../../../components/ilustraciones/Particion.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Particion />
+
+## El ataque
+
+1. Un sitio malicioso quiere saber si visitaste `banco.ejemplo`.
+2. Pide, desde su página, una imagen de `banco.ejemplo` que solo se carga al visitar ese banco.
+3. Mide cuánto tarda. Si llega en un par de milisegundos, estaba en tu caché: visitaste el banco.
+
+No necesita leer la imagen: le basta con el **tiempo**. Este tipo de fuga se llama **ataque de canal lateral por tiempos**.
+
+## La solución: partir la caché
+
+Hoy la clave de la caché del navegador incluye el **sitio de arriba**, el que está en la barra de direcciones. La misma URL pedida desde `tienda.ejemplo` y desde `diario.ejemplo` se guarda dos veces, y ninguno de los dos puede ver si la otra copia existe. Safari empezó en 2013; Chrome lo hizo en 2020 y Firefox en 2021.
+
+<Analogia titulo="Casilleros separados">
+  En un gimnasio compartido, si todos usaran el mismo casillero, cualquiera podría abrirlo y ver qué dejaste. Con un casillero por persona, nadie sabe qué tienen los demás, aunque haya cosas repetidas en varios casilleros.
+  <Fragment slot="rompe">
+    En el gimnasio, tener cosas repetidas no cuesta nada. En la caché sí: la misma librería se descarga una vez por cada sitio que la usa. Es un costo en velocidad que los navegadores aceptaron a cambio de privacidad.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Adiós al argumento de la CDN pública">
+  Durante años se recomendó cargar librerías populares desde CDN públicas «porque seguro ya están en la caché del visitante». Con la caché particionada eso dejó de ser cierto: la copia de otro sitio no sirve para el tuyo. Hoy suele ser mejor servir todo desde tu propio dominio: te ahorras una consulta DNS y una conexión más.
+</Nota>
+
+<BajoElCapo titulo="No solo la caché HTTP">
+  La partición no se quedó en la caché de archivos. Los navegadores también separan por sitio de arriba las conexiones abiertas, la caché de DNS, el almacenamiento de los iframes de terceros y las cookies de terceros (como viste con CHIPS en el tramo 8). La idea es la misma: que nada que deja un sitio pueda ser visto desde otro.
+</BajoElCapo>
+
+<Miralo titulo="Compruébalo">
+  Abre dos sitios distintos que usen la misma fuente o librería de un tercero (por ejemplo, de un servicio de fuentes popular). En la pestaña **Network** del segundo sitio, con la caché activada, verás que esa fuente se descarga de nuevo aunque el primer sitio ya la había descargado: está en otro compartimiento.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="part-por-que"
+    pregunta="¿Por qué los navegadores particionaron la caché?"
+    opciones={['Para ahorrar disco', 'Para que un sitio no pueda averiguar qué otros sitios visitaste midiendo cuánto tarda en cargar sus archivos', 'Para cargar más rápido', 'Por HTTP/3']}
+    correcta={1}
+    explicacion="Una caché compartida entre sitios dejaba espiar el historial por tiempos. Con la partición, cada sitio solo ve su propio compartimiento."
+  />
+  <Opciones
+    id="part-clave"
+    pregunta="En una caché particionada, ¿qué se suma a la clave de cada copia?"
+    opciones={['La IP del visitante', 'El sitio de arriba, el de la barra de direcciones', 'La hora', 'El User-Agent']}
+    correcta={1}
+    explicacion="La misma URL tiene una copia distinta según desde qué sitio se pidió."
+  />
+  <Opciones
+    id="part-cdn"
+    pregunta="Con la caché particionada, ¿sigue valiendo cargar jQuery desde una CDN pública «porque ya está en caché»?"
+    opciones={['Sí, igual que antes', 'No: la copia que dejó otro sitio no sirve para el tuyo', 'Solo en celulares', 'Solo con HTTP/2']}
+    correcta={1}
+    explicacion="Cada sitio tiene su compartimiento. Servirla desde tu dominio suele ser más rápido."
+  />
+</Ejercicios>

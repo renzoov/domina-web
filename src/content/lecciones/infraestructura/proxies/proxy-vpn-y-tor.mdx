@@ -1,0 +1,90 @@
+---
+titulo: Proxy, VPN y Tor
+linea: infraestructura
+tramo: proxies
+tema: proxy-vpn-y-tor
+minutos: 10
+resumen: 'Tres formas de esconder tu IP y tu destino: qué ve cada parte del camino con un proxy, una VPN o Tor, qué protege cada uno y qué no.'
+intro: 'Proxy, VPN y Tor se mencionan como si fueran lo mismo: «formas de navegar escondido». Pero protegen cosas distintas, de personas distintas. La pregunta útil no es «¿cuál es más seguro?», sino <b>«¿quién ve qué?»</b>.'
+guia:
+  titulo: Qué mirar en la herramienta
+  texto: 'Cambia entre los modos y sigue cada columna. Busca, en cada caso, quién tiene <b>a la vez</b> tu IP y el sitio que visitas.'
+---
+import QuienVe from '../../../../components/ilustraciones/QuienVe.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<QuienVe />
+
+## VPN
+
+Una **VPN** crea un túnel cifrado desde tu equipo hasta su servidor, y todo tu tráfico (no solo el del navegador) sale a internet desde allá.
+
+- **Protege de** tu red local y tu proveedor: el Wi-Fi del café solo ve un túnel hacia la VPN.
+- **No protege de** la propia VPN: ve tu IP y todos los sitios que visitas. Usarla es mudar la confianza de tu proveedor de internet a la empresa de VPN.
+- **Sirve también** para entrar a la red privada de una empresa desde casa, que es su uso original.
+
+## Tor
+
+**Tor** manda tu conexión por tres relés de voluntarios elegidos al azar, con tres capas de cifrado, una por relé: como una cebolla, de ahí su nombre (*The Onion Router*).
+
+- El relé de **entrada** sabe quién eres, pero no adónde vas.
+- El de **salida** sabe adónde vas, pero no quién eres.
+- Ninguno tiene las dos piezas.
+
+El costo es la velocidad (tres saltos por el mundo) y que muchos sitios bloquean o ponen captchas a las IP de salida de Tor, que son públicas.
+
+<Analogia titulo="Mandar una carta">
+  Un **proxy** es pedirle a un amigo que mande la carta por ti: el destinatario ve la dirección del amigo. Una **VPN** es meter la carta en un sobre para una empresa de mensajería, que la abre y la despacha desde su ciudad. **Tor** es meter la carta en tres sobres, uno dentro de otro, para tres personas distintas: cada una abre el suyo y solo sabe a quién pasárselo.
+  <Fragment slot="rompe">
+    Con las cartas, quien escribe la firma se identifica igual. En la web también: ninguna de las tres te esconde si **inicias sesión** en el sitio, o si el sitio te reconoce por tus cookies o tu navegador. Esconden tu IP y tu destino del camino, no quién eres para el sitio.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="HTTPS sigue siendo la base">
+  Ninguna de estas herramientas cifra el tramo final entre el último salto y el sitio: eso lo hace HTTPS. Con HTTP sin cifrar, el relé de salida de Tor o el servidor de la VPN podrían leer y cambiar lo que pasa. Con HTTPS, tampoco ellos ven qué haces adentro.
+</Nota>
+
+<BajoElCapo titulo="Los sitios .onion">
+  Un sitio puede existir **dentro** de Tor, con una dirección terminada en `.onion`, que en realidad es una clave pública. En ese caso la conexión nunca sale de Tor: ni el visitante conoce la IP del servidor ni el servidor la del visitante. Algunos diarios y servicios grandes ofrecen una versión `.onion` para lectores en países con censura.
+</BajoElCapo>
+
+<Miralo titulo="¿Qué IP ven los sitios?">
+  <Fragment slot="terminal">
+    ```
+    curl -s https://ifconfig.me
+    ```
+
+    Muestra la IP con la que sales a internet. Si usas una VPN, ejecútalo con la VPN activada y desactivada: la IP cambia.
+  </Fragment>
+
+  En el navegador, cualquier página del tipo «¿cuál es mi IP?» muestra lo mismo.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="vpn-ve"
+    pregunta="Usas una VPN en el Wi-Fi de un aeropuerto. ¿Quién puede saber qué sitios visitas?"
+    opciones={['El aeropuerto', 'El proveedor de la VPN', 'Nadie', 'Todos los pasajeros']}
+    correcta={1}
+    explicacion="El aeropuerto solo ve un túnel cifrado hacia la VPN. La VPN sí ve los destinos: es en quien confías."
+  />
+  <Opciones
+    id="vpn-tor"
+    pregunta="En Tor, ¿qué sabe el relé de salida?"
+    opciones={['Tu IP y el sitio', 'El sitio que visitas, pero no tu IP', 'Tu IP, pero no el sitio', 'Nada']}
+    correcta={1}
+    explicacion="La salida habla con el sitio, así que sabe el destino. Tu IP solo la conoce el relé de entrada."
+  />
+  <Opciones
+    id="vpn-sesion"
+    pregunta="Navegas con Tor e inicias sesión en tu cuenta de correo. ¿El servicio de correo sabe que eres tú?"
+    opciones={['No, Tor lo impide', 'Sí: iniciaste sesión. Tor esconde tu IP, no tu identidad dentro del sitio', 'Solo si usas HTTP', 'Solo de día']}
+    correcta={1}
+    explicacion="Estas herramientas protegen tu IP y tu destino del camino. Si te identificas en el sitio, el sitio sabe quién eres."
+  />
+</Ejercicios>

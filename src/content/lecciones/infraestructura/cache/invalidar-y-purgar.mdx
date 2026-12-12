@@ -1,0 +1,87 @@
+---
+titulo: Invalidar y purgar
+linea: infraestructura
+tramo: cache
+tema: invalidar-y-purgar
+minutos: 9
+resumen: 'Cómo sacar de circulación una copia antes de que venza: purgar la CDN por URL, por etiqueta o todo; versionar los archivos; y qué hacer con las copias de los navegadores.'
+intro: 'Publicaste un cambio y la CDN sigue mostrando la versión vieja, porque sus copias todavía son frescas. Esperar a que venzan no siempre es aceptable. Hay dos salidas: <b>borrar</b> las copias (purgar) o hacer que nadie las vuelva a pedir (versionar).'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en lo que pasa justo después de purgar, y en por qué el último paso no necesita purgar nada.'
+---
+import Purgar from '../../../../components/ilustraciones/Purgar.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Purgar />
+
+## Purgar la CDN
+
+| Forma | Qué borra | Cuándo |
+| --- | --- | --- |
+| Por **URL** | Una dirección exacta | Cambió una página |
+| Por **etiqueta** | Todo lo que lleva una etiqueta (`Cache-Tag: producto-42`) | Cambió un producto que aparece en muchas páginas |
+| Por **prefijo** | Todo lo que empieza con `/blog/` | Se rediseñó una sección |
+| **Todo** | Toda la caché del sitio | Último recurso |
+
+Las CDN modernas propagan una purga a todos sus bordes en segundos. El sitio la dispara desde su panel o, mejor, automáticamente desde su sistema de publicación.
+
+## Versionar: no tener que purgar
+
+Para los estáticos (CSS, JavaScript, imágenes), lo mejor es poner una huella del contenido en el nombre: `estilos.a3f9.css`. Cada cambio produce un nombre nuevo, el HTML apunta al nuevo, y el viejo simplemente deja de pedirse. Así se pueden cachear un año con `immutable`, sin miedo. Las herramientas de construcción de sitios, como la de este curso, lo hacen solas.
+
+<Analogia titulo="Retirar los folletos viejos">
+  Si el folleto tenía un error, puedes ir local por local retirando los viejos (purgar). O puedes imprimir uno con otro título, «Edición 2», y empezar a repartir ese: nadie va a confundir uno con otro.
+  <Fragment slot="rompe">
+    Los folletos viejos que la gente ya se llevó a su casa no los puedes retirar. En la web, igual: una purga borra las copias de la CDN, pero **no** las de los navegadores. Lo que ya está en el disco de alguien vale hasta que venza.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Las copias de los navegadores">
+  Ninguna orden del servidor llega a las cachés de los navegadores, salvo una: la cabecera `Clear-Site-Data: "cache"`, que borra la caché del sitio en el navegador de quien recibe esa respuesta (por ejemplo, al cerrar sesión). Para todo lo demás, la defensa es poner vidas cortas al HTML, que se revalida seguido, y versionar los estáticos.
+</Nota>
+
+<BajoElCapo titulo="Purgar todo puede tumbar el origen">
+  Una purga total deja la caché vacía en todos los bordes a la vez. Las próximas visitas son todas fallos y van directo al origen, que de golpe recibe diez o cien veces su tráfico normal. Si no está preparado, se cae justo después de «arreglar» el problema. Por eso las purgas grandes se hacen por partes, o con un escudo que junte los fallos.
+</BajoElCapo>
+
+<Miralo titulo="Versiones en los nombres">
+  En la pestaña **Network** de este mismo curso, filtra por **CSS** o **JS**: verás nombres con una huella, como `_astro/…a3f9….css`. Mira su `cache-control`: un `max-age` larguísimo. Después mira el del HTML: mucho más corto.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="purg-etiqueta"
+    pregunta="Cambió el precio del producto 42, que aparece en su página, en tres categorías y en la portada. ¿Qué forma de purgar conviene?"
+    opciones={['Por URL, una por una', 'Por etiqueta: todas las respuestas marcadas producto-42', 'Todo', 'No purgar']}
+    correcta={1}
+    explicacion="Con etiquetas, una sola orden borra todas las páginas donde aparece el producto, sin tocar el resto."
+  />
+  <Opciones
+    id="purg-version"
+    pregunta="¿Por qué los archivos con la versión en el nombre (<code>app.a3f9.js</code>) no necesitan purgarse?"
+    opciones={['Porque no se cachean', 'Porque cada cambio es un archivo con otro nombre: el viejo deja de pedirse y el nuevo no está en ninguna caché', 'Porque la CDN los ignora', 'Porque son más chicos']}
+    correcta={1}
+    explicacion="El HTML apunta al nombre nuevo. Ninguna caché tiene una copia vieja con ese nombre."
+  />
+  <Detective
+    id="purg-detective"
+    pregunta="Purgaste toda la CDN a las 10:00 para corregir un error. A las 10:01 el sitio se cae. Mira estas peticiones al origen. ¿Qué pasó?"
+    opciones={['El error volvió', 'Con la caché vacía, todas las visitas fueron fallos y llegaron al origen a la vez: diez veces su carga normal', 'Un ataque coincidió', 'El DNS expiró']}
+    correcta={1}
+    pistas={['¿Qué pasa con la tasa de aciertos justo después de purgar todo?']}
+    explicacion="Purgar todo vacía todos los bordes a la vez. Purga por URL o etiqueta, o por partes, y usa un escudo para juntar los fallos."
+  >
+    <pre slot="figura">peticiones al origen por segundo
+09:59   120
+10:00   purga total
+10:00  1350
+10:01  error 503</pre>
+  </Detective>
+</Ejercicios>

@@ -1,0 +1,89 @@
+---
+titulo: Private Relay, MASQUE y Oblivious HTTP
+linea: infraestructura
+tramo: proxies
+tema: private-relay-masque-y-oblivious-http
+minutos: 9
+resumen: 'La nueva generación de proxies de privacidad: relés de dos saltos como iCloud Private Relay, los túneles MASQUE sobre HTTP/3 y Oblivious HTTP para peticiones sueltas.'
+intro: 'Una VPN te obliga a confiar en una sola empresa que lo ve todo. Tor reparte la confianza, pero es lento. Los sistemas más nuevos buscan un punto medio: <b>dos operadores distintos</b>, rápidos, construidos sobre HTTP/3, de manera que ninguno tenga las dos piezas.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'En cada sistema, fíjate qué ve cada caja: <b>quién</b> eres o <b>qué</b> pides. Nunca las dos.'
+---
+import DosSaltos from '../../../../components/ilustraciones/DosSaltos.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<DosSaltos />
+
+## Relés de dos saltos
+
+**iCloud Private Relay**, de Apple, desde 2021, es el ejemplo más conocido:
+
+1. El **relé de entrada** lo opera Apple: ve tu IP, pero el destino va cifrado.
+2. El **relé de salida** lo operan empresas asociadas (grandes CDN): ve el destino, pero no tu IP. Te asigna una IP de tu región aproximada, para que los sitios te muestren contenido local.
+
+Los túneles usan **MASQUE** sobre HTTP/3 y QUIC: son rápidos, y para la red se ven como tráfico HTTP/3 común. Otros servicios, como algunas VPN de navegadores, usan esquemas parecidos.
+
+## Oblivious HTTP
+
+Para **peticiones sueltas**, sin una conexión larga, existe **Oblivious HTTP** (OHTTP), estandarizado en 2024:
+
+1. El cliente cifra la petición completa con la clave pública de una **pasarela**.
+2. La manda a un **relé**, que la reenvía sin poder leerla. El relé sabe quién la mandó.
+3. La pasarela la descifra y la responde. Sabe qué se pidió, pero recibe todo desde el relé: no sabe quién.
+
+Se usa para telemetría, informes de fallos o consultas a listas de sitios peligrosos: preguntas que revelan algo, pero que no necesitan identificarte.
+
+<Analogia titulo="El buzón de sugerencias con intermediario">
+  Escribes una queja, la metes en un sobre cerrado dirigido a la gerencia y se lo das a la recepcionista. Ella sabe que tú dejaste un sobre, pero no qué dice. La gerencia lee la queja, pero la recibe de manos de la recepcionista, sin saber quién la escribió.
+  <Fragment slot="rompe">
+    En una oficina chica, la gerente y la recepcionista pueden conversar y adivinar quién fue. En estos sistemas pasa igual: la protección depende de que los dos operadores **no se pongan de acuerdo**. Por eso se eligen empresas distintas, y cuanto más independientes, mejor.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Lo que estos sistemas no esconden">
+  Igual que con una VPN o Tor, el sitio sabe quién eres si inicias sesión o si te reconoce por tus cookies. Y los sitios ven muchas visitas desde las mismas IP de salida, así que algunos piden más captchas. Private Relay, además, solo cubre el tráfico de Safari y algunas conexiones del sistema, no todas las aplicaciones.
+</Nota>
+
+<BajoElCapo titulo="Cómo sabe el relé que eres un cliente legítimo">
+  Si cualquiera pudiera usar el relé, se llenaría de abuso. Pero si el relé pidiera tu cuenta en cada conexión, sabría quién eres. La solución son los **tokens privados** (*Privacy Pass*): un servidor comprueba una vez que tienes una suscripción y te entrega tokens firmados «a ciegas», que después el relé puede verificar sin poder relacionarlos con tu cuenta.
+</BajoElCapo>
+
+<Miralo titulo="Si tienes un iPhone o una Mac">
+  En **Ajustes →** tu nombre **→ iCloud → Relay privado** (requiere iCloud+). Con el relé activado, entra desde Safari a una página de «¿cuál es mi IP?»: verás una IP distinta de la tuya, de tu región. Prueba lo mismo desde otro navegador: ahí la IP será la tuya, porque el relé solo cubre Safari.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="mask-salida"
+    pregunta="En un relé de dos saltos, ¿qué ve el relé de salida?"
+    opciones={['Tu IP y el sitio', 'El sitio que visitas, pero no tu IP', 'Tu IP, pero no el sitio', 'Tu contraseña']}
+    correcta={1}
+    explicacion="La salida habla con el sitio: conoce el destino. Tu IP la conoce solo el relé de entrada."
+  />
+  <Opciones
+    id="mask-ohttp"
+    pregunta="En Oblivious HTTP, ¿por qué el relé no puede leer la petición?"
+    opciones={['Porque la petición está vacía', 'Porque el cliente la cifró con la clave pública de la pasarela', 'Porque usa UDP', 'Porque el relé está apagado']}
+    correcta={1}
+    explicacion="Solo la pasarela tiene la clave para descifrarla. El relé solo reenvía un paquete cerrado."
+  />
+  <Detective
+    id="mask-detective"
+    pregunta="Un servicio dice ofrecer «privacidad total con dos saltos». Lees en su documentación cómo funciona. ¿Cuál es el problema?"
+    opciones={['Usa HTTP/3', 'Los dos relés los opera la misma empresa: podría unir quién eres y qué pides', 'Es muy rápido', 'Usa tokens privados']}
+    correcta={1}
+    pistas={['¿De qué depende la protección de un sistema de dos saltos?']}
+    explicacion="Dos saltos solo protegen si los operan entidades distintas que no comparten datos. Si es la misma empresa, tiene las dos piezas."
+  >
+    <pre slot="figura">Relé de entrada:  operado por ServicioX
+Relé de salida:   operado por ServicioX
+Registros:        se guardan 30 días en el mismo sistema</pre>
+  </Detective>
+</Ejercicios>

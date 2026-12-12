@@ -1,0 +1,49 @@
+---
+// Todas las cachés del camino: de la más cercana a la más lejana, cuáles son privadas (de un solo
+// usuario) y cuáles compartidas (de muchos).
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Las primeras cachés están <b>en tu equipo</b>: la de memoria y la de disco del navegador, y la del service worker si el sitio tiene uno. Son <b>privadas</b>: solo guardan lo tuyo.',
+  'En el camino puede haber un <b>proxy</b> con caché: el de una empresa, una universidad o, antes, el de tu proveedor de internet. Es <b>compartida</b>: una copia sirve a todos sus usuarios. Con HTTPS casi desaparecieron, porque no pueden ver el contenido.',
+  'Después, la <b>CDN</b>: primero el servidor del <b>borde</b> más cercano y, detrás, a veces un <b>escudo</b> (un nivel intermedio que junta los fallos de muchos bordes antes de molestar al origen).',
+  'Y en el propio sitio: una <b>caché inversa</b> delante de la aplicación (Varnish o Nginx), y adentro, la caché en memoria de datos (Redis) que viste en el tramo 9. Cada capa que acierta ahorra el viaje a todas las de atrás.',
+];
+const CAPAS = [
+  { x: 20, t: 'Memoria', s: 'navegador', c: '#c56cf0', d: 0 },
+  { x: 106, t: 'Disco', s: 'navegador', c: '#c56cf0', d: 0 },
+  { x: 192, t: 'Service', s: 'worker', c: '#c56cf0', d: 0 },
+  { x: 290, t: 'Proxy', s: 'empresa', c: '#ffe45c', d: 1 },
+  { x: 388, t: 'Borde', s: 'CDN', c: '#3ef0ff', d: 2 },
+  { x: 474, t: 'Escudo', s: 'CDN', c: '#3ef0ff', d: 2 },
+  { x: 572, t: 'Inversa', s: 'Varnish', c: '#ff4fd8', d: 3 },
+];
+---
+<Ilustracion titulo="Todas las cachés del camino" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Siete cachés en fila, de tu equipo al servidor: memoria, disco, service worker, proxy, borde de la CDN, escudo y caché inversa.">
+    <path d="M20,150 H700" stroke="rgba(214,160,255,0.3)" stroke-width="2" stroke-dasharray="4 5" />
+    {CAPAS.map((k) => (
+      <g data-desde={k.d}>
+        <rect x={k.x} y="122" width="78" height="56" rx="10" class="caja" stroke={k.c} />
+        <text x={k.x + 39} y="146" class="is" text-anchor="middle" fill={k.c}>{k.t}</text>
+        <text x={k.x + 39} y="164" class="ix" text-anchor="middle">{k.s}</text>
+      </g>
+    ))}
+    <g data-desde="3">
+      <rect x="660" y="122" width="44" height="56" rx="10" class="caja" stroke="#ff4fd8" />
+      <text x="682" y="155" class="ix" text-anchor="middle">app</text>
+    </g>
+    <g data-desde="0">
+      <path d="M20,104 H270" stroke="#c56cf0" stroke-width="2" />
+      <text x="145" y="94" class="ix" text-anchor="middle" fill="#c56cf0">tu equipo · privadas</text>
+      <text x="20" y="222" class="ix">más cerca, más rápida</text>
+    </g>
+    <g data-desde="1">
+      <path d="M290,104 H700" stroke="#3ef0ff" stroke-width="2" />
+      <text x="495" y="94" class="ix" text-anchor="middle" fill="#3ef0ff">en el camino y en el sitio · compartidas</text>
+    </g>
+    <g data-desde="3">
+      <text x="700" y="222" class="ix" text-anchor="end">más lejos, sirve a más gente</text>
+      <text x="360" y="266" class="is" text-anchor="middle" fill="#5cf2a6">cada acierto ahorra el viaje a todas las de atrás</text>
+    </g>
+  </svg>
+</Ilustracion>

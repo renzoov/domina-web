@@ -1,0 +1,98 @@
+---
+titulo: Proxy inverso
+linea: infraestructura
+tramo: proxies
+tema: proxy-inverso
+minutos: 9
+resumen: 'El proxy que pone un sitio delante de sus servidores: qué esconde, cómo reparte por ruta, qué trabajos hace y cómo pasa la IP real del visitante con X-Forwarded-For.'
+intro: 'Casi ningún sitio serio expone sus servidores directamente a internet. Delante pone un <b>proxy inverso</b>: un solo punto de entrada que recibe todo, decide adónde va cada pedido y protege lo que hay detrás. Ya lo viste en el tramo 9; aquí lo miras por dentro.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en qué parte tiene IP pública y cuál no, y en cómo se reparte cada ruta.'
+---
+import ProxyInverso from '../../../../components/ilustraciones/ProxyInverso.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<ProxyInverso />
+
+## Qué gana el sitio
+
+- **Un solo punto de entrada**: un dominio, un certificado, un lugar donde aplicar reglas, aunque detrás haya decenas de servicios.
+- **Esconder lo de atrás**: los servidores reales no tienen IP pública. Para atacarlos, hay que pasar primero por el proxy.
+- **Cambiar sin que se note**: se pueden agregar, mover o reemplazar servidores detrás sin tocar el DNS ni lo que ven los visitantes.
+- **Trabajos comunes**: TLS, compresión, caché, límites de peticiones y reparto de carga, hechos una vez para todos.
+
+## Repartir por ruta
+
+En Nginx, por ejemplo:
+
+```
+location /api/      { proxy_pass http://api-interna:8000; }
+location /imagenes/ { proxy_pass http://almacen:9000; }
+location /          { proxy_pass http://app-web:3000; }
+```
+
+Cada `location` manda una parte del sitio a un servicio distinto. Para el navegador, todo es `www.ejemplo.pe`.
+
+<Analogia titulo="La mesa de entradas">
+  En un ministerio no entras a las oficinas: dejas tu trámite en la mesa de entradas, que lo manda al departamento correcto y te devuelve la respuesta. No sabes cuántas oficinas hay ni dónde están.
+  <Fragment slot="rompe">
+    La mesa de entradas no cambia tu trámite. El proxy inverso sí puede hacerlo: agregar cabeceras, comprimir la respuesta, o responder él mismo desde su caché sin molestar a ninguna oficina. Y si la mesa se cae, nadie entra: por eso los proxies inversos se duplican.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="No le creas a cualquier X-Forwarded-For">
+  Cualquiera puede mandar una petición con `X-Forwarded-For: 1.2.3.4` inventado. La aplicación solo debe confiar en esa cabecera si la puso **su propio** proxy: normalmente, el proxy borra la que trae el cliente y escribe la verdadera. Si no, un atacante puede falsificar su IP en los logs o saltarse un límite por IP.
+</Nota>
+
+<BajoElCapo titulo="El origen escondido detrás de la CDN">
+  Si tu sitio está detrás de una CDN, pero tu servidor de origen sigue aceptando conexiones de cualquiera, un atacante que descubra su IP (por un registro DNS viejo, por ejemplo) puede saltarse la CDN y todas sus protecciones. Por eso se configura el origen para que **solo** acepte conexiones de la CDN.
+</BajoElCapo>
+
+<Miralo titulo="El proxy inverso de un sitio">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://www.wikipedia.org/ | grep -iE "server|via|x-cache"
+    ```
+
+    Las cabeceras `server`, `via` y `x-cache` suelen venir del proxy inverso o de la CDN, no de la aplicación.
+  </Fragment>
+
+  En la pestaña **Network**, mira la cabecera `server` de distintos sitios: muchas veces nombra al proxy o a la CDN.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="pinv-esconde"
+    pregunta="¿Qué ventaja de seguridad da un proxy inverso?"
+    opciones={['Cifra la base de datos', 'Los servidores reales no tienen IP pública: todo pasa primero por el proxy', 'Elimina la necesidad de HTTPS', 'Bloquea las cookies']}
+    correcta={1}
+    explicacion="Internet solo ve el proxy. Los servidores de atrás quedan en una red privada."
+  />
+  <Opciones
+    id="pinv-ip"
+    pregunta="Detrás de un proxy inverso, todos los logs de la aplicación muestran la IP 10.0.0.5. ¿Qué falta?"
+    opciones={['Un certificado', 'Que la aplicación lea la IP real del visitante en X-Forwarded-For (o Forwarded), que pone el proxy', 'Más servidores', 'Compresión']}
+    correcta={1}
+    explicacion="10.0.0.5 es el proxy. La IP del visitante viaja en la cabecera que el proxy agrega."
+  />
+  <Detective
+    id="pinv-detective"
+    pregunta="Tu API limita a 100 peticiones por minuto por IP, usando X-Forwarded-For. Un atacante hace miles sin ser frenado. Mira sus peticiones. ¿Cómo lo logra?"
+    opciones={['Usa HTTP/3', 'Inventa un X-Forwarded-For distinto en cada petición, y tu proxy no lo reemplaza: la API cree que son miles de visitantes', 'Rompe el TLS', 'Usa otro DNS']}
+    correcta={1}
+    pistas={['¿Quién escribió esa cabecera?']}
+    explicacion="Si el proxy deja pasar la cabecera del cliente, cualquiera la falsifica. El proxy debe borrarla y escribir la IP real."
+  >
+    <pre slot="figura">POST /api/login   X-Forwarded-For: 11.22.33.1
+POST /api/login   X-Forwarded-For: 11.22.33.2
+POST /api/login   X-Forwarded-For: 11.22.33.3
+(todas desde la misma conexión)</pre>
+  </Detective>
+</Ejercicios>

@@ -1,0 +1,43 @@
+---
+// Qué es un intermediario: dos conexiones en vez de una; el proxy recibe, decide y reenvía.
+// Según a quién sirve, es directo (al cliente) o inverso (al servidor).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Sin intermediario, tu navegador abre una conexión directa con el servidor: una sola conversación, de punta a punta.',
+  'Con un <b>proxy</b> en el medio hay <b>dos conexiones</b>: tu navegador habla con el proxy, y el proxy habla con el servidor en tu nombre. Cada lado ve al proxy, no al otro extremo.',
+  'Como todo pasa por él, el proxy puede <b>hacer cosas</b>: guardar copias (caché), filtrar sitios, anotar cada pedido, agregar o quitar cabeceras, comprimir, repartir pedidos entre servidores.',
+  'Lo que lo distingue es <b>a quién sirve</b>. Si lo pone el lado del cliente (tu empresa, tu escuela), es un proxy <b>directo</b>. Si lo pone el sitio delante de sus servidores, es un proxy <b>inverso</b>. Mismo mecanismo, dueños distintos.',
+];
+---
+<Ilustracion titulo="Alguien en el medio" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un navegador y un servidor; con un proxy en el medio hay dos conexiones, y el proxy puede cachear, filtrar, registrar y modificar.">
+    <rect x="20" y="110" width="130" height="60" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="85" y="145" class="it" text-anchor="middle">Navegador</text>
+    <rect x="570" y="110" width="130" height="60" rx="12" class="caja" stroke="#ff4fd8" />
+    <text x="635" y="145" class="it" text-anchor="middle">Servidor</text>
+    <g data-desde="0" data-hasta="0">
+      <path d="M154,140 H564" stroke="#3ef0ff" stroke-width="2" marker-end="url(#im-c)" />
+      <text x="360" y="130" class="is" text-anchor="middle" fill="#3ef0ff">una conexión</text>
+    </g>
+    <g data-desde="1">
+      <rect x="295" y="110" width="130" height="60" rx="12" class="caja" stroke="#ffe45c" />
+      <text x="360" y="145" class="it" text-anchor="middle">Proxy</text>
+      <path d="M154,140 H289" stroke="#3ef0ff" stroke-width="2" marker-end="url(#im-c)" />
+      <path d="M429,140 H564" stroke="#3ef0ff" stroke-width="2" marker-end="url(#im-c)" />
+      <text x="222" y="128" class="ix" text-anchor="middle" fill="#3ef0ff">conexión 1</text>
+      <text x="497" y="128" class="ix" text-anchor="middle" fill="#3ef0ff">conexión 2</text>
+    </g>
+    <g data-desde="2">
+      <text x="360" y="200" class="ix" text-anchor="middle" fill="#ffe45c">caché · filtro · registro</text>
+      <text x="360" y="218" class="ix" text-anchor="middle" fill="#ffe45c">cabeceras · reparto</text>
+    </g>
+    <g data-desde="3">
+      <path d="M20,70 H425" stroke="#c56cf0" stroke-width="2" />
+      <text x="222" y="60" class="ix" text-anchor="middle" fill="#c56cf0">directo: lo pone el lado del cliente</text>
+      <path d="M295,256 H700" stroke="#ff4fd8" stroke-width="2" />
+      <text x="497" y="276" class="ix" text-anchor="middle" fill="#ff4fd8">inverso: lo pone el lado del servidor</text>
+    </g>
+    <Flechas id="im" />
+  </svg>
+</Ilustracion>

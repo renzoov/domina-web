@@ -1,0 +1,43 @@
+---
+// Cachés particionadas: la misma librería pedida desde dos sitios distintos se guarda dos veces,
+// porque la clave incluye el sitio de arriba. Así ningún sitio puede espiar tu historial por tiempos.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Dos sitios distintos, <code>tienda.ejemplo</code> y <code>diario.ejemplo</code>, cargan la misma librería desde un tercero: <code>cdn.libs/grafico.js</code>. Antes, el navegador guardaba <b>una</b> copia y la compartía.',
+  'Eso permitía espiar: un sitio malicioso podía pedir un archivo de otro sitio y medir cuánto tardaba. Si llegaba en 2 ms, estaba en caché: <b>ya habías visitado</b> ese otro sitio.',
+  'Hoy la caché está <b>particionada</b>: la clave incluye el sitio de arriba (el de la barra de direcciones). La misma URL pedida desde dos sitios se guarda dos veces, cada una en su compartimiento.',
+  'El costo: las librerías «populares» ya no se reaprovechan entre sitios. Por eso hoy conviene servir los archivos desde tu propio dominio: el viejo argumento de «seguro ya está en caché por otro sitio» dejó de valer.',
+];
+---
+<Ilustracion titulo="Una caché por sitio" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Dos sitios cargan la misma librería; antes compartían una copia, ahora cada sitio tiene su compartimiento.">
+    <rect x="20" y="60" width="180" height="50" rx="10" class="caja" stroke="#ff4fd8" />
+    <text x="110" y="90" class="is" text-anchor="middle" fill="#ff4fd8">tienda.ejemplo</text>
+    <rect x="20" y="190" width="180" height="50" rx="10" class="caja" stroke="#ffe45c" />
+    <text x="110" y="220" class="is" text-anchor="middle" fill="#ffe45c">diario.ejemplo</text>
+    <text x="110" y="150" class="ix" text-anchor="middle">las dos piden cdn.libs/grafico.js</text>
+    <g data-desde="0" data-hasta="1">
+      <rect x="420" y="115" width="250" height="70" rx="12" class="caja" stroke="#3ef0ff" />
+      <text x="545" y="145" class="is" text-anchor="middle" fill="#3ef0ff">grafico.js</text>
+      <text x="545" y="165" class="ix" text-anchor="middle">una copia, compartida</text>
+      <path d="M204,85 L414,140 M204,215 L414,160" stroke="#3ef0ff" stroke-width="1.6" fill="none" />
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <text x="545" y="222" class="ix" text-anchor="middle" fill="#ff7a8e">¿llegó en 2 ms? → ya visitaste el otro sitio</text>
+    </g>
+    <g data-desde="2">
+      <rect x="400" y="40" width="290" height="100" rx="12" fill="rgba(255,79,216,0.05)" stroke="#ff4fd8" stroke-dasharray="5 4" />
+      <text x="416" y="62" class="ix" fill="#ff4fd8">compartimiento de tienda.ejemplo</text>
+      <rect x="420" y="76" width="250" height="44" rx="8" class="caja" />
+      <text x="545" y="103" class="is" text-anchor="middle">grafico.js</text>
+      <rect x="400" y="160" width="290" height="100" rx="12" fill="rgba(255,228,92,0.05)" stroke="#ffe45c" stroke-dasharray="5 4" />
+      <text x="416" y="182" class="ix" fill="#ffe45c">compartimiento de diario.ejemplo</text>
+      <rect x="420" y="196" width="250" height="44" rx="8" class="caja" />
+      <text x="545" y="223" class="is" text-anchor="middle">grafico.js</text>
+      <path d="M204,85 L394,90 M204,215 L394,210" stroke="#3ef0ff" stroke-width="1.6" fill="none" />
+    </g>
+    <g data-desde="3">
+      <text x="20" y="284" class="ix" fill="#5cf2a6">sirve tus archivos desde tu dominio</text>
+    </g>
+  </svg>
+</Ilustracion>

@@ -1,0 +1,72 @@
+---
+titulo: 'Fin del tramo: proxies'
+linea: infraestructura
+tramo: proxies
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Reto del tramo 12: casos de proxies directos, inversos y transparentes, túneles CONNECT, VPN, Tor y relés de dos saltos.'
+intro: 'Ya sabes quién se pone en el medio, para qué y qué puede ver. Estos casos vienen de situaciones reales: oficinas, redes públicas, servidores detrás de proxies y servicios que prometen privacidad.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'En cada caso, pregúntate dos cosas: <b>quién puso</b> al intermediario y <b>qué puede ver</b> con HTTPS.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Opciones
+    id="reto12-tipo"
+    pregunta="Un sitio pone Nginx delante de su aplicación para terminar el TLS y repartir por ruta. ¿Qué tipo de proxy es?"
+    opciones={['Directo', 'Inverso', 'Transparente', 'VPN']}
+    correcta={1}
+    explicacion="Lo pone el lado del servidor, delante de él: proxy inverso."
+  />
+  <Detective
+    id="reto12-502"
+    pregunta="Un usuario ve un error 502 en tu sitio, pero tu aplicación no registró ninguna petición. Mira la respuesta. ¿Quién la generó?"
+    opciones={['La aplicación', 'El proxy inverso: no logró hablar con la aplicación (quizás estaba caída) y respondió él mismo', 'El navegador', 'El DNS']}
+    correcta={1}
+    pistas={['¿Quién se identifica en la cabecera server?', '¿Qué significa Bad Gateway?']}
+    explicacion="El 502 lo generó el intermediario: pidió a la aplicación y no recibió una respuesta válida. Hay que revisar si la aplicación está viva y si el proxy apunta al puerto correcto."
+  >
+    <pre slot="figura">← 502 Bad Gateway
+← server: nginx
+&lt;html&gt;&lt;h1&gt;502 Bad Gateway&lt;/h1&gt;&lt;hr&gt;nginx&lt;/html&gt;</pre>
+  </Detective>
+  <Escribe
+    id="reto12-connect"
+    pregunta="¿Qué método HTTP usa el navegador para pedirle a un proxy un túnel hacia un sitio HTTPS?"
+    respuestas={['CONNECT', 'connect']}
+    ejemplo="Un método en mayúsculas"
+    pistas={['En inglés, «conectar».']}
+    explicacion="<code>CONNECT www.ejemplo.pe:443</code>. Después del 200, el proxy solo reenvía bytes."
+  />
+  <Detective
+    id="reto12-cafe"
+    pregunta="En el Wi-Fi de un café, abres una página HTTP (sin candado) y aparece un anuncio que nunca estuvo en ese sitio. ¿Qué pasa?"
+    opciones={['El sitio fue hackeado', 'Un proxy transparente en la red del café inserta contenido en las páginas sin cifrar', 'Tu navegador tiene un virus', 'Es la CDN del sitio']}
+    correcta={1}
+    pistas={['¿Podría pasar lo mismo con HTTPS?']}
+    explicacion="Sin cifrado, cualquier intermediario puede cambiar la página. Con HTTPS, el cambio rompería la conexión."
+  >
+    <pre slot="figura">http://recetas.ejemplo/torta
+&lt;script src="http://anuncios-wifi.ejemplo/inserta.js"&gt;&lt;/script&gt;  ← al final del HTML</pre>
+  </Detective>
+  <Opciones
+    id="reto12-vpn"
+    pregunta="Quieres que tu proveedor de internet no vea qué sitios visitas. Activas una VPN. ¿Quién puede verlos ahora?"
+    opciones={['Nadie', 'El proveedor de la VPN', 'Tu proveedor de internet, igual', 'Solo el sitio']}
+    correcta={1}
+    explicacion="La VPN esconde los destinos de tu proveedor, pero ella misma los ve. Mudas la confianza, no la eliminas."
+  />
+  <Opciones
+    id="reto12-ohttp"
+    pregunta="En Oblivious HTTP, ¿quién sabe a la vez quién mandó la petición y qué decía?"
+    opciones={['El relé', 'La pasarela', 'Nadie, mientras relé y pasarela no compartan datos', 'Los dos']}
+    correcta={2}
+    explicacion="El relé conoce al cliente; la pasarela, el contenido. Las dos piezas solo se unen si los operadores colaboran."
+  />
+</Ejercicios>
