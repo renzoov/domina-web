@@ -1,5 +1,6 @@
 ---
-// Menú lateral de una línea: sus tramos, cada uno plegable con sus lecciones y un contador de publicadas.
+// Menú lateral de una línea: sus tramos, cada uno plegable con sus lecciones y un contador de leídas
+// (empieza en 0 y sube con las lecciones que se visitan; se guarda en este navegador).
 // Va en la portada (ningún tramo marcado), en el temario de la línea y en cada lección
 // (ahí con su tramo desplegado y la lección marcada).
 import { getCollection } from 'astro:content';
@@ -11,7 +12,6 @@ const { l, tramo, aqui } = Astro.props;
 const todas = await getCollection('lecciones');
 const publicadas = new Set(todas.map((x) => ruta(x.data.linea, x.data.tramo, x.data.tema)));
 const total = totalLecciones(l);
-const listas = l.tramos.reduce((n, t) => n + t.lecciones.filter((x) => publicadas.has(ruta(l.slug, t.slug, x.slug))).length, 0);
 ---
 <div class="menu">
   <button type="button" class="abrir" aria-expanded="false" aria-controls="menu-tramos" data-abrir-menu>
@@ -21,7 +21,7 @@ const listas = l.tramos.reduce((n, t) => n + t.lecciones.filter((x) => publicada
   <nav id="menu-tramos" class="tramos" aria-label={`Temario de la línea ${l.titulo}`} data-menu-tramos>
     <Buscador />
     <a class="titulo" href={`/${l.slug}`}>Línea {l.titulo}</a>
-    <p class="cuenta">{listas} de {total} lecciones publicadas</p>
+    <p class="cuenta"><span data-leidas-linea>0</span> de {total} lecciones leídas</p>
     <ol class="estaciones">
       {l.tramos.map((t) => {
         const rutas = t.lecciones.map((x) => ruta(l.slug, t.slug, x.slug));
@@ -29,13 +29,13 @@ const listas = l.tramos.reduce((n, t) => n + t.lecciones.filter((x) => publicada
         const actual = t.slug === tramo;
         const reto = ruta(l.slug, t.slug, SLUG_RETO);
         return (
-          <li class:list={['estacion', { actual, opcional: t.opcional, vacia: n === 0 }]} data-tramo={t.slug}>
+          <li class:list={['estacion', { actual, opcional: t.opcional, vacia: n === 0 }]} data-tramo={t.slug} data-total={t.lecciones.length}>
             <details open={actual}>
               <summary>
                 <span class="punto" aria-hidden="true"></span>
                 <span class="num" aria-hidden="true">{t.n}</span>
                 <span class="nombre"><span class="solo-lector">Tramo {t.n}: </span>{t.titulo}</span>
-                <span class="c" title={`${n} de ${t.lecciones.length} lecciones publicadas`}>{n}/{t.lecciones.length}</span>
+                <span class="c" title={`Lecciones leídas de ${t.lecciones.length}`}><span data-leidas>0</span>/{t.lecciones.length}</span>
               </summary>
               <ol class="paradas">
                 {t.lecciones.map((x, k) => (
@@ -65,8 +65,19 @@ const listas = l.tramos.reduce((n, t) => n + t.lecciones.filter((x) => publicada
       var p = JSON.parse(localStorage.getItem('domina-web:progreso:v1') || 'null');
       var vistas = p && Array.isArray(p.visitadas) ? p.visitadas : [];
       document.querySelectorAll('.parada[data-ruta]').forEach(function (el) {
-        if (vistas.indexOf(el.dataset.ruta) >= 0) el.classList.add('visitada');
+        // La lección abierta cuenta como leída: la página la marca apenas carga
+        if (vistas.indexOf(el.dataset.ruta) >= 0 || el.classList.contains('aqui')) el.classList.add('visitada');
       });
+      // Contadores de lecciones leídas (sin contar el reto), por tramo y de toda la línea
+      var linea = 0;
+      document.querySelectorAll('.estacion[data-tramo]').forEach(function (est) {
+        var n = est.querySelectorAll('.parada.visitada:not(.reto)').length;
+        linea += n;
+        est.querySelector('[data-leidas]').textContent = n;
+        if (n > 0 && n === Number(est.dataset.total)) est.classList.add('completa');
+      });
+      var cl = document.querySelector('[data-leidas-linea]');
+      if (cl) cl.textContent = linea;
     } catch (e) {}
   </script>
 </div>
