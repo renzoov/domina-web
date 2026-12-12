@@ -1,0 +1,53 @@
+---
+// Chunked y streaming: si el servidor no sabe el tamaño total, manda el cuerpo en pedazos, cada uno
+// precedido por su tamaño en hexadecimal; un pedazo de tamaño 0 marca el final. Permite empezar a
+// enviar antes de terminar de generar.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Con <code>Content-Length</code>, el servidor tiene que saber el tamaño del cuerpo <b>antes</b> de empezar a mandarlo. Pero si la página se arma de a poco (una búsqueda lenta, un informe largo), tendría que esperar a terminarla entera.',
+  'La solución de HTTP/1.1 es <code>Transfer-Encoding: chunked</code>: el cuerpo va en <b>pedazos</b> (<i>chunks</i>), y cada uno empieza con su tamaño en <b>hexadecimal</b>, seguido de CRLF, los datos y otro CRLF.',
+  'El servidor manda el primer pedazo apenas lo tiene: el encabezado de la página. El navegador ya puede empezar a leerla y pedir el CSS, mientras el servidor sigue armando el resto.',
+  'Un pedazo de tamaño <b>0</b> marca el final. Así se transmite lo que todavía se está generando: es la base del <b>streaming</b>, como las respuestas de un asistente que aparecen palabra por palabra.',
+];
+const PEDAZOS = [
+  ['1a', '<html><head>…</head><body>', 1, '#3ef0ff'],
+  ['2f', '<h1>Resultados</h1><ul><li>…', 2, '#5cf2a6'],
+  ['14', '…</li></ul></body></html>', 3, '#5cf2a6'],
+  ['0', '(fin)', 3, '#ffe45c'],
+] as const;
+---
+<Ilustracion titulo="El cuerpo en pedazos" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Una respuesta con Transfer-Encoding chunked: pedazos con su tamaño en hexadecimal y un pedazo de tamaño cero al final.">
+    <g data-desde="0" data-hasta="0">
+      <rect x="120" y="80" width="480" height="70" rx="12" class="caja" stroke="#ff7a8e" />
+      <text x="360" y="110" class="is" text-anchor="middle">Content-Length: ¿?</text>
+      <text x="360" y="132" class="ix" text-anchor="middle" fill="#ff7a8e">no sé cuánto mide hasta terminar de armarla</text>
+      <rect x="160" y="180" width="400" height="20" rx="6" fill="rgba(214,160,255,0.12)" />
+      <rect x="160" y="180" width="150" height="20" rx="6" fill="rgba(255,122,142,0.4)" />
+      <text x="360" y="226" class="ix" text-anchor="middle">el navegador espera sin recibir nada</text>
+    </g>
+    <g data-desde="1">
+      <text x="20" y="40" class="is">HTTP/1.1 200 OK</text>
+      <text x="20" y="60" class="is" fill="#ffe45c">Transfer-Encoding: chunked</text>
+      {PEDAZOS.map(([h, d, desde, c], i) => (
+        <g data-desde={desde}>
+          <rect x="20" y={84 + i * 46} width="54" height="32" rx="6" fill="rgba(255,228,92,0.12)" stroke="#ffe45c" />
+          <text x="47" y={105 + i * 46} class="is" text-anchor="middle" fill="#ffe45c">{h}</text>
+          <rect x="84" y={84 + i * 46} width="330" height="32" rx="6" fill="rgba(13,7,32,0.95)" stroke={c} />
+          <text x="96" y={105 + i * 46} class="ix">{d}</text>
+          <text x="424" y={105 + i * 46} class="ix">{h === '0' ? 'tamaño 0: fin' : `${parseInt(h, 16)} bytes`}</text>
+        </g>
+      ))}
+    </g>
+    <g data-desde="2">
+      <rect x="560" y="84" width="140" height="56" rx="12" class="caja" stroke="#c56cf0" />
+      <text x="630" y="108" class="is" text-anchor="middle">Navegador</text>
+      <text x="630" y="126" class="ix" text-anchor="middle" fill="#3ef0ff">ya lee y pide CSS</text>
+    </g>
+    <g data-desde="3">
+      <text x="630" y="200" class="ix" text-anchor="middle" fill="#5cf2a6">streaming:</text>
+      <text x="630" y="216" class="ix" text-anchor="middle">llega mientras</text>
+      <text x="630" y="232" class="ix" text-anchor="middle">se genera</text>
+    </g>
+  </svg>
+</Ilustracion>

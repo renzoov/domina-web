@@ -1,0 +1,39 @@
+---
+// Un protocolo de texto: la petición y la respuesta HTTP/1.1 son líneas de texto separadas por CRLF;
+// una línea vacía separa las cabeceras del cuerpo, y Content-Length dice dónde termina el cuerpo.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'HTTP/1.1 es <b>texto</b>: lo que viaja por la conexión (una vez descifrado el TLS) se puede leer tal cual. Una petición empieza con una línea: método, ruta y versión.',
+  'Cada línea termina con dos caracteres invisibles: <b>CR LF</b> (retorno de carro y salto de línea, <code>\\r\\n</code>). Después vienen las cabeceras, una por línea, con la forma <code>Nombre: valor</code>.',
+  'Una <b>línea vacía</b> (un CRLF solo) marca el fin de las cabeceras. Lo que sigue es el cuerpo, si lo hay. Una petición <code>GET</code> no lo lleva: la línea vacía cierra la petición.',
+  'La respuesta tiene la misma forma: línea de estado, cabeceras, línea vacía y cuerpo. ¿Cómo sabe el navegador dónde termina el cuerpo? Por <code>Content-Length</code>: lee exactamente esa cantidad de bytes, ni uno más.',
+];
+const PET = [['GET /hola.html HTTP/1.1', 0], ['Host: ejemplo.pe', 1], ['User-Agent: curl/8.7', 1], ['Accept: */*', 1], ['', 2]] as const;
+const RESP = [['HTTP/1.1 200 OK', 3], ['Content-Type: text/html', 3], ['Content-Length: 13', 3], ['', 3], ['<h1>Hola</h1>', 3]] as const;
+---
+<Ilustracion titulo="Se puede leer a simple vista" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Una petición y una respuesta HTTP/1.1 como líneas de texto terminadas en CRLF, con una línea vacía antes del cuerpo.">
+    <text x="20" y="30" class="is" fill="#3ef0ff">petición →</text>
+    <rect x="20" y="40" width="330" height="150" rx="12" fill="rgba(13,7,32,0.95)" stroke="rgba(62,240,255,0.45)" />
+    {PET.map(([t, d], i) => (
+      <g data-desde={d}>
+        <text x="34" y={68 + i * 26} class="is" fill={i === 0 ? '#3ef0ff' : undefined}>{t}</text>
+        <g data-desde="1">
+          <rect x={t ? 40 + t.length * 7.2 : 34} y={56 + i * 26} width="44" height="16" rx="4" fill="rgba(255,228,92,0.15)" stroke="#ffe45c" stroke-width="0.8" />
+          <text x={t ? 62 + t.length * 7.2 : 56} y={68 + i * 26} class="ix" text-anchor="middle" fill="#ffe45c">\r\n</text>
+        </g>
+      </g>
+    ))}
+    <g data-desde="2" data-hasta="2">
+      <text x="100" y="172" class="ix" fill="#ffe45c">← línea vacía: fin de las cabeceras</text>
+    </g>
+    <g data-desde="3">
+      <text x="370" y="30" class="is" fill="#5cf2a6">← respuesta</text>
+      <rect x="370" y="40" width="330" height="150" rx="12" fill="rgba(13,7,32,0.95)" stroke="rgba(92,242,166,0.45)" />
+      {RESP.map(([t], i) => <text x="384" y={68 + i * 26} class="is" fill={i === 0 ? '#5cf2a6' : i === 2 ? '#ffe45c' : undefined}>{t}</text>)}
+      <rect x="380" y="158" width="100" height="18" rx="4" fill="none" stroke="#ffe45c" stroke-dasharray="3 3" />
+      <text x="490" y="171" class="ix" fill="#ffe45c">← 13 bytes justos</text>
+    </g>
+    <text x="360" y="232" class="ix" text-anchor="middle">telnet o netcat bastan para hablar HTTP/1.1 a mano (sin TLS)</text>
+  </svg>
+</Ilustracion>

@@ -1,0 +1,80 @@
+---
+titulo: 'Fin del tramo: HTTP/1.1 a fondo'
+linea: protocolos
+tramo: http-1-1
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Reto del tramo 18: leer mensajes HTTP/1.1 en bruto, conexiones persistentes, pipelining, chunked y los trucos de la época.'
+intro: 'Ya sabes cómo se ve HTTP/1.1 por dentro, byte por byte. Estos casos te piden leer mensajes en bruto y entender por qué un protocolo tan simple obligó a inventar tantos trucos.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'Lee cada mensaje línea por línea: primera línea, cabeceras, línea vacía, cuerpo. Y pregúntate dónde termina cada cosa.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Ordena
+    id="reto18-orden"
+    pregunta="Ordena las partes de una petición HTTP/1.1 con cuerpo, tal como viajan."
+    elementos={['POST /contacto HTTP/1.1', 'Host: tienda.pe', 'Content-Type: application/x-www-form-urlencoded', 'Content-Length: 21', '(línea vacía)', 'nombre=Ana&tema=envio']}
+    explicacion="Línea de petición, cabeceras (con Host primero por costumbre), línea vacía y cuerpo."
+  />
+  <Detective
+    id="reto18-largo"
+    pregunta="Un cliente hecho a mano lee esta respuesta y se queda esperando para siempre. ¿Qué pasa?"
+    opciones={['El servidor está caído', 'Content-Length dice 120, pero el cuerpo tiene 13 bytes: el cliente espera 107 bytes que nunca llegan', 'Falta la cabecera Host', 'Es HTTP/2']}
+    correcta={1}
+    pistas={['Cuenta los bytes del cuerpo.', '¿Qué dice Content-Length?']}
+    explicacion="Con una conexión persistente, el cliente confía en Content-Length para saber dónde termina. Si el número está mal, espera hasta su límite de tiempo."
+  >
+    <pre slot="figura">HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 120
+(línea vacía)
+&lt;h1&gt;Hola&lt;/h1&gt;</pre>
+  </Detective>
+  <Escribe
+    id="reto18-hex"
+    pregunta="En una respuesta chunked, un pedazo trae 255 bytes. ¿Qué número va antes, en hexadecimal? (en minúsculas)"
+    respuestas={['ff', 'FF']}
+    ejemplo="Dos caracteres"
+    pistas={['255 es el número más grande con dos cifras hexadecimales.']}
+    explicacion="255 = 15×16 + 15 = <b>ff</b>."
+  />
+  <Opciones
+    id="reto18-seis"
+    pregunta="¿Por qué los navegadores abrían hasta seis conexiones por dominio con HTTP/1.1?"
+    opciones={['Por seguridad', 'Porque cada conexión lleva una petición a la vez, y el pipelining no era confiable: más conexiones era la única forma de pedir varias cosas en paralelo', 'Porque el servidor lo exige', 'Para gastar menos batería']}
+    correcta={1}
+    explicacion="Fuerza bruta contra un protocolo de una petición por vez."
+  />
+  <Detective
+    id="reto18-chunk"
+    pregunta="Una exportación de datos se descarga «completa», pero al abrir el archivo faltan las últimas filas. Mira el final de la respuesta cruda. ¿Qué pasó?"
+    opciones={['El archivo es así', 'La respuesta chunked se cortó antes del pedazo final de tamaño 0: el servidor falló a la mitad, aunque ya había enviado 200', 'Falta Content-Length', 'El navegador comprimió mal']}
+    correcta={1}
+    pistas={['¿Cómo debe terminar una respuesta chunked?', '¿Lo ves al final?']}
+    explicacion="Sin el pedazo <code>0</code>, la respuesta está incompleta. El 200 se mandó al principio, antes del error. Un buen cliente debería avisar que la descarga quedó truncada."
+  >
+    <pre slot="figura">HTTP/1.1 200 OK
+Transfer-Encoding: chunked
+…
+1f4
+fila 9998;…
+1f4
+fila 9999;…
+(la conexión se cierra)</pre>
+  </Detective>
+  <Opciones
+    id="reto18-hoy"
+    pregunta="¿Cuál de estos trucos de la época HTTP/1.1 conviene quitar de un sitio que ya usa HTTP/2?"
+    opciones={['La compresión', 'Repartir los recursos en varios dominios (domain sharding)', 'La caché', 'HTTPS']}
+    correcta={1}
+    explicacion="Con una sola conexión multiplexada, los dominios extra solo agregan saludos y rompen la priorización."
+  />
+</Ejercicios>

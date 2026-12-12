@@ -1,0 +1,97 @@
+---
+titulo: Conexiones persistentes y pipelining
+linea: protocolos
+tramo: http-1-1
+tema: conexiones-persistentes-y-pipelining
+minutos: 9
+resumen: 'Cómo reutiliza conexiones HTTP/1.1: keep-alive, la cabecera Connection, el pipelining y su bloqueo en cabeza de línea, y por qué los navegadores abren seis conexiones por dominio.'
+intro: 'Abrir una conexión cuesta idas y vueltas: el saludo de TCP y el de TLS (tramos 6 y 7). En las primeras versiones de HTTP, cada archivo pagaba ese costo completo. HTTP/1.1 intentó dos arreglos: reutilizar la conexión y encadenar peticiones. Uno funcionó; el otro, casi nunca.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Cuenta las idas y vueltas de cada forma, y fíjate qué pasa con el css y el js en el pipelining.'
+---
+import Persistentes from '../../../../components/ilustraciones/Persistentes.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Persistentes />
+
+## Keep-alive
+
+En HTTP/1.1 la conexión queda abierta después de cada respuesta, salvo que alguno diga lo contrario con `Connection: close`. El servidor la cierra si queda inactiva un tiempo (unos segundos, según su configuración), para no acumular conexiones ociosas.
+
+Para que esto funcione, el que lee tiene que saber **dónde termina** cada respuesta sin esperar a que se cierre la conexión. Por eso `Content-Length` (o el modo en pedazos de la próxima lección) es imprescindible en HTTP/1.1.
+
+## Por qué el pipelining no prosperó
+
+| Problema | Qué pasaba |
+| --- | --- |
+| **Orden obligatorio** | Una respuesta lenta bloquea a todas las de atrás |
+| **Intermediarios** | Muchos proxies y servidores viejos mezclaban o perdían respuestas |
+| **Errores** | Si la conexión se cortaba a la mitad, no se sabía qué peticiones se habían procesado |
+
+Los navegadores lo probaron y lo dejaron apagado. La solución práctica fue la fuerza bruta: **seis conexiones paralelas** por dominio, cada una con una petición a la vez.
+
+<Analogia titulo="La caja del supermercado">
+  HTTP/1.0 es hacer la fila entera por cada producto. Keep-alive es quedarte en la caja y pasar los productos uno tras otro. El pipelining es poner todos los productos en la cinta a la vez: más rápido, salvo que el primero no tenga código de barras y la cajera tenga que ir a buscar el precio, mientras todo lo demás espera.
+  <Fragment slot="rompe">
+    En el supermercado podrías pasar los otros productos mientras buscan el precio. En HTTP/1.1, las respuestas no llevan ninguna etiqueta que diga a qué petición corresponden: la única forma de emparejarlas es el orden. Esa falta de etiquetas es exactamente lo que HTTP/2 agrega con sus streams numerados.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Seis conexiones tienen costo">
+  Cada conexión paga su saludo, arranca con una ventana de congestión chica (tramo 6) y compite con las otras cinco por el mismo enlace. Seis conexiones medio vacías usan peor la red que una bien aprovechada. Y para el servidor son seis veces más conexiones que mantener.
+</Nota>
+
+<BajoElCapo titulo="Cabeceras que no cruzan intermediarios">
+  `Connection` y `Keep-Alive` son cabeceras **de salto a salto** (*hop-by-hop*): valen solo entre dos equipos vecinos, no de punta a punta. Un proxy tiene que quitarlas antes de reenviar la petición, y decidir por su cuenta cómo manejar su propia conexión con el servidor. En HTTP/2 estas cabeceras directamente están prohibidas, porque la conexión se maneja de otra forma.
+</BajoElCapo>
+
+<Miralo titulo="Ver la conexión reutilizada">
+  <Fragment slot="terminal">
+    ```
+    curl -v http://example.com/ http://example.com/ -o /dev/null -o /dev/null
+    ```
+
+    En la segunda petición, curl dice `Re-using existing connection`: no hubo un saludo nuevo. (En Windows, cambia `/dev/null` por `NUL`.)
+  </Fragment>
+
+  En la pestaña **Network**, haz clic derecho en los encabezados de columna y activa **Connection ID**: las peticiones con el mismo número compartieron conexión.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="pers-que"
+    pregunta="¿Qué ahorra una conexión persistente (keep-alive)?"
+    opciones={['El cifrado', 'Los saludos de TCP y TLS en cada petición: la conexión se reutiliza', 'Las cabeceras', 'El DNS']}
+    correcta={1}
+    explicacion="Una conexión abierta sirve para muchas peticiones seguidas."
+  />
+  <Opciones
+    id="pers-hol"
+    pregunta="¿Qué es el bloqueo en cabeza de línea en el pipelining de HTTP/1.1?"
+    opciones={['Un error de DNS', 'Que las respuestas deben volver en orden, y una lenta hace esperar a las que ya están listas', 'Que el servidor bloquea IP', 'Que el navegador se cuelga']}
+    correcta={1}
+    explicacion="Sin forma de etiquetar las respuestas, el orden es obligatorio."
+  />
+  <Detective
+    id="pers-detective"
+    pregunta="Una página carga 30 imágenes del mismo dominio por HTTP/1.1. En la cascada ves este patrón. ¿Por qué las imágenes llegan en escalones?"
+    opciones={['El servidor es lento', 'El navegador abre como máximo 6 conexiones por dominio, cada una con una petición a la vez: las 30 imágenes van en 5 tandas', 'Las imágenes están rotas', 'Falta compresión']}
+    correcta={1}
+    pistas={['¿Cuántas conexiones ves?', '¿Cuántas imágenes empiezan juntas?']}
+    explicacion="Es el límite de HTTP/1.1. Con HTTP/2, las 30 irían a la vez por una sola conexión."
+  >
+    <pre slot="figura">conexiones al dominio: 6
+img 1–6     ████
+img 7–12        ████
+img 13–18           ████
+img 19–24               ████
+img 25–30                   ████</pre>
+  </Detective>
+</Ejercicios>

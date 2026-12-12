@@ -1,0 +1,98 @@
+---
+titulo: Chunked y streaming
+linea: protocolos
+tramo: http-1-1
+tema: chunked-y-streaming
+minutos: 8
+resumen: 'Cómo manda HTTP/1.1 un cuerpo de tamaño desconocido: Transfer-Encoding chunked, los tamaños en hexadecimal, el pedazo final de tamaño cero, los trailers y el streaming de respuestas.'
+intro: 'Para reutilizar la conexión, quien lee tiene que saber dónde termina cada respuesta. <code>Content-Length</code> lo resuelve, pero obliga al servidor a tener la respuesta entera antes de empezar. Para lo que se genera de a poco existe otra forma: mandar el cuerpo <b>en pedazos</b>.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en el número antes de cada pedazo y en cómo se marca el final.'
+---
+import Chunked from '../../../../components/ilustraciones/Chunked.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Chunked />
+
+## Cómo se ve en bruto
+
+```
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Transfer-Encoding: chunked
+
+5
+Hola,
+7
+ mundo.
+0
+
+```
+
+Cada pedazo: el tamaño en hexadecimal, CRLF, los datos, CRLF. El último, `0`, seguido de una línea vacía. `Content-Length` y `chunked` nunca deben ir juntos: si aparecen ambos, gana `chunked`, y un mensaje así es sospechoso (es el truco del contrabando de la lección anterior).
+
+## Para qué sirve
+
+| Uso | Ejemplo |
+| --- | --- |
+| **Empezar antes** | Mandar el `<head>` de la página mientras el servidor todavía consulta la base, para que el navegador pida el CSS antes |
+| **Respuestas largas** | Exportar un informe de un millón de filas sin cargarlo entero en memoria |
+| **Streaming** | Respuestas que aparecen de a poco, como la de un asistente que escribe palabra por palabra |
+| **Comprimir al vuelo** | Comprimir mientras se genera, sin saber el tamaño final |
+
+<Analogia titulo="La serie por capítulos">
+  Una novela se publica entera, con el número de páginas en la tapa. Una serie se publica por capítulos: cada uno dice cuánto dura, y al final se anuncia «fin de temporada». No hace falta haber escrito el último capítulo para estrenar el primero.
+  <Fragment slot="rompe">
+    Una serie puede cancelarse a la mitad y el público lo entiende. Si una respuesta en pedazos se corta antes del pedazo `0`, el navegador sabe que llegó incompleta, pero lo que ya mostró, ya lo mostró: la página puede quedar a medias, y el código de estado `200` ya se había enviado al principio, cuando todo parecía ir bien.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El código de estado va primero">
+  En una respuesta en pedazos, el código de estado y las cabeceras salen antes que el cuerpo. Si a la mitad de la generación ocurre un error, ya es tarde para responder `500`. Lo habitual es cortar la conexión sin el pedazo final, para que el cliente al menos sepa que algo falló.
+</Nota>
+
+<BajoElCapo titulo="Trailers">
+  Después del pedazo `0` pueden venir cabeceras extra, llamadas **trailers**: datos que solo se conocen al terminar, como una suma de verificación del cuerpo completo o el tiempo total que tomó generarlo. Casi ningún navegador los usa, pero gRPC (tramo 22) los usa en HTTP/2 para mandar el estado final de cada llamada.
+</BajoElCapo>
+
+<Miralo titulo="Ver los pedazos crudos">
+  <Fragment slot="terminal">
+    ```
+    curl --raw -sv https://www.wikipedia.org/ -H "Accept-Encoding: identity" --http1.1 -o pedazos.txt
+    ```
+
+    Si la respuesta viene en pedazos, verás `transfer-encoding: chunked` en las cabeceras, y con `--raw` el archivo guarda los tamaños en hexadecimal tal como llegaron. Ábrelo con un editor de texto.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="chk-cuando"
+    pregunta="¿Cuándo usa un servidor Transfer-Encoding: chunked en vez de Content-Length?"
+    opciones={['Siempre', 'Cuando no conoce el tamaño total del cuerpo al empezar a enviarlo', 'Solo para imágenes', 'Cuando no hay cuerpo']}
+    correcta={1}
+    explicacion="Permite empezar a mandar lo que se está generando."
+  />
+  <Escribe
+    id="chk-fin"
+    pregunta="¿Qué tamaño tiene el pedazo que marca el final de una respuesta chunked?"
+    respuestas={['0', 'cero']}
+    ejemplo="Un número"
+    pistas={['Es un pedazo sin datos.']}
+    explicacion="Un pedazo de tamaño <b>0</b> dice «no hay más»."
+  />
+  <Opciones
+    id="chk-hex"
+    pregunta="Un pedazo empieza con «1a». ¿Cuántos bytes de datos trae?"
+    opciones={['1', '10', '26', '100']}
+    correcta={2}
+    explicacion="Los tamaños van en hexadecimal: 1a = 1×16 + 10 = 26."
+  />
+</Ejercicios>

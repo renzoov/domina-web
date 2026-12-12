@@ -1,0 +1,58 @@
+---
+// Conexiones persistentes y pipelining: una conexión nueva por petición (HTTP/1.0), una conexión
+// reutilizada (keep-alive), y varias peticiones seguidas sin esperar (pipelining), que sufre de
+// bloqueo en cabeza de línea porque las respuestas deben volver en orden.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'En HTTP/1.0, cada petición abría su propia conexión TCP y la cerraba al terminar. Tres archivos eran tres saludos, cada uno con su ida y vuelta (y hoy, con TLS, unas más).',
+  'HTTP/1.1 hizo <b>persistentes</b> las conexiones por defecto (<i>keep-alive</i>): después de una respuesta, la conexión queda abierta para la siguiente petición. Se ahorran los saludos, pero cada petición todavía espera a la respuesta anterior.',
+  'El <b>pipelining</b> fue un paso más: mandar varias peticiones seguidas sin esperar. Pero las respuestas tienen que volver <b>en el mismo orden</b>. Si la primera es lenta, las demás, aunque estén listas, esperan detrás: es el <b>bloqueo en cabeza de línea</b>.',
+  'Por eso, y porque muchos proxies lo manejaban mal, los navegadores nunca activaron el pipelining. En cambio abrieron <b>hasta 6 conexiones</b> por dominio en paralelo. El problema de fondo lo resolvió HTTP/2, en el próximo tramo.',
+];
+const R = 30; // ancho de una ida y vuelta, en unidades del dibujo
+const x0 = 150;
+---
+<Ilustracion titulo="Abrir, reusar, encadenar" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tres líneas de tiempo: una conexión por petición, conexión persistente y pipelining con bloqueo en cabeza de línea.">
+    <text x="20" y="62" class="is">HTTP/1.0</text>
+    <text x="20" y="142" class="is" fill="#3ef0ff">keep-alive</text>
+    <text x="20" y="222" class="is" fill="#ffe45c">pipelining</text>
+    <g data-desde="0">
+      {[0, 1, 2].map((i) => (
+        <g>
+          <rect x={x0 + i * 4 * R} y="50" width={R * 2} height="18" rx="4" fill="rgba(214,160,255,0.2)" stroke="rgba(214,160,255,0.6)" />
+          <rect x={x0 + i * 4 * R + 2 * R} y="50" width={R * 2} height="18" rx="4" fill="rgba(255,79,216,0.35)" />
+          <text x={x0 + i * 4 * R + R} y="63" class="ix" text-anchor="middle">saludo</text>
+          <text x={x0 + i * 4 * R + 3 * R} y="63" class="ix" text-anchor="middle">{['html', 'css', 'js'][i]}</text>
+        </g>
+      ))}
+      <text x={x0 + 12 * R + 8} y="63" class="ix">12 idas y vueltas</text>
+    </g>
+    <g data-desde="1">
+      <rect x={x0} y="130" width={R * 2} height="18" rx="4" fill="rgba(214,160,255,0.2)" stroke="rgba(214,160,255,0.6)" />
+      <text x={x0 + R} y="143" class="ix" text-anchor="middle">saludo</text>
+      {[0, 1, 2].map((i) => (
+        <g>
+          <rect x={x0 + 2 * R + i * 2 * R} y="130" width={R * 2 - 2} height="18" rx="4" fill="rgba(62,240,255,0.35)" />
+          <text x={x0 + 3 * R + i * 2 * R} y="143" class="ix" text-anchor="middle">{['html', 'css', 'js'][i]}</text>
+        </g>
+      ))}
+      <text x={x0 + 8 * R + 8} y="143" class="ix" fill="#3ef0ff">8 idas y vueltas</text>
+    </g>
+    <g data-desde="2">
+      <rect x={x0} y="210" width={R * 2} height="18" rx="4" fill="rgba(214,160,255,0.2)" stroke="rgba(214,160,255,0.6)" />
+      <text x={x0 + R} y="223" class="ix" text-anchor="middle">saludo</text>
+      <text x={x0 + 2 * R + 4} y="200" class="ix" fill="#ffe45c">→ html, css, js juntos</text>
+      <rect x={x0 + 2 * R} y="210" width={R * 4} height="18" rx="4" fill="rgba(255,122,142,0.45)" />
+      <text x={x0 + 4 * R} y="223" class="ix" text-anchor="middle">html (lento)</text>
+      <rect x={x0 + 6 * R} y="210" width={R - 2} height="18" rx="4" fill="rgba(255,228,92,0.4)" />
+      <rect x={x0 + 7 * R} y="210" width={R - 2} height="18" rx="4" fill="rgba(255,228,92,0.4)" />
+      <text x={x0 + 6 * R + 14} y="246" class="ix" text-anchor="middle">css</text>
+      <text x={x0 + 7 * R + 14} y="246" class="ix" text-anchor="middle">js</text>
+      <text x={x0 + 8 * R + 8} y="223" class="ix" fill="#ff7a8e">listos antes, pero esperan en fila</text>
+    </g>
+    <g data-desde="3">
+      <text x="360" y="282" class="is" text-anchor="middle" fill="#e6c2ff">en la práctica: keep-alive + hasta 6 conexiones por dominio</text>
+    </g>
+  </svg>
+</Ilustracion>

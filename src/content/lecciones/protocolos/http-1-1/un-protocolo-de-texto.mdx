@@ -1,0 +1,93 @@
+---
+titulo: Un protocolo de texto
+linea: protocolos
+tramo: http-1-1
+tema: un-protocolo-de-texto
+minutos: 9
+resumen: 'Cómo se ve HTTP/1.1 por dentro: líneas de texto terminadas en CRLF, cabeceras, la línea vacía, Content-Length, la cabecera Host obligatoria y por qué ser texto fue una virtud y un problema.'
+intro: 'En El viaje viste HTTP como mensajes con método, cabeceras y cuerpo. En esta línea bajas un nivel más: <b>cómo viajan esos mensajes</b>, byte por byte, en cada versión del protocolo. Empezamos por HTTP/1.1, de 1997, que todavía hoy entienden todos los servidores, y que tiene una particularidad: se puede leer a simple vista.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en los CRLF al final de cada línea y en la línea vacía que separa las cabeceras del cuerpo.'
+---
+import TextoHttp from '../../../../components/ilustraciones/TextoHttp.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<TextoHttp />
+
+## Las reglas del formato
+
+1. La primera línea dice qué se pide (`GET /hola.html HTTP/1.1`) o qué pasó (`HTTP/1.1 200 OK`).
+2. Cada cabecera va en su línea: nombre, dos puntos, valor. El nombre no distingue mayúsculas: `Content-Type` y `content-type` son lo mismo.
+3. Todas las líneas terminan en **CRLF** (`\r\n`).
+4. Una línea vacía cierra las cabeceras.
+5. El cuerpo mide lo que dice `Content-Length`, o viene en pedazos (lo verás en dos lecciones).
+
+## Host, la cabecera obligatoria
+
+En HTTP/1.0, la petición solo decía la ruta: `GET /hola.html`. Pero un mismo servidor, con una sola IP, puede alojar muchos sitios (los *virtual hosts* del tramo 9). ¿Cuál de ellos? HTTP/1.1 hizo **obligatoria** la cabecera `Host: ejemplo.pe`. Sin ella, un servidor HTTP/1.1 responde `400 Bad Request`. Esa sola cabecera permitió alojar millones de sitios en pocas IP.
+
+<Analogia titulo="Una carta escrita a mano">
+  Una petición HTTP/1.1 es como una carta con un formato fijo: arriba el asunto, después los datos del remitente uno por renglón, un renglón en blanco y el cuerpo. Cualquiera que sepa leer la entiende, sin máquinas especiales.
+  <Fragment slot="rompe">
+    Una carta la lee una persona que tolera errores: un renglón torcido no importa. Los programas que leen HTTP tienen que decidir qué hacer con cada desvío (un espacio de más, un salto de línea solo `\n`, dos `Content-Length` distintos), y si dos programas del camino deciden distinto, se abre una grieta de seguridad. Ser texto hizo a HTTP fácil de aprender y difícil de leer sin ambigüedades.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Cifrado por fuera, texto por dentro">
+  Con HTTPS, lo que viaja por la red está cifrado y no se lee. Pero una vez que el TLS lo descifra, del otro lado sigue siendo exactamente este texto. Las herramientas de desarrollo y `curl -v` te muestran esa versión descifrada.
+</Nota>
+
+<BajoElCapo titulo="El contrabando de peticiones">
+  Imagina un proxy que decide dónde termina una petición mirando `Content-Length`, y un servidor detrás que mira `Transfer-Encoding`. Si un atacante manda una petición con las dos cabeceras en conflicto, cada uno corta en un lugar distinto: lo que el proxy cree que es el final del cuerpo, el servidor lo toma como el comienzo de **otra** petición, escondida. Se llama *request smuggling* (contrabando de peticiones), y es una de las razones por las que HTTP/2 dejó el texto por un formato binario con tamaños explícitos.
+</BajoElCapo>
+
+<Miralo titulo="Hablar HTTP a mano">
+  <Fragment slot="terminal">
+    ```
+    curl -v http://example.com/ -o /dev/null
+    ```
+
+    Las líneas que empiezan con `>` son tu petición, tal cual se envió; las que empiezan con `<`, la respuesta. (En Windows, cambia `/dev/null` por `NUL`.)
+
+    Si tienes `nc` (netcat), puedes escribir la petición tú mismo: ejecuta `nc example.com 80`, escribe `GET / HTTP/1.1`, Enter, `Host: example.com`, Enter dos veces, y el servidor te responde.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="txt-vacia"
+    pregunta="¿Qué marca el final de las cabeceras en un mensaje HTTP/1.1?"
+    opciones={['Un punto y coma', 'Una línea vacía (un CRLF solo)', 'La palabra END', 'El cierre de la conexión']}
+    correcta={1}
+    explicacion="Después de la línea vacía empieza el cuerpo, si lo hay."
+  />
+  <Escribe
+    id="txt-host"
+    pregunta="¿Qué cabecera es obligatoria en toda petición HTTP/1.1, para saber cuál de los sitios del servidor se pide?"
+    respuestas={['Host', 'host']}
+    ejemplo="Una palabra"
+    pistas={['Es el nombre del sitio.']}
+    explicacion="<code>Host</code>: sin ella, el servidor no sabe a cuál de sus sitios va la petición."
+  />
+  <Detective
+    id="txt-detective"
+    pregunta="Escribiste a mano esta petición con netcat, pero el servidor responde 400 Bad Request. ¿Qué falta?"
+    opciones={['El método', 'La cabecera Host, obligatoria en HTTP/1.1', 'El cuerpo', 'Un User-Agent']}
+    correcta={1}
+    pistas={['¿Qué versión de HTTP declara?', '¿Qué exige esa versión?']}
+    explicacion="Una petición HTTP/1.1 sin <code>Host</code> es inválida, y el servidor responde 400."
+  >
+    <pre slot="figura">GET /index.html HTTP/1.1
+Accept: text/html
+(línea vacía)
+← HTTP/1.1 400 Bad Request</pre>
+  </Detective>
+</Ejercicios>
