@@ -1,0 +1,95 @@
+---
+titulo: Content Security Policy
+linea: protocolos
+tramo: seguridad-en-el-navegador
+tema: content-security-policy
+minutos: 9
+resumen: 'Content Security Policy: la cabecera que le dice al navegador de dónde puede cargar cada tipo de recurso. Directivas, nonces, el modo de solo reporte y por qué es la segunda línea de defensa contra XSS.'
+intro: 'La same-origin policy separa un sitio de otro. Pero ¿qué pasa si el código malo logra entrar en tu propia página? Para el navegador, un script dentro de tu página es tuyo, y le da todos tus permisos. La Content Security Policy es la forma de decirle al navegador, de antemano, qué código es realmente tuyo.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara cada recurso con la política: de dónde viene y si lleva el nonce.'
+---
+import Csp from '../../../../components/ilustraciones/Csp.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Csp />
+
+## Las directivas más usadas
+
+| Directiva | Controla |
+| --- | --- |
+| `default-src` | El valor para todo lo que no tenga su propia directiva |
+| `script-src` | De dónde pueden venir los scripts, y si se permiten los que están escritos dentro del HTML |
+| `style-src`, `img-src`, `font-src` | Estilos, imágenes y fuentes |
+| `connect-src` | A dónde puede conectarse el JavaScript con `fetch`, WebSocket o EventSource |
+| `frame-ancestors` | Quién puede mostrar tu página dentro de un `iframe` (la defensa contra clickjacking) |
+| `form-action` | A dónde pueden enviarse los formularios |
+| `upgrade-insecure-requests` | Pide todo por HTTPS aunque el HTML diga `http://` |
+
+Los valores pueden ser orígenes (`https://analitica.com`), `'self'` (el mismo origen), `'none'`, o marcas especiales como `'nonce-…'` y `'strict-dynamic'`.
+
+## Las listas de dominios no alcanzan
+
+La primera idea fue listar los dominios permitidos. Funciona mal: si permites una CDN popular, el atacante puede cargar desde esa misma CDN cualquier biblioteca vieja con un fallo conocido. Por eso hoy se recomienda una política **estricta** con *nonce*: el servidor genera un número al azar distinto en cada respuesta, lo pone en la cabecera (`script-src 'nonce-r4nd0m' 'strict-dynamic'`) y en cada `<script nonce="r4nd0m">` legítimo. Un script inyectado no puede adivinar el número de esa respuesta, y no corre.
+
+<Analogia titulo="La lista de invitados de una fiesta">
+  En la puerta hay alguien con la lista. Si no estás, no entras, aunque digas que te invitaron. Y para la fiesta de esta noche, los invitados reciben además una contraseña que cambia cada día (el nonce).
+  <Fragment slot="rompe">
+    En una fiesta, el que cuida la puerta es del anfitrión. En la web, la lista la escribe el servidor pero quien la hace cumplir es el navegador del visitante. Si el navegador es muy viejo y no entiende CSP, no hay nadie en la puerta. Por eso la CSP es una segunda capa: la primera sigue siendo no dejar entrar código ajeno al HTML.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Empieza en modo de prueba">
+  Una CSP mal hecha rompe tu propio sitio: bloquea la analítica, el chat, los estilos de una biblioteca. Por eso existe `Content-Security-Policy-Report-Only`: el navegador no bloquea nada, solo informa qué habría bloqueado. Se deja así unas semanas, se ajusta la política mirando los informes y recién después se pasa a la cabecera de verdad.
+</Nota>
+
+<BajoElCapo titulo="Más allá de los scripts">
+  La CSP es la más conocida de una familia de cabeceras de seguridad. `X-Content-Type-Options: nosniff` impide que el navegador adivine el tipo de un archivo (y ejecute como script algo que se subió como imagen). `Referrer-Policy` controla cuánto de tu dirección se le cuenta al sitio siguiente. `Permissions-Policy` apaga funciones como la cámara o la ubicación para tu página y sus iframes. Y las **Trusted Types** (`require-trusted-types-for 'script'`) obligan a pasar todo texto que vaya a convertirse en HTML por una función revisada, cerrando el agujero desde el código.
+</BajoElCapo>
+
+<Miralo titulo="La política de un sitio grande">
+  En la pestaña Network, haz clic en el documento principal de un sitio grande (un buscador, una red social) y busca `content-security-policy` en las cabeceras de la respuesta. Suelen ser largas. Busca `nonce-` y `strict-dynamic`, y fíjate si cambia el nonce al recargar.
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://github.com | grep -i content-security-policy
+    ```
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="csp-que"
+    pregunta="¿Qué hace la Content Security Policy?"
+    opciones={['Cifra la página', 'Le dice al navegador de dónde puede cargar y ejecutar cada tipo de recurso, y bloquea el resto', 'Comprime los scripts', 'Reemplaza a HTTPS']}
+    correcta={1}
+    explicacion="Es una lista de lo permitido que el servidor manda y el navegador hace cumplir."
+  />
+  <Escribe
+    id="csp-iframe"
+    pregunta="¿Qué directiva de CSP impide que otro sitio muestre tu página dentro de un iframe?"
+    respuestas={['frame-ancestors']}
+    ejemplo="nombre-de-directiva"
+    pistas={['Habla de quién puede estar «arriba» de tu página.']}
+    explicacion="<code>frame-ancestors 'none'</code> (o la lista de quienes sí pueden)."
+  />
+  <Detective
+    id="csp-analitica"
+    pregunta="Activaste una CSP nueva y dejó de funcionar la analítica, aunque su script carga bien. Mira lo que ves. ¿Qué falta?"
+    opciones={['Agregar analitica.com a img-src', 'El script carga, pero manda los datos con fetch a otro dominio que no está en connect-src', 'Quitar default-src', 'Usar http']}
+    correcta={1}
+    pistas={['El script corre. ¿Qué falla?', '¿Qué directiva controla los fetch?']}
+    explicacion="script-src permite cargar el script, pero sus envíos con fetch los controla connect-src."
+  >
+    <pre slot="figura">{`Content-Security-Policy: default-src 'self'; script-src 'self' analitica.com
+consola: Refused to connect to 'https://datos.analitica.com/recoger'
+         because it violates the directive: "default-src 'self'"`}</pre>
+  </Detective>
+</Ejercicios>

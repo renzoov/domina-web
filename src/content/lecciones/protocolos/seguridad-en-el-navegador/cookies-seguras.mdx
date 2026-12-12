@@ -1,0 +1,89 @@
+---
+titulo: 'Cookies seguras: Secure, HttpOnly, SameSite y CHIPS'
+linea: protocolos
+tramo: seguridad-en-el-navegador
+tema: cookies-seguras
+minutos: 9
+resumen: 'Los atributos que protegen una cookie de sesión: Secure, HttpOnly, SameSite y los prefijos __Host-. Qué son las cookies de terceros, cómo cambió su historia y para qué sirve CHIPS (Partitioned).'
+intro: 'En el tramo 8 viste que una cookie es un dato que el servidor deja en tu navegador y que vuelve en cada petición. Si esa cookie es la de tu sesión, es literalmente la llave de tu cuenta: quien la tenga, entra como tú sin saber tu contraseña. Esta lección es sobre cómo cuidar esa llave.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Cada atributo que se enciende en la cabecera bloquea un ataque distinto. Fíjate en cuál bloquea cuál.'
+---
+import CookiesSeguras from '../../../../components/ilustraciones/CookiesSeguras.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<CookiesSeguras />
+
+## Los tres valores de SameSite
+
+| Valor | La cookie viaja… | Uso típico |
+| --- | --- | --- |
+| **Strict** | Solo si la petición nace en tu propio sitio. Ni siquiera al llegar desde un enlace en otro sitio | Acciones muy delicadas; la contra es que al entrar desde un enlace parece que no iniciaste sesión |
+| **Lax** | En lo de tu sitio, y también al navegar hacia tu sitio desde un enlace (un `GET` de nivel superior) | El valor por defecto de los navegadores y el más común para sesiones |
+| **None** | Siempre, incluso dentro de otros sitios. Exige `Secure` | Cookies pensadas para usarse incrustadas en otros sitios: chats, pagos, widgets |
+
+## Cookies de terceros
+
+Cuando visitas `noticias.com` y la página incluye un botón de `redsocial.com`, el navegador le pide el botón a `redsocial.com`... y le manda las cookies de `redsocial.com`. Esa es una **cookie de terceros**: la de un sitio distinto al que estás visitando. Si ese botón está en mil sitios, `redsocial.com` puede seguirte por todos ellos. Así funcionó durante años buena parte de la publicidad que te persigue de página en página.
+
+<AntesYAhora titulo="El largo final de las cookies de terceros">
+  <Fragment slot="antes">
+    Hasta fines de los 2010, todas las cookies viajaban en todas partes por defecto, y el rastreo entre sitios era la norma.
+  </Fragment>
+  <Fragment slot="ahora">
+    Safari (2020) y Firefox (2022) bloquean o aíslan las cookies de terceros por defecto. Chrome anunció durante años que haría lo mismo, y en 2025 desistió: las mantiene, con opciones para que cada persona las limite. Por eso un sitio serio no debe depender de ellas, y hay mecanismos para los usos legítimos, como CHIPS.
+  </Fragment>
+</AntesYAhora>
+
+<Analogia titulo="La pulsera de un festival">
+  La cookie de sesión es la pulsera que te ponen al entrar a un festival: con ella entras y sales sin mostrar la entrada. `Secure` es que solo la mires bajo techo, `HttpOnly` es que no se pueda sacar sin cortarla, y `SameSite` es que solo valga en las puertas del festival, no en el bar de enfrente.
+  <Fragment slot="rompe">
+    Una pulsera se ve, y si alguien te la corta, lo notas. Una cookie robada se copia sin que la original desaparezca: el ladrón y tú entran a la vez, y nada te avisa. Por eso también importa que las sesiones venzan y que el servidor pueda cerrarlas.
+  </Fragment>
+</Analogia>
+
+<BajoElCapo titulo="CHIPS: cookies de terceros con cajón aparte">
+  Algunos usos de cookies de terceros son legítimos: un chat de soporte incrustado en muchas tiendas necesita recordar tu conversación en cada una. **CHIPS** (*Cookies Having Independent Partitioned State*) agrega el atributo `Partitioned`: la cookie se guarda en un cajón distinto según el sitio de arriba. El chat dentro de `tienda-a.com` tiene una cookie, y dentro de `tienda-b.com`, otra distinta, que no se pueden juntar. Sirve para recordar, pero no para seguirte entre sitios. Es la misma idea de las cachés particionadas del tramo 11.
+</BajoElCapo>
+
+<Miralo titulo="Los atributos de tus cookies">
+  En las herramientas de desarrollo, abre **Application** (en Firefox, **Almacenamiento**) → **Cookies** y elige un sitio donde hayas iniciado sesión. Hay columnas para **HttpOnly**, **Secure**, **SameSite** y **Partition Key**. Busca la cookie de sesión: si está bien hecha, tiene las tres primeras marcadas.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ck-httponly"
+    pregunta="Un atacante logró inyectar un script en tu página. ¿Qué atributo impide que ese script lea la cookie de sesión?"
+    opciones={['Secure', 'HttpOnly', 'Path', 'Max-Age']}
+    correcta={1}
+    explicacion="HttpOnly la esconde de document.cookie. El script puede hacer otras cosas, pero no llevarse la llave."
+  />
+  <Escribe
+    id="ck-defecto"
+    pregunta="¿Qué valor de SameSite aplican los navegadores por defecto cuando la cookie no dice nada?"
+    respuestas={['Lax', 'lax']}
+    ejemplo="Una palabra"
+    pistas={['Ni el más estricto ni el más abierto.']}
+    explicacion="<b>Lax</b>: viaja al navegar hacia el sitio, pero no en peticiones que otro sitio provoca por detrás."
+  />
+  <Detective
+    id="ck-widget"
+    pregunta="Tu widget de chat, incrustado en las tiendas de tus clientes, dejó de recordar a los usuarios en Safari y Firefox. Mira lo que ves. ¿Qué cambio lo arregla?"
+    opciones={['Quitar Secure', 'Marcar la cookie como Partitioned (CHIPS), para que cada tienda tenga su propio cajón aceptado por los navegadores', 'Ponerle HttpOnly', 'Usar SameSite=Strict']}
+    correcta={1}
+    pistas={['El widget vive dentro de otro sitio: es una cookie de terceros.', '¿Qué atributo permite cookies de terceros sin rastreo entre sitios?']}
+    explicacion="Las cookies de terceros sin partición se bloquean. Con Partitioned, el chat recuerda dentro de cada tienda, sin seguir a nadie entre ellas."
+  >
+    <pre slot="figura">{`página: https://zapatos-ana.com  (incrusta un iframe de chat.widget.com)
+Set-Cookie: chat_id=77; Secure; SameSite=None
+Safari / Firefox: cookie de terceros bloqueada`}</pre>
+  </Detective>
+</Ejercicios>

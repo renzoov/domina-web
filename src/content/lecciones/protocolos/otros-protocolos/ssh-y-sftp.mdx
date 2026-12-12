@@ -1,0 +1,99 @@
+---
+titulo: SSH y SFTP
+linea: protocolos
+tramo: otros-protocolos
+tema: ssh-y-sftp
+minutos: 9
+resumen: 'SSH: cómo se abre una terminal cifrada en una máquina remota. La huella del servidor y known_hosts, las claves públicas en lugar de contraseñas, SFTP para archivos y los túneles.'
+intro: 'Los servidores del tramo 16 viven en data centers que nunca vas a pisar. Para administrarlos hace falta escribir comandos en ellos como si estuvieras sentado enfrente. Durante años eso se hizo con Telnet, que mandaba todo en texto claro, contraseñas incluidas. En 1995, después de un robo de contraseñas en su universidad, un investigador finlandés escribió el reemplazo: SSH.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en las dos verificaciones: cómo sabes tú que el servidor es el correcto, y cómo sabe el servidor que eres tú.'
+---
+import Ssh from '../../../../components/ilustraciones/Ssh.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ssh />
+
+## SSH y TLS: primos que confían distinto
+
+| | TLS (HTTPS) | SSH |
+| --- | --- | --- |
+| **¿Cómo sé que el servidor es quien dice?** | Un certificado firmado por una autoridad en la que el navegador ya confía | La primera vez, confías tú en la huella; después se compara con la anotada |
+| **¿Cómo sabe el servidor quién soy?** | Casi nunca lo hace TLS: lo resuelve la aplicación (contraseña, passkey) | Lo hace SSH: clave pública o contraseña |
+| **Para qué** | Páginas y API | Administrar máquinas, mover archivos, Git |
+
+Esa confianza en la primera conexión se llama **TOFU** (*trust on first use*): es cómoda, pero deja un hueco justo en la primera vez. Las empresas grandes lo cierran con certificados de SSH firmados por una autoridad interna.
+
+## Más que una terminal
+
+- **SFTP**: transferir archivos por el mismo canal cifrado. No tiene nada que ver con FTP, salvo el nombre. Y `scp` copia archivos con una sola orden.
+- **Git**: cuando haces `git push` a una dirección como `git@github.com:…`, viaja por SSH, y tu clave pública está cargada en tu cuenta.
+- **Túneles**: `ssh -L 5432:localhost:5432 servidor` hace que conectarte a tu puerto 5432 sea conectarte a la base de datos del servidor, sin abrirla a internet.
+
+<Analogia titulo="El portero que reconoce tu llave">
+  Con contraseña, el portero te pregunta la clave en voz alta y la compara con su lista. Con clave pública, el portero tiene una cerradura (tu clave pública) y tú una llave (la privada): te pide que abras, y si abres, pasas. La llave nunca se la diste a nadie.
+  <Fragment slot="rompe">
+    Una llave física se puede copiar si alguien la toma un momento. Tu clave privada es un archivo: si alguien entra a tu computadora, la copia sin que lo notes. Por eso conviene protegerla con una frase de paso, o guardarla en una llave de seguridad física o en el chip de tu equipo, de donde no se puede sacar.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El aviso que nunca hay que ignorar" tipo="cuidado">
+  Si al conectarte SSH muestra `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!`, la clave del servidor no es la que tenías anotada. Puede ser inocente (reinstalaron el servidor) o puede ser alguien en el medio haciéndose pasar por él. Antes de borrar la línea de `known_hosts`, confirma con quien administra el servidor que la clave cambió de verdad.
+</Nota>
+
+<BajoElCapo titulo="Las capas de SSH">
+  SSH tiene tres capas, cada una con su RFC de 2006. La de **transporte** hace el intercambio de claves (hoy, curvas elípticas, y desde 2022 también combinaciones post-cuánticas, por defecto en OpenSSH), cifra y verifica la clave del servidor. La de **autenticación** prueba quién eres. La de **conexión** reparte el canal cifrado en varios **canales** a la vez: una terminal, una transferencia SFTP y un túnel pueden ir juntos por la misma conexión TCP al puerto 22, igual que los streams de HTTP/2.
+</BajoElCapo>
+
+<Miralo titulo="Tus claves y tus servidores conocidos">
+  <Fragment slot="terminal">
+    ```
+    ssh-keygen -t ed25519
+    cat ~/.ssh/id_ed25519.pub
+    ssh -T git@github.com
+    ```
+
+    El primero crea tu par de claves; el segundo muestra la pública, la que se copia a los servidores o a tu cuenta de GitHub; el tercero prueba la conexión y, la primera vez, te pregunta si confías en la huella de GitHub. En Windows 10 y 11, OpenSSH ya viene instalado.
+  </Fragment>
+  Las huellas oficiales de las claves de GitHub están publicadas en su documentación: compáralas con la que te muestra SSH la primera vez.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ssh-publica"
+    pregunta="Con autenticación por clave pública, ¿qué se copia al servidor?"
+    opciones={['La clave privada', 'Solo la clave pública, en authorized_keys', 'Las dos', 'Tu contraseña']}
+    correcta={1}
+    explicacion="La privada nunca sale de tu equipo: con ella firmas un desafío, y el servidor lo verifica con la pública."
+  />
+  <Escribe
+    id="ssh-puerto"
+    pregunta="¿En qué puerto escucha SSH por defecto?"
+    respuestas={['22']}
+    ejemplo="Un número"
+    pistas={['Uno de los puertos más bajos y conocidos.']}
+    explicacion="El <b>22</b>."
+  />
+  <Detective
+    id="ssh-cambio"
+    pregunta="Te conectas a un servidor de siempre desde el wifi de un aeropuerto y aparece este aviso. Mira lo que ves. ¿Qué haces?"
+    opciones={['Borro la línea de known_hosts y sigo', 'No me conecto: confirmo por otro medio si la clave cambió; podría ser alguien en el medio', 'Desactivo la verificación de claves', 'Uso Telnet']}
+    correcta={1}
+    pistas={['¿Cuándo cambia la clave de un servidor?', '¿Es una red de confianza?']}
+    explicacion="Una clave distinta en una red pública es exactamente el ataque que este aviso quiere frenar. Primero se confirma, después se actualiza."
+  >
+    <pre slot="figura">{`@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+The fingerprint for the ED25519 key sent by the remote host is
+SHA256:Xk2p…  (la anotada era SHA256:nThbg6kX…)`}</pre>
+  </Detective>
+</Ejercicios>

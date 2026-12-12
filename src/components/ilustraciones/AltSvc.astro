@@ -1,0 +1,45 @@
+---
+// Cómo descubre el navegador que un sitio habla HTTP/3: la primera vez llega por HTTP/2 (TCP) y
+// la respuesta trae Alt-Svc: h3; las siguientes usa QUIC. Con el registro DNS HTTPS, lo sabe antes
+// de la primera conexión. Si UDP está bloqueado, vuelve a TCP.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Hay un problema de huevo y gallina: el navegador no sabe si un sitio habla HTTP/3 hasta conectarse. Y si intenta QUIC con un sitio que no lo entiende, pierde tiempo.',
+  'La forma clásica: la primera visita va por HTTP/2 sobre TCP, como siempre. La respuesta trae una cabecera <code>Alt-Svc: h3=":443"; ma=86400</code>: «también hablo HTTP/3 en el puerto 443; recuérdalo un día».',
+  'En las siguientes peticiones, el navegador usa <b>HTTP/3 sobre QUIC</b>. Si UDP está bloqueado en esa red (pasa en algunas empresas), vuelve sin drama a TCP. Por eso los navegadores suelen probar los dos a la vez y quedarse con el que conecta primero.',
+  'La forma nueva: un registro DNS de tipo <b>HTTPS</b>. Junto con la IP, el DNS dice <code>alpn="h3,h2"</code>: el navegador sabe que puede usar HTTP/3 <b>antes</b> de conectarse, desde la primera visita.',
+];
+---
+<Ilustracion titulo="¿Cómo sabe que puede usar HTTP/3?" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="La primera visita por HTTP/2 recibe Alt-Svc; las siguientes usan HTTP/3; el registro DNS HTTPS lo anuncia antes de conectarse.">
+    <rect x="20" y="110" width="130" height="70" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="85" y="150" class="is" text-anchor="middle">Navegador</text>
+    <rect x="570" y="110" width="130" height="70" rx="12" class="caja" stroke="#5cf2a6" />
+    <text x="635" y="150" class="is" text-anchor="middle">tienda.pe</text>
+    <g data-desde="0" data-hasta="0">
+      <text x="360" y="150" class="it" text-anchor="middle">¿h3? ¿h2?</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <path d="M154,128 H564" stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#as-c)" />
+      <text x="360" y="120" class="ix" text-anchor="middle" fill="#3ef0ff">1.ª visita · HTTP/2 sobre TCP</text>
+      <path d="M564,164 H158" stroke="#ffe45c" stroke-width="1.6" marker-end="url(#as-a)" />
+      <text x="360" y="186" class="ix" text-anchor="middle" fill="#ffe45c">Alt-Svc: h3=":443"; ma=86400</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <path d="M154,140 H564" stroke="#5cf2a6" stroke-width="2.4" marker-end="url(#as-v)" />
+      <text x="360" y="130" class="ix" text-anchor="middle" fill="#5cf2a6">siguientes · HTTP/3 sobre QUIC (UDP 443)</text>
+      <path d="M154,166 H564" stroke="rgba(214,160,255,0.5)" stroke-width="1.4" stroke-dasharray="4 4" />
+      <text x="360" y="188" class="ix" text-anchor="middle">y TCP de reserva, por si UDP está bloqueado</text>
+    </g>
+    <g data-desde="3">
+      <rect x="250" y="20" width="220" height="56" rx="12" class="caja" stroke="#ffe45c" />
+      <text x="360" y="44" class="is" text-anchor="middle" fill="#ffe45c">DNS · registro HTTPS</text>
+      <text x="360" y="62" class="ix" text-anchor="middle">tienda.pe · alpn="h3,h2"</text>
+      <path d="M246,50 C180,56 110,70 90,104" stroke="#ffe45c" stroke-width="1.6" fill="none" marker-end="url(#as-a)" />
+      <path d="M154,145 H564" stroke="#5cf2a6" stroke-width="2.4" marker-end="url(#as-v)" />
+      <text x="360" y="180" class="ix" text-anchor="middle" fill="#5cf2a6">HTTP/3 desde la primera visita</text>
+    </g>
+    <Flechas id="as" />
+  </svg>
+</Ilustracion>

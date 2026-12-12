@@ -1,0 +1,77 @@
+---
+titulo: gRPC
+linea: protocolos
+tramo: apis
+tema: grpc
+minutos: 9
+resumen: 'gRPC: un contrato .proto, código generado para cada lenguaje, mensajes Protobuf en binario sobre HTTP/2 y llamadas con streaming. Por qué domina entre servidores y por qué al navegador le cuesta.'
+intro: 'Dentro de una empresa grande, un clic del usuario puede disparar decenas de llamadas entre servicios internos: inventario, precios, pagos, envíos. Ahí no hay personas leyendo JSON. Importa que cada llamada sea rápida, liviana, y que nadie mande un campo con el nombre mal escrito. Google llevaba años usando un sistema propio para eso, y en 2015 publicó su versión abierta: gRPC.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Sigue el contrato: de dónde sale el código de cada lado, y qué viaja realmente por la red.'
+---
+import Grpc from '../../../../components/ilustraciones/Grpc.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Grpc />
+
+## REST, GraphQL y gRPC
+
+| | REST | GraphQL | gRPC |
+| --- | --- | --- | --- |
+| **Piensa en** | Recursos | Un grafo de datos | Funciones |
+| **Formato habitual** | JSON | JSON | Protobuf (binario) |
+| **Transporte** | Cualquier HTTP | Cualquier HTTP | HTTP/2 |
+| **Contrato** | Opcional (OpenAPI) | Esquema obligatorio | `.proto` obligatorio |
+| **Streaming** | No (salvo SSE aparte) | Subscriptions | Nativo, en los dos sentidos |
+| **Desde el navegador** | Directo | Directo | Con un traductor en el medio |
+| **Dónde brilla** | API públicas | Frontends con datos variados | Entre servicios internos |
+
+## El problema del navegador
+
+gRPC necesita controlar los frames de HTTP/2 y leer los *trailers*, unas cabeceras que llegan al final de la respuesta. El navegador no deja que JavaScript haga ninguna de las dos cosas. Por eso existe **gRPC-Web**, una variante que pone el estado dentro del cuerpo y necesita un proxy en el medio para traducir. Por eso también, gRPC se queda casi siempre puertas adentro: entre servidores, o entre una app móvil nativa y su servidor.
+
+<Analogia titulo="El formulario de aduana">
+  JSON es una carta escrita a mano: cualquiera la lee, pero hay que leer las palabras para entender. Protobuf es un formulario numerado, que los dos lados tienen impreso: «casilla 1: 42; casilla 2: Auriculares». Se llena y se lee rapidísimo.
+  <Fragment slot="rompe">
+    Si alguien encuentra el formulario sin la plantilla, solo ve números sueltos: no sabe qué es cada casilla. Sin el archivo `.proto`, un mensaje de gRPC es ilegible, y depurarlo pide herramientas especiales.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Cambiar el contrato sin romper a nadie">
+  Como en el cable viajan números de campo y no nombres, se puede renombrar un campo sin problema. Lo que nunca hay que hacer es **reutilizar un número** para otra cosa: un cliente viejo leería el dato nuevo como si fuera el viejo. Los campos que se dejan de usar se marcan como reservados, y los nuevos llevan números nuevos. Así, clientes viejos y nuevos conviven.
+</Nota>
+
+<BajoElCapo titulo="Dentro de una llamada">
+  Cada llamada es un stream de HTTP/2: `POST` con `content-type: application/grpc` y una dirección `/paquete.Servicio/Metodo`. El cuerpo lleva mensajes con un prefijo de 5 bytes (si va comprimido y su largo). La respuesta llega con `200` aunque la llamada falle: el resultado real va en el *trailer* `grpc-status` (0 es OK, 5 es NOT_FOUND, 14 es UNAVAILABLE…). Las llamadas pueden llevar un plazo límite (*deadline*) que viaja con ellas a los servicios siguientes: si el usuario ya no va a esperar, nadie sigue trabajando. Un detalle de infraestructura: como una conexión HTTP/2 se reutiliza para siempre, un balanceador L4 del tramo 14 manda todo a un mismo servidor; hace falta uno L7 que reparta llamada por llamada.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="grpc-donde"
+    pregunta="¿Dónde se usa gRPC sobre todo?"
+    opciones={['En las páginas web, para cargar el HTML', 'Entre servicios internos de un sistema, donde importa la velocidad y un contrato estricto', 'Para mandar correos', 'Para resolver nombres de dominio']}
+    correcta={1}
+    explicacion="Entre servidores no hace falta que una persona lea los mensajes, y el contrato evita errores entre equipos."
+  />
+  <Escribe
+    id="grpc-formato"
+    pregunta="¿Cómo se llama el formato binario que usa gRPC para sus mensajes?"
+    respuestas={['Protobuf', 'Protocol Buffers', 'protobuf', 'protocol buffers']}
+    ejemplo="Un nombre"
+    pistas={['Se define en archivos .proto.']}
+    explicacion="<b>Protocol Buffers</b>, o Protobuf."
+  />
+  <Opciones
+    id="grpc-numero"
+    pregunta="En un .proto, el campo <code>string titulo = 2</code> ya no se usa. ¿Qué haces con el número 2?"
+    opciones={['Lo uso para el próximo campo nuevo', 'Lo marco como reservado y nunca lo vuelvo a usar, para que los clientes viejos no lo malinterpreten', 'Lo cambio a 1', 'Da igual']}
+    correcta={1}
+    explicacion="En el cable solo viaja el número. Reutilizarlo haría que un cliente viejo lea el dato nuevo como si fuera el título."
+  />
+</Ejercicios>

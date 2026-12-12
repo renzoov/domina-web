@@ -1,0 +1,79 @@
+---
+titulo: Multiplexación
+linea: protocolos
+tramo: http-2
+tema: multiplexacion
+minutos: 9
+resumen: 'Qué gana HTTP/2 al llevar todas las peticiones por una conexión: adiós a las tandas y a las seis conexiones, el control de flujo por stream, y el bloqueo en cabeza de línea que se muda a TCP.'
+intro: 'Con frames etiquetados, HTTP/2 puede hacer lo que HTTP/1.1 nunca logró con el pipelining: tener <b>muchas peticiones en vuelo a la vez</b> por una sola conexión, y que las respuestas vuelvan en cualquier orden. Es la idea central del protocolo, y también la que mostró su límite.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara las tandas de HTTP/1.1 con la conexión única, y mira qué pasa cuando se pierde un paquete.'
+---
+import Multiplex from '../../../../components/ilustraciones/Multiplex.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Multiplex />
+
+## Lo que se gana
+
+| | HTTP/1.1 | HTTP/2 |
+| --- | --- | --- |
+| **Conexiones por sitio** | Hasta 6 | 1 |
+| **Peticiones en vuelo** | 1 por conexión | Decenas o cientos a la vez (lo que acuerde SETTINGS) |
+| **Orden de las respuestas** | El mismo de las peticiones | Cualquiera |
+| **Saludos TCP y TLS** | Uno por conexión | Uno |
+| **Ventana de congestión** | Seis chicas, compitiendo | Una que crece rápido |
+
+## Control de flujo
+
+Si todo va por una conexión, un stream glotón (una descarga de video) podría llenar los búferes del receptor y dejar sin lugar a los demás. Por eso HTTP/2 tiene su propio **control de flujo**, por stream y por conexión: cada lado dice cuántos bytes está dispuesto a recibir, y amplía la cuota con frames WINDOW_UPDATE a medida que procesa. Es la misma idea que la ventana de TCP (tramo 6), pero un nivel más arriba.
+
+<Analogia titulo="Una autopista de un carril">
+  HTTP/1.1 con seis conexiones es tener seis caminos de tierra en paralelo, cada uno con un auto a la vez. HTTP/2 es una autopista ancha donde todos los autos van juntos y se adelantan unos a otros según les convenga.
+  <Fragment slot="rompe">
+    En una autopista de verdad, un choque en un carril deja pasar a los otros. En HTTP/2, la autopista entera es un solo TCP: si se pierde un paquete, TCP frena **todos** los autos hasta recuperarlo, aunque no tuvieran nada que ver. Es como si un choque cerrara todos los carriles a la vez.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Cuándo HTTP/2 va peor">
+  En una red limpia, HTTP/2 gana casi siempre. Con muchas pérdidas (una red móvil con mala señal, un wifi saturado), cada paquete perdido congela todos los streams, y seis conexiones independientes de HTTP/1.1 pueden comportarse mejor: una pérdida solo frena a una de ellas. Ese caso fue una de las razones para crear QUIC.
+</Nota>
+
+<BajoElCapo titulo="Una conexión para varios dominios">
+  Si `tienda.pe` y `img.tienda.pe` apuntan a la misma IP y el certificado cubre los dos nombres, el navegador puede reutilizar la misma conexión HTTP/2 para ambos. Se llama **coalescencia de conexiones**. Es otra razón por la que repartir en dominios, el truco del tramo anterior, perdió sentido.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="mux-una"
+    pregunta="¿Cuántas conexiones abre normalmente un navegador a un sitio con HTTP/2?"
+    opciones={['Seis', 'Una, que lleva todas las peticiones a la vez', 'Una por archivo', 'Doce']}
+    correcta={1}
+    explicacion="La multiplexación reemplaza a las seis conexiones de HTTP/1.1."
+  />
+  <Opciones
+    id="mux-hol"
+    pregunta="¿Qué bloqueo en cabeza de línea queda en HTTP/2?"
+    opciones={['Ninguno', 'El de TCP: un paquete perdido detiene la entrega de todos los streams hasta recuperarlo', 'El de DNS', 'El de las cookies']}
+    correcta={1}
+    explicacion="HTTP/2 resolvió el de HTTP, pero TCP sigue entregando los bytes en orden."
+  />
+  <Detective
+    id="mux-detective"
+    pregunta="Tu app móvil migró a HTTP/2 y en general va mejor, pero los usuarios con mala señal dicen que ahora se congela más. Mira las métricas. ¿Por qué?"
+    opciones={['El servidor es lento', 'Con mala señal hay pérdidas, y en HTTP/2 cada pérdida congela todos los streams de la única conexión TCP', 'HTTP/2 no funciona en celulares', 'Falta compresión']}
+    correcta={1}
+    pistas={['¿Qué cambia entre buena y mala señal?', '¿Cuántas conexiones hay ahora?']}
+    explicacion="Con 3 % de pérdidas, la conexión única se detiene a menudo. HTTP/3 sobre QUIC evita que una pérdida frene a los demás streams."
+  >
+    <pre slot="figura">{`                 HTTP/1.1 (6 conex.)   HTTP/2 (1 conex.)
+buena señal      2,1 s                 1,4 s
+mala señal (3 %) 4,8 s                 6,2 s`}</pre>
+  </Detective>
+</Ejercicios>

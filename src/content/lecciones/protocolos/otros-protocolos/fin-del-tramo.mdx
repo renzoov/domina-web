@@ -1,0 +1,67 @@
+---
+titulo: 'Fin del tramo: Otros protocolos de internet'
+linea: protocolos
+tramo: otros-protocolos
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Reto del tramo 24: correo que cae en spam, avisos de SSH, relojes desfasados, video que se traba, redes P2P y dispositivos MQTT.'
+intro: 'La web es solo una parte de internet. Estos casos mezclan los protocolos que trabajan al lado: el correo, la terminal remota, la hora, el video, el par a par y los dispositivos. En cada uno, la pista está en qué protocolo está en juego y qué supone.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'Identifica primero el protocolo, y después qué parte de él falló o qué suposición dejó de cumplirse.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Ordena
+    id="reto24-correo"
+    pregunta="Ordena el viaje de un correo de ana@tienda.com a luis@correo.net."
+    elementos={['La app de Ana lo entrega a su servidor por SMTP (587)', 'El servidor de Ana busca el MX de correo.net en el DNS', 'Lo entrega al servidor de Luis por SMTP (25)', 'El servidor de Luis revisa SPF, DKIM y DMARC', 'Luis lo lee con IMAP']}
+    explicacion="Enviar, encontrar el destino, entregar entre servidores, verificar y leer."
+  />
+  <Detective
+    id="reto24-dmarc"
+    pregunta="Estafadores mandan correos «De: soporte@tienda.com» y muchos llegan a la bandeja de entrada de los clientes. Mira lo que ves. ¿Qué cambio frena eso?"
+    opciones={['Cambiar la contraseña del correo', 'Pasar la política DMARC de p=none a p=reject (o quarantine), después de revisar los informes', 'Borrar el registro SPF', 'Usar POP3']}
+    correcta={1}
+    pistas={['Los controles fallan, pero ¿qué pide hacer tienda.com con lo que falla?']}
+    explicacion="Con p=none, DMARC solo informa. Con reject, los servidores rechazan lo que no pasa SPF o DKIM alineados con tienda.com."
+  >
+    <pre slot="figura">{`_dmarc.tienda.com  TXT  "v=DMARC1; p=none; rua=mailto:dmarc@tienda.com"
+correo falso:  SPF FAIL · DKIM ninguno · DMARC FAIL → entregado (política none)`}</pre>
+  </Detective>
+  <Opciones
+    id="reto24-ssh"
+    pregunta="Para entrar por SSH a tus servidores, ¿qué es más seguro?"
+    opciones={['Una contraseña larga', 'Un par de claves, con la privada protegida y la autenticación por contraseña desactivada en el servidor', 'Telnet dentro de una VPN', 'La misma contraseña en todos los servidores']}
+    correcta={1}
+    explicacion="Las claves no se pueden adivinar probando contraseñas, y la privada nunca viaja."
+  />
+  <Escribe
+    id="reto24-ntp"
+    pregunta="Una consulta NTP da t1 = 0 ms, t2 = 1050, t3 = 1052 y t4 = 102 (t1 y t4 con el reloj local; t2 y t3 con el del servidor). ¿Cuántos milisegundos dura la ida y vuelta? Usa (t4 − t1) − (t3 − t2)."
+    respuestas={['100', '100 ms']}
+    ejemplo="Un número"
+    pistas={['t4 − t1 = 102.', 't3 − t2 = 2.']}
+    explicacion="102 − 2 = <b>100 ms</b>. Y el desfase, ((1050 − 0) + (1052 − 102)) / 2, da 1000 ms: el reloj local va un segundo atrasado."
+  />
+  <Opciones
+    id="reto24-video"
+    pregunta="Un servicio de video pide a todos los espectadores la versión 1080p, sin adaptar. ¿Qué pasa en el celular de alguien que viaja en tren?"
+    opciones={['Nada, se ve perfecto', 'Cada bajón de la red vacía el búfer y el video se detiene a cargar; con ABR bajaría la calidad y seguiría', 'El video se ve en 4K', 'Se corta la llamada']}
+    correcta={1}
+    explicacion="El streaming adaptativo cambia nitidez por continuidad, que es lo que la gente prefiere."
+  />
+  <Opciones
+    id="reto24-mqtt"
+    pregunta="Un fabricante de cerraduras inteligentes deja su broker MQTT en internet sin usuario ni TLS. ¿Cuál es el riesgo más grave?"
+    opciones={['Que los mensajes tarden más', 'Que cualquiera pueda suscribirse a todo y, peor, publicar órdenes como «abrir» en los temas de las cerraduras', 'Que el broker use más memoria', 'Ninguno, MQTT es seguro por defecto']}
+    correcta={1}
+    explicacion="Sin autenticación ni permisos por tema, el broker reparte las órdenes de cualquiera."
+  />
+</Ejercicios>

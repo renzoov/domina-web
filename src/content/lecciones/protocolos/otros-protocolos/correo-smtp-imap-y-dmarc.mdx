@@ -1,0 +1,94 @@
+---
+titulo: 'Correo: SMTP, IMAP, SPF, DKIM y DMARC'
+linea: protocolos
+tramo: otros-protocolos
+tema: correo-smtp-imap-y-dmarc
+minutos: 10
+resumen: 'El viaje de un correo: SMTP para enviar, el registro MX para encontrar el destino, IMAP para leer, y SPF, DKIM y DMARC para probar que un mensaje viene de quien dice.'
+intro: 'El correo electrónico es más viejo que la web: SMTP es de 1982. Se diseñó para unas pocas universidades que se conocían y confiaban entre sí, así que no comprobaba nada: cualquiera podía escribir cualquier remitente. Cuarenta años de spam y estafas después, encima de aquel protocolo confiado se armó una torre de controles. Esta lección recorre los dos.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Cuenta los saltos del mensaje y fíjate qué protocolo y qué puerto usa cada uno.'
+---
+import Correo from '../../../../components/ilustraciones/Correo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Correo />
+
+## Los tres guardianes del remitente
+
+Los tres viven en el DNS del dominio que envía, como registros TXT:
+
+| | Pregunta | Ejemplo |
+| --- | --- | --- |
+| **SPF** | ¿Este servidor está autorizado a mandar correo de este dominio? | `v=spf1 include:_spf.proveedor.com -all` |
+| **DKIM** | ¿El mensaje lleva una firma válida, hecha con la clave privada del dominio? | La clave pública en `selector._domainkey.tienda.com` |
+| **DMARC** | Si SPF y DKIM fallan o no coinciden con el «De:» visible, ¿qué hago? ¿A quién aviso? | `v=DMARC1; p=reject; rua=mailto:informes@tienda.com` |
+
+DMARC agrega lo que faltaba: que el dominio comprobado sea **el mismo que ve la persona** en el campo «De:». Sin eso, un estafador podía pasar SPF con su propio dominio y mostrar igual «De: banco.com». La política `p=` dice qué hacer con lo que falla: `none` (solo informar), `quarantine` (a spam) o `reject` (rechazar).
+
+<Analogia titulo="El correo postal con sello y lacre">
+  SMTP es el correo postal: entregas la carta en tu oficina, que la manda a la oficina del destino, que la deja en el buzón. SPF es la lista de oficinas autorizadas a despachar cartas de tu empresa. DKIM es el sello de lacre con el escudo de la empresa. DMARC es la nota pública que dice «si llega una carta nuestra sin sello, quémenla».
+  <Fragment slot="rompe">
+    Una carta con lacre roto se nota a simple vista. Un correo con DKIM roto se ve igual que uno bueno: depende de que el servidor que recibe lo revise y decida. La persona casi nunca ve los controles, solo el resultado: bandeja de entrada o spam.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Las reglas de los grandes buzones">
+  Desde 2024, Gmail y Yahoo exigen a quien manda muchos correos tener SPF, DKIM y DMARC, y un enlace para darse de baja con un clic. Microsoft se sumó en 2025. Sin esos registros, los correos de tu sitio (confirmaciones, facturas, contraseñas olvidadas) terminan en spam o rechazados.
+</Nota>
+
+<BajoElCapo titulo="Puertos, cifrado y el viejo POP3">
+  Entre servidores, SMTP va por el **25**, y el cifrado es oportunista (`STARTTLS`): si el otro lado no lo ofrece, sigue sin cifrar. **MTA-STS** permite que un dominio exija TLS para recibir. Para enviar desde tu programa se usan el **587** (con STARTTLS) o el **465** (TLS desde el principio). Para leer: **IMAP** en el **993**, que deja el correo en el servidor y sincroniza carpetas y estados, y el viejo **POP3** (995), que lo descargaba y solía borrarlo del servidor, pensado para cuando tenías una sola computadora. El webmail no usa ninguno de los dos: es una página web que habla con su servidor por HTTPS.
+</BajoElCapo>
+
+<Miralo titulo="Los controles de un correo que recibiste">
+  En Gmail, abre un correo, menú de los tres puntos → **Mostrar original**. Arriba verás `SPF: PASS`, `DKIM: PASS` y `DMARC: PASS` (o FAIL), y debajo todas las cabeceras: los `Received:` cuentan, de abajo hacia arriba, cada servidor por el que pasó.
+  <Fragment slot="terminal">
+    ```
+    nslookup -type=MX gmail.com
+    nslookup -type=TXT _dmarc.gmail.com
+    ```
+
+    El primero muestra qué servidores reciben el correo de gmail.com; el segundo, su política DMARC.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="mail-mx"
+    pregunta="¿Cómo sabe el servidor de Ana a qué servidor entregar un correo para luis@correo.net?"
+    opciones={['Lo adivina', 'Pregunta al DNS por el registro MX de correo.net', 'Usa IMAP', 'Se lo dice el programa de Ana']}
+    correcta={1}
+    explicacion="El registro MX dice qué servidores reciben el correo de un dominio."
+  />
+  <Escribe
+    id="mail-leer"
+    pregunta="¿Qué protocolo usa tu teléfono para leer el correo y mantenerlo sincronizado con tus otros dispositivos?"
+    respuestas={['IMAP', 'imap']}
+    ejemplo="Siglas"
+    pistas={['Deja el correo en el servidor.']}
+    explicacion="<b>IMAP</b>: el correo vive en el servidor y todos los dispositivos ven lo mismo."
+  />
+  <Detective
+    id="mail-spam"
+    pregunta="Las facturas de tu tienda empezaron a llegar a spam desde que contrataron un servicio nuevo para mandarlas. Mira lo que ves. ¿Qué falta?"
+    opciones={['Cambiar el asunto', 'El registro SPF no autoriza al servicio nuevo, y el servicio no firma con DKIM para tienda.com', 'Usar POP3', 'Mandar menos facturas']}
+    correcta={1}
+    pistas={['Mira el resultado de SPF.', '¿Quién firmó con DKIM?']}
+    explicacion="Hay que agregar el servicio al SPF (con su include) y publicar su clave DKIM en el DNS de tienda.com, para que DMARC pase."
+  >
+    <pre slot="figura">{`De: facturas@tienda.com
+Received: from envios.facturapro.com
+SPF:   FAIL (tienda.com no autoriza a envios.facturapro.com)
+DKIM:  PASS para facturapro.com (no coincide con tienda.com)
+DMARC: FAIL · política p=quarantine`}</pre>
+  </Detective>
+</Ejercicios>

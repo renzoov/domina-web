@@ -1,0 +1,68 @@
+---
+titulo: 'Fin del tramo: Tiempo real'
+linea: protocolos
+tramo: tiempo-real
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Reto del tramo 21: elegir entre polling, SSE, WebSocket, WebRTC y WebTransport, y diagnosticar conexiones que se cortan o no conectan.'
+intro: 'No hay una técnica de tiempo real que gane siempre: cada una paga algo distinto. Estos casos piden lo que pide el trabajo real: elegir la más simple que alcanza, y entender por qué falla la que ya está puesta.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'Pregúntate quién habla (uno o los dos), cada cuánto, y si un mensaje viejo todavía sirve.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Ordena
+    id="reto21-historia"
+    pregunta="Ordena las técnicas según aparecieron, de la más vieja a la más nueva."
+    elementos={['Polling', 'Long polling (Comet)', 'WebSocket y Server-Sent Events', 'WebRTC', 'WebTransport']}
+    explicacion="Primero se preguntaba cada tanto, después se dejaba la pregunta colgada, y desde 2011 hay canales propios: WebSocket y SSE, WebRTC poco después, y WebTransport sobre HTTP/3."
+  />
+  <Detective
+    id="reto21-minuto"
+    pregunta="El chat de tu sitio, con WebSocket, se desconecta cada vez que un usuario pasa exactamente un minuto sin escribir. Mira lo que ves. ¿Por qué?"
+    opciones={['El servidor tiene un error', 'El balanceador cierra las conexiones inactivas a los 60 s, y la aplicación no manda latidos', 'WebSocket solo dura un minuto', 'Falta Sec-WebSocket-Key']}
+    correcta={1}
+    pistas={['¿Qué pasa por la conexión cuando nadie escribe?', 'Mira la configuración del balanceador.']}
+    explicacion="Sin tráfico, el balanceador la da por muerta. Un ping cada 20 o 30 segundos la mantiene viva (o se sube el tiempo de inactividad)."
+  >
+    <pre slot="figura">{`balanceador: idle_timeout = 60s
+cliente: sin mensajes durante 60 s → conexión cerrada (código 1006)
+pings configurados: ninguno`}</pre>
+  </Detective>
+  <Opciones
+    id="reto21-ia"
+    pregunta="Estás armando un asistente con IA que escribe su respuesta palabra por palabra. El usuario manda una pregunta y espera. ¿Qué usas para recibir la respuesta?"
+    opciones={['WebRTC', 'Server-Sent Events: la pregunta va en un POST y la respuesta llega como flujo de eventos', 'Polling cada segundo', 'WebTransport con datagramas']}
+    correcta={1}
+    explicacion="Es justo lo que hacen las IA conversacionales: un flujo del servidor al navegador, sobre HTTP de siempre."
+  />
+  <Opciones
+    id="reto21-editor"
+    pregunta="Un editor de documentos compartido, donde cada tecla de cada persona aparece en las pantallas de las demás. ¿Qué técnica?"
+    opciones={['Polling cada 5 segundos', 'WebSocket: los dos lados escriben todo el tiempo, con mensajes chicos', 'SSE solo', 'Un correo por cambio']}
+    correcta={1}
+    explicacion="Mucho tráfico en los dos sentidos y mensajes pequeños: el terreno de WebSocket."
+  />
+  <Escribe
+    id="reto21-sfu"
+    pregunta="En una videollamada directa entre 6 personas, sin servidor SFU, ¿cuántas copias de tu video tiene que subir tu conexión?"
+    respuestas={['5']}
+    ejemplo="Un número"
+    pistas={['Una por cada otra persona.']}
+    explicacion="<b>5</b>, una por participante. Por eso las llamadas grupales usan un SFU: subes una sola."
+  />
+  <Opciones
+    id="reto21-juego"
+    pregunta="Un juego de carreras en el navegador manda la posición de cada auto 30 veces por segundo, y en redes móviles se traba a ratos. ¿Qué cambio ayuda más?"
+    opciones={['Mandar las posiciones con long polling', 'Pasar de WebSocket a datagramas de WebTransport, para que una posición perdida no frene a las siguientes', 'Subir a 60 posiciones por segundo por el mismo WebSocket', 'Comprimir las cabeceras HTTP']}
+    correcta={1}
+    explicacion="En TCP, un paquete perdido frena todo lo que viene detrás. Con datagramas, la posición perdida se olvida y llega la siguiente."
+  />
+</Ejercicios>

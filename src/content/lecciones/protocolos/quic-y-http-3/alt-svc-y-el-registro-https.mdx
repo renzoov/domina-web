@@ -1,0 +1,94 @@
+---
+titulo: Alt-Svc y el registro HTTPS
+linea: protocolos
+tramo: quic-y-http-3
+tema: alt-svc-y-el-registro-https
+minutos: 8
+resumen: 'Cómo descubre un navegador que puede usar HTTP/3: la cabecera Alt-Svc, el registro DNS HTTPS, la carrera entre QUIC y TCP, y qué pasa cuando una red bloquea UDP.'
+intro: 'Las URL siguen empezando con <code>https://</code>: no dicen qué versión de HTTP usar. Con HTTP/2 no importaba, porque se acordaba dentro del saludo TLS sobre TCP. Pero HTTP/3 va por UDP: ¿cómo sabe el navegador, antes de conectarse, que vale la pena intentarlo?'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara cuándo se entera el navegador en cada método: después de la primera respuesta o antes de conectarse.'
+---
+import AltSvc from '../../../../components/ilustraciones/AltSvc.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<AltSvc />
+
+## Los dos anuncios
+
+```
+Alt-Svc: h3=":443"; ma=86400
+```
+
+En la respuesta HTTP: «también hablo `h3` en el puerto 443; recuérdalo `ma` (max-age) 86 400 segundos».
+
+```
+tienda.pe.  300  IN  HTTPS  1 . alpn="h3,h2" ipv4hint=203.0.113.10
+```
+
+En el DNS (tramo 4): un registro de tipo **HTTPS** que dice qué protocolos se ofrecen y hasta pistas de las direcciones, de modo que el navegador tiene todo en una sola consulta.
+
+## Cuando UDP no pasa
+
+Algunas redes corporativas, hoteles o países bloquean o limitan el UDP fuera del DNS. Los navegadores no se quedan esperando: suelen intentar QUIC y TCP casi a la vez (una carrera parecida a Happy Eyeballs, que hace lo mismo con IPv6 e IPv4) y usan el primero que responde. Si QUIC falla seguido en una red, lo dejan de intentar un tiempo. Por eso todo sitio con HTTP/3 sigue ofreciendo HTTP/2: es la red de seguridad.
+
+<Analogia titulo="«También atendemos por la puerta lateral»">
+  La primera vez entras por la puerta principal, y te dan una tarjeta: «la próxima, usa la puerta lateral, que es más rápida». El registro HTTPS es que el cartel de la puerta lateral ya esté en el mapa antes de que llegues.
+  <Fragment slot="rompe">
+    Si la puerta lateral está cerrada ese día, una persona perdería tiempo yendo hasta allá. El navegador prueba las dos puertas a la vez y entra por la que se abre primero: si la lateral está trabada, ni se nota.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El registro HTTPS hace más">
+  Además de los protocolos, puede indicar otro puerto, pistas de IPv4 e IPv6, y la configuración para cifrar el nombre del sitio en el saludo TLS (Encrypted Client Hello, que esconde incluso a qué sitio te conectas). Es el mismo tipo de registro que se pensó para reemplazar varios trucos del DNS de una vez.
+</Nota>
+
+<BajoElCapo titulo="Alt-Svc no es una redirección">
+  Con Alt-Svc la URL no cambia, ni cambia el origen para la seguridad (tramo 23): el navegador sigue hablando con `tienda.pe`, solo que por otro camino, y exige el mismo certificado válido para ese nombre. Por eso un servicio alternativo no puede usarse para hacerse pasar por el sitio.
+</BajoElCapo>
+
+<Miralo titulo="Buscar el anuncio">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://www.cloudflare.com/ | grep -i alt-svc
+    ```
+
+    Verás algo como `alt-svc: h3=":443"; ma=86400`. Para ver el registro HTTPS del DNS:
+
+    ```
+    dig cloudflare.com HTTPS +short
+    ```
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="alt-primera"
+    pregunta="Un sitio solo anuncia HTTP/3 con Alt-Svc. ¿Cómo va la primera visita de un navegador nuevo?"
+    opciones={['Por HTTP/3 directamente', 'Por HTTP/2 sobre TCP; las siguientes, por HTTP/3', 'No funciona', 'Por HTTP/1.0']}
+    correcta={1}
+    explicacion="Recién al recibir la respuesta se entera de la alternativa."
+  />
+  <Escribe
+    id="alt-dns"
+    pregunta="¿Cómo se llama el tipo de registro DNS que permite saber que un sitio habla HTTP/3 antes de conectarse?"
+    respuestas={['HTTPS', 'https']}
+    ejemplo="Cinco letras"
+    pistas={['Se llama igual que el esquema de las URL seguras.']}
+    explicacion="El registro <b>HTTPS</b> (de la familia SVCB), con <code>alpn=&quot;h3,h2&quot;</code>."
+  />
+  <Opciones
+    id="alt-udp"
+    pregunta="En la red de una empresa, todo UDP fuera del DNS está bloqueado. ¿Qué pasa al entrar a un sitio con HTTP/3?"
+    opciones={['El sitio no carga', 'El navegador usa HTTP/2 sobre TCP, que corre en paralelo o como respaldo', 'Se carga más lento siempre', 'Pide permiso al usuario']}
+    correcta={1}
+    explicacion="Los sitios siguen ofreciendo HTTP/2 justamente para esto."
+  />
+</Ejercicios>

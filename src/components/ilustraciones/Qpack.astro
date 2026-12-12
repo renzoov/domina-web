@@ -1,0 +1,42 @@
+---
+// QPACK: HPACK supone que las cabeceras llegan en orden (TCP); en QUIC los streams llegan en
+// cualquier orden, así que QPACK manda los cambios de la tabla dinámica por un stream propio y cada
+// bloque de cabeceras dice qué versión de la tabla necesita.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'HPACK funciona porque TCP entrega todo en orden: si la petición 1 agrega «cookie=…» a la tabla dinámica, la petición 2 puede decir «la entrada 62» y el otro lado ya la tiene.',
+  'En QUIC, cada stream llega por su cuenta. Si la petición 2 llega antes que la 1, dice «la entrada 62»… y el otro lado todavía no sabe qué es. Con HPACK, habría que esperar: volvería el bloqueo en cabeza de línea.',
+  '<b>QPACK</b> separa las cosas: los cambios a la tabla dinámica viajan por un <b>stream propio</b> (el del codificador), y cada bloque de cabeceras dice «necesito la tabla con al menos tantas entradas».',
+  'Si la entrada ya llegó, se decodifica al instante; si no, solo ese stream espera un momento. Y el que comprime puede elegir no usar entradas recién agregadas, a cambio de comprimir un poco menos y no hacer esperar a nadie.',
+];
+---
+<Ilustracion titulo="Comprimir sin depender del orden" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Con HPACK, una petición que llega antes que otra no puede usar una entrada de la tabla; QPACK manda los cambios de la tabla por un stream aparte.">
+    <rect x="520" y="60" width="180" height="150" rx="12" class="caja" stroke="#ffe45c" />
+    <text x="610" y="84" class="is" text-anchor="middle" fill="#ffe45c">tabla del receptor</text>
+    <text x="536" y="112" class="ix">1–61 estática</text>
+    <g data-desde="0" data-hasta="0">
+      <text x="536" y="134" class="ix" fill="#5cf2a6">62 cookie=…</text>
+      <rect x="20" y="70" width="200" height="34" rx="8" class="caja" stroke="#3ef0ff" /><text x="34" y="92" class="ix">1 · agrega cookie → 62</text>
+      <rect x="20" y="120" width="200" height="34" rx="8" class="caja" stroke="#c56cf0" /><text x="34" y="142" class="ix">2 · usa la entrada 62</text>
+      <text x="240" y="114" class="ix">llegan en orden (TCP) ✓</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <rect x="20" y="70" width="200" height="34" rx="8" class="caja" stroke="#c56cf0" /><text x="34" y="92" class="ix">2 · usa la entrada 62</text>
+      <rect x="20" y="120" width="200" height="34" rx="8" class="caja" stroke="#3ef0ff" /><text x="34" y="142" class="ix">1 · agrega cookie → 62</text>
+      <text x="240" y="92" class="ix" fill="#ff7a8e">llega primero: ¿62? no existe</text>
+      <text x="536" y="134" class="ix" fill="#ff7a8e">62 ¿?</text>
+    </g>
+    <g data-desde="2">
+      <rect x="20" y="190" width="300" height="34" rx="8" class="caja" stroke="#ffe45c" />
+      <text x="34" y="212" class="ix" fill="#ffe45c">stream del codificador: agrega cookie → 62</text>
+      <path d="M324,207 L514,170" stroke="#ffe45c" stroke-width="1.6" />
+      <rect x="20" y="70" width="240" height="34" rx="8" class="caja" stroke="#c56cf0" /><text x="34" y="92" class="ix">2 · necesito 62 entradas · usa 62</text>
+      <rect x="20" y="120" width="240" height="34" rx="8" class="caja" stroke="#3ef0ff" /><text x="34" y="142" class="ix">1 · cabeceras literales</text>
+    </g>
+    <g data-desde="3">
+      <text x="536" y="134" class="ix" fill="#5cf2a6">62 cookie=… ✓</text>
+      <text x="360" y="264" class="is" text-anchor="middle" fill="#e6c2ff">si falta la entrada, espera solo ese stream</text>
+    </g>
+  </svg>
+</Ilustracion>

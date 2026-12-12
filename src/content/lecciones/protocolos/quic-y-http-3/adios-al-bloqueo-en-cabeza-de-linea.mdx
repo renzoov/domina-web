@@ -1,0 +1,77 @@
+---
+titulo: Adiós al bloqueo en cabeza de línea
+linea: protocolos
+tramo: quic-y-http-3
+tema: adios-al-bloqueo-en-cabeza-de-linea
+minutos: 9
+resumen: 'Cómo QUIC lleva los streams al transporte para que un paquete perdido frene solo a su stream, y no a todos: comparación directa con HTTP/2 sobre TCP.'
+intro: 'Esta es la razón de ser de QUIC. En HTTP/2, los streams existían solo para HTTP: TCP debajo veía un único chorro de bytes y lo entregaba en orden. QUIC conoce los streams <b>en el transporte mismo</b>, así que cada uno puede avanzar por su cuenta. Pruébalo.'
+guia:
+  titulo: Qué mirar en la herramienta
+  texto: 'Con la pérdida activada, cambia entre TCP y QUIC y mira qué filas tienen paquetes con borde rojo.'
+---
+import PerdidaQuic from '../../../../components/ilustraciones/PerdidaQuic.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<PerdidaQuic />
+
+## Qué cambió exactamente
+
+- En **TCP**, cada byte tiene un número de secuencia único para toda la conexión. Si falta el byte 5 000, nada de lo que viene después se entrega a la aplicación, sea de quien sea.
+- En **QUIC**, cada frame de datos dice a qué stream pertenece y en qué posición **dentro de ese stream** va. Si se pierde un paquete con datos del stream del CSS, solo el CSS espera la retransmisión. El JS y la imagen se entregan al navegador apenas llegan.
+
+## Más mejoras al recuperar pérdidas
+
+- **Números de paquete que nunca se repiten.** En TCP, una retransmisión lleva el mismo número de secuencia que el original, y cuando llega el acuse no se sabe si fue por el original o por la copia. En QUIC, cada paquete enviado tiene un número nuevo, así que se mide mejor la ida y vuelta y se detectan pérdidas antes.
+- **Acuses más ricos.** Un acuse de QUIC puede describir muchos huecos a la vez, y dice cuánto tardó el receptor en contestarlo.
+
+<Analogia titulo="Tres filas en el banco en vez de una">
+  Con TCP hay una sola fila para todos los trámites: si el primero de la fila tiene un problema con su documento, todos esperan aunque vengan a otra cosa. Con QUIC, cada trámite tiene su fila: el que tiene problemas solo frena a los de su fila.
+  <Fragment slot="rompe">
+    Pero todas las filas siguen compartiendo la misma puerta de entrada: si la red está saturada, el control de congestión de QUIC frena la conexión entera, igual que TCP. QUIC resuelve el bloqueo por pérdidas sueltas, no la falta de ancho de banda.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Cuándo se nota">
+  En una red limpia, HTTP/2 y HTTP/3 rinden parecido. La diferencia aparece con pérdidas: redes móviles, wifi congestionado, enlaces lejanos. Las mediciones de las grandes plataformas muestran sus mejores ganancias justamente en los usuarios con peor conexión, donde HTTP/3 reduce bastante las cargas más lentas.
+</Nota>
+
+<BajoElCapo titulo="Un stream sigue siendo ordenado">
+  Dentro de un mismo stream, QUIC también entrega en orden: el CSS no puede usarse con un pedazo faltante en el medio. Lo que desaparece es la dependencia **entre** streams. Por eso conviene que los recursos importantes vayan en streams distintos, que es lo que hace HTTP/3 con cada petición.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="hq-quic"
+    pregunta="En HTTP/3, se pierde un paquete con datos del CSS. ¿Qué streams esperan la retransmisión?"
+    opciones={['Todos', 'Solo el del CSS', 'Ninguno', 'Todos menos el HTML']}
+    correcta={1}
+    explicacion="QUIC conoce los streams en el transporte, y cada uno tiene su propio orden."
+  />
+  <Opciones
+    id="hq-numeros"
+    pregunta="¿Qué ventaja tiene que QUIC nunca repita un número de paquete, ni siquiera en una retransmisión?"
+    opciones={['Ocupa menos', 'Al llegar un acuse se sabe exactamente qué paquete lo provocó, y se mide mejor la ida y vuelta', 'Es más seguro contra virus', 'Ninguna']}
+    correcta={1}
+    explicacion="En TCP, el original y su copia comparten número, y esa ambigüedad complica medir."
+  />
+  <Detective
+    id="hq-detective"
+    pregunta="Un sitio activó HTTP/3. Mira la mejora por tipo de conexión. ¿Qué la explica?"
+    opciones={['HTTP/3 comprime mejor', 'Donde hay más pérdidas y más latencia, evitar el bloqueo entre streams y ahorrar una vuelta de saludo pesa más', 'La fibra no soporta HTTP/3', 'Es casualidad']}
+    correcta={1}
+    pistas={['¿En qué conexiones hay más pérdidas?', '¿Y más latencia?']}
+    explicacion="En fibra, casi no hay pérdidas y la vuelta es corta: hay poco que ganar."
+  >
+    <pre slot="figura">{`conexión        mejora en el tiempo de carga
+fibra           -2 %
+wifi de casa    -6 %
+4G con señal    -11 %
+red móvil mala  -24 %`}</pre>
+  </Detective>
+</Ejercicios>

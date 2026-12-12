@@ -1,0 +1,53 @@
+---
+// MQTT: publicar y suscribirse a través de un broker. Los sensores publican en temas jerárquicos, los
+// suscriptores eligen temas (con comodines + y #), el broker reparte. QoS y mensajes retenidos.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'En MQTT nadie le habla directo a nadie. Hay un servidor central, el <b>broker</b>, y cada dispositivo abre una conexión con él (TCP, puerto 1883, o 8883 cifrado) y la deja abierta.',
+  'Los sensores <b>publican</b> mensajes en un <b>tema</b>, un nombre con niveles separados por barras: <code>casa/cocina/temperatura</code>. No saben ni les importa quién va a leerlos.',
+  'Quien quiere los datos se <b>suscribe</b> a temas, con comodines: <code>+</code> reemplaza un nivel y <code>#</code> todo lo que sigue. El broker reparte cada mensaje a todos los suscriptores que coinciden, al instante.',
+  'Detalles pensados para redes malas: cada mensaje puede pedir <b>QoS</b> 0 (a lo sumo una vez), 1 (al menos una vez) o 2 (exactamente una vez). Un mensaje <b>retenido</b> queda guardado para quien se suscriba después, y el <b>testamento</b> (<i>last will</i>) lo publica el broker si un dispositivo desaparece sin despedirse.',
+];
+const PUB: [string, string, string][] = [
+  ['🌡️ cocina', 'casa/cocina/temperatura', '21.5'],
+  ['🌡️ living', 'casa/living/temperatura', '19.8'],
+  ['🚪 puerta', 'casa/entrada/puerta', 'abierta'],
+];
+---
+<Ilustracion titulo="Publicar y suscribirse" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tres sensores publican en temas de un broker MQTT, y dos suscriptores reciben según sus temas con comodines.">
+    <rect x="300" y="100" width="120" height="90" rx="14" class="caja" stroke="#ffe45c" />
+    <text x="360" y="140" class="is" text-anchor="middle" fill="#ffe45c">Broker</text>
+    <text x="360" y="160" class="ix" text-anchor="middle">puerto 1883</text>
+    {PUB.map(([n, t, v], i) => (
+      <g>
+        <rect x="10" y={40 + i * 80} width="110" height="44" rx="10" class="caja" stroke="#c56cf0" />
+        <text x="65" y={67 + i * 80} class="ix" text-anchor="middle">{n}</text>
+        <g data-desde="1">
+          <path d={`M124,${62 + i * 80} L296,${125 + i * 20}`} stroke="#3ef0ff" stroke-width="1.3" marker-end="url(#mq-c)" />
+          <text x="10" y={[32, 180, 262][i]} class="ix" fill="#3ef0ff">{t}: {v}</text>
+        </g>
+      </g>
+    ))}
+    <g data-desde="2">
+      <rect x="560" y="40" width="150" height="60" rx="10" class="caja" stroke="#5cf2a6" />
+      <text x="635" y="64" class="ix" text-anchor="middle">📊 Panel</text>
+      <text x="635" y="84" class="ix" text-anchor="middle" fill="#5cf2a6">casa/+/temperatura</text>
+      <rect x="560" y="190" width="150" height="60" rx="10" class="caja" stroke="#5cf2a6" />
+      <text x="635" y="214" class="ix" text-anchor="middle">📱 App de alarma</text>
+      <text x="635" y="234" class="ix" text-anchor="middle" fill="#5cf2a6">casa/entrada/#</text>
+      <path d="M424,130 L556,72" stroke="#5cf2a6" stroke-width="1.3" marker-end="url(#mq-v)" />
+      <text x="500" y="88" class="ix" text-anchor="middle" fill="#5cf2a6">21.5 · 19.8</text>
+      <path d="M424,170 L556,218" stroke="#5cf2a6" stroke-width="1.3" marker-end="url(#mq-v)" />
+      <text x="490" y="214" class="ix" text-anchor="middle" fill="#5cf2a6">abierta</text>
+    </g>
+    <g data-desde="3">
+      <rect x="250" y="226" width="220" height="64" rx="10" fill="rgba(13,7,32,0.95)" stroke="#ff4fd8" />
+      <text x="360" y="246" class="ix" text-anchor="middle" fill="#ff4fd8">QoS 0 · 1 · 2</text>
+      <text x="360" y="264" class="ix" text-anchor="middle">retenido: el último valor queda</text>
+      <text x="360" y="280" class="ix" text-anchor="middle">testamento: «puerta: sin conexión»</text>
+    </g>
+    <Flechas id="mq" />
+  </svg>
+</Ilustracion>

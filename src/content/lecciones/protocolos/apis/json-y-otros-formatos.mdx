@@ -1,0 +1,87 @@
+---
+titulo: JSON y otros formatos
+linea: protocolos
+tramo: apis
+tema: json-y-otros-formatos
+minutos: 8
+resumen: 'Cómo viajan los datos de una API: JSON y sus límites, XML, YAML, CSV y los formatos binarios como Protobuf. Cuánto pesa cada uno y para qué sirve.'
+intro: 'Una API manda datos, y los datos hay que escribirlos de alguna forma para que viajen por la red como bytes y el otro lado los reconstruya. Esa forma se llama formato de serialización. Elegirla parece un detalle, pero decide cuánto pesa cada respuesta, si una persona puede leerla y qué errores son posibles.'
+guia:
+  titulo: Qué mirar en el simulador
+  texto: 'Cambia de formato y marca la lista de 100 pedidos. Fíjate en qué formatos repiten los nombres de los campos.'
+---
+import Formatos from '../../../../components/ilustraciones/Formatos.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Formatos />
+
+## JSON: el idioma común, con sus trampas
+
+JSON (*JavaScript Object Notation*) lo popularizó Douglas Crockford a principios de los 2000, tomando la forma de escribir objetos en JavaScript. Tiene solo seis tipos: texto, número, verdadero o falso, nulo, lista y objeto. Esa sencillez es su fuerza, y también la fuente de sus trampas:
+
+- **Números grandes**: JavaScript guarda los números con unos 15 dígitos de precisión. Un identificador como `9007199254740993` llega como `9007199254740992`. Por eso muchas API mandan los id largos como texto.
+- **Fechas**: no existen. Se acuerda un texto, casi siempre ISO 8601: `"2026-12-12T15:30:00Z"`.
+- **Dinero**: los decimales en binario no son exactos (`0.1 + 0.2` no da `0.3`). Lo seguro es mandar centavos como entero (`4990`) o el monto como texto.
+- **Datos binarios**: una imagen hay que pasarla a Base64, que ocupa un tercio más.
+
+El tipo de contenido es `application/json`, y para flujos de muchos objetos sueltos hay variantes como **NDJSON**: un objeto JSON por línea.
+
+<AntesYAhora titulo="Del XML al JSON">
+  <Fragment slot="antes">
+    En los 2000, las API serias hablaban XML con SOAP, con esquemas, espacios de nombres y sobres dentro de sobres. Hasta la técnica que permitió actualizar páginas sin recargar se llamó AJAX: la X era de XML.
+  </Fragment>
+  <Fragment slot="ahora">
+    JSON ganó en la web porque el navegador lo lee sin bibliotecas y una persona lo entiende de un vistazo. XML sigue vivo en documentos (el formato de Word y SVG son XML), en RSS y en integraciones bancarias y de gobierno.
+  </Fragment>
+</AntesYAhora>
+
+<Analogia titulo="Mudarse con cajas">
+  Serializar es empacar una casa para la mudanza. JSON son cajas con etiquetas escritas en cada una: «libros de cocina», «platos hondos». Protobuf son cajas numeradas con una lista aparte que dice qué es cada número.
+  <Fragment slot="rompe">
+    En una mudanza, si se pierde la lista, al menos puedes abrir las cajas y mirar. En Protobuf, sin la lista (el `.proto`) abres la caja y solo ves números y bytes: no hay forma de saber que el campo 3 era el precio.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="¿El tamaño importa?">
+  Con gzip o Brotli (tramo 8), la diferencia entre JSON y un formato binario se achica mucho, porque los nombres repetidos se comprimen casi gratis. Lo que sigue a favor del binario es el trabajo de procesador para leer y escribir, y el contrato estricto. Para una API pública, JSON comprimido casi siempre alcanza. Entre servicios que se llaman millones de veces por minuto, el binario se nota.
+</Nota>
+
+<BajoElCapo titulo="Otros binarios que vas a cruzarte">
+  **MessagePack** y **CBOR** son «JSON en binario»: los mismos tipos y sin esquema, pero más compactos. CBOR es el formato de las passkeys (tramo 23) y de muchos dispositivos chicos. **Avro** guarda el esquema junto a los datos y es común en sistemas de mensajería como Kafka. Los formatos de columnas como **Parquet** no son para API sino para análisis de datos: guardan cada columna junta para comprimirla y leer solo lo que hace falta.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="fmt-repite"
+    pregunta="¿Por qué una lista de 100 objetos en JSON pesa mucho más que la misma lista en CSV?"
+    opciones={['Porque JSON usa otro alfabeto', 'Porque JSON repite el nombre de cada campo en cada objeto, y CSV lo escribe una sola vez arriba', 'Porque CSV está comprimido', 'Porque JSON agrega una firma']}
+    correcta={1}
+    explicacion="Cien veces «titulo», cien veces «precio»… CSV los pone una vez en la cabecera."
+  />
+  <Escribe
+    id="fmt-tipo"
+    pregunta="¿Qué Content-Type corresponde a una respuesta JSON?"
+    respuestas={['application/json']}
+    ejemplo="tipo/subtipo"
+    pistas={['Empieza con application/.']}
+    explicacion="<code>application/json</code>."
+  />
+  <Detective
+    id="fmt-id"
+    pregunta="Los pedidos nuevos no se pueden abrir desde la web: la página pide un pedido que no existe. Mira lo que ves. ¿Por qué?"
+    opciones={['El servidor borra pedidos', 'El id pasa de los 15 o 16 dígitos que JavaScript guarda exactos, y JSON.parse lo redondea; hay que mandarlo como texto', 'Falta el Content-Type', 'La base de datos está llena']}
+    correcta={1}
+    pistas={['Compara el id que manda la API con el que pide la página.', '¿Cuántos dígitos tiene?']}
+    explicacion="Los números de JavaScript pierden exactitud por encima de 2⁵³. Los id largos viajan como texto: <code>&quot;id&quot;: &quot;9007199254740993&quot;</code>."
+  >
+    <pre slot="figura">{`la API responde:  {"id": 9007199254740993, "titulo": "Auriculares"}
+la página pide:   GET /pedidos/9007199254740992  → 404`}</pre>
+  </Detective>
+</Ejercicios>

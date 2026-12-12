@@ -1,0 +1,48 @@
+---
+// WebRTC: dos navegadores detrás de NAT; se pasan ofertas por un servidor de señalización, averiguan
+// su dirección pública con STUN, prueban caminos (ICE) y, si no hay forma directa, pasan por TURN.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Dos personas quieren hacer una videollamada. Lo ideal es que el audio y el video vayan <b>directo</b> de un navegador al otro, sin pasar por un servidor. Pero los dos están detrás de un NAT (tramo 4) y no saben su propia dirección pública.',
+  'Primero se presentan por un <b>servidor de señalización</b> (cualquier cosa: un WebSocket del sitio). Por ahí se pasan una <b>oferta</b> y una <b>respuesta</b> que describen qué saben enviar: códecs, resolución, claves.',
+  'Cada navegador pregunta a un servidor <b>STUN</b>: «¿desde qué dirección y puerto me ves?». Con eso, más sus direcciones locales, arma una lista de <b>candidatos</b>, y los dos prueban caminos entre sí (eso es <b>ICE</b>).',
+  'Casi siempre algún camino directo funciona, y el medio viaja de punta a punta, cifrado. Si los NAT son muy estrictos, se usa un servidor <b>TURN</b> que retransmite todo: funciona siempre, pero cuesta ancho de banda a quien lo paga.',
+];
+---
+<Ilustracion titulo="Llamar de navegador a navegador" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Dos navegadores detrás de NAT usan un servidor de señalización, STUN para descubrir su dirección pública, y conectan directo o a través de TURN.">
+    <rect x="20" y="180" width="130" height="64" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="85" y="208" class="is" text-anchor="middle">Ana</text>
+    <text x="85" y="226" class="ix" text-anchor="middle">192.168.1.20</text>
+    <rect x="570" y="180" width="130" height="64" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="635" y="208" class="is" text-anchor="middle">Luis</text>
+    <text x="635" y="226" class="ix" text-anchor="middle">10.0.0.7</text>
+    <rect x="166" y="184" width="40" height="56" rx="6" class="caja" stroke="#ffe45c" /><text x="186" y="216" class="ix" text-anchor="middle" fill="#ffe45c">NAT</text>
+    <rect x="514" y="184" width="40" height="56" rx="6" class="caja" stroke="#ffe45c" /><text x="534" y="216" class="ix" text-anchor="middle" fill="#ffe45c">NAT</text>
+    <g data-desde="1">
+      <rect x="290" y="20" width="140" height="48" rx="10" class="caja" stroke="#3ef0ff" />
+      <text x="360" y="40" class="ix" text-anchor="middle" fill="#3ef0ff">señalización</text>
+      <text x="360" y="56" class="ix" text-anchor="middle">(el sitio)</text>
+      <path d="M90,176 C100,90 220,50 286,44" stroke="#3ef0ff" stroke-width="1.4" fill="none" stroke-dasharray="4 3" marker-end="url(#rtc-c)" />
+      <text x="140" y="96" class="ix" fill="#3ef0ff">oferta</text>
+      <path d="M434,44 C500,50 620,90 630,176" stroke="#3ef0ff" stroke-width="1.4" fill="none" stroke-dasharray="4 3" marker-end="url(#rtc-c)" />
+      <text x="556" y="96" class="ix" fill="#3ef0ff">respuesta</text>
+    </g>
+    <g data-desde="2">
+      <rect x="290" y="96" width="140" height="40" rx="10" class="caja" stroke="#ffe45c" />
+      <text x="360" y="121" class="ix" text-anchor="middle" fill="#ffe45c">STUN: «te veo como…»</text>
+      <text x="85" y="166" class="ix" text-anchor="middle" fill="#ffe45c">190.236.14.8:51544</text>
+      <text x="635" y="166" class="ix" text-anchor="middle" fill="#ffe45c">179.7.33.120:40112</text>
+    </g>
+    <g data-desde="3">
+      <path d="M210,206 H510" stroke="#5cf2a6" stroke-width="2.4" marker-end="url(#rtc-v)" />
+      <text x="360" y="198" class="ix" text-anchor="middle" fill="#5cf2a6">audio y video directo, cifrado</text>
+      <rect x="290" y="252" width="140" height="36" rx="10" class="caja" stroke="#ff4fd8" />
+      <text x="360" y="275" class="ix" text-anchor="middle" fill="#ff4fd8">TURN (si no hay otra)</text>
+      <path d="M186,244 C220,270 250,270 286,270" stroke="#ff4fd8" stroke-width="1.4" fill="none" stroke-dasharray="4 3" />
+      <path d="M434,270 C470,270 500,270 534,244" stroke="#ff4fd8" stroke-width="1.4" fill="none" stroke-dasharray="4 3" />
+    </g>
+    <Flechas id="rtc" />
+  </svg>
+</Ilustracion>

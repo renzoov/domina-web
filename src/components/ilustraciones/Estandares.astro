@@ -1,0 +1,41 @@
+---
+// Quién escribe qué estándar del navegador: WHATWG mantiene HTML, DOM y Fetch como estándares vivos;
+// W3C, CSS, accesibilidad y muchas API; Ecma TC39, JavaScript; la IETF, los protocolos debajo.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Lo que hace un navegador no lo decide una sola organización. Cada pieza tiene su casa, y las piezas se apoyan unas en otras.',
+  'El <b>WHATWG</b>, formado por los fabricantes de navegadores, mantiene <b>HTML</b>, el <b>DOM</b> y <b>Fetch</b> (que define CORS, entre otras cosas) como estándares <b>vivos</b>: un solo documento que se corrige todos los días, sin versiones numeradas.',
+  'El <b>W3C</b> se ocupa de <b>CSS</b>, de las pautas de <b>accesibilidad</b> (WCAG) y de muchas API (WebAuthn, WebRTC, WebTransport…). <b>Ecma</b>, con su comité TC39, publica <b>JavaScript</b> cada año. Y la <b>IETF</b>, todo lo de abajo: HTTP, TLS, QUIC.',
+];
+const CAPAS: [string, string, string, number][] = [
+  ['WHATWG', 'HTML · DOM · Fetch · URL', '#ff4fd8', 1],
+  ['W3C', 'CSS · WCAG · WebAuthn · WebRTC', '#3ef0ff', 2],
+  ['Ecma TC39', 'JavaScript (ECMAScript)', '#ffe45c', 2],
+  ['IETF', 'HTTP · TLS · QUIC · WebSocket', '#5cf2a6', 2],
+];
+---
+<Ilustracion titulo="Cada pieza, su casa" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un navegador en el centro y las organizaciones que escriben sus estándares: WHATWG, W3C, Ecma TC39 e IETF.">
+    <g data-desde="0">
+      <rect x="270" y="110" width="180" height="80" rx="14" class="caja" stroke="#c56cf0" />
+      <text x="360" y="146" class="it" text-anchor="middle">Navegador</text>
+      <text x="360" y="168" class="ix" text-anchor="middle">lo implementa todo</text>
+    </g>
+    {CAPAS.map(([o, d, c, p], i) => {
+      const x = i % 2 === 0 ? 20 : 470;
+      const yy = i < 2 ? 30 : 200;
+      return (
+        <g data-desde={String(p)}>
+          <rect x={x} y={yy} width="230" height="70" rx="12" class="caja" stroke={c} />
+          <text x={x + 115} y={yy + 30} class="is" text-anchor="middle" fill={c}>{o}</text>
+          <text x={x + 115} y={yy + 52} class="ix" text-anchor="middle">{d}</text>
+          <line x1={i % 2 === 0 ? x + 230 : x} y1={yy + 35} x2={i % 2 === 0 ? 270 : 450} y2="150" stroke={c} stroke-width="1.2" stroke-dasharray="4 3" />
+        </g>
+      );
+    })}
+    <g data-desde="1">
+      <text x="135" y="122" class="ix" text-anchor="middle" fill="#ff4fd8">estándar vivo:</text>
+      <text x="135" y="140" class="ix" text-anchor="middle" fill="#ff4fd8">sin «HTML6»</text>
+    </g>
+  </svg>
+</Ilustracion>

@@ -1,0 +1,40 @@
+---
+// WebSocket: empieza como una petición HTTP/1.1 con Upgrade: websocket; el servidor responde 101
+// Switching Protocols, y desde ahí la misma conexión TCP lleva frames en los dos sentidos.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Un WebSocket nace como una petición HTTP normal, con dos cabeceras especiales: <code>Connection: Upgrade</code> y <code>Upgrade: websocket</code>, y una clave al azar en <code>Sec-WebSocket-Key</code>.',
+  'Si el servidor acepta, responde <b>101 Switching Protocols</b> con <code>Sec-WebSocket-Accept</code>, un valor calculado a partir de la clave. Eso prueba que el servidor entiende WebSocket de verdad.',
+  'Desde ese momento, la conexión <b>deja de hablar HTTP</b>. Por el mismo TCP viajan <b>frames</b> de WebSocket en los dos sentidos, cuando cualquiera de los dos quiera, con apenas 2 a 14 bytes de encabezado cada uno.',
+];
+---
+<Ilustracion titulo="De HTTP a WebSocket" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Petición con Upgrade: websocket, respuesta 101 y luego frames en ambos sentidos por la misma conexión.">
+    <rect x="20" y="30" width="130" height="250" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="85" y="56" class="is" text-anchor="middle">Navegador</text>
+    <rect x="570" y="30" width="130" height="250" rx="12" class="caja" stroke="#5cf2a6" />
+    <text x="635" y="56" class="is" text-anchor="middle">Servidor</text>
+    <path d="M154,90 H564" stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#wu-c)" />
+    <text x="360" y="72" class="ix" text-anchor="middle" fill="#3ef0ff">GET /chat HTTP/1.1</text>
+    <text x="360" y="84" class="ix" text-anchor="middle">Upgrade: websocket · Sec-WebSocket-Key: dGhl…</text>
+    <g data-desde="1">
+      <path d="M564,132 H158" stroke="#ffe45c" stroke-width="1.6" marker-end="url(#wu-a)" />
+      <text x="360" y="114" class="ix" text-anchor="middle" fill="#ffe45c">101 Switching Protocols</text>
+      <text x="360" y="126" class="ix" text-anchor="middle">Sec-WebSocket-Accept: s3pP…</text>
+    </g>
+    <g data-desde="2">
+      <line x1="150" x2="570" y1="150" y2="150" stroke="rgba(214,160,255,0.3)" stroke-dasharray="4 4" />
+      <text x="360" y="166" class="ix" text-anchor="middle" fill="#e6c2ff">desde aquí: frames, ya no HTTP</text>
+      <path d="M154,190 H564" stroke="#5cf2a6" stroke-width="1.6" marker-end="url(#wu-v)" />
+      <text x="360" y="184" class="ix" text-anchor="middle" fill="#5cf2a6">«hola» (frame de texto)</text>
+      <path d="M564,218 H158" stroke="#5cf2a6" stroke-width="1.6" marker-end="url(#wu-v)" />
+      <text x="360" y="212" class="ix" text-anchor="middle" fill="#5cf2a6">«Ana está escribiendo…»</text>
+      <path d="M564,246 H158" stroke="#5cf2a6" stroke-width="1.6" marker-end="url(#wu-v)" />
+      <text x="360" y="240" class="ix" text-anchor="middle" fill="#5cf2a6">«¿vienes mañana?»</text>
+      <path d="M154,268 H564" stroke="#ff4fd8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#wu-m)" />
+      <text x="360" y="264" class="ix" text-anchor="middle" fill="#ff4fd8">ping / pong para saber si sigue viva</text>
+    </g>
+    <Flechas id="wu" />
+  </svg>
+</Ilustracion>

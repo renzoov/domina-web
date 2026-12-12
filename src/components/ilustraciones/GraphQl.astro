@@ -1,0 +1,63 @@
+---
+// GraphQL frente a REST: una pantalla que en REST pide tres direcciones (y recibe campos de más) se
+// resuelve con una sola consulta a /graphql cuya respuesta tiene exactamente la forma pedida.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Una pantalla de la app muestra el nombre de un usuario y el título de sus tres últimos pedidos. Con una API REST hacen falta <b>varias peticiones</b>, una tras otra: primero el usuario, después sus pedidos.',
+  'Y cada respuesta trae <b>todos</b> los campos del recurso (dirección, teléfono, fecha de alta…), aunque la pantalla use dos. Pedir de menos obliga a hacer más viajes; recibir de más gasta datos. En el celular, las dos cosas se notan.',
+  'Con <b>GraphQL</b> hay una sola dirección, normalmente <code>POST /graphql</code>, y el cliente manda una <b>consulta</b> que describe la forma exacta de lo que quiere, con lo anidado incluido.',
+  'La respuesta tiene <b>exactamente esa forma</b>: ni un campo más, todo en un viaje. El servidor publica un <b>esquema</b> con los tipos y campos que existen, y rechaza cualquier consulta que no encaje.',
+];
+---
+<Ilustracion titulo="Pedir la forma exacta" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="A la izquierda, REST con dos peticiones y campos de más; a la derecha, una consulta GraphQL y su respuesta con la misma forma.">
+    <text x="160" y="24" class="it" text-anchor="middle">REST</text>
+    <rect x="20" y="40" width="80" height="44" rx="10" class="caja" stroke="#c56cf0" />
+    <text x="60" y="67" class="is" text-anchor="middle">App</text>
+    <rect x="270" y="36" width="56" height="90" rx="10" class="caja" stroke="#5cf2a6" />
+    <text x="298" y="86" class="is" text-anchor="middle">API</text>
+    <g data-desde="0">
+      <path d="M104,52 H266" stroke="#3ef0ff" stroke-width="1.4" marker-end="url(#gq-c)" />
+      <text x="110" y="46" class="ix" fill="#3ef0ff">GET /usuarios/7</text>
+      <path d="M104,110 H266" stroke="#3ef0ff" stroke-width="1.4" marker-end="url(#gq-c)" />
+      <text x="110" y="104" class="ix" fill="#3ef0ff">GET /usuarios/7/pedidos</text>
+      <text x="60" y="114" class="ix" text-anchor="middle">después</text>
+    </g>
+    <g data-desde="1">
+      <rect x="40" y="140" width="250" height="130" rx="10" fill="rgba(13,7,32,0.95)" stroke="#ff7a8e" stroke-dasharray="4 3" />
+      <text x="54" y="162" class="ix" fill="#5cf2a6">nombre: "Ana"</text>
+      <text x="54" y="180" class="ix">email, teléfono, dirección,</text>
+      <text x="54" y="196" class="ix">alta, avatar, preferencias…</text>
+      <text x="54" y="218" class="ix" fill="#5cf2a6">pedidos[0..2].titulo</text>
+      <text x="54" y="236" class="ix">+ 27 pedidos más, cada uno</text>
+      <text x="54" y="252" class="ix">con 15 campos</text>
+      <text x="165" y="290" class="ix" text-anchor="middle" fill="#ff7a8e">2 viajes · la mayoría sobra</text>
+    </g>
+    <line x1="340" y1="20" x2="340" y2="285" stroke="rgba(214,160,255,0.2)" />
+    <g data-desde="2">
+      <text x="530" y="24" class="it" text-anchor="middle" fill="#5cf2a6">GraphQL</text>
+      <text x="370" y="50" class="ix" fill="#3ef0ff">POST /graphql</text>
+      <rect x="370" y="60" width="150" height="120" rx="10" fill="rgba(13,7,32,0.95)" stroke="#3ef0ff" />
+      <text x="382" y="82" class="ix">{'{'} usuario(id: 7) {'{'}</text>
+      <text x="394" y="100" class="ix" fill="#ffe45c">nombre</text>
+      <text x="394" y="118" class="ix">pedidos(ultimos: 3) {'{'}</text>
+      <text x="406" y="136" class="ix" fill="#ffe45c">titulo</text>
+      <text x="394" y="154" class="ix">{'}'}</text>
+      <text x="382" y="172" class="ix">{'}'} {'}'}</text>
+    </g>
+    <g data-desde="3">
+      <path d="M524,120 H548" stroke="#5cf2a6" stroke-width="1.4" marker-end="url(#gq-v)" />
+      <rect x="552" y="60" width="150" height="120" rx="10" fill="rgba(13,7,32,0.95)" stroke="#5cf2a6" />
+      <text x="564" y="82" class="ix">{'{'} "usuario": {'{'}</text>
+      <text x="576" y="100" class="ix" fill="#ffe45c">"nombre": "Ana",</text>
+      <text x="576" y="118" class="ix">"pedidos": [</text>
+      <text x="588" y="136" class="ix" fill="#ffe45c">{'{'}"titulo": …{'}'} ×3</text>
+      <text x="576" y="154" class="ix">]</text>
+      <text x="564" y="172" class="ix">{'}'} {'}'}</text>
+      <text x="536" y="214" class="ix" text-anchor="middle" fill="#5cf2a6">1 viaje · la misma forma</text>
+      <text x="536" y="240" class="ix" text-anchor="middle">el esquema dice qué campos existen</text>
+    </g>
+    <Flechas id="gq" />
+  </svg>
+</Ilustracion>

@@ -1,0 +1,100 @@
+---
+titulo: 'Autenticación: sesiones, tokens, OAuth y passkeys'
+linea: protocolos
+tramo: seguridad-en-el-navegador
+tema: sesiones-tokens-oauth-y-passkeys
+minutos: 11
+resumen: 'Cómo sabe un sitio que eres tú: sesiones con cookie, tokens firmados (JWT), OAuth y OpenID Connect para «Entrar con…», y las passkeys, que reemplazan a la contraseña con una clave que no se puede robar con un sitio falso.'
+intro: 'HTTP no tiene memoria: cada petición llega sola, sin recordar la anterior. Pero el sitio tiene que saber, en cada clic, que eres tú y no otra persona. Hay varias formas de lograrlo, cada una con su época y sus problemas. La más nueva, las passkeys, promete algo que parecía imposible: dejar de usar contraseñas.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'En cada esquema, fíjate quién guarda qué: el navegador, el servidor o un tercero.'
+---
+import Autenticacion from '../../../../components/ilustraciones/Autenticacion.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Autenticacion />
+
+## Sesión o token
+
+| | Sesión con cookie | Token firmado (JWT) |
+| --- | --- | --- |
+| **Qué guarda el cliente** | Un número al azar, sin significado | Los datos (quién eres, hasta cuándo), firmados |
+| **Qué hace el servidor en cada petición** | Busca el número en su base | Verifica la firma con su clave |
+| **Cerrar sesión ya** | Fácil: borra la fila | Difícil: el token sigue valiendo hasta vencer |
+| **Dónde brilla** | Sitios web clásicos | API usadas por muchos servicios, apps móviles |
+
+En la práctica se combinan: un **token de acceso** que dura minutos y un **token de refresco**, guardado con más cuidado, que sirve para pedir uno nuevo y que el servidor sí puede anular.
+
+## OAuth y OpenID Connect
+
+**OAuth 2.0** nació para *autorizar*: que una app pueda hacer algo en tu nombre en otro servicio («esta app de fotos quiere leer tu Drive») sin darle tu contraseña. **OpenID Connect** se apoya en OAuth para *autenticar*: el proveedor, además, le dice a la app quién eres, con un token de identidad firmado. El botón «Entrar con Google» o «con Apple» es OpenID Connect.
+
+Las apps que corren en el navegador o en el celular usan una variante llamada **PKCE**: la app inventa un secreto al empezar y lo demuestra al canjear el código, así un código interceptado no le sirve a nadie más.
+
+<AntesYAhora titulo="De la contraseña a la passkey">
+  <Fragment slot="antes">
+    Contraseñas, reutilizadas en muchos sitios y robadas por millones en filtraciones y páginas falsas. Encima se agregaron códigos por SMS o por app, que ayudan pero también se pueden pedir con engaños.
+  </Fragment>
+  <Fragment slot="ahora">
+    Las **passkeys** (estándar WebAuthn, de la alianza FIDO) están en todos los sistemas y navegadores principales, y se sincronizan entre tus dispositivos con el gestor de claves de tu sistema. No hay nada que recordar ni que escribir en un sitio falso.
+  </Fragment>
+</AntesYAhora>
+
+<Analogia titulo="El sello que solo encaja en una cerradura">
+  Una contraseña es un secreto que dices en voz alta en la puerta: si la dices en la puerta equivocada, el falso portero ya la tiene. Una passkey es un sello que tu dispositivo estampa sobre una pregunta distinta cada vez, y que solo encaja en la cerradura de un sitio concreto.
+  <Fragment slot="rompe">
+    Un sello físico se puede robar. La clave privada de una passkey vive en el chip seguro del dispositivo o en tu gestor de claves cifrado, y no sale de ahí. Lo que hay que cuidar es el dispositivo y la cuenta que sincroniza las claves: perder el acceso a esa cuenta es el nuevo riesgo.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Dónde guardar un token en el navegador" tipo="cuidado">
+  Guardar un token en `localStorage` es cómodo, pero cualquier script de la página puede leerlo: un solo XSS y se lo llevan. Una cookie `HttpOnly; Secure; SameSite` lo esconde del JavaScript. Por eso, para sitios web, la cookie de sesión clásica sigue siendo de lo más seguro, y muchos equipos usan los tokens solo entre servidores.
+</Nota>
+
+<BajoElCapo titulo="Por qué una passkey no se puede usar en un sitio falso">
+  Al registrarte, el dispositivo crea un par de claves y lo asocia al dominio, por ejemplo `tienda.com`. Al entrar, el navegador le pasa al dispositivo el desafío **y el origen real de la página**, y el dispositivo firma los dos juntos. En `tienda-com.xyz` el dispositivo no encuentra ninguna clave para ese dominio, y aunque el atacante reenviara un desafío real, la firma diría el origen falso y el servidor la rechazaría. El usuario no tiene que darse cuenta de nada: la protección no depende de mirar la barra de direcciones. Y el servidor solo guarda claves públicas: si le roban la base de datos, no hay nada que sirva para entrar.
+</BajoElCapo>
+
+<Miralo titulo="Tus passkeys">
+  En Chrome, entra a `chrome://password-manager/passkeys` (en otros navegadores y sistemas, en la sección de contraseñas de la configuración). Verás las passkeys que tienes guardadas y para qué sitios. Si no tienes ninguna, prueba a crear una en la configuración de seguridad de tu cuenta de Google, Apple o Microsoft.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="aut-revocar"
+    pregunta="Un empleado deja la empresa y hay que cortarle el acceso ya. ¿Con qué esquema es más inmediato?"
+    opciones={['Con un JWT que dura 30 días', 'Con una sesión guardada en el servidor: se borra y la cookie deja de valer al instante', 'Con OAuth, sin hacer nada', 'Da igual']}
+    correcta={1}
+    explicacion="El servidor busca la sesión en cada petición; si no está, no hay acceso. Un token firmado vale hasta vencer."
+  />
+  <Escribe
+    id="aut-oidc"
+    pregunta="¿Cómo se llama la capa sobre OAuth 2.0 que se usa para «Entrar con…» y dice quién eres?"
+    respuestas={['OpenID Connect', 'OIDC', 'openid connect']}
+    ejemplo="Un nombre de dos palabras"
+    pistas={['Empieza con OpenID.']}
+    explicacion="<b>OpenID Connect</b> (OIDC)."
+  />
+  <Detective
+    id="aut-phishing"
+    pregunta="Una campaña de correos falsos llevó a cientos de empleados a una página idéntica al login de la empresa. Los que usaban contraseña y código por SMS perdieron sus cuentas; los que usaban passkey, no. Mira lo que ves. ¿Por qué?"
+    opciones={['Las passkeys son más largas', 'La passkey está atada al dominio real: en el dominio falso el dispositivo no tiene clave que usar, y no hay nada que escribir y entregar', 'El SMS llegó tarde', 'La página falsa no soportaba passkeys por un error']}
+    correcta={1}
+    pistas={['Mira el dominio de la página falsa.', '¿Qué podía escribir la persona en cada caso?']}
+    explicacion="La contraseña y el código se pueden escribir en cualquier página. La passkey solo firma para el dominio con el que se creó."
+  >
+    <pre slot="figura">{`login real:   https://acceso.empresa.com
+página falsa: https://acceso-empresa.com.verificar-cuenta.xyz
+contraseña + SMS: escritos en la página falsa → reenviados al login real
+passkey:          «no hay passkeys para este sitio»`}</pre>
+  </Detective>
+</Ejercicios>

@@ -1,0 +1,57 @@
+---
+// Frames y streams en HTTP/2: todo viaja en frames binarios con una cabecera de 9 bytes (largo,
+// tipo, banderas, número de stream). Un stream es un ida y vuelta petición/respuesta, con número propio.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'HTTP/2 conserva todo lo que ya sabes de HTTP (métodos, cabeceras, códigos de estado), pero cambia <b>cómo viaja</b>: en vez de líneas de texto, todo se parte en <b>frames</b> binarios.',
+  'Cada frame empieza con una cabecera fija de <b>9 bytes</b>: cuánto mide (3 bytes), de qué tipo es (1), banderas (1) y a qué <b>stream</b> pertenece (4). Después vienen los datos del frame.',
+  'Un <b>stream</b> es una conversación petición–respuesta, con su número. El navegador usa números impares: 1, 3, 5… Una petición es un frame <b>HEADERS</b> (y DATA si lleva cuerpo); la respuesta, otro HEADERS y uno o más <b>DATA</b>.',
+  'Como cada frame dice a qué stream pertenece, frames de streams distintos pueden <b>mezclarse</b> en la misma conexión, y del otro lado se vuelven a separar sin confusión. Eso es lo que hace posible la multiplexación.',
+];
+const CAMPOS = [['largo', 3, '#3ef0ff'], ['tipo', 1, '#ffe45c'], ['banderas', 1, '#c56cf0'], ['stream', 4, '#5cf2a6']] as const;
+const MEZCLA = [['HEADERS', 1, '#3ef0ff'], ['HEADERS', 3, '#ff4fd8'], ['DATA', 1, '#3ef0ff'], ['DATA', 3, '#ff4fd8'], ['DATA', 1, '#3ef0ff'], ['HEADERS', 5, '#ffe45c'], ['DATA', 5, '#ffe45c'], ['DATA', 3, '#ff4fd8']] as const;
+---
+<Ilustracion titulo="Todo en frames" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="La cabecera de 9 bytes de un frame HTTP/2 y frames de varios streams mezclados en una conexión.">
+    <g data-desde="0" data-hasta="0">
+      <rect x="40" y="60" width="290" height="110" rx="12" class="caja" />
+      <text x="56" y="88" class="is">GET /estilos.css HTTP/1.1</text>
+      <text x="56" y="110" class="is">Host: tienda.pe</text>
+      <text x="56" y="132" class="is">Accept: text/css</text>
+      <text x="185" y="196" class="ix" text-anchor="middle">HTTP/1.1: texto</text>
+      <text x="360" y="120" class="it" text-anchor="middle">→</text>
+      {[0, 1, 2, 3].map((i) => <rect x={400 + i * 72} y="88" width="64" height="40" rx="6" fill="rgba(62,240,255,0.15)" stroke="#3ef0ff" />)}
+      <text x="540" y="196" class="ix" text-anchor="middle" fill="#3ef0ff">HTTP/2: frames binarios</text>
+    </g>
+    <g data-desde="1" data-hasta="2">
+      {CAMPOS.map(([n, b, c], i) => {
+        const x = 40 + [0, 3, 4, 5][i] * 52;
+        return <g><rect x={x} y="40" width={b * 52 - 4} height="40" rx="6" fill="rgba(13,7,32,0.95)" stroke={c} /><text x={x + (b * 52 - 4) / 2} y="65" class="is" text-anchor="middle" fill={c}>{n}</text><text x={x + (b * 52 - 4) / 2} y="98" class="ix" text-anchor="middle">{b} {b === 1 ? 'byte' : 'bytes'}</text></g>;
+      })}
+      <rect x="512" y="40" width="180" height="40" rx="6" fill="rgba(214,160,255,0.08)" stroke="rgba(214,160,255,0.4)" stroke-dasharray="4 3" />
+      <text x="602" y="65" class="is" text-anchor="middle">datos del frame</text>
+      <text x="40" y="128" class="ix">cabecera fija: 9 bytes</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <text x="40" y="170" class="is" fill="#3ef0ff">stream 1</text>
+      <rect x="130" y="155" width="110" height="24" rx="5" fill="rgba(62,240,255,0.25)" stroke="#3ef0ff" /><text x="185" y="172" class="ix" text-anchor="middle">→ HEADERS</text>
+      <rect x="250" y="155" width="110" height="24" rx="5" fill="rgba(62,240,255,0.25)" stroke="#3ef0ff" /><text x="305" y="172" class="ix" text-anchor="middle">← HEADERS 200</text>
+      <rect x="370" y="155" width="90" height="24" rx="5" fill="rgba(62,240,255,0.25)" stroke="#3ef0ff" /><text x="415" y="172" class="ix" text-anchor="middle">← DATA</text>
+      <rect x="470" y="155" width="90" height="24" rx="5" fill="rgba(62,240,255,0.25)" stroke="#3ef0ff" /><text x="515" y="172" class="ix" text-anchor="middle">← DATA</text>
+      <text x="40" y="214" class="ix">el navegador numera sus streams: 1, 3, 5, 7…</text>
+    </g>
+    <g data-desde="3">
+      <text x="40" y="60" class="is">una sola conexión TCP:</text>
+      <rect x="30" y="80" width="660" height="70" rx="12" fill="none" stroke="rgba(214,160,255,0.35)" />
+      {MEZCLA.map(([t, s, c], i) => (
+        <g>
+          <rect x={42 + i * 80} y="94" width="74" height="42" rx="6" fill={`${c}33`} stroke={c} />
+          <text x={79 + i * 80} y="112" class="ix" text-anchor="middle">{t}</text>
+          <text x={79 + i * 80} y="128" class="ix" text-anchor="middle" fill={c}>stream {s}</text>
+        </g>
+      ))}
+      <text x="360" y="190" class="is" text-anchor="middle" fill="#e6c2ff">frames de varios streams, intercalados</text>
+      <text x="360" y="214" class="ix" text-anchor="middle">del otro lado se separan por el número de stream</text>
+    </g>
+  </svg>
+</Ilustracion>

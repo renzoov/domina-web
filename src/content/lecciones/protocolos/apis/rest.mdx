@@ -1,0 +1,96 @@
+---
+titulo: REST
+linea: protocolos
+tramo: apis
+tema: rest
+minutos: 9
+resumen: 'REST: recursos con dirección propia, los métodos de HTTP como verbos, los códigos de estado como respuesta, sin estado y cacheable. Qué significa en la práctica y qué es solo etiqueta.'
+intro: 'Hasta ahora el navegador pedía páginas para mostrarlas. Pero buena parte del tráfico de la web no es para personas: son programas hablando con programas. Tu app del banco pide tu saldo, el sitio pide los productos, un servidor le avisa a otro. Esas conversaciones se llaman API, y la forma más común de armarlas aprovecha HTTP tal cual: REST.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en que las direcciones son siempre sustantivos, y en que el verbo y el código de estado cambian de una fila a otra.'
+---
+import Rest from '../../../../components/ilustraciones/Rest.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Rest />
+
+## De dónde sale
+
+REST lo describió Roy Fielding en su tesis doctoral del año 2000. Fielding había sido uno de los autores de HTTP/1.1, y REST (*Representational State Transfer*) explicaba por qué la web había escalado tan bien: recursos con dirección propia, una interfaz igual para todos y peticiones sin estado. Las API inspiradas en esa idea reemplazaron, a lo largo de los 2000, a SOAP, que mandaba todo como `POST` de XML a una sola dirección.
+
+## Lo que se hace bien y lo que se ve mal
+
+| Bien | Mal |
+| --- | --- |
+| `POST /pedidos` | `POST /crearPedido` |
+| `DELETE /pedidos/42` | `GET /pedidos/42/borrar` |
+| `404 Not Found` cuando no existe | `200 OK` con `{"error": "no existe"}` |
+| `GET /pedidos?estado=enviado&pagina=2` | `POST /buscarPedidos` para una simple búsqueda |
+| `/v2/pedidos` o una cabecera de versión, al romper compatibilidad | Cambiar los campos sin avisar |
+
+El caso del `GET` que borra es más que feo: un `GET` debe ser **seguro** (no cambia nada). Los rastreadores de buscadores, los navegadores que precargan enlaces y las cachés asumen eso, y pueden visitar esa dirección por su cuenta.
+
+<Analogia titulo="La biblioteca">
+  Cada libro tiene su lugar fijo en un estante (su dirección). En el mostrador, siempre se pide con las mismas palabras: «quiero ver», «quiero devolver», «quiero retirar» (los métodos). La bibliotecaria responde con un gesto que todos entienden: aquí está, no existe, ya está prestado (los códigos de estado).
+  <Fragment slot="rompe">
+    La bibliotecaria te reconoce de la semana pasada. Una API REST no: cada pedido tiene que traer tu credencial completa, aunque hayas preguntado hace un segundo. Esa amnesia es a propósito, para que cualquier servidor del montón pueda atenderte.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="«RESTful», con matices">
+  Casi ninguna API cumple todo lo que pedía Fielding. La parte más olvidada se llama HATEOAS: que cada respuesta traiga los enlaces a lo que se puede hacer después, como una página web trae sus links. En la práctica, «API REST» suele significar «JSON sobre HTTP, con recursos y métodos usados con sentido». Está bien: lo importante es ser consistente.
+</Nota>
+
+<BajoElCapo titulo="Idempotente: la palabra que importa cuando falla la red">
+  Un método es **idempotente** si repetirlo deja todo igual que hacerlo una vez: `GET`, `PUT` y `DELETE` lo son; `POST` no (dos `POST` crean dos pedidos). Importa porque, si una respuesta se pierde, el cliente no sabe si su petición llegó. Con un método idempotente puede reintentar tranquilo. Para los `POST` delicados, como los pagos, muchas API piden una cabecera `Idempotency-Key`: un valor único por operación, con el que el servidor reconoce y descarta el reintento. La documentación de las API suele escribirse en **OpenAPI**, un archivo que describe cada ruta, sus parámetros y sus respuestas, y del que salen documentación navegable y clientes generados.
+</BajoElCapo>
+
+<Miralo titulo="Las API que usa una página">
+  Abre la pestaña Network en una tienda o una red social y filtra por **Fetch/XHR**. Casi todo lo que aparece son llamadas a una API: mira la dirección, el método y, en la pestaña **Response** (o **Preview**), el JSON que vuelve.
+  <Fragment slot="terminal">
+    ```
+    curl -i https://api.github.com/repos/withastro/astro
+    ```
+
+    Una API REST pública: verás `HTTP/2 200`, `content-type: application/json` y los datos del repositorio. Prueba con un nombre que no existe y verás el `404`.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="rest-crear"
+    pregunta="¿Cuál es la forma REST de crear un pedido nuevo?"
+    opciones={['GET /crearPedido', 'POST /pedidos', 'PUT /pedidos/crear', 'POST /api?accion=crear']}
+    correcta={1}
+    explicacion="La dirección es la colección; el verbo POST dice «agrega uno»."
+  />
+  <Escribe
+    id="rest-201"
+    pregunta="¿Qué código de estado devuelve una API REST cuando creó un recurso nuevo?"
+    respuestas={['201']}
+    ejemplo="Un número de tres cifras"
+    pistas={['Es de la familia 2xx, y su nombre es Created.']}
+    explicacion="<b>201 Created</b>, con la dirección del recurso nuevo en la cabecera <code>Location</code>."
+  />
+  <Detective
+    id="rest-get-borra"
+    pregunta="Un día desaparecen decenas de comentarios del panel de administración. Nadie los borró a mano. Mira lo que ves. ¿Qué pasó?"
+    opciones={['Un ataque DDoS', 'El borrado se hacía con un enlace GET, y una extensión que revisa enlaces rotos los «visitó» todos', 'La base de datos falló', 'El certificado venció']}
+    correcta={1}
+    pistas={['¿Qué método usaba el botón de borrar?', '¿Qué hace un revisor de enlaces con cada link de la página?']}
+    explicacion="Un GET debe ser seguro. Quien recorre enlaces asume que visitarlos no cambia nada. Borrar se hace con DELETE (o al menos POST)."
+  >
+    <pre slot="figura">{`registro del servidor:
+GET /admin/comentarios/311/borrar   200   LinkChecker/3.1 (extensión del navegador)
+GET /admin/comentarios/312/borrar   200   LinkChecker/3.1 (extensión del navegador)
+GET /admin/comentarios/313/borrar   200   LinkChecker/3.1 (extensión del navegador)`}</pre>
+  </Detective>
+</Ejercicios>

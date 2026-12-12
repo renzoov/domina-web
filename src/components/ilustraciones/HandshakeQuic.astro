@@ -1,0 +1,39 @@
+---
+// Handshake integrado: TCP + TLS 1.3 necesitan 2 idas y vueltas antes de la primera petición;
+// QUIC une transporte y cifrado en 1; con 0-RTT, al volver a un servidor conocido, la petición
+// viaja en el primer paquete (con riesgo de repetición).
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Con HTTP/2, antes de pedir nada hay que hacer dos saludos seguidos: el de <b>TCP</b> (una ida y vuelta) y el de <b>TLS 1.3</b> (otra). Recién en la tercera ida se manda la petición.',
+  'QUIC <b>integra</b> los dos: el primer paquete ya lleva el saludo de transporte y el de TLS 1.3 juntos. Con <b>una</b> ida y vuelta, la conexión está lista y cifrada, y la petición sale enseguida.',
+  'Si ya visitaste ese servidor, QUIC puede ir más lejos: <b>0-RTT</b>. Con una clave guardada de la visita anterior, el primer paquete lleva la petición misma. La respuesta llega en la primera vuelta.',
+  'El 0-RTT tiene un riesgo: alguien que capture ese primer paquete podría <b>reenviarlo</b>, y el servidor lo procesaría otra vez. Por eso solo se usa para peticiones que no cambian nada, como un <code>GET</code>; nunca para un pago.',
+];
+const RTT = 130;
+const y = (i: number) => 60 + i * 64;
+---
+<Ilustracion titulo="Un saludo en vez de dos" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="TCP más TLS necesitan dos idas y vueltas antes de pedir; QUIC necesita una; con 0-RTT la petición va en el primer paquete.">
+    <text x="20" y={y(0) + 5} class="is">TCP + TLS 1.3</text>
+    <text x="20" y={y(1) + 5} class="is" fill="#5cf2a6">QUIC</text>
+    <g data-desde="2"><text x="20" y={y(2) + 5} class="is" fill="#ffe45c">QUIC 0-RTT</text></g>
+    <g data-desde="0">
+      <rect x="160" y={y(0) - 12} width={RTT - 4} height="24" rx="5" fill="rgba(214,160,255,0.25)" /><text x={160 + RTT / 2} y={y(0) + 4} class="ix" text-anchor="middle">TCP</text>
+      <rect x={160 + RTT} y={y(0) - 12} width={RTT - 4} height="24" rx="5" fill="rgba(197,108,240,0.35)" /><text x={160 + RTT * 1.5} y={y(0) + 4} class="ix" text-anchor="middle">TLS</text>
+      <rect x={160 + RTT * 2} y={y(0) - 12} width={RTT - 4} height="24" rx="5" fill="rgba(62,240,255,0.4)" /><text x={160 + RTT * 2.5} y={y(0) + 4} class="ix" text-anchor="middle">petición</text>
+      <text x={160 + RTT * 3 + 8} y={y(0) + 4} class="ix">3 idas y vueltas</text>
+    </g>
+    <g data-desde="1">
+      <rect x="160" y={y(1) - 12} width={RTT - 4} height="24" rx="5" fill="rgba(92,242,166,0.35)" /><text x={160 + RTT / 2} y={y(1) + 4} class="ix" text-anchor="middle">QUIC + TLS</text>
+      <rect x={160 + RTT} y={y(1) - 12} width={RTT - 4} height="24" rx="5" fill="rgba(62,240,255,0.4)" /><text x={160 + RTT * 1.5} y={y(1) + 4} class="ix" text-anchor="middle">petición</text>
+      <text x={160 + RTT * 2 + 8} y={y(1) + 4} class="ix" fill="#5cf2a6">2 idas y vueltas</text>
+    </g>
+    <g data-desde="2">
+      <rect x="160" y={y(2) - 12} width={RTT - 4} height="24" rx="5" fill="rgba(255,228,92,0.4)" /><text x={160 + RTT / 2} y={y(2) + 4} class="ix" text-anchor="middle">saludo + petición</text>
+      <text x={160 + RTT + 8} y={y(2) + 4} class="ix" fill="#ffe45c">1 ida y vuelta</text>
+    </g>
+    <g data-desde="3">
+      <text x="360" y="262" class="is" text-anchor="middle" fill="#ff7a8e">0-RTT se puede repetir: solo para peticiones que no cambian nada</text>
+    </g>
+  </svg>
+</Ilustracion>

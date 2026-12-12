@@ -1,0 +1,60 @@
+---
+// REST: recursos con dirección propia (sustantivos), los métodos de HTTP como verbos, los códigos de
+// estado como resultado, y peticiones sin estado que se pueden cachear.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'En REST, todo lo que la API maneja es un <b>recurso</b> con su propia dirección: la colección de pedidos vive en <code>/pedidos</code>, y cada pedido en <code>/pedidos/42</code>. Las direcciones son <b>sustantivos</b>, no acciones.',
+  'Las acciones las ponen los <b>métodos de HTTP</b>: <code>GET</code> lee, <code>POST</code> crea, <code>PATCH</code> o <code>PUT</code> cambian, <code>DELETE</code> borra. La misma dirección hace cosas distintas según el verbo.',
+  'El resultado lo dice el <b>código de estado</b>, no un campo inventado en el cuerpo: <code>201 Created</code> al crear (con la dirección nueva en <code>Location</code>), <code>404</code> si no existe, <code>422</code> si los datos no sirven.',
+  'Cada petición lleva todo lo necesario para entenderla (quién eres, qué quieres): el servidor <b>no recuerda</b> nada entre una y otra. Gracias a eso, cualquier servidor detrás del balanceador puede atenderla, y los <code>GET</code> se pueden guardar en caché.',
+];
+const FILAS = [
+  ['GET', '/pedidos', 'la lista', '200'],
+  ['POST', '/pedidos', 'crea uno', '201'],
+  ['GET', '/pedidos/42', 'uno solo', '200'],
+  ['PATCH', '/pedidos/42', 'lo cambia', '200'],
+  ['DELETE', '/pedidos/42', 'lo borra', '204'],
+];
+const COL = { GET: '#3ef0ff', POST: '#5cf2a6', PATCH: '#ffe45c', DELETE: '#ff7a8e' } as Record<string, string>;
+---
+<Ilustracion titulo="Sustantivos y verbos" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Recursos /pedidos y /pedidos/42, combinados con los métodos GET, POST, PATCH y DELETE, cada uno con su código de estado.">
+    <g data-desde="0">
+      <rect x="250" y="20" width="160" height="34" rx="8" class="caja" stroke="#c56cf0" />
+      <text x="330" y="42" class="is" text-anchor="middle" fill="#c56cf0">/pedidos</text>
+      <rect x="250" y="64" width="160" height="34" rx="8" class="caja" stroke="#c56cf0" />
+      <text x="330" y="86" class="is" text-anchor="middle" fill="#c56cf0">/pedidos/42</text>
+      <text x="430" y="42" class="ix">la colección</text>
+      <text x="430" y="86" class="ix">un elemento</text>
+    </g>
+    {FILAS.map(([m, r, q], i) => (
+      <g data-desde="1">
+        <rect x="40" y={120 + i * 34} width="74" height="26" rx="6" class="caja" stroke={COL[m]} />
+        <text x="77" y={138 + i * 34} class="ix" text-anchor="middle" fill={COL[m]}>{m}</text>
+        <text x="128" y={138 + i * 34} class="is">{r}</text>
+        <text x="270" y={138 + i * 34} class="ix">{q}</text>
+      </g>
+    ))}
+    <g data-desde="2">
+      {FILAS.map(([, , , c], i) => (
+        <g>
+          <path d={`M350,${133 + i * 34} H392`} stroke="#5cf2a6" stroke-width="1.4" marker-end="url(#rs-v)" />
+          <text x="400" y={138 + i * 34} class="is" fill="#5cf2a6">{c}</text>
+        </g>
+      ))}
+      <text x="432" y="172" class="ix">Location: /pedidos/43</text>
+      <text x="432" y="274" class="ix">sin cuerpo</text>
+    </g>
+    <g data-desde="3">
+      <rect x="590" y="120" width="116" height="160" rx="12" fill="none" stroke="#3ef0ff" stroke-dasharray="5 4" />
+      <text x="648" y="150" class="ix" text-anchor="middle" fill="#3ef0ff">sin estado</text>
+      <text x="648" y="176" class="ix" text-anchor="middle">cada petición</text>
+      <text x="648" y="192" class="ix" text-anchor="middle">trae su token</text>
+      <text x="648" y="228" class="ix" text-anchor="middle" fill="#3ef0ff">GET → caché</text>
+      <text x="648" y="254" class="ix" text-anchor="middle">la atiende</text>
+      <text x="648" y="270" class="ix" text-anchor="middle">cualquiera</text>
+    </g>
+    <Flechas id="rs" />
+  </svg>
+</Ilustracion>

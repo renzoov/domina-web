@@ -1,0 +1,68 @@
+---
+titulo: 'Fin del tramo: HTTP/2'
+linea: protocolos
+tramo: http-2
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Reto del tramo 19: frames, multiplexación, HPACK, prioridades y Server Push en casos reales.'
+intro: 'Ya conoces las piezas de HTTP/2: frames, streams, multiplexación, compresión de cabeceras y prioridades. Estos casos te piden razonar con ellas, y reconocer el límite que llevó al siguiente protocolo.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'Pregúntate en qué capa ocurre cada problema: en HTTP/2 mismo o en el TCP de abajo.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Ordena
+    id="reto19-inicio"
+    pregunta="Ordena el comienzo de una conexión HTTP/2 desde el navegador."
+    elementos={['Saludo TCP', 'Saludo TLS, ofreciendo h2 con ALPN', 'El servidor elige h2', 'Cada lado manda su frame SETTINGS', 'El navegador abre el stream 1 con un frame HEADERS']}
+    explicacion="ALPN decide la versión dentro del saludo TLS; después vienen los SETTINGS y los streams."
+  />
+  <Escribe
+    id="reto19-impar"
+    pregunta="El navegador ya abrió los streams 1, 3 y 5. ¿Qué número tendrá el próximo que abra?"
+    respuestas={['7']}
+    ejemplo="Un número"
+    pistas={['Los streams que abre el cliente son impares y crecientes.']}
+    explicacion="<b>7</b>: impares crecientes. Los pares estaban reservados para el servidor (Server Push)."
+  />
+  <Detective
+    id="reto19-prioridad"
+    pregunta="Tu sitio migró a HTTP/2 detrás de un proxy nuevo, y el primer dibujo de la página empeoró. Mira la cascada. ¿Qué pasa?"
+    opciones={['HTTP/2 es más lento', 'El proxy no respeta las prioridades: manda las imágenes al mismo ritmo que el CSS crítico, que termina tarde', 'Falta HPACK', 'El certificado']}
+    correcta={1}
+    pistas={['¿Cuándo termina el CSS?', '¿Qué pidió el navegador como más urgente?']}
+    explicacion="Con todo pedido a la vez, sin prioridades lo crítico compite con lo accesorio. Hay que configurar el proxy para respetar <code>Priority</code>."
+  >
+    <pre slot="figura">{`estilos.css   priority: u=0     ████████████████  termina a 1,9 s
+foto1.jpg     priority: u=5, i  ████████████████  termina a 1,9 s
+foto2.jpg     priority: u=5, i  ████████████████  termina a 2,0 s`}</pre>
+  </Detective>
+  <Opciones
+    id="reto19-cookie"
+    pregunta="Una página hace 80 peticiones con una cookie de 1,5 KB. ¿Cuántas veces viaja la cookie completa con HTTP/2, en una misma conexión?"
+    opciones={['80', '40', 'Una, y después como índice de la tabla dinámica', 'Ninguna']}
+    correcta={2}
+    explicacion="HPACK la guarda en la tabla dinámica la primera vez."
+  />
+  <Opciones
+    id="reto19-push"
+    pregunta="Un artículo viejo te recomienda activar Server Push para tu CSS. ¿Qué haces hoy?"
+    opciones={['Lo activas', 'Usas 103 Early Hints o preload: los navegadores quitaron el soporte de push', 'Pasas a HTTP/1.1', 'Lo incrustas todo en el HTML']}
+    correcta={1}
+    explicacion="Push ya no funciona en los navegadores principales; Early Hints logra lo mismo sin empujar archivos que ya están en caché."
+  />
+  <Opciones
+    id="reto19-perdida"
+    pregunta="¿Qué problema de HTTP/2 no se puede arreglar sin cambiar el transporte?"
+    opciones={['La compresión de cabeceras', 'Que una pérdida de paquete en TCP detiene todos los streams', 'Las prioridades', 'La cantidad de conexiones']}
+    correcta={1}
+    explicacion="Es un límite de TCP. QUIC, en el próximo tramo, lo resuelve con streams independientes en el transporte."
+  />
+</Ejercicios>

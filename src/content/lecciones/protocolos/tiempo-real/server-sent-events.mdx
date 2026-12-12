@@ -1,0 +1,93 @@
+---
+titulo: Server-Sent Events
+linea: protocolos
+tramo: tiempo-real
+tema: server-sent-events
+minutos: 8
+resumen: 'Server-Sent Events: una respuesta HTTP que nunca termina, eventos en texto plano, reconexión automática con Last-Event-ID, y por qué volvió a ponerse de moda con las IA que escriben palabra por palabra.'
+intro: 'Long polling cierra la respuesta en cada mensaje y vuelve a empezar. ¿Y si la respuesta simplemente no terminara? El servidor podría ir escribiendo un mensaje tras otro por la misma respuesta, cuando quiera. Esa es toda la idea de Server-Sent Events, y por eso es tan simple.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en que todo es una sola petición HTTP, y en el número de cada evento.'
+---
+import Sse from '../../../../components/ilustraciones/Sse.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Sse />
+
+## Lo que tiene y lo que no
+
+| | Server-Sent Events |
+| --- | --- |
+| **Dirección** | Solo del servidor al navegador. Para escribir, el navegador hace peticiones normales |
+| **Formato** | Texto (UTF-8). Para mandar datos binarios hay que codificarlos |
+| **Protocolo** | HTTP de siempre: pasa por proxies, CDN y firewalls sin nada especial |
+| **Reconexión** | Automática, con `Last-Event-ID`; el servidor puede sugerir cuánto esperar con `retry:` |
+| **En el navegador** | `new EventSource(url)`, unas pocas líneas |
+
+Que sea HTTP normal es su gran ventaja: la autenticación con cookies, la compresión y los registros del servidor funcionan como en cualquier otra petición.
+
+## El límite de las seis conexiones
+
+En HTTP/1.1 cada `EventSource` ocupa una conexión entera, y el navegador abre como mucho seis por dominio. Con el sitio abierto en siete pestañas, la séptima se queda esperando. Con HTTP/2 o HTTP/3 el problema desaparece: cada flujo de eventos es un stream más dentro de la misma conexión (tramo 19).
+
+<AntesYAhora titulo="De la sombra al centro de la escena">
+  <Fragment slot="antes">
+    Estandarizado hacia 2009 junto a WebSocket, quedó a su sombra durante años: parecía la opción menor, la que solo va en un sentido.
+  </Fragment>
+  <Fragment slot="ahora">
+    Es la forma habitual en que las IA conversacionales mandan su respuesta palabra por palabra: el servidor escribe un evento por cada trozo de texto que genera. También se usa en paneles en vivo, notificaciones y seguimiento de pedidos. Casi nunca hace falta que el navegador escriba por el mismo canal.
+  </Fragment>
+</AntesYAhora>
+
+<Analogia titulo="La radio">
+  SSE es una radio: sintonizas una vez y la emisora habla cuando tiene algo que decir. Tú no puedes contestar por la radio; si quieres pedir una canción, llamas por teléfono (una petición aparte).
+  <Fragment slot="rompe">
+    Si se corta la señal, una radio no te repite lo que te perdiste. SSE sí puede: al reconectar, el navegador dice cuál fue el último evento que oyó, y el servidor le repite desde ahí, si guardó los anteriores.
+  </Fragment>
+</Analogia>
+
+<BajoElCapo titulo="El formato completo">
+  Cada evento es un grupo de líneas `campo: valor` terminado en una línea vacía. Hay solo cuatro campos: `data` (puede repetirse para mandar varias líneas), `event` (el tipo, que en JavaScript se escucha con `addEventListener`), `id` (el número que se recuerda para reconectar) y `retry` (milisegundos de espera antes de reconectar). Una línea que empieza con `:` es un comentario: los servidores mandan uno cada tanto, sin contenido, para que ningún proxy corte la conexión por inactividad.
+</BajoElCapo>
+
+<Miralo titulo="Un flujo de eventos">
+  En la pestaña Network, haz clic en una petición de tipo **eventsource** (aparece así en la columna Type). Chrome muestra una pestaña **EventStream** con cada evento según va llegando, con su tipo, su id y la hora.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="sse-sentido"
+    pregunta="Un chat con SSE: ¿cómo manda el navegador los mensajes que escribe el usuario?"
+    opciones={['Por el mismo EventSource', 'Con peticiones HTTP normales (por ejemplo, un POST)', 'No puede mandar nada', 'Con un evento retry']}
+    correcta={1}
+    explicacion="SSE solo va del servidor al navegador. Para escribir, una petición aparte."
+  />
+  <Escribe
+    id="sse-tipo"
+    pregunta="¿Qué Content-Type responde el servidor en un flujo de Server-Sent Events?"
+    respuestas={['text/event-stream']}
+    ejemplo="tipo/subtipo"
+    pistas={['Es texto, y es un flujo de eventos.']}
+    explicacion="<code>text/event-stream</code>."
+  />
+  <Detective
+    id="sse-septima"
+    pregunta="Los usuarios que abren el panel en muchas pestañas dicen que, a partir de la séptima, el panel no carga. Mira lo que ves. ¿Por qué?"
+    opciones={['El servidor limita a seis usuarios', 'En HTTP/1.1 cada EventSource ocupa una de las seis conexiones por dominio; pasar a HTTP/2 lo resuelve', 'Falta el campo retry', 'El navegador no admite tantos eventos']}
+    correcta={1}
+    pistas={['¿Qué protocolo usa el sitio?', '¿Cuántas conexiones abre el navegador por dominio en HTTP/1.1?']}
+    explicacion="Seis pestañas, seis conexiones ocupadas para siempre. Con HTTP/2, todas comparten una conexión."
+  >
+    <pre slot="figura">{`protocolo: http/1.1
+pestañas 1 a 6:  GET /eventos   200   (pendiente…)
+pestaña 7:       GET /eventos   (en cola, sin empezar)`}</pre>
+  </Detective>
+</Ejercicios>

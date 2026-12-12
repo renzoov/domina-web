@@ -1,0 +1,67 @@
+---
+titulo: 'Fin del tramo: Quién gobierna internet'
+linea: protocolos
+tramo: quien-gobierna-internet
+tema: fin-del-tramo
+minutos: 8
+reto: true
+resumen: 'Reto del tramo 25: quién escribe cada estándar, quién reparte los números y nombres, y cómo se bloquea o se defiende el acceso a internet.'
+intro: 'Internet no tiene un gobierno, sino muchas organizaciones con tareas distintas que se coordinan. Este último reto del curso pide ubicar cada pieza en su lugar: quién escribe, quién reparte y quién puede cortar.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'Para cada caso, pregúntate si es un protocolo, un estándar del navegador, un número o nombre único, o una decisión sobre la red.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Opciones
+    id="reto25-quien"
+    pregunta="Quieres proponer un cambio en cómo funciona QUIC. ¿Dónde lo haces?"
+    opciones={['En el W3C', 'En la IETF: escribes un Internet-Draft y lo llevas al grupo de trabajo de QUIC', 'En ICANN', 'En LACNIC']}
+    correcta={1}
+    explicacion="Los protocolos de transporte e HTTP viven en la IETF, abierta a cualquiera."
+  />
+  <Opciones
+    id="reto25-css"
+    pregunta="¿Y si quieres proponer una propiedad nueva de CSS?"
+    opciones={['En la IETF', 'En el W3C, en el grupo de trabajo de CSS', 'En Ecma TC39', 'En la IANA']}
+    correcta={1}
+    explicacion="CSS se escribe en el W3C. HTML y DOM, en el WHATWG; JavaScript, en TC39."
+  />
+  <Ordena
+    id="reto25-ip"
+    pregunta="Ordena el camino de una dirección IP desde la lista maestra hasta tu casa en Lima."
+    elementos={['IANA', 'LACNIC', 'Tu proveedor de internet', 'Tu router']}
+    explicacion="La IANA entrega bloques grandes al registro regional, que asigna a los proveedores, que te dan una a ti."
+  />
+  <Escribe
+    id="reto25-rfc"
+    pregunta="Viste a lo largo del curso el RFC que define QUIC. ¿Qué número tiene?"
+    respuestas={['9000', 'RFC 9000']}
+    ejemplo="Un número"
+    pistas={['Un número redondo, de 2021.']}
+    explicacion="El <b>RFC 9000</b>."
+  />
+  <Detective
+    id="reto25-bloqueo"
+    pregunta="En un país, un sitio no carga con el resolvedor del proveedor, pero carga perfecto al activar DNS sobre HTTPS en el navegador. Mira lo que ves. ¿Cómo estaba bloqueado?"
+    opciones={['Por IP', 'Por DNS: el resolvedor del proveedor respondía con una dirección falsa', 'Por SNI', 'Con un apagón']}
+    correcta={1}
+    pistas={['Compara las dos respuestas de DNS.']}
+    explicacion="El resolvedor del proveedor mentía. Con otro resolvedor cifrado, la respuesta es la real y el sitio carga."
+  >
+    <pre slot="figura">{`resolvedor del proveedor:  sitio.ejemplo → 10.10.34.34  (página de aviso)
+DoH (1.1.1.1):             sitio.ejemplo → 172.67.10.8  (el sitio real)`}</pre>
+  </Detective>
+  <Opciones
+    id="reto25-neutral"
+    pregunta="Un plan móvil ofrece una red social sin gastar datos, pero cualquier otra app sí consume. ¿Cómo se llama esa práctica y por qué se discute?"
+    opciones={['Gestión de tráfico; nadie la discute', 'Tasa cero (zero rating): favorece a ciertas apps sobre otras que no tienen ese acuerdo', 'Bloqueo por SNI', 'Apagón parcial']}
+    correcta={1}
+    explicacion="No bloquea a nadie, pero inclina la cancha: probar una app nueva cuesta datos, usar la de siempre no."
+  />
+</Ejercicios>

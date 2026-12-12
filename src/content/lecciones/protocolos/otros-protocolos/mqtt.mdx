@@ -1,0 +1,72 @@
+---
+titulo: MQTT y el internet de las cosas
+linea: protocolos
+tramo: otros-protocolos
+tema: mqtt
+minutos: 8
+resumen: 'MQTT: el protocolo de publicar y suscribirse que usan sensores, termostatos y autos. El broker, los temas con comodines, los niveles de QoS, los mensajes retenidos y el testamento.'
+intro: 'Un sensor de temperatura no es una computadora: tiene un procesador mínimo, poca memoria, a veces una batería que debe durar años, y una conexión que va y viene. Hablar HTTP con todas sus cabeceras sería un lujo. MQTT nació en 1999 para vigilar oleoductos por satélite, donde cada byte costaba dinero, y terminó siendo el idioma de millones de dispositivos.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en que los sensores y los suscriptores nunca se hablan directo, y en cómo los comodines eligen qué mensajes llegan a cada uno.'
+---
+import Mqtt from '../../../../components/ilustraciones/Mqtt.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Mqtt />
+
+## Por qué no HTTP
+
+| | HTTP | MQTT |
+| --- | --- | --- |
+| **Encabezado mínimo** | Cientos de bytes de cabeceras de texto | 2 bytes |
+| **Conexión** | Petición y respuesta | Una conexión abierta, para mandar y recibir cuando sea |
+| **Quién conoce a quién** | El cliente tiene que saber la dirección exacta del servidor | Nadie conoce a nadie: todos conocen al broker y a los temas |
+| **Si se corta** | Se pierde la petición | QoS, mensajes retenidos y sesiones que guardan lo pendiente |
+
+Desacoplar a quien publica de quien lee es lo más útil: puedes agregar un panel nuevo, una alarma o un registro histórico suscribiéndolo a los temas, sin tocar ni un sensor.
+
+<Analogia titulo="El tablón de anuncios">
+  El broker es un tablón de anuncios dividido en secciones: «casa / cocina / temperatura». Cada sensor pega su papelito en su sección; cada interesado se anota para que le avisen cuando aparece algo nuevo en las secciones que le importan.
+  <Fragment slot="rompe">
+    En un tablón, los papeles quedan colgados para quien pase después. En MQTT, por defecto, un mensaje se reparte en el momento y desaparece: quien se suscribe tarde no ve nada. Para que quede el último valor colgado, el mensaje tiene que marcarse como **retenido**.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="La seguridad que se olvida" tipo="cuidado">
+  Hay miles de brokers MQTT expuestos en internet sin contraseña ni cifrado, que cualquiera puede leer… o escribir, mandando órdenes falsas a cerraduras y termostatos. Un broker en producción usa TLS (puerto 8883), un usuario por dispositivo y permisos por tema: el sensor de la cocina puede publicar solo en `casa/cocina/#`.
+</Nota>
+
+<BajoElCapo titulo="Los tres QoS, por dentro">
+  **QoS 0**: se manda y listo. **QoS 1**: el receptor contesta `PUBACK`; si no llega, se reenvía, así que el mensaje puede llegar repetido. **QoS 2**: un saludo de cuatro pasos (`PUBLISH`, `PUBREC`, `PUBREL`, `PUBCOMP`) garantiza exactamente una vez, a cambio de más idas y vueltas. Cada salto se negocia por separado: del sensor al broker y del broker a cada suscriptor. MQTT 5 (2019) agregó cosas que se extrañaban: motivos en los errores, mensajes que vencen, propiedades a gusto y suscripciones compartidas para repartir el trabajo entre varios lectores. Y para el navegador, MQTT también puede viajar dentro de un WebSocket.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="mqtt-comodin"
+    pregunta="Un panel se suscribe a <code>casa/+/temperatura</code>. ¿Qué mensaje NO recibe?"
+    opciones={['casa/cocina/temperatura', 'casa/living/temperatura', 'casa/planta-alta/dormitorio/temperatura', 'casa/garaje/temperatura']}
+    correcta={2}
+    explicacion="El + reemplaza exactamente un nivel. planta-alta/dormitorio son dos; para eso haría falta otro patrón."
+  />
+  <Opciones
+    id="mqtt-retenido"
+    pregunta="Una app se conecta y quiere ver enseguida la última temperatura, sin esperar al próximo envío del sensor. ¿Qué hace falta?"
+    opciones={['QoS 2', 'Que el sensor publique con la marca de retenido, para que el broker guarde el último valor', 'Un testamento', 'Usar HTTP']}
+    correcta={1}
+    explicacion="El broker entrega el mensaje retenido de cada tema a cada suscriptor nuevo."
+  />
+  <Escribe
+    id="mqtt-broker"
+    pregunta="¿Cómo se llama el servidor central de MQTT que recibe y reparte los mensajes?"
+    respuestas={['broker', 'Broker', 'el broker']}
+    ejemplo="Una palabra en inglés"
+    pistas={['Significa «intermediario».']}
+    explicacion="El <b>broker</b>."
+  />
+</Ejercicios>

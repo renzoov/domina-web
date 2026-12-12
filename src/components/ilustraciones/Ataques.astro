@@ -1,0 +1,37 @@
+---
+// Los tres ataques clásicos del navegador, cada uno con su defensa: XSS (código ajeno corre en tu
+// página), CSRF (otro sitio hace que tu navegador mande una petición con tus cookies) y clickjacking
+// (tu página dentro de un iframe invisible).
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  '<b>XSS</b> (<i>cross-site scripting</i>): el atacante logra que su código corra <b>dentro</b> de tu página. Por ejemplo, escribe un comentario con un <code>&lt;script&gt;</code>, y el sitio lo muestra sin escaparlo. Ese script corre con todos tus permisos: lee la página, hace peticiones como tú.',
+  '<b>CSRF</b> (<i>cross-site request forgery</i>): visitas otro sitio, y ese sitio tiene un formulario oculto que se envía solo a <code>banco.com/transferir</code>. Tu navegador agrega las cookies del banco, y el banco cree que fuiste tú. El atacante no lee nada: solo necesita que la acción ocurra.',
+  '<b>Clickjacking</b>: el atacante carga tu sitio dentro de un <code>iframe</code> transparente, encima de un botón tentador («¡Reclama tu premio!»). Crees que haces clic en su botón, pero haces clic en el «Borrar cuenta» de tu sitio, que está encima, invisible.',
+  'Cada uno tiene su defensa principal: <b>escapar</b> todo lo que viene del usuario y una CSP contra XSS; cookies <code>SameSite</code> y un <b>token</b> por formulario contra CSRF; <code>frame-ancestors</code> en la CSP contra clickjacking.',
+];
+const COL = [
+  { n: 'XSS', c: '#ff4fd8', l: ['comentario:', '<script>robar()</script>', 'corre dentro de', 'tienda.com'], d: 'escapar + CSP' },
+  { n: 'CSRF', c: '#3ef0ff', l: ['en malo.com:', '<form action="banco.com', '/transferir"> oculto', '+ tus cookies'], d: 'SameSite + token' },
+  { n: 'Clickjacking', c: '#ffe45c', l: ['iframe invisible', 'de tu sitio', 'encima de', '«¡Reclama tu premio!»'], d: 'frame-ancestors' },
+];
+---
+<Ilustracion titulo="Tres formas de engañar al navegador" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tres columnas: XSS, CSRF y clickjacking, cada una con cómo funciona y su defensa.">
+    {COL.map((k, i) => (
+      <g data-desde={String(i)}>
+        <rect x={20 + i * 236} y="20" width="208" height="190" rx="12" class="caja" stroke={k.c} />
+        <text x={124 + i * 236} y="50" class="it" text-anchor="middle" fill={k.c}>{k.n}</text>
+        {k.l.map((t, j) => <text x={124 + i * 236} y={86 + j * 26} class="ix" text-anchor="middle" fill={j === 1 ? '#ff7a8e' : undefined}>{t}</text>)}
+      </g>
+    ))}
+    <g data-desde="2">
+      <rect x="510" y="68" width="172" height="52" rx="8" fill="none" stroke="#ffe45c" stroke-dasharray="3 3" opacity="0.6" />
+    </g>
+    {COL.map((k, i) => (
+      <g data-desde="3">
+        <rect x={20 + i * 236} y="228" width="208" height="48" rx="10" class="caja" stroke="#5cf2a6" />
+        <text x={124 + i * 236} y="257" class="is" text-anchor="middle" fill="#5cf2a6">✓ {k.d}</text>
+      </g>
+    ))}
+  </svg>
+</Ilustracion>

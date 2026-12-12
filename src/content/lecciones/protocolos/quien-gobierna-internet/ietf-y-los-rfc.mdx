@@ -1,0 +1,83 @@
+---
+titulo: IETF y los RFC
+linea: protocolos
+tramo: quien-gobierna-internet
+tema: ietf-y-los-rfc
+minutos: 8
+resumen: 'Quién escribe los protocolos de internet: la IETF, una organización sin miembros que decide por consenso aproximado y código que funciona, y los RFC, los documentos numerados donde quedan escritos.'
+intro: 'A lo largo del curso apareció muchas veces un número: RFC 9000 para QUIC, RFC 8441 para WebSocket sobre HTTP/2, RFC 9221 para los datagramas. Detrás de esos números hay una forma de trabajar muy particular, que nadie diseñó así a propósito y que, contra todo pronóstico, funcionó durante más de cincuenta años. Este tramo, opcional, es sobre las personas e instituciones detrás de los protocolos.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Sigue a un borrador desde que alguien lo escribe hasta que recibe su número, y fíjate en quién decide en cada etapa.'
+---
+import Rfc from '../../../../components/ilustraciones/Rfc.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Rfc />
+
+## De dónde vienen los RFC
+
+El primero, el RFC 1, lo escribió Steve Crocker en 1969, cuando ARPANET tenía cuatro nodos. Lo llamó *Request for Comments*, «pedido de comentarios», para que sonara humilde y nadie sintiera que se imponía nada. El nombre quedó, aunque hoy muchos RFC son estándares que usan miles de millones de personas. La IETF (*Internet Engineering Task Force*) nació en 1986 para organizar ese trabajo.
+
+## No todo RFC es un estándar
+
+| Tipo | Qué es |
+| --- | --- |
+| **Estándar** | El protocolo oficial: HTTP/2, QUIC, TLS 1.3 |
+| **Mejor práctica (BCP)** | Recomendaciones de cómo hacer las cosas, como las reglas para operar el DNS |
+| **Informativo** | Explicaciones, descripciones de algo que ya existe |
+| **Experimental** | Ideas para probar, sin compromiso |
+| **Histórico** | Lo que quedó obsoleto |
+| **Del 1 de abril** | Bromas, publicadas cada año ese día. El RFC 1149 describe IP transmitido por palomas mensajeras, y el RFC 2324, un protocolo para controlar cafeteras |
+
+En los documentos aparecen palabras en mayúsculas con significado preciso: **MUST** (obligatorio), **SHOULD** (recomendado, salvo buen motivo) y **MAY** (opcional). Las define el RFC 2119.
+
+<Analogia titulo="Una receta comunitaria">
+  Alguien propone una receta, la comparte en un foro de cocina, decenas de personas la prueban en sus casas y cuentan qué salió mal, y cuando la mayoría coincide en que funciona, se imprime en el libro. Una vez impresa, esa página no se corrige: si se mejora, sale una receta nueva con otro número.
+  <Fragment slot="rompe">
+    En un foro de cocina, opina quien quiere y no pasa nada si alguien no está de acuerdo. En la IETF, las grandes empresas tienen ingenieros dedicados a tiempo completo a participar, y pesan más que alguien que opina en sus ratos libres. El proceso es abierto, pero participar a fondo cuesta tiempo y dinero.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="La IETF no obliga a nadie">
+  Un RFC no es una ley. Nadie está obligado a seguirlo. Los protocolos de la IETF se usan porque funcionan y porque todos ganan hablando el mismo idioma. Cuando un estándar no sirve, simplemente nadie lo implementa, y queda olvidado.
+</Nota>
+
+<BajoElCapo titulo="El zumbido y el código">
+  La frase que resume la cultura de la IETF es de David Clark, de 1992: «Rechazamos reyes, presidentes y votaciones. Creemos en el consenso aproximado y en el código que funciona». En las reuniones, en vez de votar, a veces se pide que la sala **tararee** (*hum*) a favor o en contra: así se nota la opinión general sin contar cabezas ni exponer a nadie. Y antes de publicar un protocolo importante se hacen jornadas de prueba (*hackathons* e *interop*) donde equipos de distintas empresas conectan sus implementaciones entre sí para encontrar las diferencias de interpretación.
+</BajoElCapo>
+
+<Miralo titulo="Lee un RFC de verdad">
+  Entra a `rfc-editor.org` y busca el RFC 9110 (la semántica de HTTP) o el 9000 (QUIC). Son largos, pero están escritos para que se entiendan. Busca la sección de los códigos de estado en el 9110: vas a reconocer casi todo lo que viste en el tramo 8. En `datatracker.ietf.org` puedes ver los borradores en discusión y las listas de correo de cada grupo.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ietf-decide"
+    pregunta="¿Cómo decide la IETF qué se convierte en estándar?"
+    opciones={['Por votación de sus miembros', 'Por consenso aproximado en grupos abiertos, con peso en que haya implementaciones que funcionen', 'Lo decide el gobierno de Estados Unidos', 'Lo decide la empresa más grande']}
+    correcta={1}
+    explicacion="No hay miembros ni votos: consenso aproximado y código que funciona."
+  />
+  <Opciones
+    id="ietf-cambio"
+    pregunta="Se encuentra un error en un RFC ya publicado. ¿Qué pasa?"
+    opciones={['Se edita el documento original', 'Se publica una fe de erratas y, si el cambio es importante, un RFC nuevo con otro número que lo actualiza o lo reemplaza', 'Se borra', 'No se puede hacer nada']}
+    correcta={1}
+    explicacion="Un RFC publicado nunca cambia: así todos saben exactamente qué dice el número que citan."
+  />
+  <Escribe
+    id="ietf-siglas"
+    pregunta="¿Qué significan las siglas RFC? (en inglés)"
+    respuestas={['Request for Comments', 'request for comments']}
+    ejemplo="Tres palabras"
+    pistas={['Un pedido de comentarios.']}
+    explicacion="<b>Request for Comments</b>, «pedido de comentarios»."
+  />
+</Ejercicios>

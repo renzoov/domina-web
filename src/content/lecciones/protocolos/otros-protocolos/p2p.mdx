@@ -1,0 +1,77 @@
+---
+titulo: P2P
+linea: protocolos
+tramo: otros-protocolos
+tema: p2p
+minutos: 8
+resumen: 'Las redes de par a par: por qué crecen mejor cuanta más gente llega, cómo funciona BitTorrent (piezas, enjambre, trackers y DHT, hashes), y dónde se usa P2P hoy sin que lo notes.'
+intro: 'Todo el curso gira alrededor de un cliente que le pide algo a un servidor. Pero hay otra forma de organizar una red, donde no hay servidores ni clientes: cada participante es las dos cosas. Napster la hizo famosa en 1999 compartiendo música, BitTorrent la perfeccionó en 2001, y hoy está detrás de cosas tan serias como las actualizaciones de juegos y de sistemas operativos.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara qué pasa con la carga en cada modelo cuando llega más gente.'
+---
+import P2p from '../../../../components/ilustraciones/P2p.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<P2p />
+
+## Las ideas de BitTorrent
+
+- **Piezas**: el archivo se parte en piezas de cientos de kilobytes, cada una con su hash en el archivo `.torrent` (o en el enlace *magnet*, que solo trae el hash del conjunto y busca el resto entre los pares).
+- **La más rara primero**: cada par pide antes las piezas que menos gente tiene. Así ninguna pieza queda en manos de uno solo, y si ese uno se va, no se pierde.
+- **Toma y daca**: cada par sube más rápido a quienes le suben a él. Quien solo baja y nunca sube, recibe menos.
+- **Semillas**: quien ya tiene el archivo completo y se queda conectado para compartirlo.
+
+## Dónde está P2P hoy
+
+| Uso | Cómo |
+| --- | --- |
+| **Actualizaciones** | Windows puede repartir actualizaciones entre equipos de la misma red; algunas plataformas de juegos hacen lo mismo para no bajar gigas de internet en cada máquina |
+| **Videollamadas** | WebRTC, del tramo 21: el audio y el video van directo entre dos personas |
+| **Ciencia y archivos públicos** | Bases de datos enormes y archivos de dominio público se reparten por BitTorrent |
+| **Redes descentralizadas** | Sistemas como IPFS o las criptomonedas, donde ningún servidor central guarda todo |
+
+<Analogia titulo="La fotocopia en cadena">
+  Un profesor tiene un apunte y cuarenta alumnos. Si él solo saca todas las copias, tarda muchísimo. Si le da una hoja distinta a cada uno, y cada alumno fotocopia su hoja para los demás, en poco rato todos tienen el apunte completo, y él trabajó una fracción.
+  <Fragment slot="rompe">
+    En la clase, todos los alumnos se conocen y nadie mete una hoja falsa. En una red P2P abierta, cualquiera puede ofrecer piezas, y algunos mandarán basura a propósito. Por eso cada pieza se verifica con su hash antes de aceptarla, y la que no coincide se descarta.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Tu IP es visible">
+  En una red P2P, los demás participantes se conectan directo contigo, así que ven tu dirección IP. Eso es parte del diseño, no un fallo. Por eso las redes P2P públicas no son anónimas, y los titulares de derechos de autor pueden ver quién comparte qué. El protocolo es legal; lo que se comparte puede no serlo.
+</Nota>
+
+<BajoElCapo titulo="La DHT: una guía telefónica repartida">
+  Sin un tracker central, ¿cómo encuentras a quien tiene un archivo? Con una **DHT** (*tabla de hash distribuida*). Cada nodo tiene un identificador al azar, y la información «quién tiene el archivo con hash X» la guardan los nodos cuyo identificador está más «cerca» de X, según una distancia matemática (la de Kademlia, de 2002). Para buscar, preguntas a los nodos que conoces más cerca de X, ellos te dan otros aún más cerca, y en pocos saltos llegas, aunque la red tenga millones de nodos. Ningún nodo tiene la tabla entera, y no hay un servidor que se pueda apagar.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="p2p-escala"
+    pregunta="¿Por qué una descarga P2P popular puede ir más rápido cuanta más gente la baja?"
+    opciones={['Porque el servidor se esfuerza más', 'Porque cada participante que baja también sube piezas a los demás: más gente es más capacidad total', 'Porque se comprime mejor', 'Porque usa UDP']}
+    correcta={1}
+    explicacion="En cliente-servidor, cada persona nueva resta. En P2P, suma."
+  />
+  <Opciones
+    id="p2p-hash"
+    pregunta="¿Para qué sirve el hash de cada pieza?"
+    opciones={['Para cifrarla', 'Para comprobar que la pieza recibida es la correcta y no basura o una versión alterada', 'Para comprimirla', 'Para saber quién la mandó']}
+    correcta={1}
+    explicacion="Cualquiera puede mandar piezas. El hash permite verificarlas sin confiar en quien las manda."
+  />
+  <Escribe
+    id="p2p-semilla"
+    pregunta="En BitTorrent, ¿cómo se llama quien ya tiene el archivo completo y sigue compartiéndolo?"
+    respuestas={['semilla', 'seed', 'seeder', 'una semilla']}
+    ejemplo="Una palabra"
+    pistas={['En inglés, seed.']}
+    explicacion="Una <b>semilla</b> (<i>seed</i>)."
+  />
+</Ejercicios>

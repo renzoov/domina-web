@@ -1,0 +1,56 @@
+---
+// P2P al estilo BitTorrent: con un servidor, más gente = más carga; en un enjambre, el archivo se parte
+// en piezas que los pares se intercambian, y cada par que baja también sube. Los pares se encuentran por
+// un tracker o por una DHT, y cada pieza se verifica con su hash.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Con un servidor central, cada persona nueva que descarga es más carga para el mismo servidor. Con mil personas a la vez, su conexión se reparte entre mil y todos bajan lento.',
+  'En una red <b>P2P</b> (de par a par), el archivo se parte en <b>piezas</b>. Cada participante, apenas tiene una pieza, se la puede pasar a otro. Bajar y subir pasa a ser lo mismo: cada uno que llega <b>suma</b> capacidad en vez de restarla.',
+  'Para encontrarse, los pares preguntan a un <b>tracker</b> o a una <b>DHT</b>, una tabla repartida entre todos los participantes, sin servidor central. Y como cualquier par podría mandar basura, cada pieza llega con su <b>hash</b>: si no coincide, se descarta y se pide a otro.',
+];
+const PARES: [number, number, number[]][] = [
+  [360, 70, [1, 1, 0, 1]],
+  [520, 130, [0, 1, 1, 0]],
+  [470, 250, [1, 0, 1, 1]],
+  [250, 250, [0, 0, 1, 1]],
+  [200, 130, [1, 1, 1, 0]],
+];
+const PIEZA = ['#ff4fd8', '#3ef0ff', '#ffe45c', '#5cf2a6'];
+---
+<Ilustracion titulo="Cuantos más, mejor" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un servidor central saturado frente a un enjambre de pares que se intercambian piezas de un archivo.">
+    <g data-desde="0" data-hasta="0">
+      <rect x="300" y="30" width="120" height="60" rx="12" class="caja" stroke="#ff7a8e" />
+      <text x="360" y="66" class="is" text-anchor="middle" fill="#ff7a8e">Servidor</text>
+      {Array.from({ length: 9 }, (_, i) => (
+        <g>
+          <circle cx={80 + i * 70} cy="230" r="16" class="caja" stroke="#c56cf0" />
+          <line x1="360" y1="92" x2={80 + i * 70} y2="212" stroke="#ff7a8e" stroke-width="1" opacity="0.6" />
+        </g>
+      ))}
+      <text x="360" y="280" class="ix" text-anchor="middle" fill="#ff7a8e">1 conexión repartida entre todos</text>
+    </g>
+    <g data-desde="1">
+      {PARES.map(([x, y], i) => PARES.slice(i + 1).map(([x2, y2]) => (
+        <line x1={x} y1={y} x2={x2} y2={y2} stroke="#3ef0ff" stroke-width="1" opacity="0.35" />
+      )))}
+      {PARES.map(([x, y, tiene]) => (
+        <g>
+          <circle cx={x} cy={y} r="30" class="caja" stroke="#c56cf0" />
+          {tiene.map((t, k) => (
+            <rect x={x - 22 + k * 11} y={y - 5} width="9" height="10" rx="2" fill={t ? PIEZA[k] : 'none'} stroke={PIEZA[k]} stroke-width="1" opacity={t ? 0.9 : 0.5} />
+          ))}
+        </g>
+      ))}
+      <text x="360" y="296" class="ix" text-anchor="middle" fill="#5cf2a6">cada uno baja las piezas que le faltan y sube las que tiene</text>
+    </g>
+    <g data-desde="2">
+      <rect x="590" y="30" width="120" height="56" rx="10" class="caja" stroke="#ffe45c" />
+      <text x="650" y="54" class="ix" text-anchor="middle" fill="#ffe45c">tracker o DHT</text>
+      <text x="650" y="72" class="ix" text-anchor="middle">¿quién tiene esto?</text>
+      <rect x="10" y="30" width="160" height="56" rx="10" class="caja" stroke="#5cf2a6" />
+      <text x="90" y="54" class="ix" text-anchor="middle" fill="#5cf2a6">pieza 3: hash ✓</text>
+      <text x="90" y="72" class="ix" text-anchor="middle" fill="#ff7a8e">pieza 2: hash ✗ → otra</text>
+    </g>
+  </svg>
+</Ilustracion>

@@ -1,0 +1,41 @@
+---
+// Server-Sent Events: una respuesta text/event-stream que no termina; eventos con data:, event:,
+// id:; si se corta, el navegador reconecta solo y manda Last-Event-ID.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'El navegador abre una petición normal con <code>new EventSource(\'/pedidos\')</code>. El servidor responde con <code>Content-Type: text/event-stream</code>… y no cierra.',
+  'Cada vez que hay algo nuevo, el servidor escribe un <b>evento</b>: líneas de texto que empiezan con <code>data:</code> y terminan con una línea vacía. Puede ponerle un tipo (<code>event:</code>) y un número (<code>id:</code>).',
+  'Si la conexión se corta, el navegador <b>reconecta solo</b> a los pocos segundos, y manda la cabecera <code>Last-Event-ID</code> con el último número que recibió. El servidor puede reenviar lo que se perdió.',
+];
+const EV = [
+  ['id: 41', 'event: pedido', 'data: {"estado":"en camino"}'],
+  ['id: 42', 'event: pedido', 'data: {"estado":"llegando"}'],
+];
+---
+<Ilustracion titulo="Un grifo que queda abierto" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="El servidor responde con text/event-stream y va escribiendo eventos; si se corta, el navegador reconecta con Last-Event-ID.">
+    <rect x="20" y="40" width="140" height="70" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="90" y="80" class="is" text-anchor="middle">Navegador</text>
+    <rect x="560" y="40" width="140" height="70" rx="12" class="caja" stroke="#5cf2a6" />
+    <text x="630" y="80" class="is" text-anchor="middle">Servidor</text>
+    <path d="M164,58 H554" stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#se-c)" />
+    <text x="360" y="50" class="ix" text-anchor="middle" fill="#3ef0ff">GET /pedidos · Accept: text/event-stream</text>
+    <path d="M554,92 H168" stroke="#5cf2a6" stroke-width="2" marker-end="url(#se-v)" />
+    <text x="360" y="86" class="ix" text-anchor="middle" fill="#5cf2a6">200 · text/event-stream (no termina)</text>
+    <g data-desde="1">
+      {EV.map((l, i) => (
+        <g>
+          <rect x={60 + i * 310} y="136" width="290" height="76" rx="10" fill="rgba(13,7,32,0.95)" stroke="#ffe45c" />
+          {l.map((t, j) => <text x={74 + i * 310} y={158 + j * 20} class="ix" fill={j === 2 ? '#ffe45c' : undefined}>{t}</text>)}
+        </g>
+      ))}
+      <text x="360" y="234" class="ix" text-anchor="middle">(una línea vacía separa cada evento)</text>
+    </g>
+    <g data-desde="2">
+      <rect x="160" y="250" width="400" height="36" rx="10" class="caja" stroke="#ff4fd8" />
+      <text x="360" y="273" class="ix" text-anchor="middle" fill="#ff4fd8">se corta → reconecta con Last-Event-ID: 42</text>
+    </g>
+    <Flechas id="se" />
+  </svg>
+</Ilustracion>

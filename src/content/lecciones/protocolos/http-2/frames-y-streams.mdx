@@ -1,0 +1,94 @@
+---
+titulo: Frames y streams
+linea: protocolos
+tramo: http-2
+tema: frames-y-streams
+minutos: 9
+resumen: 'Cómo viaja HTTP/2: frames binarios con una cabecera de 9 bytes, los tipos de frame, los streams numerados, las pseudo-cabeceras y cómo se acuerda HTTP/2 con ALPN durante el saludo TLS.'
+intro: 'HTTP/2, publicado en 2015, no cambió lo que dice HTTP: los métodos, las cabeceras y los códigos son los mismos. Cambió <b>cómo se escribe</b> en la conexión. El texto de HTTP/1.1 se reemplazó por pedacitos binarios con etiquetas, y esa decisión resolvió de un golpe varios de los problemas del tramo anterior.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en la cabecera fija de cada frame y en el número de stream que lleva.'
+---
+import Frames from '../../../../components/ilustraciones/Frames.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Frames />
+
+## Los tipos de frame más comunes
+
+| Frame | Para qué |
+| --- | --- |
+| **HEADERS** | Abre un stream con las cabeceras de una petición o de una respuesta |
+| **DATA** | Lleva el cuerpo |
+| **SETTINGS** | Cada lado anuncia sus parámetros al empezar: cuántos streams acepta a la vez, tamaño de las tablas… |
+| **WINDOW_UPDATE** | Control de flujo: «puedes mandarme tantos bytes más» en un stream o en toda la conexión |
+| **RST_STREAM** | Cancela un solo stream (el usuario cerró la pestaña) sin cerrar la conexión |
+| **PING** | Comprueba que la conexión sigue viva y mide la ida y vuelta |
+| **GOAWAY** | «Voy a cerrar: no abras streams nuevos» |
+
+## Pseudo-cabeceras
+
+La primera línea de HTTP/1.1 (`GET /hola HTTP/1.1`) y la cabecera `Host` se convierten en cabeceras especiales que empiezan con dos puntos: `:method`, `:path`, `:scheme` y `:authority`. La respuesta lleva `:status`. Además, en HTTP/2 los nombres de cabeceras van siempre en minúsculas.
+
+## Cómo se acuerda usar HTTP/2
+
+Durante el saludo TLS (tramo 7), el navegador ofrece los protocolos que entiende con la extensión **ALPN**: «hablo `h2` y `http/1.1`». El servidor elige uno en su respuesta. Así no hace falta ninguna ida y vuelta extra para saber qué versión usar. En la práctica, los navegadores solo usan HTTP/2 sobre TLS.
+
+<Analogia titulo="Cartas en sobres numerados">
+  HTTP/1.1 es una carta larga escrita de corrido: hay que leerla entera y en orden. HTTP/2 es meter cada párrafo en un sobre chico con un número de expediente impreso: puedes mezclar sobres de diez expedientes en el mismo envío, y del otro lado los separan por número.
+  <Fragment slot="rompe">
+    Un sobre lo puede abrir y leer cualquiera. Los frames de HTTP/2 no se leen a simple vista: son binarios y, encima, viajan dentro de TLS. Para depurar ya no alcanza con mirar la conexión; hacen falta herramientas que los descifren y los muestren, como las del navegador.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Binario no es comprimido ni cifrado">
+  Que HTTP/2 sea binario quiere decir que tiene campos de tamaño fijo y números en vez de texto que hay que analizar. Eso lo hace más rápido de leer y elimina ambigüedades como las del contrabando de peticiones. El cifrado lo pone TLS, y la compresión de cabeceras, HPACK (lo verás en dos lecciones).
+</Nota>
+
+<BajoElCapo titulo="El saludo secreto">
+  Una conexión HTTP/2 empieza con 24 bytes fijos que manda el cliente: `PRI * HTTP/2.0`, una línea vacía, `SM` y otra línea vacía. Está elegido a propósito para que un servidor viejo que solo entiende HTTP/1.1 lo rechace como una petición inválida, en vez de malinterpretarlo. Después de eso, los dos lados se mandan sus frames SETTINGS.
+</BajoElCapo>
+
+<Miralo titulo="¿Qué versión usa cada petición?">
+  En la pestaña **Network**, haz clic derecho en los encabezados de columna y activa **Protocol**. Verás `h2` (HTTP/2), `h3` (HTTP/3) o `http/1.1` en cada petición.
+
+  <Fragment slot="terminal">
+    ```
+    curl -sI --http2 https://www.wikipedia.org/ | head -1
+    ```
+
+    La primera línea dirá `HTTP/2 200`: curl negoció HTTP/2 con ALPN.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="frm-cabecera"
+    pregunta="¿Qué permite que frames de distintas peticiones se mezclen en la misma conexión sin confundirse?"
+    opciones={['Que van en orden', 'Que cada frame lleva en su cabecera el número de stream al que pertenece', 'Que están comprimidos', 'Que van cifrados']}
+    correcta={1}
+    explicacion="El número de stream de 31 bits identifica a qué conversación pertenece cada frame."
+  />
+  <Escribe
+    id="frm-alpn"
+    pregunta="¿Qué extensión de TLS usan cliente y servidor para acordar HTTP/2 durante el saludo? (sigla)"
+    respuestas={['ALPN', 'alpn']}
+    ejemplo="Cuatro letras"
+    pistas={['Application-Layer Protocol Negotiation.']}
+    explicacion="<b>ALPN</b>: el cliente ofrece <code>h2</code> y <code>http/1.1</code>, y el servidor elige."
+  />
+  <Opciones
+    id="frm-rst"
+    pregunta="El usuario cancela la descarga de una imagen enorme, pero sigue navegando el mismo sitio. ¿Qué frame usa el navegador?"
+    opciones={['GOAWAY, que cierra la conexión', 'RST_STREAM, que cancela solo ese stream y deja la conexión abierta', 'PING', 'SETTINGS']}
+    correcta={1}
+    explicacion="En HTTP/1.1 había que cerrar la conexión entera para cancelar una respuesta. En HTTP/2 se cancela un stream."
+  />
+</Ejercicios>

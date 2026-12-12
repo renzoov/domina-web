@@ -1,0 +1,53 @@
+---
+// Dónde se puede bloquear o frenar una conexión a lo largo del viaje: en el resolvedor DNS, por IP en
+// un router, mirando el SNI del saludo TLS, o bajando la velocidad de cierto tráfico. Y qué esquiva cada uno.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Recuerda el viaje del curso: preguntar el nombre al DNS, conectar a una IP, saludar con TLS diciendo el nombre del sitio (SNI), y pedir la página. Quien controla la red puede intervenir en cualquiera de esos pasos.',
+  '<b>Bloqueo por DNS</b>: el resolvedor del proveedor miente y responde «no existe», o una IP falsa. Es el más barato y el más común, y también el más fácil de esquivar: basta con usar otro resolvedor, mejor si es cifrado (DoH).',
+  '<b>Bloqueo por IP</b>: los routers descartan los paquetes hacia ciertas direcciones. Es tosco: detrás de una IP de una CDN hay miles de sitios, y bloquear uno puede tumbar a muchos inocentes.',
+  '<b>Por SNI</b>: un equipo en el camino lee el nombre del sitio en el saludo de TLS, que va sin cifrar, y corta la conexión. ECH (tramo 7) cifra ese nombre. Y además de bloquear, se puede <b>frenar</b>: bajar la velocidad de un servicio para que funcione mal sin estar prohibido.',
+];
+const ETAPAS: [string, string, number][] = [
+  ['DNS', '«no existe»', 1],
+  ['IP', 'paquetes descartados', 2],
+  ['TLS · SNI', 'conexión cortada', 3],
+];
+---
+<Ilustracion titulo="Dónde se puede cortar el camino" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="El viaje de una petición con tres puntos de bloqueo: DNS, IP y SNI, cada uno con su forma de esquivarlo.">
+    <rect x="10" y="90" width="110" height="60" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="65" y="125" class="is" text-anchor="middle">Navegador</text>
+    <rect x="600" y="90" width="110" height="60" rx="12" class="caja" stroke="#5cf2a6" />
+    <text x="655" y="125" class="is" text-anchor="middle">Sitio</text>
+    <path d="M124,120 H596" stroke="#3ef0ff" stroke-width="1.4" marker-end="url(#ce-c)" />
+    {ETAPAS.map(([n, d, p], i) => (
+      <g>
+        <rect x={150 + i * 150} y="100" width="120" height="40" rx="8" class="caja" stroke="#3ef0ff" />
+        <text x={210 + i * 150} y="125" class="is" text-anchor="middle" fill="#3ef0ff">{n}</text>
+        <g data-desde={String(p)}>
+          <rect x={150 + i * 150} y="100" width="120" height="40" rx="8" fill="none" stroke="#ff7a8e" stroke-width="2" />
+          <text x={210 + i * 150} y="80" class="is" text-anchor="middle" fill="#ff7a8e">✗</text>
+          <text x={210 + i * 150} y="170" class="ix" text-anchor="middle" fill="#ff7a8e">{d}</text>
+        </g>
+      </g>
+    ))}
+    <g data-desde="1">
+      <text x="210" y="200" class="ix" text-anchor="middle" fill="#5cf2a6">esquivar: otro</text>
+      <text x="210" y="216" class="ix" text-anchor="middle" fill="#5cf2a6">resolvedor, DoH</text>
+    </g>
+    <g data-desde="2">
+      <text x="360" y="200" class="ix" text-anchor="middle" fill="#ffe45c">daño colateral:</text>
+      <text x="360" y="216" class="ix" text-anchor="middle" fill="#ffe45c">miles de sitios en</text>
+      <text x="360" y="232" class="ix" text-anchor="middle" fill="#ffe45c">la misma IP</text>
+    </g>
+    <g data-desde="3">
+      <text x="510" y="200" class="ix" text-anchor="middle" fill="#5cf2a6">esquivar: ECH,</text>
+      <text x="510" y="216" class="ix" text-anchor="middle" fill="#5cf2a6">VPN, Tor</text>
+      <rect x="150" y="250" width="420" height="36" rx="8" class="caja" stroke="#ffe45c" />
+      <text x="360" y="273" class="ix" text-anchor="middle" fill="#ffe45c">o frenar: velocidad reducida para cierto tráfico</text>
+    </g>
+    <Flechas id="ce" />
+  </svg>
+</Ilustracion>

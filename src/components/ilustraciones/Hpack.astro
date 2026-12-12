@@ -1,0 +1,77 @@
+---
+// HPACK: compresión de cabeceras en HTTP/2 con una tabla estática (61 entradas comunes), una tabla
+// dinámica que recuerda lo ya enviado en la conexión, y códigos de Huffman para el texto nuevo.
+// Los tamaños son aproximados, para comparar órdenes de magnitud.
+const CABECERAS = [
+  { n: ':method: GET', bytes: 13, primera: 1, segunda: 1, como: 'tabla estática (índice 2)' },
+  { n: ':scheme: https', bytes: 15, primera: 1, segunda: 1, como: 'tabla estática (índice 7)' },
+  { n: ':authority: tienda.pe', bytes: 22, primera: 9, segunda: 1, como: 'Huffman la primera vez; después, tabla dinámica' },
+  { n: ':path: /producto/42', bytes: 19, primera: 14, segunda: 14, como: 'cambia en cada petición: Huffman' },
+  { n: 'user-agent: Mozilla/5.0 (… 120 caracteres …)', bytes: 132, primera: 96, segunda: 1, como: 'Huffman la primera vez; después, tabla dinámica' },
+  { n: 'cookie: sesion=… (600 caracteres)', bytes: 608, primera: 455, segunda: 1, como: 'Huffman la primera vez; después, tabla dinámica' },
+  { n: 'accept: text/html,…', bytes: 60, primera: 45, segunda: 1, como: 'Huffman la primera vez; después, tabla dinámica' },
+];
+---
+<figure class="hp" data-hp data-pagefind-ignore>
+  <figcaption class="etiqueta">HPACK · cuánto ocupan las cabeceras · tamaños aproximados</figcaption>
+  <div class="hp-btns" role="radiogroup" aria-label="Qué petición">
+    <button type="button" role="radio" aria-checked="false" data-hp-modo="texto">HTTP/1.1 (texto)</button>
+    <button type="button" role="radio" aria-checked="true" data-hp-modo="primera">HTTP/2 · 1.ª petición</button>
+    <button type="button" role="radio" aria-checked="false" data-hp-modo="segunda">HTTP/2 · 2.ª petición</button>
+  </div>
+  <ul class="hp-lista">
+    {CABECERAS.map((c) => (
+      <li data-hp-fila data-texto={c.bytes} data-primera={c.primera} data-segunda={c.segunda} data-como={c.como}>
+        <code>{c.n}</code>
+        <span class="hp-barra"><i></i></span>
+        <b></b>
+        <small></small>
+      </li>
+    ))}
+  </ul>
+  <p class="hp-total" data-hp-total aria-live="polite"></p>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hp]').forEach((f) => {
+    const pintar = () => {
+      const modo = f.querySelector<HTMLElement>('[data-hp-modo][aria-checked="true"]')!.dataset.hpModo!;
+      let total = 0, texto = 0;
+      f.querySelectorAll<HTMLElement>('[data-hp-fila]').forEach((li) => {
+        const t = Number(li.dataset.texto);
+        const v = modo === 'texto' ? t : Number(li.dataset[modo]);
+        total += v; texto += t;
+        li.querySelector<HTMLElement>('i')!.style.width = `${Math.max(1, (v / 608) * 100)}%`;
+        li.querySelector('b')!.textContent = `${v} B`;
+        const como = li.dataset.como!;
+        const repetida = como.startsWith('Huffman la');
+        li.querySelector('small')!.textContent = modo === 'texto' ? 'texto completo, en cada petición'
+          : !repetida ? como
+          : modo === 'primera' ? 'Huffman, y queda guardada en la tabla dinámica' : 'tabla dinámica: solo un índice';
+      });
+      f.querySelector('[data-hp-total]')!.innerHTML = `Total: <b>${total} bytes</b>` + (modo === 'texto' ? ' en cada petición, aunque se repitan.' : ` (el ${Math.round((total / texto) * 100)} % del texto). ` + (modo === 'segunda' ? 'Casi todo lo que se repite viaja como un índice de un byte.' : 'La primera vez ya ahorra con Huffman, y deja todo guardado en la tabla dinámica.'));
+    };
+    f.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-hp-modo]');
+      if (!b) return;
+      f.querySelectorAll('[data-hp-modo]').forEach((x) => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+      pintar();
+    });
+    pintar();
+  });
+</script>
+<style>
+  .hp { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .hp-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .hp-btns button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.86rem var(--texto-fuente); cursor: pointer; }
+  .hp-btns button:hover { color: var(--texto); border-color: var(--l3); }
+  .hp-btns button[aria-checked='true'] { border-color: var(--l3); color: var(--l3); background: rgba(255, 228, 92, 0.1); }
+  .hp-lista { display: grid; gap: 6px; max-width: none; margin: 14px 0 0; padding: 0; list-style: none; }
+  .hp-lista li { max-width: none; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 56px; grid-template-areas: 'n b v' 's s s'; gap: 2px 10px; align-items: center; padding: 8px 12px; border-radius: 8px; background: var(--hondo); border: 1px solid var(--borde); }
+  .hp-lista code { grid-area: n; font: 400 0.8rem var(--mono); color: var(--cuerpo); background: none; padding: 0; overflow-wrap: anywhere; }
+  .hp-barra { grid-area: b; height: 10px; border-radius: 999px; background: rgba(214, 160, 255, 0.1); overflow: hidden; }
+  .hp-barra i { display: block; height: 100%; border-radius: 999px; background: var(--l3); transition: width 0.25s; }
+  .hp-lista b { grid-area: v; font: 700 0.82rem var(--mono); color: var(--texto); text-align: right; }
+  .hp-lista small { grid-area: s; font: 400 0.72rem var(--mono); color: var(--tenue); }
+  .hp-total { margin: 12px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+  @media (max-width: 560px) { .hp-lista li { grid-template-columns: minmax(0, 1fr) 56px; grid-template-areas: 'n n' 'b v' 's s'; } }
+</style>

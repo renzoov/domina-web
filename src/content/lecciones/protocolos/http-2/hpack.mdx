@@ -1,0 +1,71 @@
+---
+titulo: HPACK
+linea: protocolos
+tramo: http-2
+tema: hpack
+minutos: 9
+resumen: 'Cómo comprime HTTP/2 las cabeceras: la tabla estática, la tabla dinámica que recuerda lo ya enviado, los códigos de Huffman, y por qué no se usó una compresión común como gzip.'
+intro: 'Cada petición HTTP/1.1 repite las mismas cabeceras: el mismo <code>User-Agent</code> de cien caracteres, las mismas cookies, el mismo <code>Accept</code>. En una página con cien peticiones, eso es mucho texto idéntico subiendo una y otra vez. HTTP/2 lo resuelve con <b>HPACK</b>, una compresión hecha a medida.'
+guia:
+  titulo: Qué mirar en la herramienta
+  texto: 'Compara el total de HTTP/1.1 con la primera y la segunda petición de HTTP/2. Fíjate en la cookie.'
+---
+import Hpack from '../../../../components/ilustraciones/Hpack.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Hpack />
+
+Los tamaños son aproximados: dependen de cada texto concreto, pero la proporción es la típica.
+
+## Tres herramientas
+
+1. **Tabla estática**: una lista fija de 61 cabeceras comunes, la misma para todos (`:method: GET` es la entrada 2, `:scheme: https` la 7). Mandar una entrada de esa tabla ocupa un byte.
+2. **Tabla dinámica**: cada lado va guardando las cabeceras que se enviaron en esta conexión. La segunda vez que aparece la misma cookie, en vez de mandarla entera se manda su número en la tabla. Por defecto, la tabla guarda unos 4 KB.
+3. **Huffman**: el texto que sí hay que mandar se codifica con códigos más cortos para los caracteres más frecuentes. Ahorra alrededor de un 30 % sobre el texto normal.
+
+## ¿Por qué no gzip?
+
+SPDY, el experimento de Google que dio origen a HTTP/2, comprimía las cabeceras con un compresor general, parecido a gzip. En 2012 se publicó el ataque **CRIME**: un atacante que puede hacer que tu navegador mande peticiones (desde una página suya) y ver el tamaño de lo cifrado, va probando textos y mira cuándo la compresión achica más. Así adivina, letra por letra, una cookie secreta. HPACK se diseñó para no filtrar esa información: solo reutiliza cabeceras **completas**, nunca pedazos.
+
+<Analogia titulo="Los códigos del pedido en un bar">
+  El primer día le dices al mozo: «un café con leche descremada, sin azúcar, en taza grande». Al día siguiente: «lo de ayer». Y algunas cosas son tan comunes que el bar ya tiene un número para ellas en el menú.
+  <Fragment slot="rompe">
+    El mozo recuerda tu pedido días. La tabla dinámica de HPACK vive solo mientras dura la conexión: si se corta, hay que volver a mandar todo completo. Y tiene un tamaño máximo; cuando se llena, se olvidan las entradas más viejas.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Las cookies gigantes ya no duelen tanto">
+  En HTTP/1.1, una cookie de 2 KB en cada una de cien peticiones eran 200 KB subiendo por el enlace, que en los celulares suele ser lo más lento. Con HPACK, la cookie viaja entera una vez y después como un índice. Sigue siendo buena idea tener cookies chicas, pero ya no es crítico.
+</Nota>
+
+<BajoElCapo titulo="Lo que no se debe guardar en la tabla">
+  HPACK permite marcar una cabecera como **nunca indexar**: viaja literal y no entra en la tabla dinámica. Se usa para valores secretos y cambiantes, como un token de autorización corto, para que ningún intermediario que comprima de nuevo los pueda guardar ni comparar. Es una protección extra contra ataques del estilo de CRIME.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="hpk-dinamica"
+    pregunta="La misma cookie aparece en la segunda petición de una conexión HTTP/2. ¿Cómo viaja?"
+    opciones={['Entera, otra vez', 'Como un índice de la tabla dinámica, de uno o dos bytes', 'No viaja', 'Comprimida con gzip']}
+    correcta={1}
+    explicacion="La tabla dinámica recuerda lo enviado en la conexión."
+  />
+  <Opciones
+    id="hpk-estatica"
+    pregunta="¿Qué hay en la tabla estática de HPACK?"
+    opciones={['Las cookies del usuario', 'Una lista fija de 61 cabeceras comunes, igual para todos', 'Los certificados', 'Las IP del servidor']}
+    correcta={1}
+    explicacion="Cabeceras como <code>:method: GET</code> ocupan un byte desde la primera petición."
+  />
+  <Opciones
+    id="hpk-crime"
+    pregunta="¿Por qué HPACK no usa una compresión general como gzip para las cabeceras?"
+    opciones={['Porque gzip es lento', 'Porque comprimir secretos junto a texto que controla un atacante permite adivinarlos midiendo el tamaño (el ataque CRIME)', 'Porque gzip no existe en HTTP/2', 'Por licencias']}
+    correcta={1}
+    explicacion="HPACK solo reutiliza cabeceras completas, para no filtrar información por el tamaño."
+  />
+</Ejercicios>

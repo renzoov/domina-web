@@ -1,0 +1,61 @@
+---
+// El viaje de un correo: tu programa lo entrega por SMTP a tu servidor, que busca el registro MX del
+// destino y lo pasa por SMTP al servidor del destinatario; este revisa SPF, DKIM y DMARC; el destinatario
+// lo lee con IMAP.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Ana, de <code>tienda.com</code>, escribe a Luis, de <code>correo.net</code>. Su programa de correo entrega el mensaje a <b>su propio servidor</b> por <b>SMTP</b>, con usuario y contraseña, por el puerto 587 (o 465), cifrado.',
+  'El servidor de Ana pregunta al DNS por el registro <b>MX</b> de <code>correo.net</code>: «¿qué servidor recibe el correo de este dominio?». Después le entrega el mensaje, otra vez por SMTP, de servidor a servidor, por el puerto 25.',
+  'El servidor de Luis no se fía: cualquiera puede escribir «De: ana@tienda.com». Revisa <b>SPF</b> (¿este servidor puede mandar por tienda.com?), <b>DKIM</b> (¿la firma del mensaje coincide con la clave publicada en el DNS?) y <b>DMARC</b> (¿qué pide tienda.com si algo falla?).',
+  'El mensaje queda en el buzón de Luis. Su teléfono y su computadora lo leen con <b>IMAP</b>: el correo se queda en el servidor, y todos sus dispositivos ven lo mismo, leído o no leído.',
+];
+---
+<Ilustracion titulo="Una carta en cuatro saltos" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="El correo va de la app de Ana a su servidor por SMTP, del servidor de Ana al de Luis según el MX, pasa los controles SPF, DKIM y DMARC, y Luis lo lee por IMAP.">
+    <rect x="10" y="110" width="110" height="64" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="65" y="138" class="is" text-anchor="middle">App de Ana</text>
+    <text x="65" y="158" class="ix" text-anchor="middle">tienda.com</text>
+    <g data-desde="0">
+      <rect x="170" y="110" width="140" height="64" rx="12" class="caja" stroke="#3ef0ff" />
+      <text x="240" y="138" class="is" text-anchor="middle">smtp.tienda.com</text>
+      <text x="240" y="158" class="ix" text-anchor="middle">servidor de Ana</text>
+      <path d="M124,142 H166" stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#co-c)" />
+      <text x="145" y="102" class="ix" text-anchor="middle" fill="#3ef0ff">SMTP</text>
+      <text x="145" y="194" class="ix" text-anchor="middle">587</text>
+    </g>
+    <g data-desde="1">
+      <rect x="196" y="20" width="250" height="48" rx="10" class="caja" stroke="#ffe45c" />
+      <text x="321" y="40" class="ix" text-anchor="middle" fill="#ffe45c">DNS · correo.net MX</text>
+      <text x="321" y="58" class="ix" text-anchor="middle">→ 10 mx.correo.net</text>
+      <path d="M240,106 V72" stroke="#ffe45c" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#co-a)" />
+      <rect x="380" y="110" width="140" height="64" rx="12" class="caja" stroke="#5cf2a6" />
+      <text x="450" y="138" class="is" text-anchor="middle">mx.correo.net</text>
+      <text x="450" y="158" class="ix" text-anchor="middle">servidor de Luis</text>
+      <path d="M314,142 H376" stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#co-c)" />
+      <text x="345" y="102" class="ix" text-anchor="middle" fill="#3ef0ff">SMTP</text>
+      <text x="345" y="194" class="ix" text-anchor="middle">25</text>
+    </g>
+    <g data-desde="2">
+      {[['SPF', '¿servidor autorizado?'], ['DKIM', '¿firma válida?'], ['DMARC', '¿qué hacer si falla?']].map(([n, d], i) => (
+        <g>
+          <rect x={300 + i * 140} y="214" width="130" height="58" rx="10" class="caja" stroke="#5cf2a6" />
+          <text x={365 + i * 140} y="238" class="is" text-anchor="middle" fill="#5cf2a6">✓ {n}</text>
+          <text x={365 + i * 140} y="258" class="ix" text-anchor="middle">{d}</text>
+        </g>
+      ))}
+      <path d="M450,178 V210" stroke="#5cf2a6" stroke-width="1.2" marker-end="url(#co-v)" />
+    </g>
+    <g data-desde="3">
+      <rect x="580" y="90" width="130" height="104" rx="12" class="caja" stroke="#c56cf0" />
+      <text x="645" y="116" class="is" text-anchor="middle">Luis</text>
+      <text x="645" y="140" class="ix" text-anchor="middle">📱 teléfono</text>
+      <text x="645" y="160" class="ix" text-anchor="middle">💻 computadora</text>
+      <text x="645" y="180" class="ix" text-anchor="middle">mismo buzón</text>
+      <path d="M576,142 H524" stroke="#ff4fd8" stroke-width="1.6" marker-start="url(#co-r)" />
+      <text x="550" y="102" class="ix" text-anchor="middle" fill="#ff4fd8">IMAP</text>
+      <text x="550" y="194" class="ix" text-anchor="middle">993</text>
+    </g>
+    <Flechas id="co" />
+  </svg>
+</Ilustracion>

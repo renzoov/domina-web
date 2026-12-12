@@ -1,0 +1,63 @@
+---
+// Autenticación en la web: sesión con cookie (el servidor recuerda), token firmado (el servidor
+// verifica sin recordar), OAuth (otro te presenta, sin darle tu contraseña a nadie) y passkeys
+// (una clave privada que no sale del dispositivo y solo firma para el dominio correcto).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  '<b>Sesión</b>: entras con tu contraseña, el servidor crea una sesión en su base de datos y te da una cookie con un número al azar que la identifica. En cada petición busca ese número. Cerrar la sesión es borrar la fila.',
+  '<b>Token firmado</b> (como un JWT): el servidor escribe quién eres y hasta cuándo vale, lo <b>firma</b> y te lo entrega. Cualquier servidor que conozca la clave puede verificarlo sin buscar nada. A cambio, es difícil anularlo antes de que venza: por eso suelen durar minutos.',
+  '<b>OAuth</b>, el «Entrar con…»: la app te manda a la página del proveedor, ahí entras y aceptas qué datos compartir, y el proveedor devuelve a la app un <b>código</b>, que la app cambia por un token desde su servidor. La app nunca ve tu contraseña.',
+  '<b>Passkeys</b>: tu dispositivo crea un par de claves para cada sitio. El sitio guarda solo la pública. Para entrar, el sitio manda un desafío y tu dispositivo lo firma con la privada, tras pedirte la huella o el PIN. La firma está atada al dominio: en un sitio falso no funciona.',
+];
+---
+<Ilustracion titulo="Cuatro formas de decir «soy yo»" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Cuatro esquemas: sesión con cookie, token firmado, el flujo de OAuth y una passkey que firma un desafío.">
+    <g data-desde="0" data-hasta="0">
+      <rect x="20" y="90" width="150" height="70" rx="12" class="caja" stroke="#c56cf0" /><text x="95" y="130" class="is" text-anchor="middle">Navegador</text>
+      <rect x="400" y="90" width="150" height="70" rx="12" class="caja" stroke="#5cf2a6" /><text x="475" y="130" class="is" text-anchor="middle">Servidor</text>
+      <rect x="590" y="90" width="110" height="70" rx="12" class="caja" stroke="#ffe45c" /><text x="645" y="120" class="ix" text-anchor="middle" fill="#ffe45c">sesiones</text><text x="645" y="140" class="ix" text-anchor="middle">a91f → Ana</text>
+      <path d="M396,104 H174" stroke="#5cf2a6" stroke-width="1.4" marker-end="url(#au-v)" /><text x="285" y="98" class="ix" text-anchor="middle" fill="#5cf2a6">Set-Cookie: sid=a91f</text>
+      <path d="M174,146 H396" stroke="#3ef0ff" stroke-width="1.4" marker-end="url(#au-c)" /><text x="285" y="140" class="ix" text-anchor="middle" fill="#3ef0ff">Cookie: sid=a91f</text>
+      <path d="M554,125 H586" stroke="#ffe45c" stroke-width="1.2" marker-end="url(#au-a)" />
+      <text x="360" y="210" class="ix" text-anchor="middle">el servidor recuerda: sid es un número sin significado</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <rect x="120" y="70" width="480" height="70" rx="10" fill="rgba(13,7,32,0.95)" stroke="#ffe45c" />
+      <text x="140" y="98" class="ix" fill="#ff4fd8">eyJhbGciOiJFUzI1NiJ9</text><text x="290" y="98" class="ix">.</text>
+      <text x="298" y="98" class="ix" fill="#3ef0ff">eyJzdWIiOiJhbmEiLCJleHAiOjE3…</text><text x="510" y="98" class="ix">.</text>
+      <text x="518" y="98" class="ix" fill="#5cf2a6">Mz8k…</text>
+      <text x="200" y="124" class="ix" text-anchor="middle" fill="#ff4fd8">cabecera</text>
+      <text x="400" y="124" class="ix" text-anchor="middle" fill="#3ef0ff">{'{'}"sub":"ana","exp":…{'}'}</text>
+      <text x="545" y="124" class="ix" text-anchor="middle" fill="#5cf2a6">firma</text>
+      <text x="360" y="180" class="ix" text-anchor="middle">Authorization: Bearer eyJ…  → el servidor verifica la firma, sin buscar nada</text>
+      <text x="360" y="206" class="ix" text-anchor="middle" fill="#ff7a8e">los datos van a la vista (codificados, no cifrados) · anularlo antes de tiempo es difícil</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      {[['App', 60, '#c56cf0'], ['Tú, en la página', 360, '#3ef0ff'], ['Servidor de la app', 640, '#5cf2a6']].map(([n, x, c]) => (
+        <g><rect x={Number(x) - 70} y="40" width="140" height="56" rx="10" class="caja" stroke={String(c)} /><text x={Number(x)} y="66" class="ix" text-anchor="middle">{n}</text></g>
+      ))}
+      <text x="360" y="88" class="ix" text-anchor="middle">del proveedor</text>
+      <path d="M130,118 H290" stroke="#3ef0ff" stroke-width="1.3" marker-end="url(#au-c)" /><text x="210" y="112" class="ix" text-anchor="middle">1 · te redirige</text>
+      <path d="M360,100 V140" stroke="#ffe45c" stroke-width="1.3" marker-end="url(#au-a)" /><text x="370" y="128" class="ix">2 · entras y aceptas</text>
+      <path d="M290,170 H130" stroke="#5cf2a6" stroke-width="1.3" marker-end="url(#au-v)" /><text x="210" y="164" class="ix" text-anchor="middle">3 · vuelves con un código</text>
+      <path d="M130,210 H566" stroke="#c56cf0" stroke-width="1.3" marker-end="url(#au-p)" /><text x="350" y="204" class="ix" text-anchor="middle">4 · la app pasa el código a su servidor, que lo cambia por un token</text>
+      <text x="360" y="260" class="ix" text-anchor="middle" fill="#5cf2a6">tu contraseña solo la ve el proveedor</text>
+    </g>
+    <g data-desde="3">
+      <rect x="20" y="70" width="190" height="110" rx="12" class="caja" stroke="#c56cf0" />
+      <text x="115" y="98" class="is" text-anchor="middle">Tu dispositivo</text>
+      <text x="115" y="124" class="ix" text-anchor="middle" fill="#ff4fd8">🔑 privada (no sale)</text>
+      <text x="115" y="148" class="ix" text-anchor="middle">huella o PIN</text>
+      <rect x="510" y="70" width="190" height="110" rx="12" class="caja" stroke="#5cf2a6" />
+      <text x="605" y="98" class="is" text-anchor="middle">tienda.com</text>
+      <text x="605" y="124" class="ix" text-anchor="middle" fill="#5cf2a6">🔓 pública</text>
+      <path d="M506,96 H214" stroke="#3ef0ff" stroke-width="1.4" marker-end="url(#au-c)" /><text x="360" y="90" class="ix" text-anchor="middle" fill="#3ef0ff">desafío: 7c41e9…</text>
+      <path d="M214,154 H506" stroke="#5cf2a6" stroke-width="1.4" marker-end="url(#au-v)" /><text x="360" y="148" class="ix" text-anchor="middle" fill="#5cf2a6">firma(desafío + «tienda.com»)</text>
+      <rect x="200" y="214" width="320" height="50" rx="10" class="caja" stroke="#ff7a8e" />
+      <text x="360" y="236" class="ix" text-anchor="middle" fill="#ff7a8e">en tienda-com.xyz (falso), el dispositivo</text>
+      <text x="360" y="254" class="ix" text-anchor="middle" fill="#ff7a8e">no tiene clave para ese dominio: no hay nada que robar</text>
+    </g>
+    <Flechas id="au" />
+  </svg>
+</Ilustracion>

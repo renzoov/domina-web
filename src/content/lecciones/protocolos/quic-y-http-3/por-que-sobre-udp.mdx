@@ -1,0 +1,73 @@
+---
+titulo: Por qué sobre UDP
+linea: protocolos
+tramo: quic-y-http-3
+tema: por-que-sobre-udp
+minutos: 8
+resumen: 'Por qué QUIC no reemplazó a TCP sino que se construyó encima de UDP: el núcleo del sistema, la osificación de los equipos del camino, y qué hace QUIC por su cuenta.'
+intro: 'El tramo anterior terminó con un problema que HTTP/2 no podía resolver: TCP entrega todo en orden, y una pérdida frena a todos los streams. Lo natural sería arreglar TCP. Esta lección cuenta por qué eso era casi imposible, y la salida ingeniosa que se eligió.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en dónde vive cada protocolo: en el núcleo del sistema o en la aplicación.'
+---
+import PorQueUdp from '../../../../components/ilustraciones/PorQueUdp.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<PorQueUdp />
+
+## Qué hace QUIC que antes hacía TCP (y más)
+
+| Función | TCP + TLS | QUIC |
+| --- | --- | --- |
+| **Entregar todo sin pérdidas** | TCP | QUIC, con sus propios acuses y retransmisiones |
+| **Control de congestión** | En el núcleo | En la aplicación (se puede cambiar de algoritmo sin tocar el sistema) |
+| **Cifrado** | TLS, aparte, encima | TLS 1.3 integrado, obligatorio |
+| **Orden** | Uno solo para toda la conexión | Uno por stream |
+| **Identificar la conexión** | IP y puertos | Un identificador de conexión |
+
+QUIC nació en Google alrededor de 2012, se estandarizó en la IETF en 2021 (RFC 9000), y HTTP/3 —HTTP sobre QUIC— en 2022. Hoy lo usan los navegadores principales y buena parte del tráfico de las grandes plataformas.
+
+<Analogia titulo="Mandar paquetes por el correo normal">
+  Querías un servicio de mensajería nuevo, pero las aduanas (los equipos del camino) solo dejan pasar dos tipos de cajas conocidas. Así que usas la caja más simple y aceptada de todas, y por dentro armas tu propio sistema: numeras, confirmas recepción, reenvías lo perdido.
+  <Fragment slot="rompe">
+    Además, sellas la caja por dentro: la aduana ve que es una caja común, pero no puede leer ni las etiquetas internas. En el correo eso sería sospechoso; en QUIC es justamente la idea, para que nadie en el camino dependa de cómo se ve por dentro y vuelva a impedir cambios.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="UDP no se vuelve confiable">
+  UDP sigue siendo UDP: manda paquetes sin garantías. QUIC es el que agrega la confiabilidad, encima. Desde fuera, una conexión QUIC parece un intercambio de paquetes UDP al puerto 443; lo interesante está adentro, cifrado.
+</Nota>
+
+<BajoElCapo titulo="El precio de vivir en la aplicación">
+  Hacer el transporte en el programa en vez de en el núcleo tiene un costo: más trabajo de procesador. Los sistemas operativos llevan décadas optimizando TCP, incluso con ayuda de la tarjeta de red. QUIC cifra cada paquete y lo procesa fuera del núcleo, y al principio usaba bastante más CPU. Con el tiempo aparecieron optimizaciones (mandar muchos paquetes UDP en una sola llamada al sistema), pero sigue siendo más caro de servir.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="udp-osificacion"
+    pregunta="¿Qué es la osificación de un protocolo?"
+    opciones={['Que se vuelve lento con los años', 'Que los equipos del camino dependen de cómo se ve y rechazan cualquier cambio, así que ya no se puede modificar', 'Que se cifra', 'Que se vuelve obsoleto por ley']}
+    correcta={1}
+    explicacion="Firewalls y NAT que inspeccionan TCP hacen que cualquier novedad se descarte en el camino."
+  />
+  <Opciones
+    id="udp-donde"
+    pregunta="¿Por qué QUIC se puede actualizar mucho más rápido que TCP?"
+    opciones={['Porque es más chico', 'Porque corre dentro de la aplicación (navegador, servidor), no en el núcleo del sistema operativo', 'Porque no tiene control de congestión', 'Porque lo controla una sola empresa']}
+    correcta={1}
+    explicacion="Una actualización del navegador basta, sin esperar a que cada sistema cambie su núcleo."
+  />
+  <Escribe
+    id="udp-puerto"
+    pregunta="¿Por qué puerto UDP suele ir una conexión QUIC de HTTP/3?"
+    respuestas={['443']}
+    ejemplo="Un número"
+    pistas={['El mismo número que HTTPS sobre TCP.']}
+    explicacion="El <b>443</b>, igual que HTTPS, pero en UDP."
+  />
+</Ejercicios>

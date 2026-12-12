@@ -1,0 +1,63 @@
+---
+// Same-origin policy: el origen es esquema + host + puerto. Una página puede mandar peticiones a otro
+// origen, pero no leer la respuesta; tampoco tocar el DOM de un iframe de otro origen. Mismo sitio ≠ mismo origen.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'El <b>origen</b> de una página son tres cosas juntas: el esquema (<code>https</code>), el host (<code>tienda.com</code>) y el puerto (<code>443</code>). Si cambia cualquiera de las tres, es otro origen.',
+  'Compara cada dirección con <code>https://tienda.com</code>. La ruta no cuenta, pero <code>http</code> en vez de <code>https</code>, un subdominio o un puerto distinto ya son <b>otro origen</b>.',
+  'La regla: una página de <code>malo.com</code> puede <b>mandar</b> una petición a <code>banco.com</code>, y el navegador le agrega las cookies del banco. Lo que <b>no puede</b> es <b>leer la respuesta</b>. Tus datos del banco nunca llegan al JavaScript de <code>malo.com</code>.',
+  'Ojo con otra palabra que se parece: <b>sitio</b>. <code>tienda.com</code> y <code>pagos.tienda.com</code> son orígenes distintos pero el <b>mismo sitio</b> (comparten el dominio registrable). Las cookies y <code>SameSite</code> piensan en sitios; la same-origin policy, en orígenes.',
+];
+const FILAS: [string, string, string][] = [
+  ['https://tienda.com/carrito', '✓ mismo origen', '#5cf2a6'],
+  ['http://tienda.com', '✗ otro esquema', '#ff7a8e'],
+  ['https://pagos.tienda.com', '✗ otro host', '#ff7a8e'],
+  ['https://tienda.com:8443', '✗ otro puerto', '#ff7a8e'],
+  ['https://tienda.net', '✗ otro host', '#ff7a8e'],
+];
+---
+<Ilustracion titulo="Mismo origen" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="El origen como esquema, host y puerto; varias direcciones comparadas con https://tienda.com; malo.com puede enviar pero no leer.">
+    <g data-desde="0" data-hasta="1">
+      <rect x="150" y="18" width="110" height="40" rx="8" class="caja" stroke="#3ef0ff" /><text x="205" y="43" class="is" text-anchor="middle" fill="#3ef0ff">https://</text>
+      <rect x="266" y="18" width="150" height="40" rx="8" class="caja" stroke="#ff4fd8" /><text x="341" y="43" class="is" text-anchor="middle" fill="#ff4fd8">tienda.com</text>
+      <rect x="422" y="18" width="80" height="40" rx="8" class="caja" stroke="#ffe45c" /><text x="462" y="43" class="is" text-anchor="middle" fill="#ffe45c">:443</text>
+      <text x="520" y="43" class="ix">/carrito ← no cuenta</text>
+      <text x="205" y="76" class="ix" text-anchor="middle">esquema</text><text x="341" y="76" class="ix" text-anchor="middle">host</text><text x="462" y="76" class="ix" text-anchor="middle">puerto</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      {FILAS.map(([u, r, c], i) => (
+        <g>
+          <text x="150" y={120 + i * 32} class="is">{u}</text>
+          <text x="420" y={120 + i * 32} class="is" fill={c}>{r}</text>
+        </g>
+      ))}
+    </g>
+    <g data-desde="2">
+      <rect x="20" y="40" width="170" height="80" rx="12" class="caja" stroke="#ff7a8e" />
+      <text x="105" y="74" class="is" text-anchor="middle">Página de</text>
+      <text x="105" y="94" class="is" text-anchor="middle" fill="#ff7a8e">malo.com</text>
+      <rect x="530" y="40" width="170" height="80" rx="12" class="caja" stroke="#5cf2a6" />
+      <text x="615" y="84" class="is" text-anchor="middle">banco.com</text>
+      <path d="M194,64 H526" stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#mo-c)" />
+      <text x="360" y="56" class="ix" text-anchor="middle" fill="#3ef0ff">fetch('https://banco.com/saldo')  + cookies</text>
+      <path d="M526,100 H330" stroke="#5cf2a6" stroke-width="1.6" />
+      <text x="430" y="94" class="ix" text-anchor="middle" fill="#5cf2a6">{'{'}"saldo": 1250{'}'}</text>
+      <rect x="250" y="84" width="76" height="32" rx="8" class="caja" stroke="#ffe45c" />
+      <text x="288" y="105" class="ix" text-anchor="middle" fill="#ffe45c">navegador</text>
+      <text x="220" y="105" class="is" text-anchor="middle" fill="#ff7a8e">✗</text>
+      <text x="360" y="146" class="ix" text-anchor="middle">la petición sale, pero el JavaScript de malo.com no puede leer la respuesta</text>
+    </g>
+    <g data-desde="3">
+      <rect x="60" y="180" width="280" height="96" rx="12" fill="none" stroke="#ff4fd8" stroke-dasharray="5 4" />
+      <text x="200" y="202" class="ix" text-anchor="middle" fill="#ff4fd8">mismo sitio: tienda.com</text>
+      <rect x="80" y="214" width="110" height="44" rx="8" class="caja" /><text x="135" y="241" class="ix" text-anchor="middle">tienda.com</text>
+      <rect x="200" y="214" width="124" height="44" rx="8" class="caja" /><text x="262" y="241" class="ix" text-anchor="middle">pagos.tienda.com</text>
+      <text x="520" y="214" class="ix" text-anchor="middle">dos orígenes distintos,</text>
+      <text x="520" y="232" class="ix" text-anchor="middle">un mismo sitio</text>
+      <text x="520" y="260" class="ix" text-anchor="middle" fill="#ff7a8e">otro.com → otro sitio</text>
+    </g>
+    <Flechas id="mo" />
+  </svg>
+</Ilustracion>

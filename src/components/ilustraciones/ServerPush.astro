@@ -1,0 +1,48 @@
+---
+// La historia de Server Push: el servidor mandaba recursos sin que se los pidieran (PUSH_PROMISE);
+// en la práctica mandaba cosas que el navegador ya tenía en caché; los navegadores lo quitaron, y
+// lo reemplazó 103 Early Hints, que solo avisa qué conviene pedir.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'La idea parecía brillante: si el servidor sabe que toda página necesita <code>estilos.css</code>, ¿por qué esperar a que el navegador lea el HTML y lo pida? HTTP/2 trajo <b>Server Push</b>: el servidor lo manda junto con el HTML, sin que se lo pidan.',
+  'El servidor anuncia lo que va a empujar con un frame <b>PUSH_PROMISE</b> y lo manda en un stream propio, con número par. El navegador lo guarda, y cuando el HTML le pide ese CSS, ya lo tiene.',
+  'En la práctica falló: el servidor no sabe qué tiene el navegador en <b>caché</b>. En la segunda visita empujaba otra vez un CSS que ya estaba guardado, gastando el ancho de banda justo cuando más importaba. Y era difícil de configurar bien.',
+  'Las mediciones mostraron que casi nunca mejoraba, y los navegadores lo <b>quitaron</b> (Chrome en 2022). Lo reemplazó <b>103 Early Hints</b>: una respuesta preliminar que solo dice «vas a necesitar esto»; el navegador decide si lo pide o si ya lo tiene.',
+];
+---
+<Ilustracion titulo="Mandar sin que te pidan" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="El servidor empuja un CSS junto con el HTML; en la segunda visita lo empuja aunque ya está en caché; 103 Early Hints solo avisa.">
+    <rect x="20" y="110" width="130" height="70" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="85" y="140" class="is" text-anchor="middle">Navegador</text>
+    <rect x="570" y="110" width="130" height="70" rx="12" class="caja" stroke="#5cf2a6" />
+    <text x="635" y="150" class="is" text-anchor="middle">Servidor</text>
+    <path d="M154,124 H564" stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#sp-c)" />
+    <text x="360" y="116" class="ix" text-anchor="middle" fill="#3ef0ff">GET /  (stream 1)</text>
+    <g data-desde="0" data-hasta="1">
+      <path d="M564,150 H158" stroke="#5cf2a6" stroke-width="1.6" marker-end="url(#sp-v)" />
+      <text x="360" y="146" class="ix" text-anchor="middle" fill="#5cf2a6">← HTML (stream 1)</text>
+      <path d="M564,172 H158" stroke="#ffe45c" stroke-width="2" marker-end="url(#sp-a)" />
+      <text x="360" y="194" class="ix" text-anchor="middle" fill="#ffe45c">← estilos.css, sin pedirlo</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <text x="360" y="230" class="is" text-anchor="middle">PUSH_PROMISE · stream 2 (par: lo abre el servidor)</text>
+      <text x="85" y="162" class="ix" text-anchor="middle" fill="#5cf2a6">ya lo tengo ✓</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <path d="M564,150 H158" stroke="#5cf2a6" stroke-width="1.6" marker-end="url(#sp-v)" />
+      <path d="M564,172 H158" stroke="#ff7a8e" stroke-width="2" marker-end="url(#sp-r)" />
+      <text x="360" y="194" class="ix" text-anchor="middle" fill="#ff7a8e">← estilos.css otra vez (90 KB)</text>
+      <text x="85" y="162" class="ix" text-anchor="middle" fill="#ff7a8e">¡ya estaba en caché!</text>
+      <text x="360" y="240" class="is" text-anchor="middle" fill="#ff7a8e">ancho de banda gastado en la segunda visita</text>
+    </g>
+    <g data-desde="3">
+      <path d="M564,150 H158" stroke="#ffe45c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#sp-a)" />
+      <text x="360" y="168" class="ix" text-anchor="middle" fill="#ffe45c">← 103 Early Hints · Link: estilos.css; rel=preload</text>
+      <path d="M564,196 H158" stroke="#5cf2a6" stroke-width="1.6" marker-end="url(#sp-v)" />
+      <text x="360" y="214" class="ix" text-anchor="middle" fill="#5cf2a6">← 200 OK con el HTML</text>
+      <text x="360" y="256" class="is" text-anchor="middle" fill="#e6c2ff">solo avisa: el navegador decide si lo pide</text>
+    </g>
+    <Flechas id="sp" />
+  </svg>
+</Ilustracion>

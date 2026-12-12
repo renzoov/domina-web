@@ -1,0 +1,68 @@
+---
+titulo: Migración de conexión
+linea: protocolos
+tramo: quic-y-http-3
+tema: migracion-de-conexion
+minutos: 7
+resumen: 'Cómo una conexión QUIC sobrevive al cambio de red (del wifi a los datos móviles) gracias a los identificadores de conexión, cómo se comprueba la nueva ruta, y cómo se protege la privacidad.'
+intro: 'Con TCP, una conexión está atada a una dirección IP. Si tu celular cambia de red, todas sus conexiones se rompen y hay que abrir otras. QUIC desata la conexión de la dirección: es una de esas mejoras que el usuario nunca ve, pero nota.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate qué identifica a la conexión en TCP y qué en QUIC.'
+---
+import Migracion from '../../../../components/ilustraciones/Migracion.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Migracion />
+
+## Comprobar el camino nuevo
+
+Cuando llegan paquetes de una conexión conocida desde una dirección nueva, el servidor no se cambia a ciegas: alguien podría falsificar la dirección de origen para que el servidor mande una avalancha de datos a una víctima. Por eso manda un desafío (un frame PATH_CHALLENGE con un número al azar) a la dirección nueva, y solo la usa a pleno cuando recibe la respuesta correcta (PATH_RESPONSE).
+
+## No solo los celulares
+
+- Un **NAT** de tu casa o del operador puede cambiar el puerto que te asignó tras un rato sin tráfico. Con TCP, la conexión muere; con QUIC, sigue.
+- Una laptop que se desconecta del cable y pasa al wifi.
+
+<Analogia titulo="El número de expediente">
+  Si tu trámite en una oficina estuviera atado a la ventanilla donde empezaste, cambiar de ventanilla sería empezar de cero. Con un número de expediente, cualquier ventanilla puede seguir donde quedaste.
+  <Fragment slot="rompe">
+    Si siempre usaras el mismo número, cualquiera que lo viera en dos ventanillas sabría que eres la misma persona. QUIC cambia el número al moverse, con números de repuesto que acordó antes de forma cifrada, así que alguien que mira la red no puede unir los dos tramos.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El balanceo se complica">
+  Un balanceador de capa 4 que reparte por IP y puerto (tramo 14) mandaría los paquetes de la dirección nueva a otro servidor, que no conoce la conexión. Por eso los balanceadores que entienden QUIC reparten según el identificador de conexión, y los servidores codifican en él a cuál de ellos pertenece.
+</Nota>
+
+<BajoElCapo titulo="Migración solo desde el cliente">
+  En QUIC, solo el cliente puede iniciar una migración: el servidor se queda en su dirección. Existe una forma de que el servidor sugiera otra dirección preferida al terminar el saludo, por ejemplo para salir de una IP anycast compartida hacia la propia del servidor, pero es el cliente quien decide moverse.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="mig-tcp"
+    pregunta="¿Por qué se rompe una conexión TCP cuando el celular pasa del wifi a los datos móviles?"
+    opciones={['Porque TCP no funciona en celulares', 'Porque TCP identifica la conexión por las IP y puertos, y la IP del celular cambió', 'Porque el servidor la cierra', 'Por el cifrado']}
+    correcta={1}
+    explicacion="Para TCP, otra IP es otra conexión."
+  />
+  <Opciones
+    id="mig-desafio"
+    pregunta="¿Para qué manda el servidor un PATH_CHALLENGE a la dirección nueva?"
+    opciones={['Para cifrar', 'Para comprobar que esa dirección realmente es del cliente, y no una falsificación para dirigir tráfico a una víctima', 'Para medir el ancho de banda', 'Para cerrar la conexión']}
+    correcta={1}
+    explicacion="Sin esa comprobación, cualquiera podría usar al servidor para inundar una dirección ajena."
+  />
+  <Opciones
+    id="mig-privacidad"
+    pregunta="¿Por qué QUIC cambia de identificador de conexión al migrar?"
+    opciones={['Porque se agota', 'Para que nadie que mire la red pueda unir tu actividad en las dos redes por ese identificador', 'Para comprimir', 'Por una regla del DNS']}
+    correcta={1}
+    explicacion="Los identificadores de repuesto se acordaron antes, por el canal cifrado."
+  />
+</Ejercicios>

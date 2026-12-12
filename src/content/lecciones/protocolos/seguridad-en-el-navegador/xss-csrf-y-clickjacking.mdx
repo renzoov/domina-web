@@ -1,0 +1,94 @@
+---
+titulo: 'Los ataques clásicos: XSS, CSRF y clickjacking'
+linea: protocolos
+tramo: seguridad-en-el-navegador
+tema: xss-csrf-y-clickjacking
+minutos: 10
+resumen: 'Los tres ataques clásicos del navegador: XSS (código ajeno dentro de tu página), CSRF (otro sitio actúa con tus cookies) y clickjacking (clics robados con un iframe invisible), con sus defensas.'
+intro: 'Las lecciones anteriores presentaron las defensas: same-origin policy, CORS, cookies con atributos, CSP. Ahora toca conocer a los atacantes a los que apuntan. Los tres ataques de esta lección tienen más de veinte años y siguen apareciendo en las listas de fallos más comunes, porque cada uno nace de una función normal de la web usada con mala intención.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Para cada ataque, pregúntate qué función normal de la web aprovecha.'
+---
+import Ataques from '../../../../components/ilustraciones/Ataques.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ataques />
+
+## XSS: tres variantes
+
+- **Guardado**: el código malo queda en la base de datos (un comentario, un nombre de usuario) y se sirve a cada visitante. Es el más peligroso: uno solo infecta a miles.
+- **Reflejado**: el código viaja en la dirección, por ejemplo `buscar?q=<script>…`, y la página lo repite en el resultado sin escaparlo. El atacante tiene que hacerte abrir ese enlace.
+- **En el DOM**: el servidor no tiene la culpa: es el JavaScript de la página el que toma algo de la dirección y lo mete en el HTML con `innerHTML`.
+
+La defensa de base es **escapar**: convertir `<` en `&lt;` y compañía, para que el texto del usuario se muestre como texto y nunca se interprete como HTML. Los frameworks modernos (React, Vue, Astro) escapan por defecto; los agujeros aparecen al saltarse eso a propósito (`innerHTML`, `set:html`, `dangerouslySetInnerHTML`) con datos del usuario.
+
+## CSRF: el formulario que se envía solo
+
+```html
+<!-- en malo.com -->
+<form action="https://banco.com/transferir" method="POST" id="f">
+  <input name="a" value="cuenta-del-atacante">
+  <input name="monto" value="5000">
+</form>
+<script>f.submit()</script>
+```
+
+El navegador manda el formulario a `banco.com` con las cookies del banco. Las defensas, juntas: cookies `SameSite=Lax` o `Strict`; un **token anti-CSRF** (un valor al azar en cada formulario, que `malo.com` no puede leer por la same-origin policy); y revisar las cabeceras `Origin` o `Sec-Fetch-Site`, que el navegador pone y la página no puede falsificar.
+
+<Analogia titulo="El cheque firmado en blanco">
+  CSRF es como si alguien llenara un cheque con tus datos y lo dejara en tu escritorio para que lo firmes sin mirar, entre otros papeles. El banco ve tu firma y paga.
+  <Fragment slot="rompe">
+    Con un cheque, al menos lo firmaste tú, aunque sin mirar. En CSRF no haces nada: solo visitas una página, y tu navegador «firma» por ti poniendo las cookies. Por eso la defensa no puede depender de que la persona esté atenta: tiene que estar en el navegador y en el servidor.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Clickjacking: una línea de defensa">
+  Contra el clickjacking basta con que tu sitio diga quién puede mostrarlo en un `iframe`: `Content-Security-Policy: frame-ancestors 'none'` (o `'self'`). La cabecera vieja `X-Frame-Options: DENY` hace lo mismo y todavía se manda por compatibilidad. Un sitio sin ninguna de las dos puede ser incrustado por cualquiera.
+</Nota>
+
+<BajoElCapo titulo="Lo que un XSS puede hacer aunque la cookie sea HttpOnly">
+  HttpOnly impide robar la cookie, pero el script inyectado sigue corriendo dentro de tu página, con tu sesión. Puede leer todo lo que la página muestra, mandar peticiones a tu propia API (llevan las cookies solas, y es el mismo origen), cambiar el formulario de pago o dibujar un falso «tu sesión venció, vuelve a entrar». Por eso XSS se considera el más grave de los tres: neutraliza casi todas las demás defensas. Escapar, CSP estricta y Trusted Types se usan juntos.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="atq-xss"
+    pregunta="Un foro muestra el nombre de cada usuario sin escaparlo, y alguien se pone de nombre <code>&lt;script&gt;…&lt;/script&gt;</code>. ¿Qué ataque es?"
+    opciones={['CSRF', 'XSS guardado', 'Clickjacking', 'DDoS']}
+    correcta={1}
+    explicacion="El código queda guardado y corre en el navegador de cada persona que ve ese nombre."
+  />
+  <Opciones
+    id="atq-csrf"
+    pregunta="¿Por qué un token anti-CSRF en cada formulario frena el ataque?"
+    opciones={['Porque cifra el formulario', 'Porque malo.com no puede leer la página del banco para conocer el token, así que su formulario falso no lo lleva', 'Porque bloquea las cookies', 'Porque obliga a usar HTTPS']}
+    correcta={1}
+    explicacion="La same-origin policy impide leer la página del banco desde otro sitio. Sin el token, el servidor rechaza el envío."
+  />
+  <Detective
+    id="atq-click"
+    pregunta="Usuarios dicen que se suscribieron a tu plan pago «sin querer», después de jugar a un juego en otra página. Mira lo que ves. ¿Qué pasó y cómo se evita?"
+    opciones={['Un XSS; se evita escapando', 'Clickjacking: tu página de suscripción estaba en un iframe invisible del juego; se evita con frame-ancestors', 'CSRF; se evita con HTTPS', 'Un error de cobro']}
+    correcta={1}
+    pistas={['Mira el HTML del juego.', '¿Qué cabecera falta en tu respuesta?']}
+    explicacion="El botón «Jugar» estaba debajo de tu botón «Suscribirme», invisible. Con frame-ancestors, el navegador se niega a mostrar tu página dentro de otro sitio."
+  >
+    <pre slot="figura">{`juego-gratis.xyz:
+  <iframe src="https://tusitio.com/suscribirse" style="opacity:0; position:absolute; top:212px">
+  <button>¡Jugar!</button>   (justo debajo)
+respuesta de tusitio.com: sin frame-ancestors · sin X-Frame-Options`}</pre>
+  </Detective>
+  <Ordena
+    id="atq-orden"
+    pregunta="Ordena un ataque CSRF de principio a fin."
+    elementos={['Inicias sesión en tu banco', 'Más tarde visitas una página del atacante', 'Esa página envía un formulario oculto al banco', 'Tu navegador agrega las cookies del banco', 'El banco ejecuta la transferencia creyendo que fuiste tú']}
+    explicacion="El ataque solo necesita que tengas una sesión abierta y visites la página equivocada."
+  />
+</Ejercicios>

@@ -1,0 +1,68 @@
+---
+titulo: 'Fin del tramo: APIs'
+linea: protocolos
+tramo: apis
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Reto del tramo 22: diseñar rutas REST, elegir entre REST, GraphQL, gRPC y webhooks, y diagnosticar errores de formatos y reintentos.'
+intro: 'Una API es un contrato entre programas que no se conocen. Estos casos son decisiones y diagnósticos reales: cómo nombrar una ruta, qué estilo conviene a cada sistema, y qué pasa cuando el contrato se rompe en silencio.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'Pregúntate quién llama a quién, con qué frecuencia, y qué pasa si el mensaje llega dos veces o no llega.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Opciones
+    id="reto22-ruta"
+    pregunta="Hay que cancelar el pedido 42. ¿Cuál de estas formas respeta mejor REST?"
+    opciones={['GET /cancelarPedido?id=42', 'PATCH /pedidos/42 con {"estado": "cancelado"}', 'POST /pedidos/42/borrarYCancelar', 'GET /pedidos/42/cancelar']}
+    correcta={1}
+    explicacion="Cancelar es cambiar el estado del recurso: PATCH sobre su dirección. Nunca un GET que cambie algo."
+  />
+  <Opciones
+    id="reto22-elige"
+    pregunta="Una empresa tiene 40 servicios internos que se llaman entre sí miles de veces por segundo, escritos en Go, Java y Python. ¿Qué estilo conviene entre ellos?"
+    opciones={['Webhooks', 'gRPC: contrato estricto, código generado para cada lenguaje y mensajes binarios', 'Un archivo CSV por llamada', 'GraphQL con subscriptions']}
+    correcta={1}
+    explicacion="Muchos lenguajes, mucho tráfico y nadie leyendo los mensajes: el terreno de gRPC."
+  />
+  <Opciones
+    id="reto22-front"
+    pregunta="Una app tiene versión web, iOS y Android, y cada pantalla combina datos de usuarios, productos y reseñas de forma distinta. ¿Qué estilo ayuda más al equipo de frontend?"
+    opciones={['gRPC directo desde el navegador', 'GraphQL: cada cliente pide la forma exacta que necesita, en un viaje', 'SOAP', 'Polling de un archivo JSON']}
+    correcta={1}
+    explicacion="Clientes distintos que combinan los mismos recursos de formas distintas: para eso se inventó GraphQL."
+  />
+  <Detective
+    id="reto22-firma"
+    pregunta="Tu receptor de webhooks rechaza todas las firmas desde que agregaste un paso que convierte el cuerpo en objeto y lo vuelve a texto antes de verificar. Mira lo que ves. ¿Por qué?"
+    opciones={['El secreto cambió', 'La firma se calcula sobre los bytes exactos recibidos, y al reescribir el JSON cambian los espacios y el orden', 'HMAC no funciona con JSON', 'El emisor está caído']}
+    correcta={1}
+    pistas={['Compara los dos cuerpos byte por byte.', '¿Sobre qué se calculó la firma?']}
+    explicacion="Hay que verificar con el cuerpo crudo, tal como llegó, y recién después convertirlo."
+  >
+    <pre slot="figura">{`recibido:   {"id":"evt_7","tipo":"pago.aprobado"}
+verificado: { "id": "evt_7", "tipo": "pago.aprobado" }
+resultado:  firma inválida (401)`}</pre>
+  </Detective>
+  <Escribe
+    id="reto22-proto"
+    pregunta="En Protobuf, el entero 42 en el campo 1 ocupa 2 bytes: uno para la etiqueta y otro para el valor. ¿Cuántos caracteres ocupa en JSON el texto <code>&quot;id&quot;:42</code>?"
+    respuestas={['7']}
+    ejemplo="Un número"
+    pistas={['Cuenta comillas, letras, los dos puntos y los dígitos.']}
+    explicacion="<b>7</b>: <code>&quot;</code>, <code>i</code>, <code>d</code>, <code>&quot;</code>, <code>:</code>, <code>4</code>, <code>2</code>. Más del triple, y el nombre se repite en cada objeto."
+  />
+  <Ordena
+    id="reto22-historia"
+    pregunta="Ordena estos estilos de API según se popularizaron, del más viejo al más nuevo."
+    elementos={['SOAP con XML', 'REST con JSON', 'GraphQL y gRPC (publicados en 2015)']}
+    explicacion="SOAP dominó los 2000, REST con JSON lo reemplazó en la web, y en 2015 Facebook y Google publicaron GraphQL y gRPC."
+  />
+</Ejercicios>

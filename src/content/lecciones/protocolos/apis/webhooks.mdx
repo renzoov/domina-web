@@ -1,0 +1,73 @@
+---
+titulo: Webhooks
+linea: protocolos
+tramo: apis
+tema: webhooks
+minutos: 8
+resumen: 'Webhooks: cuando otro servicio te llama a ti. La URL que registras, el evento que llega, la firma HMAC que lo autentica, los reintentos y por qué todo debe poder procesarse dos veces.'
+intro: 'REST, GraphQL y gRPC tienen algo en común: tú preguntas y el otro responde. Pero muchas veces lo que importa es enterarse de algo que pasó del otro lado: un pago se aprobó, alguien subió código, llegó un mensaje. Preguntar cada minuto es el polling de siempre. La solución entre servidores tiene un nombre gracioso: webhook.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en hacia dónde van las flechas antes y después, y en qué protege la firma.'
+---
+import Webhooks from '../../../../components/ilustraciones/Webhooks.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Webhooks />
+
+## Las reglas de un buen receptor
+
+1. **Verifica la firma** antes de creer nada. Compara con una función de tiempo constante, para no dar pistas a quien prueba firmas.
+2. **Revisa la hora** del evento (viene en la firma). Si tiene más de unos minutos, descártalo: alguien podría estar reenviando un evento viejo capturado.
+3. **Responde rápido** con un `2xx` y procesa después, en una cola. Si tardas, el emisor da tu respuesta por perdida y reintenta.
+4. **Sé idempotente**: guarda el `id` de cada evento procesado y no repitas el trabajo si llega dos veces.
+5. **No confíes en el orden**: «pago aprobado» puede llegar antes que «pago creado». Si el orden importa, consulta el estado actual a la API del emisor.
+
+<Analogia titulo="Dejar tu número en la tienda">
+  En vez de pasar todos los días a preguntar si llegó tu pedido, dejas tu número de teléfono y te llaman cuando llega.
+  <Fragment slot="rompe">
+    Cuando te llama la tienda, reconoces la voz. Un webhook llega desde internet a una URL pública: cualquiera puede llamar diciendo que es la tienda. Por eso hace falta la firma, que es como una contraseña que solo la tienda conoce, y que cambia con cada mensaje.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Probarlos en tu computadora" tipo="consejo">
+  El emisor necesita llegar a tu URL desde internet, y tu computadora no tiene una dirección pública (el NAT del tramo 4). Para desarrollar se usa un túnel (servicios como los de Cloudflare o ngrok) que da una URL pública temporal y reenvía todo a tu máquina. Muchas plataformas también tienen un botón para reenviar un evento de prueba.
+</Nota>
+
+<BajoElCapo titulo="Cómo funciona la firma">
+  Al registrar el webhook, el emisor te da un **secreto**. Para cada envío calcula un HMAC-SHA256 de la hora y el cuerpo exacto, con ese secreto, y lo pone en una cabecera (los nombres varían: `Stripe-Signature`, `X-Hub-Signature-256`…). Tú haces el mismo cálculo con el cuerpo **tal como llegó**, byte por byte, antes de convertirlo en objeto: si lo conviertes y lo vuelves a texto, un espacio distinto cambia la firma. Hay un intento de estandarizar todo esto, *Standard Webhooks*, con cabeceras `webhook-id`, `webhook-timestamp` y `webhook-signature` iguales para todos.
+</BajoElCapo>
+
+<Ejercicios>
+  <Ordena
+    id="wh-orden"
+    pregunta="Ordena lo que hace un buen receptor de webhooks al llegar un evento."
+    elementos={['Verifica la firma con el secreto', 'Revisa que la hora del evento sea reciente', 'Responde 200 enseguida', 'Procesa el evento en segundo plano, si su id no se vio antes']}
+    explicacion="Primero asegurarse de que es auténtico y fresco, después contestar rápido y, recién entonces, hacer el trabajo."
+  />
+  <Opciones
+    id="wh-firma"
+    pregunta="¿Para qué sirve la firma de un webhook?"
+    opciones={['Para comprimir el cuerpo', 'Para probar que el evento lo mandó quien dice y que nadie lo modificó', 'Para cifrar la URL', 'Para que llegue más rápido']}
+    correcta={1}
+    explicacion="Solo quien conoce el secreto puede calcular la firma correcta de ese cuerpo exacto."
+  />
+  <Detective
+    id="wh-doble"
+    pregunta="Algunos clientes reciben dos correos de «gracias por tu compra» y su compra figura dos veces. Mira lo que ves. ¿Por qué?"
+    opciones={['El cliente compró dos veces', 'El receptor tardó más de lo que el emisor espera, el emisor reintentó, y el receptor procesó el mismo evento dos veces', 'La firma estaba mal', 'El correo se duplicó solo']}
+    correcta={1}
+    pistas={['Mira el tiempo de respuesta del primer intento.', '¿Es el mismo id?']}
+    explicacion="Responder rápido y descartar los id ya vistos lo evita. Los reintentos son parte del contrato: hay que contar con ellos."
+  >
+    <pre slot="figura">{`10:02:01  evt_51f  pago.aprobado  → respuesta en 31 s  (el emisor espera 30 s)
+10:03:02  evt_51f  pago.aprobado  → reintento · 200 en 0,4 s
+receptor: pedido creado ×2 · correo enviado ×2`}</pre>
+  </Detective>
+</Ejercicios>

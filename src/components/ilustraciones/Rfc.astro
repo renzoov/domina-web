@@ -1,0 +1,48 @@
+---
+// Cómo nace un estándar en la IETF: alguien escribe un Internet-Draft, un grupo de trabajo lo discute en
+// la lista de correo y lo prueba con implementaciones, se busca consenso aproximado, el IESG lo revisa
+// y sale como RFC con un número que nunca cambia.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Cualquiera puede proponer algo: escribe un <b>Internet-Draft</b>, un borrador público que caduca a los seis meses si nadie lo renueva. No hace falta ser socio ni pagar: la IETF no tiene miembros, solo participantes.',
+  'Si el tema interesa, lo adopta un <b>grupo de trabajo</b>. La discusión ocurre sobre todo en una <b>lista de correo</b> abierta, y en reuniones tres veces por año. El borrador pasa por decenas de versiones.',
+  'No se vota. Se busca <b>consenso aproximado</b>: que las objeciones se hayan escuchado y respondido, aunque no todos estén de acuerdo. Y pesa mucho que haya <b>código que funcione</b>: varias implementaciones que se entiendan entre sí.',
+  'El <b>IESG</b>, que coordina las áreas técnicas, hace una revisión final. Si pasa, se publica como <b>RFC</b> con un número fijo. Un RFC nunca se modifica: si hay que corregirlo, sale otro RFC que lo reemplaza.',
+];
+const ETAPAS: [string, string, string][] = [
+  ['draft-ana-quic-00', 'Internet-Draft', '#c2b6e9'],
+  ['grupo QUIC', 'lista + reuniones', '#3ef0ff'],
+  ['consenso', 'y código que anda', '#ffe45c'],
+  ['RFC 9000', 'para siempre', '#5cf2a6'],
+];
+---
+<Ilustracion titulo="De borrador a RFC" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Cuatro etapas: Internet-Draft, grupo de trabajo, consenso aproximado con implementaciones, y publicación como RFC.">
+    {ETAPAS.map(([t, d, c], i) => (
+      <g data-desde={String(i)}>
+        <rect x={20 + i * 176} y="60" width="152" height="80" rx="12" class="caja" stroke={c} />
+        <text x={96 + i * 176} y="94" class="is" text-anchor="middle" fill={c}>{t}</text>
+        <text x={96 + i * 176} y="116" class="ix" text-anchor="middle">{d}</text>
+        {i > 0 && <path d={`M${i * 176 - 2},100 H${16 + i * 176}`} stroke={c} stroke-width="1.4" marker-end="url(#rf-g)" />}
+      </g>
+    ))}
+    <g data-desde="1">
+      {['-01', '-02', '…', '-34'].map((v, i) => (
+        <text x={150 + i * 40} y="170" class="ix" fill="#3ef0ff">{v}</text>
+      ))}
+      <text x="150" y="190" class="ix">cientos de mensajes en la lista</text>
+    </g>
+    <g data-desde="2">
+      <rect x="360" y="200" width="170" height="70" rx="10" fill="none" stroke="#ffe45c" stroke-dasharray="4 3" />
+      <text x="445" y="226" class="ix" text-anchor="middle" fill="#ffe45c">«rough consensus</text>
+      <text x="445" y="244" class="ix" text-anchor="middle" fill="#ffe45c">and running code»</text>
+    </g>
+    <g data-desde="3">
+      <text x="624" y="170" class="ix" text-anchor="middle">revisión del IESG</text>
+      <text x="624" y="200" class="ix" text-anchor="middle" fill="#5cf2a6">si hay errores:</text>
+      <text x="624" y="218" class="ix" text-anchor="middle" fill="#5cf2a6">un RFC nuevo lo reemplaza</text>
+    </g>
+    <Flechas id="rf" />
+  </svg>
+</Ilustracion>

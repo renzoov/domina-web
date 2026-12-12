@@ -1,0 +1,77 @@
+---
+titulo: Handshake integrado con TLS
+linea: protocolos
+tramo: quic-y-http-3
+tema: handshake-integrado-con-tls
+minutos: 8
+resumen: 'Cómo QUIC une el saludo de transporte y el de TLS 1.3 en una sola ida y vuelta, qué es 0-RTT y por qué solo sirve para peticiones que no cambian nada.'
+intro: 'En el tramo 7 viste que TLS 1.3 ya había bajado su saludo a una ida y vuelta. Pero seguía sentado encima de TCP, que pedía la suya antes. QUIC se diseñó con el cifrado adentro desde el principio, y eso le permite ahorrar una vuelta entera en cada conexión nueva.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Cuenta las idas y vueltas antes de que salga la petición en cada caso.'
+---
+import HandshakeQuic from '../../../../components/ilustraciones/HandshakeQuic.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<HandshakeQuic />
+
+## Cuánto se nota
+
+Con una ida y vuelta de 100 ms (un usuario lejos del servidor, o en datos móviles):
+
+| | Antes de la primera respuesta |
+| --- | --- |
+| **TCP + TLS 1.3** | unos 300 ms |
+| **QUIC** | unos 200 ms |
+| **QUIC con 0-RTT** | unos 100 ms |
+
+En una red cercana, de 10 ms, la diferencia es chica. En una red lejana o lenta, cada vuelta ahorrada se nota a simple vista. Por eso QUIC beneficia más justo a quienes peor conexión tienen.
+
+## Cifrado de verdad, por todos lados
+
+En TCP + TLS, las cabeceras de TCP viajan a la vista: números de secuencia, acuses, ventanas. En QUIC, casi todo va cifrado, incluso los números de paquete y los acuses. Lo único visible es lo mínimo para que el paquete llegue: el identificador de conexión y unos pocos bits.
+
+<Analogia titulo="Presentarse y mostrar el documento a la vez">
+  Antes había que tocar el timbre, esperar a que abrieran, y recién entonces mostrar tu documento y esperar que lo revisen: dos esperas. Con QUIC, tocas el timbre con el documento ya en la mano, y te abren con todo revisado.
+  <Fragment slot="rompe">
+    Con 0-RTT, incluso dejas tu pedido en el buzón junto con el documento, sin esperar a que abran. Pero alguien podría fotocopiar ese pedido del buzón y dejarlo de nuevo: por eso el 0-RTT solo vale para pedidos inofensivos si se repiten.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="0-RTT y la repetición">
+  Un atacante que captura el primer paquete de 0-RTT puede reenviarlo, y el servidor lo procesaría dos veces. Para un `GET` de una página no importa. Para «transferir 100 soles», sí. Por eso los navegadores solo mandan peticiones seguras en 0-RTT, y los servidores pueden rechazarlo o responder `425 Too Early` para que el cliente espere al saludo completo.
+</Nota>
+
+<BajoElCapo titulo="Lo mismo existe en TCP, a medias">
+  TLS 1.3 sobre TCP también tiene 0-RTT, y TCP tiene una función parecida llamada TCP Fast Open, que manda datos en el primer paquete del saludo. Pero TCP Fast Open casi nunca se usó: muchos equipos del camino descartaban esos paquetes por ser raros. Es otro ejemplo de la osificación que QUIC evita cifrándolo todo.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="hsq-vueltas"
+    pregunta="¿Cuántas idas y vueltas necesita QUIC, en una conexión nueva, antes de poder mandar la petición?"
+    opciones={['Ninguna', 'Una: el saludo de transporte y el de TLS van juntos', 'Dos', 'Tres']}
+    correcta={1}
+    explicacion="TCP + TLS 1.3 necesitan dos. QUIC las une en una."
+  />
+  <Opciones
+    id="hsq-0rtt"
+    pregunta="¿Qué petición NO conviene mandar en 0-RTT?"
+    opciones={['GET de la portada', 'GET de una imagen', 'POST que confirma un pago', 'GET de una hoja de estilos']}
+    correcta={2}
+    explicacion="El 0-RTT se puede repetir. Un pago repetido sería un desastre."
+  />
+  <Escribe
+    id="hsq-425"
+    pregunta="¿Qué código de estado puede responder un servidor para pedir al cliente que repita la petición después del saludo completo?"
+    respuestas={['425']}
+    ejemplo="Un número de tres cifras"
+    pistas={['Se llama Too Early.']}
+    explicacion="<b>425 Too Early</b>."
+  />
+</Ejercicios>

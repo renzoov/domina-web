@@ -1,0 +1,94 @@
+---
+titulo: CORS
+linea: protocolos
+tramo: seguridad-en-el-navegador
+tema: cors
+minutos: 10
+resumen: 'CORS: cómo un servidor autoriza a otro origen a leer sus respuestas. Peticiones simples y preflight, las cabeceras Access-Control-*, las cookies, y por qué CORS no protege al servidor.'
+intro: 'La same-origin policy es justa, pero muy estricta. Tu sitio vive en app.tienda.com y tu API en api.tienda.com: son orígenes distintos, así que tu propio sitio no podría leer tu propia API. Hacía falta una forma de que el servidor diga «a este origen, sí». Esa forma es CORS, y es una de las fuentes de errores más comunes en la consola.'
+guia:
+  titulo: Qué mirar en el simulador
+  texto: 'Empieza con un GET simple y ve agregando: JSON, Authorization, cookies. Mira cuándo aparece el preflight y qué cabecera falta en cada error.'
+---
+import CorsSim from '../../../../components/ilustraciones/CorsSim.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<CorsSim />
+
+## Simple o con preflight
+
+Una petición es **simple** si se parece a lo que un formulario HTML ya podía mandar antes de que existiera CORS: `GET`, `HEAD` o `POST`, sin cabeceras propias y con un `Content-Type` de formulario o de texto. Esas salen directo, porque la web ya convivía con ellas.
+
+Todo lo demás (un `PUT`, un `DELETE`, un `POST` con JSON, una cabecera `Authorization`) primero **pregunta**. El navegador manda un `OPTIONS` llamado *preflight*:
+
+```
+OPTIONS /pedidos HTTP/2
+Origin: https://app.tienda.com
+Access-Control-Request-Method: DELETE
+Access-Control-Request-Headers: authorization
+
+HTTP/2 204
+Access-Control-Allow-Origin: https://app.tienda.com
+Access-Control-Allow-Methods: GET, POST, DELETE
+Access-Control-Allow-Headers: Authorization, Content-Type
+Access-Control-Max-Age: 7200
+```
+
+Solo si la respuesta autoriza todo, sale la petición de verdad. `Access-Control-Max-Age` permite guardar el permiso un tiempo y no preguntar cada vez.
+
+<Analogia titulo="El portero que pregunta a quién vienes a ver">
+  Llegas a un edificio de oficinas y el portero llama arriba: «Vino alguien de app.tienda.com con una caja grande, ¿lo dejo subir?». Solo si arriba dicen que sí, puedes pasar (el preflight). Para dejar un sobre en el mostrador, en cambio, no llama a nadie (la petición simple).
+  <Fragment slot="rompe">
+    El portero protege a la oficina de arriba. CORS no: quien lo aplica es tu navegador, para proteger tus datos. Un programa que no es un navegador (curl, un script, otro servidor) ignora CORS por completo y lee lo que quiera. CORS nunca reemplaza a la autenticación del servidor.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Las soluciones que no lo son" tipo="cuidado">
+  Ante un error de CORS, es tentador poner `Access-Control-Allow-Origin: *` o devolver como permitido cualquier `Origin` que llegue. Con cookies, eso último equivale a desactivar la same-origin policy: cualquier sitio podría leer los datos de tus usuarios con sus sesiones. Lo correcto es una lista de orígenes conocidos, y devolver el que coincida. Y si devuelves el origen según la petición, agrega `Vary: Origin` para que ninguna caché (tramo 11) le sirva a un origen la respuesta de otro.
+</Nota>
+
+<BajoElCapo titulo="Lo que CORS esconde aunque la respuesta pase">
+  Aun con CORS aprobado, el JavaScript solo ve unas pocas cabeceras «seguras» de la respuesta (`Content-Type`, `Content-Length`, `Cache-Control` y alguna más). Si tu API manda, por ejemplo, `X-Total-Pages`, el código no podrá leerla hasta que el servidor la liste en `Access-Control-Expose-Headers`. Y una cosa más sobre las peticiones simples: el servidor las recibe y las procesa **antes** de que el navegador decida si la página puede leer la respuesta. CORS impide leer, no impide que la acción ocurra.
+</BajoElCapo>
+
+<Miralo titulo="Un preflight en vivo">
+  En la pestaña Network, activa la columna **Method** y recorre una app que hable con una API en otro subdominio. Verás peticiones `OPTIONS` justo antes de algunas `POST` o `DELETE`: son los preflights. Haz clic en una y mira las cabeceras `Access-Control-*` de la respuesta.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cors-preflight"
+    pregunta="¿Cuál de estas peticiones provoca un preflight?"
+    opciones={['Un GET sin cabeceras propias', 'Un POST con Content-Type: application/json', 'Un POST de formulario clásico', 'Cargar una imagen']}
+    correcta={1}
+    explicacion="Un formulario no podía mandar JSON, así que el navegador pregunta antes."
+  />
+  <Escribe
+    id="cors-metodo"
+    pregunta="¿Con qué método HTTP se hace el preflight?"
+    respuestas={['OPTIONS']}
+    ejemplo="Un método, en mayúsculas"
+    pistas={['Pregunta qué opciones acepta el servidor.']}
+    explicacion="<code>OPTIONS</code>."
+  />
+  <Detective
+    id="cors-asterisco"
+    pregunta="La app manda fetch con credentials: 'include' para usar la cookie de sesión, y la consola muestra un error de CORS aunque la API responde con Allow-Origin. Mira lo que ves. ¿Qué falta?"
+    opciones={['Usar http en vez de https', 'Con cookies, Allow-Origin debe nombrar el origen exacto (no *) y la respuesta debe traer Allow-Credentials: true', 'Cambiar a GraphQL', 'Quitar el preflight']}
+    correcta={1}
+    pistas={['¿Qué valor tiene Allow-Origin?', '¿Qué dice la regla sobre cookies y comodines?']}
+    explicacion="El comodín solo vale sin credenciales. Con cookies, el servidor tiene que comprometerse con un origen concreto."
+  >
+    <pre slot="figura">{`petición:   Origin: https://app.tienda.com · Cookie: sesion=…
+respuesta:  Access-Control-Allow-Origin: *
+consola:    The value of the 'Access-Control-Allow-Origin' header must not be
+            the wildcard '*' when the request's credentials mode is 'include'.`}</pre>
+  </Detective>
+</Ejercicios>

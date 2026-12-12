@@ -1,0 +1,79 @@
+---
+titulo: W3C y WHATWG
+linea: protocolos
+tramo: quien-gobierna-internet
+tema: w3c-y-whatwg
+minutos: 8
+resumen: 'Quién escribe los estándares del navegador: el W3C de Tim Berners-Lee, el WHATWG de los fabricantes de navegadores, la pelea por HTML, el estándar vivo, y Ecma TC39 para JavaScript.'
+intro: 'La IETF escribe los protocolos que mueven los bytes. Pero ¿quién decide qué significa una etiqueta de HTML, cómo se aplica una regla de CSS o qué hace fetch()? Esa historia tiene una pelea, una separación y una reconciliación, y explica por qué el HTML de hoy no tiene número de versión.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en qué organización escribe cada pieza que usas al hacer una página.'
+---
+import Estandares from '../../../../components/ilustraciones/Estandares.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Estandares />
+
+## Una pelea por el futuro de HTML
+
+- **1994**: Tim Berners-Lee, que había inventado la web, funda el **W3C** (*World Wide Web Consortium*) para que la web no se partiera en versiones de cada empresa.
+- **Fines de los 90 y 2000**: el W3C apuesta por **XHTML**, una versión estricta de HTML basada en XML, donde un solo error rompía la página entera. A los navegadores y a los autores de páginas no les convencía.
+- **2004**: Apple, Mozilla y Opera, cansados de esperar, fundan el **WHATWG** y empiezan a escribir lo que sería **HTML5**: compatible con las páginas existentes y con lo que las aplicaciones web necesitaban (video, canvas, formularios mejores).
+- **2009**: el W3C abandona XHTML 2 y se suma a HTML5. Durante años hubo dos versiones casi iguales del mismo estándar, una en cada organización.
+- **2019**: firman un acuerdo. El WHATWG escribe HTML y DOM; el W3C los revisa y los publica como recomendación.
+
+<AntesYAhora titulo="De HTML 4.01 al estándar vivo">
+  <Fragment slot="antes">
+    Los estándares salían en versiones congeladas: HTML 4.01 (1999), XHTML 1.0 (2000), HTML5 (2014). Entre versión y versión pasaban años, y los navegadores implementaban cosas que todavía no estaban escritas.
+  </Fragment>
+  <Fragment slot="ahora">
+    HTML es un **estándar vivo**: un único documento que se corrige cada vez que hace falta. No hay ni habrá «HTML6». Una función entra al estándar cuando al menos dos motores de navegador se comprometen a implementarla.
+  </Fragment>
+</AntesYAhora>
+
+<Analogia titulo="El diccionario y el habla">
+  El W3C de los 2000 actuaba como una academia de la lengua que dicta cómo hay que hablar. El WHATWG actúa como un diccionario que registra cómo se habla de verdad: describe lo que los navegadores hacen y lo que necesitan las páginas que ya existen.
+  <Fragment slot="rompe">
+    Un diccionario no puede obligar a nadie a hablar de una forma. En la web, quienes «hablan» son tres o cuatro motores de navegador, y sus fabricantes dominan el WHATWG. Si los tres principales se ponen de acuerdo, esa es la web, les guste o no a los demás. Es eficaz, y también es mucho poder en pocas manos.
+  </Fragment>
+</Analogia>
+
+<BajoElCapo titulo="Los motores que importan">
+  Hoy quedan tres motores de navegador principales: **Blink** (Chrome, Edge, Opera, Brave y casi todos los demás), **WebKit** (Safari; en iPhone, durante años, todos los navegadores debían usarlo) y **Gecko** (Firefox). Eso significa que lo que decide Google con Blink tiene un peso enorme. Para equilibrar, los fabricantes coordinan cada año el proyecto **Interop**, donde eligen funciones en las que todos se comprometen a comportarse igual, medidas con las pruebas compartidas de **web-platform-tests**. Por eso hoy un mismo CSS se ve casi igual en todos lados, algo impensable en los 2000.
+</BajoElCapo>
+
+<Miralo titulo="Los documentos de verdad">
+  Entra a `html.spec.whatwg.org` y busca el elemento `<dialog>`: verás cómo se define cada detalle. Para saber si puedes usar algo en todos los navegadores, la referencia es **caniuse.com** y las tablas de compatibilidad de MDN. Y en `wpt.fyi` puedes ver qué porcentaje de las pruebas pasa cada navegador.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="w3c-quien"
+    pregunta="¿Quién mantiene hoy el estándar de HTML?"
+    opciones={['La IETF', 'El WHATWG, como estándar vivo, con el W3C publicándolo como recomendación', 'Ecma', 'Cada navegador por separado']}
+    correcta={1}
+    explicacion="Desde el acuerdo de 2019, el WHATWG lo escribe y el W3C lo respalda."
+  />
+  <Opciones
+    id="w3c-vivo"
+    pregunta="¿Qué significa que HTML sea un «estándar vivo»?"
+    opciones={['Que lo escribe una inteligencia artificial', 'Que es un solo documento que se actualiza continuamente, sin versiones numeradas', 'Que cambia según el navegador', 'Que no está escrito']}
+    correcta={1}
+    explicacion="No hay HTML6: el documento se corrige cada vez que hace falta."
+  />
+  <Escribe
+    id="w3c-js"
+    pregunta="¿Qué comité de Ecma escribe el estándar de JavaScript? (siglas y número)"
+    respuestas={['TC39', 'tc39']}
+    ejemplo="Letras y número"
+    pistas={['Technical Committee…']}
+    explicacion="<b>TC39</b>. Publica una edición nueva de ECMAScript cada año."
+  />
+</Ejercicios>

@@ -1,0 +1,52 @@
+---
+// Content Security Policy: una lista blanca de orígenes por tipo de recurso. El navegador carga lo
+// permitido y bloquea lo demás, incluido un script inyectado; con nonce, solo corren los scripts marcados.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Una página carga recursos de muchos lados: sus propios scripts, una analítica, fuentes de una CDN. Sin reglas, el navegador ejecuta <b>cualquier</b> script que aparezca en el HTML, venga de donde venga.',
+  'Con la cabecera <code>Content-Security-Policy</code>, el servidor le da al navegador una <b>lista de lo permitido</b> por tipo de recurso: de dónde pueden venir los scripts, los estilos, las imágenes, a quién se puede conectar.',
+  'Ahora alguien logra meter un <code>&lt;script&gt;</code> en un comentario (XSS). Con la política puesta, el navegador ve que ese script no viene de un origen permitido ni lleva el <b>nonce</b> del día, y <b>no lo ejecuta</b>. Lo anota en la consola y, si se configuró, avisa al servidor.',
+];
+const REC = [
+  ['/app.js', 'propio', true],
+  ['analitica.com/a.js', 'permitido', true],
+  ['fuentes.cdn.com', 'permitido', true],
+  ['<script> inyectado', 'sin nonce', false],
+] as const;
+---
+<Ilustracion titulo="La lista de invitados" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Una página con varios recursos; la cabecera CSP deja pasar los permitidos y bloquea un script inyectado.">
+    <rect x="20" y="40" width="180" height="210" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="110" y="66" class="is" text-anchor="middle">tienda.com</text>
+    {REC.map(([r, , ok], i) => (
+      <g data-desde={ok ? '0' : '2'}>
+        <rect x="36" y={84 + i * 40} width="148" height="30" rx="6" class="caja" stroke={ok ? 'rgba(214,160,255,0.5)' : '#ff7a8e'} />
+        <text x="110" y={104 + i * 40} class="ix" text-anchor="middle" fill={ok ? undefined : '#ff7a8e'}>{r}</text>
+      </g>
+    ))}
+    <g data-desde="1">
+      <rect x="240" y="40" width="250" height="150" rx="10" fill="rgba(13,7,32,0.95)" stroke="#ffe45c" />
+      <text x="252" y="60" class="ix" fill="#ffe45c">Content-Security-Policy:</text>
+      <text x="252" y="80" class="ix">default-src 'self';</text>
+      <text x="252" y="98" class="ix">script-src 'self' 'nonce-r4nd0m'</text>
+      <text x="264" y="114" class="ix">analitica.com;</text>
+      <text x="252" y="132" class="ix">font-src fuentes.cdn.com;</text>
+      <text x="252" y="150" class="ix">frame-ancestors 'none'</text>
+      {REC.slice(0, 3).map((_, i) => (
+        <g>
+          <path d={`M188,${99 + i * 40} H236`} stroke="#5cf2a6" stroke-width="1.2" />
+          <text x={560} y={104 + i * 40} class="ix" fill="#5cf2a6">✓ se carga</text>
+          <path d={`M494,${99 + i * 40} H552`} stroke="#5cf2a6" stroke-width="1.2" marker-end="url(#csp-v)" />
+        </g>
+      ))}
+    </g>
+    <g data-desde="2">
+      <path d="M188,219 H236" stroke="#ff7a8e" stroke-width="1.4" />
+      <text x="244" y="224" class="is" fill="#ff7a8e">✗ bloqueado: no viene de un origen permitido ni trae el nonce</text>
+      <text x="244" y="250" class="ix">Consola: Refused to execute inline script because it violates…</text>
+      <text x="244" y="272" class="ix" fill="#ffe45c">report-to → el servidor se entera del intento</text>
+    </g>
+    <Flechas id="csp" />
+  </svg>
+</Ilustracion>

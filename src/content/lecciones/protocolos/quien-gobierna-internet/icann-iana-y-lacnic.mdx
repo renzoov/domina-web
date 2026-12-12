@@ -1,0 +1,89 @@
+---
+titulo: 'ICANN, IANA y los registros regionales (LACNIC)'
+linea: protocolos
+tramo: quien-gobierna-internet
+tema: icann-iana-y-lacnic
+minutos: 9
+resumen: 'Quién reparte los números y nombres únicos de internet: la IANA y su lista maestra, ICANN y su modelo de múltiples partes, los cinco registros regionales con LACNIC para América Latina, y el fin de las direcciones IPv4.'
+intro: 'Internet no tiene dueño, pero algunas cosas tienen que ser únicas en todo el planeta: dos computadoras no pueden tener la misma dirección IP pública, ni dos personas el mismo dominio. Alguien tiene que llevar la cuenta. Durante casi treinta años, buena parte de esa cuenta la llevó una sola persona, y la historia de cómo pasó a manos de una organización global dice mucho sobre cómo se gobierna internet.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Sigue las dos ramas que bajan de la IANA: la de las direcciones y la de los nombres.'
+---
+import Iana from '../../../../components/ilustraciones/Iana.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Iana />
+
+## De Jon Postel a ICANN
+
+Hasta 1998, la IANA era, en la práctica, **Jon Postel**, un investigador de la Universidad del Sur de California que llevaba a mano las listas de números de internet desde los tiempos de ARPANET. Ese año se creó **ICANN** para institucionalizar el trabajo, bajo contrato con el gobierno de Estados Unidos. En **2016** ese contrato terminó y la supervisión pasó a la «comunidad global de múltiples partes»: empresas, gobiernos, sociedad civil y la comunidad técnica, que discuten en reuniones abiertas en distintos países.
+
+## Los cinco registros regionales
+
+| RIR | Región | Sede |
+| --- | --- | --- |
+| **ARIN** | Estados Unidos, Canadá y parte del Caribe | Virginia, Estados Unidos |
+| **LACNIC** | América Latina y parte del Caribe | Montevideo, Uruguay |
+| **RIPE NCC** | Europa, Medio Oriente y Asia central | Ámsterdam, Países Bajos |
+| **APNIC** | Asia y el Pacífico | Brisbane, Australia |
+| **AFRINIC** | África | Ebene, Mauricio |
+
+Además de IP, los RIR asignan los **números de sistema autónomo** (ASN) que usan las redes para anunciarse con BGP (tramo 5).
+
+<Analogia titulo="La numeración de las calles">
+  La IANA es como el organismo nacional que decide qué número de área tiene cada región; los registros regionales, como cada municipio, que reparte los números de las calles; tu proveedor, como la inmobiliaria que te asigna el departamento.
+  <Fragment slot="rompe">
+    Las calles no se acaban. Las direcciones IPv4 sí: son unos 4 300 millones, y la IANA entregó sus últimos bloques en 2011. LACNIC llegó a su último bloque libre hacia 2020. Desde entonces, quien necesita IPv4 la compra a otro que le sobra, a decenas de dólares cada una, y por eso el NAT y el IPv6 del tramo 4 dejaron de ser opcionales.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Los dominios de cada país">
+  Los dominios de dos letras (`.pe`, `.ar`, `.mx`, `.cl`) son los **ccTLD**, uno por país, y cada uno lo administra una organización de ese país con sus propias reglas: algunos exigen domicilio local, otros no. Algunos países pequeños los convirtieron en negocio: `.tv` (Tuvalu), `.io` (Territorio Británico del Océano Índico) o `.ai` (Anguila), muy buscados por empresas de tecnología.
+</Nota>
+
+<BajoElCapo titulo="Las llaves de la raíz">
+  La zona raíz del DNS está firmada con DNSSEC (tramo 3), y la clave que firma todo es la más importante de internet. Para cambiarla o usarla, ICANN organiza **ceremonias** públicas y filmadas, en dos instalaciones seguras de Estados Unidos, varias veces al año. Hacen falta varios guardianes de distintos países, cada uno con una llave física para una caja fuerte, y todo el procedimiento se lee en voz alta paso a paso. Nadie, ni siquiera ICANN, puede firmar la raíz por su cuenta.
+</BajoElCapo>
+
+<Miralo titulo="¿A quién pertenece una IP?">
+  Entra a la búsqueda de LACNIC (`query.milacnic.lacnic.net`) o a `bgp.he.net` y escribe la IP pública de tu conexión (te la muestra cualquier sitio de «cuál es mi IP»). Verás a qué proveedor y a qué sistema autónomo pertenece el bloque, y qué registro regional lo asignó.
+  <Fragment slot="terminal">
+    ```
+    whois 8.8.8.8
+    ```
+
+    `whois` consulta los registros: verás el bloque, el dueño y el registro regional (para esa IP de Google, ARIN). Cámbiala por tu IP pública y, si estás en América Latina, verás a LACNIC. En Windows no viene instalado; usa la página web.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="iana-rir"
+    pregunta="Un proveedor de internet de Perú necesita un bloque nuevo de direcciones IPv6. ¿A quién se lo pide?"
+    opciones={['A la IANA directamente', 'A LACNIC, el registro regional de América Latina y el Caribe', 'A ARIN', 'A la IETF']}
+    correcta={1}
+    explicacion="Los proveedores piden a su registro regional; la IANA solo entrega bloques grandes a los RIR."
+  />
+  <Opciones
+    id="iana-2016"
+    pregunta="¿Qué cambió en 2016 en la supervisión de la IANA?"
+    opciones={['Se mudó a Europa', 'Terminó el contrato con el gobierno de Estados Unidos y la supervisión pasó a la comunidad global de múltiples partes', 'Desapareció', 'La compró una empresa']}
+    correcta={1}
+    explicacion="La transición de 2016 cerró décadas de supervisión estadounidense."
+  />
+  <Escribe
+    id="iana-sede"
+    pregunta="¿En qué ciudad tiene su sede LACNIC?"
+    respuestas={['Montevideo', 'montevideo']}
+    ejemplo="Una ciudad"
+    pistas={['Es la capital de Uruguay.']}
+    explicacion="En <b>Montevideo</b>, Uruguay."
+  />
+</Ejercicios>

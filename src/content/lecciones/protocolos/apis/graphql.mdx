@@ -1,0 +1,84 @@
+---
+titulo: GraphQL
+linea: protocolos
+tramo: apis
+tema: graphql
+minutos: 9
+resumen: 'GraphQL: una sola dirección, consultas que piden la forma exacta de los datos, un esquema con tipos, y lo que se paga a cambio: caché más difícil, consultas caras y el problema N+1.'
+intro: 'En 2012, Facebook rehacía su app para celulares y chocó con REST: cada pantalla necesitaba datos de muchos recursos, y cada recurso devolvía mucho más de lo necesario. En redes móviles lentas, eso se notaba. Su respuesta fue dar vuelta la pregunta: en vez de que el servidor decida qué devuelve cada dirección, que el cliente diga qué quiere.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Cuenta los viajes de cada lado y compara la consulta con la respuesta: tienen la misma forma.'
+---
+import GraphQl from '../../../../components/ilustraciones/GraphQl.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<GraphQl />
+
+## Tres tipos de operación
+
+- **Query**: leer. Es la de la ilustración.
+- **Mutation**: cambiar algo (crear un pedido, marcar como leído). Devuelve los datos que pidas del resultado, así no hace falta otra consulta para ver cómo quedó.
+- **Subscription**: recibir cambios en vivo. Por debajo suele usar un WebSocket o Server-Sent Events, del tramo anterior.
+
+## Lo que se paga
+
+| Ventaja | Precio |
+| --- | --- |
+| El cliente pide justo lo que necesita | Todo va por `POST /graphql`: la caché HTTP del navegador y de la CDN (tramos 11 y 13), pensada para `GET` con direcciones distintas, deja de servir tal cual |
+| Una consulta trae datos de muchos lados | Una consulta muy anidada puede costarle al servidor muchísimo, y hay que limitar su profundidad o su costo |
+| Un esquema con tipos, que documenta la API sola | Los errores suelen volver con `200 OK` y un campo `errors`, así que los monitores que solo miran el código de estado no los ven |
+| El frontend avanza sin esperar rutas nuevas | Hay que proteger campo por campo: una ruta no basta para decir quién puede ver qué |
+
+<Analogia titulo="El bufé y el menú fijo">
+  REST es un restaurante con platos fijos: pides el número 3 y viene con todo lo que trae el número 3, aunque no comas la ensalada. GraphQL es un bufé con camarero: le dices exactamente qué quieres en tu plato, de qué fuentes, y te lo trae en un solo viaje.
+  <Fragment slot="rompe">
+    En el bufé, la cocina ya preparó todo antes. En GraphQL, cada cosa que pides puede obligar a la cocina a buscar en otro lado, y una consulta de diez niveles puede tenerla trabajando un buen rato. El camarero nunca dice «eso es demasiado» si no se lo enseñas.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="No es «mejor que REST»">
+  GraphQL brilla cuando hay muchos clientes distintos (web, iOS, Android) que necesitan datos distintos de los mismos recursos, y un equipo de frontend que cambia rápido. Para una API pública simple, o una que se sirve mucho desde la caché, REST suele ser más sencillo. Muchas empresas usan los dos.
+</Nota>
+
+<BajoElCapo titulo="El problema N+1">
+  El servidor resuelve cada campo con una función (un *resolver*). Si la consulta pide 50 pedidos y el cliente de cada uno, el resolver ingenuo hace 1 consulta a la base de datos para los pedidos y después 50 más, una por cliente: **N+1** consultas. La solución habitual es un *DataLoader*, que junta todos los pedidos de clientes de un mismo momento en una sola consulta («dame los clientes 3, 8, 12…»). Para la caché, muchos equipos usan **consultas persistidas**: el cliente manda un identificador corto de una consulta conocida, que puede ir por `GET` y cachearse.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="gql-problema"
+    pregunta="¿Qué problema de REST quería resolver GraphQL en las apps móviles?"
+    opciones={['Que REST no tenía cifrado', 'Que cada pantalla necesitaba varias peticiones y cada respuesta traía muchos campos que no se usaban', 'Que REST no funcionaba en celulares', 'Que REST era muy nuevo']}
+    correcta={1}
+    explicacion="Pocos datos útiles, muchos viajes y muchos bytes de más: lo peor para una red móvil."
+  />
+  <Escribe
+    id="gql-mutation"
+    pregunta="¿Cómo se llama la operación de GraphQL que cambia datos?"
+    respuestas={['mutation', 'Mutation']}
+    ejemplo="Una palabra en inglés"
+    pistas={['Las otras dos son query y subscription.']}
+    explicacion="<b>mutation</b>."
+  />
+  <Detective
+    id="gql-n1"
+    pregunta="Una consulta GraphQL que lista 200 pedidos con el nombre de su cliente tarda 4 segundos. Mira lo que ves en la base de datos. ¿Qué pasa?"
+    opciones={['La red es lenta', 'El problema N+1: una consulta por los pedidos y una más por el cliente de cada uno; se arregla agrupando con un DataLoader', 'Falta un certificado', 'GraphQL no admite listas largas']}
+    correcta={1}
+    pistas={['Cuenta las consultas.', '¿Cuántas debería hacer?']}
+    explicacion="201 consultas donde bastaban 2. Agrupar las búsquedas de clientes en una sola lo arregla."
+  >
+    <pre slot="figura">{`SELECT * FROM pedidos LIMIT 200;
+SELECT nombre FROM clientes WHERE id = 3;
+SELECT nombre FROM clientes WHERE id = 8;
+SELECT nombre FROM clientes WHERE id = 12;
+… (200 consultas más como estas)`}</pre>
+  </Detective>
+</Ejercicios>

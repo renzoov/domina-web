@@ -1,0 +1,84 @@
+---
+titulo: Polling y long polling
+linea: protocolos
+tramo: tiempo-real
+tema: polling-y-long-polling
+minutos: 8
+resumen: 'Cómo se consiguió el tiempo real con un protocolo que solo sabe responder: preguntar cada tanto (polling), dejar la pregunta colgada (long polling), y cuánto cuesta cada uno.'
+intro: 'HTTP tiene una regla de hierro: el navegador pregunta y el servidor responde. El servidor nunca habla primero. Pero un chat, un marcador en vivo o el aviso de «tu pedido llegó» necesitan justo eso: que el servidor avise cuando pasa algo. Este tramo recorre las formas de saltarse la regla, empezando por las más viejas.'
+guia:
+  titulo: Qué mirar en el simulador
+  texto: 'Cambia de técnica y mueve el intervalo. Fíjate en las respuestas vacías y en la demora de cada mensaje.'
+---
+import TiempoReal from '../../../../components/ilustraciones/TiempoReal.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<TiempoReal />
+
+## Polling: preguntar cada tanto
+
+La primera idea es la más simple: el navegador pregunta cada pocos segundos «¿hay algo nuevo?». Casi siempre la respuesta es «no», y cada «no» es una petición HTTP completa, con sus cabeceras de ida y de vuelta.
+
+- **Intervalo corto**: los mensajes llegan rápido, pero la mayoría de las peticiones vuelven vacías. Con miles de usuarios, el servidor pasa el día contestando «no».
+- **Intervalo largo**: menos peticiones, pero un mensaje puede esperar todo el intervalo antes de que alguien lo pida.
+
+No hay intervalo bueno: siempre se paga en demora o en peticiones inútiles.
+
+## Long polling: dejar la pregunta colgada
+
+El truco que usaron Gmail y Facebook a fines de los 2000 (se llamó **Comet**): el navegador pregunta, y el servidor **no responde** hasta que tiene algo. La petición queda abierta, esperando. Cuando llega un mensaje, el servidor responde, y el navegador vuelve a preguntar enseguida.
+
+- No hay respuestas vacías y el mensaje llega casi al instante.
+- Pero cada mensaje cuesta una petición completa, con sus cientos de bytes de cabeceras.
+- El servidor tiene que mantener abierta una petición por usuario. Con los servidores de un hilo por petición de esa época, eso agotaba los recursos rápido.
+- Si no pasa nada en mucho rato, algún proxy del camino corta la petición. Por eso el servidor responde «nada» cada 30 a 60 segundos, para que el navegador vuelva a preguntar antes del corte.
+
+<Analogia titulo="El niño en el asiento de atrás">
+  Polling es el niño que pregunta «¿ya llegamos?» cada cinco minutos. Long polling es el niño que pregunta una vez y se queda mirándote fijo, en silencio, hasta que llegan.
+  <Fragment slot="rompe">
+    El niño que mira fijo no le cuesta nada a nadie. Una petición colgada sí: ocupa memoria y una conexión en el servidor, y en el camino cualquier proxy impaciente puede cortarla. Y cuando llegan, el niño tiene que volver a preguntar desde cero.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El polling no está muerto">
+  Para datos que cambian cada varios minutos (el estado de un trabajo largo, el clima), preguntar cada tanto es lo más sencillo: funciona con cualquier servidor, cualquier caché y cualquier proxy, sin conexiones abiertas. Long polling sigue vivo como respaldo cuando una red bloquea las técnicas más nuevas.
+</Nota>
+
+<BajoElCapo titulo="Por qué duele el «una petición por usuario»">
+  En HTTP/1.1, una petición colgada ocupa una de las seis conexiones que el navegador abre por dominio (tramo 18). Por eso los sitios con long polling solían usar un subdominio aparte, solo para la petición que espera. Del lado del servidor, la solución llegó con los servidores de eventos (Node.js, nginx), que atienden miles de conexiones con un solo hilo porque una conexión en espera no hace nada hasta que llega un dato.
+</BajoElCapo>
+
+<Miralo titulo="Una petición que espera">
+  Abre la pestaña Network en un sitio con notificaciones en vivo, filtra por **Fetch/XHR** y quédate mirando un minuto. Si ves peticiones que se repiten a intervalos fijos, es polling. Si ves una que queda «pendiente» mucho rato y se renueva al llegar algo, es long polling.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="poll-regla"
+    pregunta="¿Por qué hace falta un truco para el tiempo real en HTTP?"
+    opciones={['Porque HTTP es lento', 'Porque en HTTP el servidor nunca habla primero: solo responde a lo que el navegador pide', 'Porque HTTP no admite texto', 'Porque los servidores no tienen reloj']}
+    correcta={1}
+    explicacion="Petición y respuesta, siempre en ese orden. Para que el servidor avise, el navegador tiene que haber preguntado antes."
+  />
+  <Opciones
+    id="poll-long"
+    pregunta="¿Qué hace distinto el long polling?"
+    opciones={['Pregunta más seguido', 'El servidor retiene la petición sin responder hasta que tiene algo que mandar', 'Usa UDP', 'Comprime las cabeceras']}
+    correcta={1}
+    explicacion="Desaparecen las respuestas vacías, pero cada mensaje sigue costando una petición completa."
+  />
+  <Escribe
+    id="poll-demora"
+    pregunta="Con polling cada 10 segundos, ¿cuál es la demora máxima, en segundos, entre que llega un mensaje al servidor y el navegador lo pide?"
+    respuestas={['10', '10 s']}
+    ejemplo="Un número"
+    pistas={['Imagina que el mensaje llega justo después de una pregunta.']}
+    explicacion="Hasta <b>10 segundos</b>: si llega un instante después de una pregunta, espera a la siguiente."
+  />
+</Ejercicios>

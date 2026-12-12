@@ -1,0 +1,47 @@
+---
+// Multiplexación: con HTTP/1.1 seis conexiones y tandas; con HTTP/2 una conexión con todas las
+// peticiones a la vez, y una respuesta lenta ya no bloquea a las demás. Pero una pérdida de un
+// paquete TCP sí detiene a todos los streams (el bloqueo se muda a TCP).
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Con HTTP/1.1, una página con 12 archivos usaba hasta 6 conexiones, cada una con un archivo a la vez: dos tandas, y seis saludos.',
+  'Con HTTP/2, una <b>sola conexión</b> lleva las 12 peticiones a la vez. El servidor responde intercalando los frames de cada una a medida que las tiene listas. Un solo saludo, y una sola ventana de congestión que crece rápido.',
+  'Si una respuesta es lenta (una consulta pesada), las otras no la esperan: sus frames siguen saliendo. El bloqueo en cabeza de línea <b>de HTTP</b> desapareció.',
+  'Pero queda uno más abajo: todo va por <b>un solo TCP</b>, que entrega los bytes en orden. Si se pierde un paquete, TCP retiene todo lo que llegó después hasta recuperarlo, <b>de todos los streams</b>. En redes con pérdidas, HTTP/2 puede ir peor que seis conexiones. Lo resuelve QUIC, en el próximo tramo.',
+];
+const C = ['#3ef0ff', '#5cf2a6', '#ffe45c', '#ff4fd8', '#c56cf0', '#ff7a8e'];
+---
+<Ilustracion titulo="Una conexión, muchas peticiones" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="HTTP/1.1 con seis conexiones en tandas frente a HTTP/2 con una conexión que intercala doce respuestas; una pérdida TCP detiene todos los streams.">
+    <g data-desde="0" data-hasta="0">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <g>
+          <text x="20" y={54 + i * 34} class="ix">conexión {i + 1}</text>
+          <rect x="110" y={42 + i * 34} width="60" height="18" rx="4" fill="rgba(214,160,255,0.2)" />
+          <rect x="174" y={42 + i * 34} width="120" height="18" rx="4" fill={C[i]} opacity="0.5" />
+          <rect x="298" y={42 + i * 34} width="120" height="18" rx="4" fill={C[i]} opacity="0.3" />
+        </g>
+      ))}
+      <text x="140" y="270" class="ix" text-anchor="middle">saludo</text>
+      <text x="234" y="270" class="ix" text-anchor="middle">tanda 1</text>
+      <text x="358" y="270" class="ix" text-anchor="middle">tanda 2</text>
+    </g>
+    <g data-desde="1">
+      <text x="20" y="54" class="is" fill="#3ef0ff">HTTP/2 · una conexión</text>
+      <rect x="20" y="70" width="60" height="22" rx="4" fill="rgba(214,160,255,0.2)" />
+      <text x="50" y="86" class="ix" text-anchor="middle">saludo</text>
+      {Array.from({ length: 24 }, (_, i) => <rect x={86 + i * 24} y="70" width="20" height="22" rx="3" fill={C[i % 6]} opacity={i % 12 === 3 ? 0.15 : 0.6} />)}
+      <text x="370" y="114" class="ix" text-anchor="middle">12 peticiones, frames intercalados</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <text x="370" y="150" class="is" text-anchor="middle" fill="#5cf2a6">la respuesta lenta no frena a las demás</text>
+    </g>
+    <g data-desde="3">
+      <text x="20" y="160" class="is" fill="#ff7a8e">se pierde un paquete TCP</text>
+      {Array.from({ length: 24 }, (_, i) => <rect x={86 + i * 24} y="176" width="20" height="22" rx="3" fill={C[i % 6]} opacity={i < 9 ? 0.6 : 0.15} stroke={i === 9 ? '#ff7a8e' : 'none'} stroke-dasharray="3 2" />)}
+      <path d="M302,172 L322,202 M322,172 L302,202" stroke="#ff7a8e" stroke-width="2.5" />
+      <text x="470" y="222" class="ix" text-anchor="middle" fill="#ff7a8e">TCP retiene todo lo de atrás, de todos los streams</text>
+      <text x="370" y="262" class="is" text-anchor="middle" fill="#e6c2ff">el bloqueo en cabeza de línea se mudó a TCP</text>
+    </g>
+  </svg>
+</Ilustracion>

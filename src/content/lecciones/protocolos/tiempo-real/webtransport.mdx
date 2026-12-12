@@ -1,0 +1,78 @@
+---
+titulo: WebTransport
+linea: protocolos
+tramo: tiempo-real
+tema: webtransport
+minutos: 8
+resumen: 'WebTransport: una sesión cliente-servidor sobre HTTP/3 con varios streams independientes y datagramas sin garantías. Qué resuelve frente a WebSocket, para quién es, y por qué todavía no lo reemplaza.'
+intro: 'WebSocket nació en 2011 sobre TCP, con todos sus límites: un solo caño, todo en orden, y una pérdida frena todo. QUIC, del tramo anterior, resolvió eso para HTTP. WebTransport lleva esas mismas ventajas a las aplicaciones en tiempo real que hablan con un servidor.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara el caño único con los streams separados, y fíjate en qué mensajes viajan sin garantía.'
+---
+import WebTransport from '../../../../components/ilustraciones/WebTransport.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<WebTransport />
+
+## Las cinco técnicas, lado a lado
+
+| | Sentido | Sobre | Lo mejor | Lo peor |
+| --- | --- | --- | --- | --- |
+| **Polling** | Navegador pregunta | HTTP | Funciona en todas partes | Demora o desperdicio |
+| **Long polling** | Navegador pregunta | HTTP | Sin respuestas vacías | Una petición por mensaje |
+| **SSE** | Servidor → navegador | HTTP | Simple, reconecta solo | Solo un sentido, solo texto |
+| **WebSocket** | Los dos | TCP (o un stream de HTTP/2 o HTTP/3) | Soporte total, bidireccional | Un solo caño ordenado |
+| **WebRTC** | Los dos, entre navegadores | UDP | Directo, audio y video | Complejo de montar |
+| **WebTransport** | Los dos | HTTP/3 (QUIC) | Varios streams y datagramas | Soporte y servidores todavía en camino |
+
+## Para quién es
+
+- **Juegos en línea en el navegador**: las posiciones viajan como datagramas (si una se pierde, ya llega la siguiente) y el chat y las compras por streams confiables.
+- **Video en vivo con muy poca demora**, mandando cada fragmento por su propio stream: uno perdido no frena a los siguientes.
+- **Cualquier cosa que hoy use WebSocket y sufra en redes malas**, como el celular en movimiento. Al ir sobre QUIC, también aprovecha la migración de conexión.
+
+<Analogia titulo="Una autopista con carriles y motos">
+  WebSocket es una ruta de un carril: si un camión se detiene, todos esperan detrás. WebTransport es una autopista con varios carriles (los streams), y además motos que pasan entre medio sin hacer fila (los datagramas). Si una moto se cae, nadie se detiene a buscarla.
+  <Fragment slot="rompe">
+    En una autopista los carriles son gratis una vez construida. En WebTransport, el servidor tiene que hablar HTTP/3 y la red tiene que dejar pasar UDP. Si no, no hay autopista: hay que volver a la ruta de un carril.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Siempre con un plan B">
+  Algunas redes de empresa bloquean el UDP, y entonces QUIC no conecta. Una aplicación seria con WebTransport mantiene un respaldo con WebSocket, igual que el navegador vuelve a HTTP/2 cuando HTTP/3 falla. Los navegadores Chromium lo traen desde 2022 y Firefox desde 2023; revisa el soporte actual antes de depender de él. Del lado del servidor, todavía hay menos bibliotecas que para WebSocket.
+</Nota>
+
+<BajoElCapo titulo="Cómo se abre una sesión">
+  El navegador hace un `CONNECT` extendido de HTTP/3 con el pseudo-encabezado `:protocol` puesto en `webtransport`. Si el servidor responde 200, la sesión queda abierta, y dentro de esa misma conexión QUIC se pueden abrir streams unidireccionales o bidireccionales y mandar datagramas (RFC 9221), todos marcados como parte de la sesión. En JavaScript: `new WebTransport(url)`, y después `createBidirectionalStream()` o `datagrams.writable`. La IETF prepara además una versión sobre HTTP/2, como respaldo para redes sin UDP, en la que los datagramas viajan dentro de TCP y pierden su gracia.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="wt-ventaja"
+    pregunta="En un juego en línea, ¿por qué conviene mandar la posición del jugador como datagrama y no por un stream confiable?"
+    opciones={['Porque es más seguro', 'Porque una posición vieja reenviada llega tarde y ya no sirve: mejor perderla y usar la siguiente', 'Porque los streams no admiten números', 'Porque los datagramas se comprimen']}
+    correcta={1}
+    explicacion="Reenviar algo que ya caducó solo agrega demora. La próxima posición llega en unos milisegundos."
+  />
+  <Escribe
+    id="wt-base"
+    pregunta="¿Sobre qué versión de HTTP corre WebTransport? (escribe el nombre corto)"
+    respuestas={['HTTP/3', 'http3', 'h3', 'HTTP3']}
+    ejemplo="HTTP/…"
+    pistas={['La que va sobre QUIC.']}
+    explicacion="<b>HTTP/3</b>, sobre QUIC."
+  />
+  <Opciones
+    id="wt-elige"
+    pregunta="Una tienda quiere avisar en la página «tu pedido salió del depósito». ¿Qué técnica conviene?"
+    opciones={['WebTransport con datagramas', 'Server-Sent Events: solo va del servidor al navegador y es lo más simple', 'WebRTC', 'Polling cada 100 milisegundos']}
+    correcta={1}
+    explicacion="Un aviso de vez en cuando, en un solo sentido: SSE alcanza y sobra."
+  />
+</Ejercicios>

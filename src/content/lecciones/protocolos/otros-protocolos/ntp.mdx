@@ -1,0 +1,98 @@
+---
+titulo: 'NTP: la hora de internet'
+linea: protocolos
+tramo: otros-protocolos
+tema: ntp
+minutos: 8
+resumen: 'NTP: cómo se pone en hora cada computadora del mundo. Las cuatro marcas de tiempo, el cálculo del desfase, la jerarquía de estratos, y por qué un reloj mal puesto rompe HTTPS.'
+intro: 'Los relojes de las computadoras son malos: se adelantan o atrasan unos segundos por día. Parece un detalle, hasta que recuerdas cuántas cosas del curso dependen de la hora: la validez de un certificado (tramo 7), el vencimiento de una caché (tramo 11), un token que vale cinco minutos, el orden de los registros cuando algo falla. Hay un protocolo de 1985 que mantiene en hora a casi todo internet, y casi nadie sabe que existe.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en con qué reloj se anota cada marca, y en qué se supone para poder calcular el desfase.'
+---
+import Ntp from '../../../../components/ilustraciones/Ntp.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ntp />
+
+## La pirámide de relojes
+
+- **Estrato 0**: los relojes de referencia. Relojes atómicos de los laboratorios nacionales y los satélites GPS, que llevan relojes atómicos a bordo. No están en la red.
+- **Estrato 1**: servidores conectados directamente a un reloj de estrato 0, por cable o con una antena GPS.
+- **Estrato 2**: servidores que se ponen en hora con varios de estrato 1. Y así hacia abajo, hasta el 15.
+- **Tu computadora**: pregunta a servidores de estrato 2 o 3 del fabricante (`time.windows.com`, `time.apple.com`) o del proyecto voluntario `pool.ntp.org`, cada tantos minutos u horas.
+
+Preguntar a varios servidores permite descartar al que da una hora muy distinta de los demás: puede estar roto, o mintiendo.
+
+<Analogia titulo="Ajustar el reloj por teléfono">
+  Llamas a un amigo puntual y le preguntas la hora. Mientras te la dice, ya pasó un poco de tiempo. Si sabes cuánto tarda la llamada en ir y volver, le sumas la mitad a lo que te dijo y aciertas.
+  <Fragment slot="rompe">
+    El cálculo supone que la ida y la vuelta tardan lo mismo. En internet, a veces no: la subida puede ir por una ruta más lenta que la bajada. Esa asimetría se convierte en error, y es el límite de precisión de NTP, que en internet suele ser de unos pocos milisegundos.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Cuando el reloj rompe la web">
+  Una computadora con la fecha muy atrasada (por ejemplo, con la pila de la placa agotada) ve todos los certificados como «todavía no válidos»: la consola dice `NET::ERR_CERT_DATE_INVALID` y no carga ningún sitio con HTTPS. Si te pasa en un equipo viejo, la primera sospecha es el reloj.
+</Nota>
+
+<BajoElCapo titulo="Segundos intercalares, NTS y PTP">
+  La rotación de la Tierra no es perfecta, y para mantener la hora atómica alineada con el sol se agregaron, de vez en cuando, **segundos intercalares**: un minuto con 61 segundos. Esos segundos rompieron sistemas famosos (en 2012 tumbaron sitios y aerolíneas). Muchas empresas los «untan» a lo largo de un día, y en 2022 se acordó dejar de agregarlos hacia 2035. Además, NTP clásico no va cifrado ni autenticado, así que alguien en el medio podría mentir la hora: **NTS** (*Network Time Security*, 2020) lo autentica con TLS. Y donde hacen falta microsegundos (bolsas de valores, redes de telefonía) se usa **PTP**, con ayuda del hardware de red.
+</BajoElCapo>
+
+<Miralo titulo="¿Qué tan en hora está tu reloj?">
+  Entra a `time.is` en tu navegador: compara el reloj de tu equipo con la hora atómica y te dice cuántos segundos te adelantas o atrasas.
+  <Fragment slot="windows">
+    ```
+    w32tm /query /status
+    w32tm /stripchart /computer:pool.ntp.org /samples:3
+    ```
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    sntp time.apple.com
+    ```
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    timedatectl status
+    chronyc tracking
+    ```
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="ntp-supone"
+    pregunta="¿Qué supone NTP para calcular el desfase del reloj?"
+    opciones={['Que el servidor no tiene demora', 'Que la ida y la vuelta del mensaje tardan lo mismo', 'Que el reloj del cliente es perfecto', 'Que no hay pérdida de paquetes']}
+    correcta={1}
+    explicacion="Si la ida tarda más que la vuelta (o al revés), esa diferencia se cuela como error."
+  />
+  <Escribe
+    id="ntp-estrato"
+    pregunta="Un servidor conectado directamente a un receptor GPS, ¿de qué estrato es? (un número)"
+    respuestas={['1']}
+    ejemplo="Un número"
+    pistas={['El GPS es el estrato 0.']}
+    explicacion="Estrato <b>1</b>: está a un paso del reloj de referencia."
+  />
+  <Detective
+    id="ntp-cert"
+    pregunta="En una sola computadora de la oficina, ningún sitio con HTTPS abre. En las demás, todo anda. Mira lo que ves. ¿Qué pasa?"
+    opciones={['Todos los certificados vencieron', 'El reloj del equipo está en 2019, así que todos los certificados parecen todavía no válidos', 'El DNS está caído', 'El wifi falla']}
+    correcta={1}
+    pistas={['Mira la fecha del sistema.', '¿Desde cuándo vale el certificado?']}
+    explicacion="Con la fecha mal, cualquier certificado parece fuera de su período de validez. Sincronizar el reloj lo arregla."
+  >
+    <pre slot="figura">{`fecha del sistema:  3 de marzo de 2019, 09:14
+error:              NET::ERR_CERT_DATE_INVALID
+certificado:        válido desde el 2 de noviembre de 2026 hasta el 31 de enero de 2027`}</pre>
+  </Detective>
+</Ejercicios>

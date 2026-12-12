@@ -1,0 +1,78 @@
+---
+titulo: Same-origin policy
+linea: protocolos
+tramo: seguridad-en-el-navegador
+tema: same-origin-policy
+minutos: 8
+resumen: 'La same-origin policy: qué es un origen (esquema, host y puerto), qué puede y qué no puede hacer una página con otro origen, y la diferencia entre origen y sitio.'
+intro: 'Ahora mismo tienes abiertas varias pestañas: tu correo, tu banco, quizás alguna página que no conoces bien. Todas corren JavaScript en el mismo navegador, y el navegador tiene tus cookies de todas. ¿Qué impide que el script de una página cualquiera lea tu correo? Una regla de 1995, sobre la que se apoya casi toda la seguridad de la web.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en qué partes de la dirección forman el origen, y en qué se permite y qué no entre malo.com y banco.com.'
+---
+import MismoOrigen from '../../../../components/ilustraciones/MismoOrigen.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<MismoOrigen />
+
+## Qué se permite entre orígenes distintos
+
+| Acción | ¿Se puede? |
+| --- | --- |
+| **Enlazar** a otro origen, **mandar** un formulario | Sí: la web es eso |
+| **Incrustar** imágenes, estilos, scripts, videos o un `iframe` de otro origen | Sí, se muestran o se ejecutan |
+| **Leer** la respuesta de un `fetch` a otro origen | No, salvo que ese origen lo autorice con CORS (próxima lección) |
+| **Leer o tocar** el contenido de un `iframe` de otro origen | No |
+| **Leer** las cookies, el `localStorage` o la base IndexedDB de otro origen | No: cada origen tiene su propio cajón |
+
+La regla general: **escribir** hacia otro origen suele estar permitido; **leer** lo que otro origen devuelve, no. Esa asimetría explica casi todo lo que viene en el tramo: CORS abre la lectura con permiso, y CSRF abusa de que la escritura está permitida.
+
+<Analogia titulo="Los departamentos de un edificio">
+  Cada origen es un departamento con su llave. Desde el tuyo puedes tocar el timbre de otro, pasarle una carta por debajo de la puerta o mirar el cuadro que colgó en el pasillo. Lo que no puedes es entrar y leer sus papeles.
+  <Fragment slot="rompe">
+    En un edificio, el vecino ve quién toca el timbre. En la web, cuando una página manda una petición a otro origen, el navegador le pone las cookies de ese otro origen: el vecino abre creyendo que eres tú mismo. Por eso las cartas por debajo de la puerta (los formularios) necesitan sus propias defensas.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Un script incrustado corre con TU origen">
+  Si tu página incluye `<script src="https://analitica.com/a.js">`, ese script no corre como `analitica.com`: corre como tu página, con acceso a todo lo que tu página ve. Incluir un script de terceros es darle las llaves de tu departamento. Por eso importa de dónde vienen tus scripts, y por eso existen la Content Security Policy y la integridad de subrecursos (`integrity="sha384-…"`).
+</Nota>
+
+<BajoElCapo titulo="Cómo se calcula un sitio">
+  Un sitio es el esquema más el **dominio registrable**: la parte que alguien compró, un nivel debajo del sufijo público. ¿Y cuál es el sufijo? No basta con mirar el último punto: en `tienda.com.ar`, el sufijo es `com.ar`, y en `usuario.github.io`, el sufijo es `github.io`, porque cada usuario es de otra persona. Los navegadores lo saben gracias a la **Public Suffix List**, una lista mantenida por voluntarios con todos esos sufijos. Sin ella, `github.io` entero sería un solo sitio y cada página de usuario podría poner cookies a las demás.
+</BajoElCapo>
+
+<Miralo titulo="El origen de esta página">
+  Abre la consola de las herramientas de desarrollo (F12) y escribe `location.origin`. Verás el esquema, el host y el puerto, si no es el de siempre. Prueba después `fetch('https://example.com').then(r => r.text())`: la consola mostrará un error de CORS, porque la petición sale pero tu página no puede leer la respuesta.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="sop-origen"
+    pregunta="¿Cuál de estas direcciones tiene el mismo origen que <code>https://tienda.com/inicio</code>?"
+    opciones={['http://tienda.com/inicio', 'https://tienda.com/ofertas?dia=hoy', 'https://www.tienda.com/inicio', 'https://tienda.com:8080/inicio']}
+    correcta={1}
+    explicacion="La ruta y los parámetros no cuentan. Cambiar el esquema, el host (www) o el puerto sí da otro origen."
+  />
+  <Opciones
+    id="sop-leer"
+    pregunta="Una página de malo.com hace fetch a banco.com/saldo. ¿Qué pasa?"
+    opciones={['El navegador no manda la petición', 'La petición sale (incluso con las cookies del banco), pero el JavaScript de malo.com no puede leer la respuesta', 'malo.com lee el saldo', 'El banco se cae']}
+    correcta={1}
+    explicacion="Mandar se puede; leer, no. Ese límite es lo que protege tus datos."
+  />
+  <Escribe
+    id="sop-partes"
+    pregunta="El origen son tres partes: el esquema, el host y… ¿qué más?"
+    respuestas={['el puerto', 'puerto']}
+    ejemplo="Una palabra"
+    pistas={['Va después de los dos puntos, como :443.']}
+    explicacion="El <b>puerto</b>. Si no se escribe, es el de siempre: 443 para https y 80 para http."
+  />
+</Ejercicios>

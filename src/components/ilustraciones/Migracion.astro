@@ -1,0 +1,52 @@
+---
+// Migración de conexión: TCP identifica la conexión por las IP y puertos; si cambias de red, se corta.
+// QUIC usa identificadores de conexión: al cambiar de wifi a datos móviles, la conexión sigue.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Una conexión TCP se identifica por cuatro datos: IP y puerto de cada lado. Si cualquiera cambia, para TCP es otra conexión.',
+  'Sales de tu casa mirando un video: el celular pasa del wifi a los datos móviles y tu IP cambia. La conexión TCP <b>muere</b>: hay que abrir otra, con sus saludos, y el video se traba.',
+  'QUIC identifica la conexión con un <b>identificador de conexión</b> (<i>connection ID</i>) que viaja en cada paquete. Cuando llegan paquetes con la misma conexión desde una IP nueva, el servidor comprueba que eres tú y <b>sigue</b> como si nada.',
+  'Para que nadie en el camino pueda seguirte de una red a otra por ese identificador, QUIC cambia a uno <b>nuevo</b> al migrar: los dos lados acordaron de antemano varios identificadores de repuesto.',
+];
+---
+<Ilustracion titulo="Cambiar de red sin cortar" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un celular pasa del wifi a datos móviles; la conexión TCP se corta y la QUIC continúa gracias a su identificador de conexión.">
+    <rect x="560" y="110" width="140" height="70" rx="12" class="caja" stroke="#5cf2a6" />
+    <text x="630" y="150" class="is" text-anchor="middle">Servidor</text>
+    <rect x="20" y="50" width="130" height="50" rx="10" class="caja" stroke="#3ef0ff" />
+    <text x="85" y="72" class="is" text-anchor="middle">wifi</text>
+    <text x="85" y="90" class="ix" text-anchor="middle">190.236.14.8</text>
+    <g data-desde="1">
+      <rect x="20" y="190" width="130" height="50" rx="10" class="caja" stroke="#ff4fd8" />
+      <text x="85" y="212" class="is" text-anchor="middle">datos móviles</text>
+      <text x="85" y="230" class="ix" text-anchor="middle">179.7.33.120</text>
+      <path d="M85,104 V184" stroke="#ffe45c" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#mg-a)" />
+      <text x="96" y="148" class="ix" fill="#ffe45c">sales de casa</text>
+    </g>
+    <g data-desde="0" data-hasta="0">
+      <path d="M154,75 C300,80 420,120 554,135" stroke="#3ef0ff" stroke-width="2" fill="none" marker-end="url(#mg-c)" />
+      <text x="350" y="84" class="ix" text-anchor="middle">TCP: 190.236.14.8:51544 ↔ servidor:443</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <path d="M154,75 C300,80 420,120 554,135" stroke="#3ef0ff" stroke-width="2" fill="none" stroke-dasharray="3 6" />
+      <path d="M330,74 L350,98 M350,74 L330,98" stroke="#ff7a8e" stroke-width="3" />
+      <text x="350" y="60" class="ix" text-anchor="middle" fill="#ff7a8e">TCP: la IP cambió, conexión perdida</text>
+      <path d="M154,215 C300,210 420,170 554,158" stroke="#ff7a8e" stroke-width="1.6" fill="none" stroke-dasharray="5 4" />
+      <text x="350" y="232" class="ix" text-anchor="middle" fill="#ff7a8e">conexión nueva: saludos otra vez</text>
+    </g>
+    <g data-desde="2">
+      <path d="M154,75 C300,80 420,120 554,135" stroke="#5cf2a6" stroke-width="2" fill="none" marker-end="url(#mg-v)" />
+      <path d="M154,215 C300,210 420,170 554,158" stroke="#5cf2a6" stroke-width="2" fill="none" marker-end="url(#mg-v)" />
+      <text x="350" y="84" class="ix" text-anchor="middle" fill="#5cf2a6">QUIC · conexión 7f3a…</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <text x="350" y="232" class="ix" text-anchor="middle" fill="#5cf2a6">QUIC · conexión 7f3a… (la misma): sigue</text>
+    </g>
+    <g data-desde="3">
+      <text x="350" y="232" class="ix" text-anchor="middle" fill="#5cf2a6">QUIC · conexión c91e… (nuevo identificador)</text>
+      <text x="350" y="272" class="is" text-anchor="middle" fill="#e6c2ff">la misma conexión, sin dejar un rastro fácil de seguir</text>
+    </g>
+    <Flechas id="mg" />
+  </svg>
+</Ilustracion>

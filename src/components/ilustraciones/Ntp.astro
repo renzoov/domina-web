@@ -1,0 +1,44 @@
+---
+// NTP: cuatro marcas de tiempo (t1 sale, t2 llega, t3 sale la respuesta, t4 llega) permiten calcular la
+// demora de ida y vuelta y el desfase del reloj, suponiendo que ida y vuelta tardan lo mismo.
+// Ejemplo: el reloj del cliente va 2 s atrasado y la ida y vuelta es de 120 ms.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Tu computadora anota en su reloj la hora en que sale la pregunta: <b>t1</b>. El servidor anota cuándo le llega, <b>t2</b>, y cuándo sale su respuesta, <b>t3</b>, con su reloj, que es el bueno. Al llegar la respuesta, tu computadora anota <b>t4</b>.',
+  'Con las cuatro marcas sale la <b>demora</b> de ida y vuelta: el tiempo total menos lo que el servidor tardó en contestar. <code>(t4 − t1) − (t3 − t2)</code> = 121 − 1 = <b>120 ms</b>.',
+  'Y el <b>desfase</b>: suponiendo que la ida y la vuelta tardan lo mismo, <code>((t2 − t1) + (t3 − t4)) / 2</code> = (2060 + 1940) / 2 = <b>2000 ms</b>. Tu reloj va 2 segundos atrasado. NTP no lo corrige de golpe: lo acelera un poquito hasta alcanzarlo, para que la hora nunca salte hacia atrás.',
+];
+---
+<Ilustracion titulo="Cuatro marcas de tiempo" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Diagrama de secuencia: el cliente manda en t1, el servidor recibe en t2 y responde en t3, el cliente recibe en t4; con eso se calculan demora y desfase.">
+    <text x="180" y="24" class="is" text-anchor="middle">Tu computadora</text>
+    <text x="180" y="40" class="ix" text-anchor="middle" fill="#ff7a8e">(reloj atrasado)</text>
+    <text x="440" y="24" class="is" text-anchor="middle">Servidor NTP</text>
+    <text x="440" y="40" class="ix" text-anchor="middle" fill="#5cf2a6">(reloj bueno)</text>
+    <line x1="180" y1="50" x2="180" y2="280" class="il" />
+    <line x1="440" y1="50" x2="440" y2="280" class="il" />
+    <g data-desde="0">
+      <path d="M184,80 L436,140" stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#nt-c)" />
+      <path d="M436,148 L184,210" stroke="#5cf2a6" stroke-width="1.6" marker-end="url(#nt-v)" />
+      <text x="170" y="84" class="ix" text-anchor="end" fill="#3ef0ff">t1 = 10:00:00,000</text>
+      <text x="450" y="144" class="ix" fill="#3ef0ff">t2 = 10:00:02,060</text>
+      <text x="450" y="160" class="ix" fill="#5cf2a6">t3 = 10:00:02,061</text>
+      <text x="170" y="214" class="ix" text-anchor="end" fill="#5cf2a6">t4 = 10:00:00,121</text>
+    </g>
+    <g data-desde="1">
+      <rect x="560" y="70" width="150" height="70" rx="10" class="caja" stroke="#ffe45c" />
+      <text x="635" y="94" class="ix" text-anchor="middle" fill="#ffe45c">demora</text>
+      <text x="635" y="114" class="ix" text-anchor="middle">121 − 1</text>
+      <text x="635" y="130" class="is" text-anchor="middle" fill="#ffe45c">= 120 ms</text>
+    </g>
+    <g data-desde="2">
+      <rect x="560" y="160" width="150" height="70" rx="10" class="caja" stroke="#ff4fd8" />
+      <text x="635" y="184" class="ix" text-anchor="middle" fill="#ff4fd8">desfase</text>
+      <text x="635" y="204" class="ix" text-anchor="middle">(2060 + 1940) / 2</text>
+      <text x="635" y="220" class="is" text-anchor="middle" fill="#ff4fd8">= +2000 ms</text>
+      <text x="180" y="262" class="ix" text-anchor="middle" fill="#ff4fd8">se adelanta de a poco</text>
+    </g>
+    <Flechas id="nt" />
+  </svg>
+</Ilustracion>

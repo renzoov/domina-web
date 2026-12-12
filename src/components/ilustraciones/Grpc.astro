@@ -1,0 +1,57 @@
+---
+// gRPC: un contrato .proto, código generado a los dos lados (el cliente llama una función), Protobuf
+// binario sobre HTTP/2 con el estado en los trailers, y los cuatro tipos de llamada con streaming.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Todo empieza con un <b>contrato</b> en un archivo <code>.proto</code>: qué funciones ofrece el servicio y qué mensajes reciben y devuelven, con cada campo numerado.',
+  'Una herramienta genera código a partir del contrato, en el lenguaje de cada lado. El cliente llama <code>pedidos.Buscar(42)</code> como si fuera una función propia: el código generado (el <i>stub</i>) arma el mensaje y lo manda por la red.',
+  'Por la red viaja un <code>POST</code> de <b>HTTP/2</b> a <code>/tienda.Pedidos/Buscar</code>, con el mensaje en <b>Protobuf</b>: binario, sin nombres de campos, solo números y valores. El resultado de la llamada llega al final, en un <i>trailer</i>: <code>grpc-status: 0</code> significa que salió bien.',
+  'Como va sobre streams de HTTP/2, una llamada puede ser mucho más que pregunta y respuesta: el servidor puede mandar un <b>flujo</b> de respuestas, el cliente un flujo de pedidos, o los dos a la vez.',
+];
+---
+<Ilustracion titulo="Llamar una función que está en otro lado" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un contrato .proto genera código para cliente y servidor; la llamada viaja como Protobuf sobre HTTP/2; hay cuatro tipos de llamada.">
+    <g data-desde="0">
+      <rect x="220" y="12" width="280" height="98" rx="10" fill="rgba(13,7,32,0.95)" stroke="#ffe45c" />
+      <text x="232" y="30" class="ix" fill="#ffe45c">pedidos.proto</text>
+      <text x="232" y="48" class="ix">service Pedidos {'{'}</text>
+      <text x="244" y="64" class="ix">rpc Buscar(Id) returns (Pedido);</text>
+      <text x="232" y="80" class="ix">{'}'}</text>
+      <text x="232" y="98" class="ix">message Pedido {'{'} string titulo = 1; {'}'}</text>
+    </g>
+    <g data-desde="1">
+      <rect x="20" y="130" width="160" height="70" rx="12" class="caja" stroke="#c56cf0" />
+      <text x="100" y="156" class="is" text-anchor="middle">Cliente (Go)</text>
+      <text x="100" y="178" class="ix" text-anchor="middle" fill="#c56cf0">pedidos.Buscar(42)</text>
+      <rect x="540" y="130" width="160" height="70" rx="12" class="caja" stroke="#5cf2a6" />
+      <text x="620" y="156" class="is" text-anchor="middle">Servidor (Java)</text>
+      <text x="620" y="178" class="ix" text-anchor="middle" fill="#5cf2a6">implementa Buscar</text>
+      <path d="M300,112 L120,126" stroke="#ffe45c" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#gr-a)" />
+      <path d="M420,112 L600,126" stroke="#ffe45c" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#gr-a)" />
+      <text x="360" y="124" class="ix" text-anchor="middle">código generado</text>
+    </g>
+    <g data-desde="2">
+      <path d="M184,150 H536" stroke="#3ef0ff" stroke-width="1.6" marker-end="url(#gr-c)" />
+      <text x="360" y="144" class="ix" text-anchor="middle" fill="#3ef0ff">HTTP/2 · POST /tienda.Pedidos/Buscar</text>
+      <text x="360" y="166" class="ix" text-anchor="middle">08 2a  (campo 1 = 42, en 2 bytes)</text>
+      <path d="M536,186 H184" stroke="#5cf2a6" stroke-width="1.6" marker-end="url(#gr-v)" />
+      <text x="360" y="200" class="ix" text-anchor="middle" fill="#5cf2a6">Pedido en Protobuf · trailer grpc-status: 0</text>
+    </g>
+    <g data-desde="3">
+      {[
+        ['unaria', '1 → 1', 60],
+        ['flujo del servidor', '1 → muchos', 230],
+        ['flujo del cliente', 'muchos → 1', 400],
+        ['bidireccional', 'muchos ↔ muchos', 570],
+      ].map(([n, d, x]) => (
+        <g>
+          <rect x={Number(x) - 50} y="226" width="150" height="54" rx="10" class="caja" stroke="#3ef0ff" />
+          <text x={Number(x) + 25} y="248" class="ix" text-anchor="middle" fill="#3ef0ff">{n}</text>
+          <text x={Number(x) + 25} y="268" class="ix" text-anchor="middle">{d}</text>
+        </g>
+      ))}
+    </g>
+    <Flechas id="gr" />
+  </svg>
+</Ilustracion>

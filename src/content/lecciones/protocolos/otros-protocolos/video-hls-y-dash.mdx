@@ -1,0 +1,98 @@
+---
+titulo: 'Video: HLS y DASH'
+linea: protocolos
+tramo: otros-protocolos
+tema: video-hls-y-dash
+minutos: 9
+resumen: 'Cómo viaja el video por internet: el archivo partido en fragmentos de pocos segundos, varias calidades, una lista que los describe (HLS o DASH), y un reproductor que elige la calidad según tu red.'
+intro: 'El video es, por lejos, lo que más bytes mueve en internet. Y sin embargo, casi nunca se transmite con un protocolo especial: viaja por HTTP de siempre, en pedacitos, servido por las mismas CDN del tramo 13. El truco está en partirlo bien y en dejar que el reproductor decida, fragmento a fragmento, qué calidad aguanta tu red.'
+guia:
+  titulo: Qué mirar en el simulador
+  texto: 'Prueba cada red con y sin calidad fija. Mira cuándo aparecen las pausas y cómo cambian las barras de calidad.'
+---
+import VideoAbr from '../../../../components/ilustraciones/VideoAbr.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import AntesYAhora from '../../../../components/AntesYAhora.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<VideoAbr />
+
+## Cómo se prepara un video
+
+1. El video original se **codifica** en varias calidades (la «escalera»): 240p, 480p, 720p, 1080p, 4K, cada una con su tasa de bits.
+2. Cada versión se **parte** en fragmentos de 2 a 6 segundos, alineados entre sí: el fragmento 15 de 480p y el 15 de 1080p empiezan en el mismo instante.
+3. Se escribe una **lista** (*manifiesto*) que dice qué calidades hay y dónde está cada fragmento.
+4. Todo se sube como archivos comunes a un servidor y una CDN. Cada fragmento se cachea como cualquier imagen.
+
+El reproductor baja la lista, empieza con una calidad prudente, mide cuánto tarda cada fragmento y decide el siguiente. A eso se le llama **streaming adaptativo** (ABR, *adaptive bitrate*).
+
+## HLS y DASH
+
+| | HLS | DASH |
+| --- | --- | --- |
+| **De** | Apple, 2009 | Estándar MPEG, 2012 |
+| **Lista** | Archivo de texto `.m3u8` | Archivo XML `.mpd` |
+| **Dónde funciona** | Nativo en Safari y en iPhone; en los demás navegadores, con una biblioteca en JavaScript | Con una biblioteca en JavaScript; muy usado en Android y televisores |
+
+Hoy los dos pueden usar los mismos fragmentos (formato **CMAF**), así que un servicio codifica una vez y sirve las dos listas.
+
+```
+#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=1200000,RESOLUTION=854x480
+480p/lista.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=6000000,RESOLUTION=1920x1080
+1080p/lista.m3u8
+```
+
+<Analogia titulo="La cinta transportadora de platos">
+  El reproductor es alguien comiendo de una cinta de sushi: toma un plato cada pocos segundos, y puede elegir uno grande o uno chico según lo rápido que pasen. Si la cinta se pone lenta, toma platos chicos para no quedarse sin comer.
+  <Fragment slot="rompe">
+    En la cinta, el plato grande y el chico pasan juntos y eliges al verlos. En el video, el reproductor tiene que decidir **antes** de pedir el fragmento, adivinando cómo va a estar la red en los próximos segundos. Si adivina mal hacia arriba, se traba; si adivina mal hacia abajo, ves borroso sin necesidad.
+  </Fragment>
+</Analogia>
+
+<AntesYAhora titulo="Del protocolo propio a HTTP">
+  <Fragment slot="antes">
+    En los 2000, el video en la web dependía de complementos como Flash y de protocolos propios como RTMP, con servidores especiales que mantenían una conexión por espectador.
+  </Fragment>
+  <Fragment slot="ahora">
+    Todo es HTTP: fragmentos en una CDN, cacheados como cualquier archivo. RTMP sobrevive solo como la forma en que los creadores **suben** su transmisión en vivo a la plataforma. Para vivo con muy poca demora, existen HLS de baja latencia (fragmentos parciales) y WebRTC.
+  </Fragment>
+</AntesYAhora>
+
+<BajoElCapo titulo="Cómo el navegador recibe los fragmentos">
+  El elemento `<video>` del navegador no entiende de listas ni de fragmentos. Las bibliotecas como hls.js o dash.js usan **Media Source Extensions**: bajan cada fragmento con `fetch` y se lo van pasando al `<video>` como si fuera un solo archivo largo. Los videos con derechos de autor agregan **DRM** con *Encrypted Media Extensions*: los fragmentos van cifrados y el descifrado ocurre dentro de un módulo cerrado del navegador o del sistema. Y los códecs importan tanto como el protocolo: AV1 da la misma calidad que H.264 con cerca de la mitad de bits, si el dispositivo lo puede decodificar.
+</BajoElCapo>
+
+<Miralo titulo="Los fragmentos de un video">
+  Abre la pestaña Network, filtra por **Media** o escribe `m3u8` o `.m4s` en el filtro, y reproduce un video en un sitio de noticias o de streaming. Verás la lista primero y después una petición cada pocos segundos, una por fragmento. Si limitas la red a **Slow 4G** desde el mismo panel, verás cómo cambian las direcciones a una calidad menor.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="vid-orden"
+    pregunta="Ordena lo que hace un reproductor HLS al empezar un video."
+    elementos={['Baja la lista principal (.m3u8)', 'Elige una calidad prudente para empezar', 'Baja los primeros fragmentos y mide cuánto tardan', 'Ajusta la calidad de los fragmentos siguientes']}
+    explicacion="Primero la lista, después una calidad segura, y desde ahí adapta según lo que mide."
+  />
+  <Opciones
+    id="vid-cdn"
+    pregunta="¿Por qué el streaming por HTTP se lleva tan bien con las CDN?"
+    opciones={['Porque las CDN tienen códecs especiales', 'Porque cada fragmento es un archivo común que se cachea y se sirve desde el borde, igual que una imagen', 'Porque no usa TCP', 'Porque el video viaja sin comprimir']}
+    correcta={1}
+    explicacion="Mil personas mirando el mismo partido piden los mismos fragmentos: la CDN los sirve desde su caché."
+  />
+  <Escribe
+    id="vid-ext"
+    pregunta="¿Qué extensión tiene la lista de reproducción de HLS?"
+    respuestas={['.m3u8', 'm3u8']}
+    ejemplo=".algo"
+    pistas={['Empieza con m3u.']}
+    explicacion="<code>.m3u8</code>, una lista en texto."
+  />
+</Ejercicios>

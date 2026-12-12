@@ -1,0 +1,86 @@
+---
+titulo: 'WebRTC: STUN, TURN e ICE'
+linea: protocolos
+tramo: tiempo-real
+tema: webrtc
+minutos: 10
+resumen: 'WebRTC: audio, video y datos directo de navegador a navegador. Señalización, oferta y respuesta, cómo STUN descubre tu dirección pública, cómo ICE prueba caminos, y cuándo hace falta TURN.'
+intro: 'Todo lo visto hasta ahora pasa por un servidor. En una videollamada eso es un desperdicio: cada fotograma iría hasta un data center y volvería, sumando demora y gastando ancho de banda ajeno. WebRTC intenta lo que parece obvio y es difícil: que dos navegadores hablen directo. El obstáculo es el NAT del tramo 4.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Distingue los tres servidores (señalización, STUN, TURN) y fíjate en cuál lleva el video y cuál no.'
+---
+import WebRtc from '../../../../components/ilustraciones/WebRtc.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<WebRtc />
+
+## Los tres servidores que no llevan (casi) nada
+
+| Servidor | Para qué | ¿Pasa el video por ahí? |
+| --- | --- | --- |
+| **Señalización** | Que los dos navegadores se encuentren y se pasen la oferta, la respuesta y los candidatos. WebRTC no dice cómo: lo pone el sitio (casi siempre un WebSocket) | No |
+| **STUN** | Responder «te veo desde esta IP y este puerto». Es tan barato que hay servidores públicos gratis | No |
+| **TURN** | Retransmitir todo cuando ningún camino directo funciona | Sí, todo. Por eso cuesta dinero |
+
+Se estima que alrededor de un 10 a 20 % de las llamadas termina necesitando TURN: redes de empresa, NAT de los operadores móviles, firewalls que solo dejan pasar el puerto 443.
+
+## Qué viaja por WebRTC
+
+- **Audio y video**, por RTP sobre UDP. Si se pierde un paquete de video no se reenvía: llegaría tarde y ya no sirve. El códec se adapta y baja la calidad cuando la red empeora.
+- **Datos**, por los *data channels*: mensajes arbitrarios que pueden ser confiables y ordenados (como TCP) o no (como UDP). Se usan para chat dentro de la llamada, compartir archivos o juegos.
+- **Todo cifrado, siempre**: DTLS para el saludo y SRTP para el medio. No hay forma de desactivarlo.
+
+<Analogia titulo="Dos personas en hoteles distintos">
+  Quieren hablar directo, pero cada una solo conoce su número de habitación, no el del hotel. Se escriben por un amigo en común (la señalización). Cada una llama a recepción para preguntar «¿desde qué número salen mis llamadas?» (STUN). Prueban llamarse con todo lo que saben (ICE). Si los hoteles bloquean las llamadas entrantes, el amigo hace de puente y repite todo lo que dice cada uno (TURN).
+  <Fragment slot="rompe">
+    El amigo puente de verdad escucharía la conversación. TURN no puede: el medio va cifrado de punta a punta entre los navegadores, y el servidor solo mueve paquetes que no puede leer.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Las llamadas grupales no son de punta a punta">
+  Con tres o más personas, mandar el video directo a cada una multiplica la subida: con 8 personas, tu conexión mandaría 7 copias. Por eso las videollamadas grupales usan un servidor **SFU** (*Selective Forwarding Unit*): cada uno manda su video una vez al servidor, y el servidor lo reparte. Sigue siendo WebRTC, pero ya no es directo.
+</Nota>
+
+<BajoElCapo titulo="SDP, el documento de la oferta">
+  La oferta y la respuesta son documentos de texto en formato **SDP** (*Session Description Protocol*, de 1998). Dicen qué medios hay (audio, video, datos), qué códecs se aceptan (Opus para audio; VP8, VP9, H.264 o AV1 para video), la huella del certificado DTLS y los candidatos ICE. Cada candidato es una dirección posible: la local (*host*), la que vio STUN (*srflx*) o la del TURN (*relay*). ICE prueba los pares por prioridad y se queda con el mejor que funcione.
+</BajoElCapo>
+
+<Miralo titulo="Las tripas de una llamada">
+  Durante una videollamada en el navegador, abre en otra pestaña `chrome://webrtc-internals` (en Firefox, `about:webrtc`). Verás la oferta SDP, los candidatos que se probaron, cuál par ganó (si es *relay*, pasas por TURN) y gráficos de los bits por segundo, los paquetes perdidos y la ida y vuelta.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="rtc-orden"
+    pregunta="Ordena cómo se arma una llamada WebRTC."
+    elementos={['Los navegadores se pasan oferta y respuesta por la señalización', 'Cada uno pregunta a STUN su dirección pública', 'ICE prueba los pares de candidatos', 'El audio y el video viajan por el mejor camino que funcionó']}
+    explicacion="Primero se presentan, después cada uno averigua cómo lo ven de afuera, prueban caminos y usan el ganador."
+  />
+  <Opciones
+    id="rtc-stun"
+    pregunta="¿Qué responde un servidor STUN?"
+    opciones={['El video del otro participante', 'La dirección IP y el puerto públicos desde los que te ve', 'La lista de códecs', 'La clave de cifrado']}
+    correcta={1}
+    explicacion="Detrás de un NAT no sabes cómo te ven desde afuera. STUN te lo dice."
+  />
+  <Detective
+    id="rtc-turn"
+    pregunta="En la oficina, todas las videollamadas consumen mucho ancho de banda del servidor TURN de la empresa; desde casa, casi nada. Mira lo que ves. ¿Por qué?"
+    opciones={['El video de la oficina es de mejor calidad', 'El firewall de la oficina solo deja salir tráfico al 443 por TCP, así que ningún camino directo funciona y todo pasa por TURN', 'STUN está caído en casa', 'La señalización usa demasiado']}
+    correcta={1}
+    pistas={['Mira qué tipo de candidato ganó en cada lugar.', '¿Qué permite el firewall?']}
+    explicacion="Sin UDP saliente, el único camino es TURN sobre TCP al 443. Funciona, pero todo el medio pasa por el servidor."
+  >
+    <pre slot="figura">{`casa:     par elegido  srflx ↔ srflx   (UDP, directo)
+oficina:  par elegido  relay ↔ srflx   (TURN sobre TCP 443)
+firewall: permitir TCP 443 · denegar UDP saliente`}</pre>
+  </Detective>
+</Ejercicios>

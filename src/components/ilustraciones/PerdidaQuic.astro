@@ -1,0 +1,81 @@
+---
+// Bloqueo en cabeza de línea: tres streams (CSS, JS, imagen) en una conexión; se pierde un paquete
+// de un stream. Con TCP (HTTP/2) se detienen todos hasta la retransmisión; con QUIC (HTTP/3), solo
+// el stream afectado. Simulación de 12 paquetes y una retransmisión que tarda una ida y vuelta.
+---
+<figure class="pq" data-pq data-pagefind-ignore>
+  <figcaption class="etiqueta">Se pierde un paquete · ¿quién espera?</figcaption>
+  <div class="pq-btns">
+    <div role="radiogroup" aria-label="Transporte" class="pq-g">
+      <button type="button" role="radio" aria-checked="true" data-pq-t="tcp">HTTP/2 sobre TCP</button>
+      <button type="button" role="radio" aria-checked="false" data-pq-t="quic">HTTP/3 sobre QUIC</button>
+    </div>
+    <div role="radiogroup" aria-label="Qué paquete se pierde" class="pq-g">
+      <button type="button" role="radio" aria-checked="true" data-pq-p="1">pierde el 2.º paquete (CSS)</button>
+      <button type="button" role="radio" aria-checked="false" data-pq-p="-1">sin pérdidas</button>
+    </div>
+  </div>
+  <div class="pq-filas" data-pq-filas></div>
+  <p class="pq-nota" data-pq-nota aria-live="polite"></p>
+</figure>
+<script>
+  // Orden de llegada de 12 paquetes; cada uno pertenece a un stream
+  const ORDEN = ['css', 'css', 'js', 'img', 'js', 'img', 'css', 'js', 'img', 'img', 'js', 'img'];
+  const NOMBRE: Record<string, [string, string]> = { css: ['CSS', '#3ef0ff'], js: ['JS', '#ffe45c'], img: ['imagen', '#5cf2a6'] };
+  const RETX = 4; // la retransmisión llega 4 tiempos después de la pérdida
+  document.querySelectorAll<HTMLElement>('[data-pq]').forEach((f) => {
+    const pintar = () => {
+      const t = f.querySelector<HTMLElement>('[data-pq-t][aria-checked="true"]')!.dataset.pqT!;
+      const perdido = Number(f.querySelector<HTMLElement>('[data-pq-p][aria-checked="true"]')!.dataset.pqP);
+      // Momento en que la aplicación recibe cada paquete
+      const llegada = ORDEN.map((_, i) => (i === perdido ? i + RETX : i));
+      const entregado = ORDEN.map((s, i) => {
+        if (perdido < 0) return i;
+        if (t === 'tcp') return i < perdido ? i : Math.max(i, perdido + RETX); // todo lo de atrás espera
+        return s === ORDEN[perdido] && i >= perdido ? Math.max(i, perdido + RETX) : llegada[i]; // solo su stream
+      });
+      let html = '';
+      const ret: Record<string, number> = {};
+      for (const s of ['css', 'js', 'img']) {
+        const [n, c] = NOMBRE[s];
+        let celdas = '';
+        ret[s] = 0;
+        ORDEN.forEach((o, i) => {
+          if (o !== s) return;
+          const espera = entregado[i] > i;
+          if (espera) ret[s]++;
+          celdas += `<i style="left:${(i / 12) * 100}%;background:${c};opacity:${i === perdido ? 0.25 : espera ? 0.45 : 0.9}" class="${espera ? 'tarde' : ''}"></i>`;
+        });
+        html += `<div class="pq-fila"><span style="color:${c}">${n}</span><div class="pq-pista">${celdas}</div><b>${ret[s] ? ret[s] + (ret[s] === 1 ? ' espera' : ' esperan') : 'a tiempo'}</b></div>`;
+      }
+      if (perdido >= 0) html += `<p class="pq-x">✗ se pierde el paquete ${perdido + 1} (CSS) · la retransmisión llega ${RETX} tiempos después · borde rojo: paquete retenido</p>`;
+      f.querySelector('[data-pq-filas]')!.innerHTML = html;
+      f.querySelector('[data-pq-nota]')!.innerHTML = perdido < 0 ? 'Sin pérdidas, los dos se comportan igual: cada paquete se entrega apenas llega.'
+        : t === 'tcp' ? `Con TCP, todo lo que llegó después del paquete perdido queda retenido hasta la retransmisión, aunque sea de otro stream: <b>el JS y la imagen también esperan</b> (${ret.js + ret.img} paquetes).`
+        : `Con QUIC, cada stream lleva su propio orden: solo espera el CSS. <b>El JS y la imagen se entregan apenas llegan.</b>`;
+    };
+    f.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[role=radio]');
+      if (!b) return;
+      b.parentElement!.querySelectorAll('[role=radio]').forEach((x) => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+      pintar();
+    });
+    pintar();
+  });
+</script>
+<style>
+  .pq { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .pq-btns { display: grid; gap: 8px; margin-top: 12px; }
+  .pq-g { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pq-g button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.86rem var(--texto-fuente); cursor: pointer; }
+  .pq-g button:hover { color: var(--texto); border-color: var(--l3); }
+  .pq-g button[aria-checked='true'] { border-color: var(--l3); color: var(--l3); background: rgba(255, 228, 92, 0.1); }
+  .pq-filas { display: grid; gap: 10px; margin-top: 16px; }
+  .pq-filas :global(.pq-fila) { display: grid; grid-template-columns: 64px minmax(0, 1fr) 84px; gap: 10px; align-items: center; font: 600 0.84rem var(--mono); }
+  .pq-filas :global(.pq-pista) { position: relative; height: 22px; border-radius: 6px; background: rgba(214, 160, 255, 0.07); }
+  .pq-filas :global(.pq-pista i) { position: absolute; top: 3px; width: calc(100% / 12 - 3px); height: 16px; border-radius: 3px; transition: left 0.3s; }
+  .pq-filas :global(.pq-pista i.tarde) { outline: 2px solid #ff7a8e; outline-offset: 1px; }
+  .pq-filas :global(.pq-fila b) { color: var(--texto); text-align: right; font-weight: 700; }
+  .pq-filas :global(.pq-x) { margin: 0; font: 400 0.78rem var(--mono); color: #ff7a8e; }
+  .pq-nota { margin: 12px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+</style>

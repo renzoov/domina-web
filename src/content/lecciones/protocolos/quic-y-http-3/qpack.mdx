@@ -1,0 +1,72 @@
+---
+titulo: QPACK
+linea: protocolos
+tramo: quic-y-http-3
+tema: qpack
+minutos: 7
+resumen: 'Por qué HTTP/3 no puede usar HPACK tal cual, y cómo QPACK separa las actualizaciones de la tabla dinámica en un stream propio para que los streams no se esperen entre sí.'
+intro: 'HPACK, la compresión de cabeceras de HTTP/2, tenía una suposición escondida: que todo llega en orden. En QUIC eso ya no es cierto, y usar HPACK sin cambios traería de vuelta el bloqueo que QUIC acaba de eliminar. QPACK es la adaptación.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate qué pasa cuando la petición 2 llega antes que la 1, y por dónde viajan las entradas nuevas de la tabla en QPACK.'
+---
+import Qpack from '../../../../components/ilustraciones/Qpack.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Qpack />
+
+## HPACK y QPACK lado a lado
+
+| | HPACK (HTTP/2) | QPACK (HTTP/3) |
+| --- | --- | --- |
+| **Tabla estática** | 61 entradas | 99 entradas, elegidas con datos de tráfico real |
+| **Cambios a la tabla dinámica** | Dentro de cada bloque de cabeceras | En un stream aparte, del codificador |
+| **Si llega fuera de orden** | No puede pasar (TCP) | El bloque dice qué necesita; espera solo ese stream |
+| **Control del riesgo** | — | El receptor fija cuántos streams pueden quedar esperando |
+
+## Un compromiso que elige el codificador
+
+El que comprime decide cuánto riesgo tomar. Puede usar una entrada recién agregada, y comprimir mejor arriesgándose a que algún stream espere un poco. O puede usar solo entradas que el otro lado ya confirmó haber recibido, comprimiendo un poco menos pero sin hacer esperar a nadie. Un stream del decodificador le avisa al codificador qué entradas ya llegaron.
+
+<Analogia titulo="El índice del libro que llega por separado">
+  Imagina recibir los capítulos de un libro en cualquier orden, y que los capítulos usan abreviaturas definidas en un glosario. Si el glosario viene mezclado dentro de los capítulos, un capítulo que llega antes que su glosario no se entiende. QPACK manda el glosario por un canal aparte, y cada capítulo dice «necesitas el glosario hasta la palabra 62».
+  <Fragment slot="rompe">
+    En un libro, el glosario se escribe una vez. En QPACK, el glosario crece con cada petición, y tiene tamaño máximo: las entradas viejas se descartan cuando ya nadie las está usando. Por eso los dos lados se avisan qué entradas pueden olvidar.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="En la práctica">
+  Muchas implementaciones usan QPACK de forma conservadora, a veces solo con la tabla estática y Huffman, que no tienen riesgo de espera. La tabla estática más grande y mejor elegida ya cubre buena parte de las cabeceras comunes.
+</Nota>
+
+<BajoElCapo titulo="Streams de una sola dirección">
+  QUIC tiene streams bidireccionales (las peticiones y sus respuestas) y unidireccionales. HTTP/3 usa tres unidireccionales por lado: uno de control, donde van los SETTINGS, uno para el codificador de QPACK y uno para el decodificador. Las prioridades y otros frames que en HTTP/2 iban en la conexión, en HTTP/3 van por el stream de control.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="qpk-por-que"
+    pregunta="¿Por qué HTTP/3 no puede usar HPACK sin cambios?"
+    opciones={['Porque HPACK es inseguro', 'Porque HPACK supone que los bloques llegan en orden, y en QUIC los streams llegan en cualquier orden', 'Porque QUIC no tiene cabeceras', 'Por licencias']}
+    correcta={1}
+    explicacion="Una entrada usada antes de recibir su definición haría esperar a todos."
+  />
+  <Opciones
+    id="qpk-stream"
+    pregunta="¿Por dónde viajan las entradas nuevas de la tabla dinámica en QPACK?"
+    opciones={['Dentro de cada petición', 'Por un stream unidireccional propio, el del codificador', 'Por el DNS', 'No hay tabla dinámica']}
+    correcta={1}
+    explicacion="Separarlas permite que cada bloque diga qué necesita y espere solo si falta."
+  />
+  <Opciones
+    id="qpk-riesgo"
+    pregunta="¿Cómo puede un codificador QPACK evitar por completo que un stream espere?"
+    opciones={['Usando solo entradas que el otro lado ya confirmó, o solo la tabla estática', 'Mandando todo dos veces', 'Desactivando QUIC', 'No es posible']}
+    correcta={0}
+    explicacion="Comprime un poco menos, pero nunca bloquea."
+  />
+</Ejercicios>

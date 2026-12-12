@@ -1,0 +1,80 @@
+---
+titulo: Neutralidad de red y censura
+linea: protocolos
+tramo: quien-gobierna-internet
+tema: neutralidad-de-red-y-censura
+minutos: 9
+resumen: 'Qué es la neutralidad de red y por qué se discute, cómo se bloquea técnicamente un sitio (por DNS, por IP, por SNI), qué es un apagón de internet, y cómo los protocolos nuevos cambiaron el equilibrio.'
+intro: 'Todo el curso supuso que tu proveedor de internet lleva tus paquetes sin mirarlos ni elegir. Esa suposición tiene nombre, neutralidad de red, y no es una ley de la física: es una decisión, que en algunos países está en la ley y en otros no. Y donde un gobierno o un proveedor decide bloquear algo, lo hace con las mismas piezas que viste en el viaje.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Relaciona cada punto de bloqueo con el paso del viaje que ya conoces: DNS, IP, TLS.'
+---
+import Censura from '../../../../components/ilustraciones/Censura.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Censura />
+
+## La neutralidad de red
+
+La idea es simple: el proveedor trata **igual** todo el tráfico, sin bloquear, frenar ni dar prioridad pagada a ningún sitio o servicio. Se discute por cosas concretas:
+
+- **Prioridad pagada**: que un servicio de video le pague al proveedor para ir más rápido que la competencia, que no puede pagar.
+- **Tasa cero** (*zero rating*): planes móviles donde ciertas apps no gastan datos. Parece un regalo, pero favorece a esas apps sobre las demás. Es muy común en América Latina.
+- **Gestión de tráfico**: frenar lo que satura la red en horas pico. Se acepta si es transparente y no discrimina por quién es el servicio.
+
+Varios países la protegen por ley: Chile fue el primero del mundo, en 2010; también Brasil (Marco Civil, 2014) y la Unión Europea (2015). En Estados Unidos las reglas se aprobaron y se anularon varias veces, y hoy no hay una norma nacional.
+
+## Cuando se apaga todo
+
+El bloqueo más drástico es el **apagón**: el gobierno ordena a los proveedores cortar internet en una región o en todo el país, a veces durante protestas o elecciones. Técnicamente, a menudo se hace retirando los anuncios BGP (tramo 5) de las redes del país: el resto del mundo deja de saber cómo llegar. Organizaciones como Access Now registran cada año decenas o cientos de apagones en el mundo.
+
+<Analogia titulo="La carretera pública">
+  La neutralidad es como una carretera pública: la empresa que la mantiene no puede elegir qué autos pasan más rápido según a quién pertenecen, ni cerrar el paso a los de una marca. Cobra el peaje por usar la carretera, no por el destino.
+  <Fragment slot="rompe">
+    En una carretera, todos los autos ocupan más o menos lo mismo. En internet, un servicio de video puede ocupar la mitad del tráfico de un proveedor en horas pico. Por eso el debate real no es si gestionar la red, sino quién decide cómo, con qué transparencia y si se puede cobrar por pasar adelante.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El cifrado cambió el equilibrio">
+  Hace quince años, casi todo viajaba en texto claro y un proveedor podía ver qué página leías. Hoy, con HTTPS en casi todo, DNS cifrado (tramo 3), ECH ocultando el nombre del sitio (tramo 7) y QUIC cifrando hasta sus cabeceras de control (tramo 20), quien está en el medio ve cada vez menos. Bloquear un sitio concreto sin bloquear a sus vecinos es cada vez más difícil, y por eso algunos países bloquean protocolos enteros o servicios completos.
+</Nota>
+
+<BajoElCapo titulo="Cómo se mide la censura">
+  Proyectos como **OONI** (*Open Observatory of Network Interference*) tienen una app que cualquiera puede instalar: prueba desde tu conexión si ciertos sitios y apps cargan, y compara con lo que se ve desde otros países. Así se detecta si el bloqueo es por DNS (respuestas falsas), por IP (conexiones que no se completan), por SNI (conexiones TLS cortadas justo después del primer mensaje) o una página de aviso del proveedor. Los datos son públicos, y han documentado bloqueos en decenas de países, incluidos varios de América Latina.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="neu-def"
+    pregunta="¿Qué viola la neutralidad de red?"
+    opciones={['Que el proveedor cobre más por más velocidad para todo tu tráfico', 'Que el proveedor frene un servicio de video porque compite con el suyo', 'Que uses una VPN', 'Que un sitio use HTTPS']}
+    correcta={1}
+    explicacion="Cobrar por velocidad es normal. Discriminar según de quién es el tráfico es lo que la neutralidad prohíbe."
+  />
+  <Opciones
+    id="neu-dns"
+    pregunta="¿Por qué el bloqueo por DNS es el más fácil de esquivar?"
+    opciones={['Porque el DNS es lento', 'Porque basta con usar otro resolvedor, en especial uno cifrado (DoH), y el sitio sigue en la misma IP', 'Porque los sitios cambian de nombre', 'Porque nadie usa DNS']}
+    correcta={1}
+    explicacion="El bloqueo vive en el resolvedor del proveedor. Si no lo usas, no te afecta."
+  />
+  <Detective
+    id="neu-ooni"
+    pregunta="Una prueba de OONI desde un país muestra esto para un sitio de noticias. Mira lo que ves. ¿Cómo lo bloquean?"
+    opciones={['Por DNS', 'Por SNI: la IP responde, pero la conexión TLS se corta justo después de que el navegador dice el nombre del sitio', 'Por IP', 'No está bloqueado']}
+    correcta={1}
+    pistas={['El DNS da la IP correcta.', '¿En qué momento se corta?']}
+    explicacion="DNS bien, TCP bien, y el corte llega con el ClientHello, que lleva el nombre sin cifrar: un filtro mira el SNI."
+  >
+    <pre slot="figura">{`DNS:     noticias.ejemplo → 104.21.30.5   (igual que desde otros países)
+TCP:     conexión a 104.21.30.5:443 establecida
+TLS:     ClientHello (SNI: noticias.ejemplo) → conexión reiniciada
+control: otro sitio en la misma IP, con otro SNI → carga bien`}</pre>
+  </Detective>
+</Ejercicios>

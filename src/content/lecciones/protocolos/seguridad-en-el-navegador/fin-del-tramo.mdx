@@ -1,0 +1,79 @@
+---
+titulo: 'Fin del tramo: Seguridad en el navegador'
+linea: protocolos
+tramo: seguridad-en-el-navegador
+tema: fin-del-tramo
+minutos: 12
+reto: true
+resumen: 'Reto del tramo 23: orígenes, errores de CORS, cookies mal configuradas, CSP, los ataques clásicos y la autenticación, en casos reales.'
+intro: 'La seguridad del navegador son capas que se apoyan unas en otras: el origen separa, CORS abre con permiso, las cookies cuidan la llave, la CSP vigila el código y la autenticación decide quién eres. Estos casos piden encontrar qué capa falló.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'Pregúntate primero quién ataca (otro sitio, un script dentro de tu página, una red espía) y después qué capa debía frenarlo.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Opciones
+    id="reto23-origen"
+    pregunta="¿Cuántos orígenes distintos hay entre <code>https://tienda.com</code>, <code>https://tienda.com/ayuda</code>, <code>https://ayuda.tienda.com</code> y <code>http://tienda.com</code>?"
+    opciones={['1', '3', '4', '2']}
+    correcta={1}
+    explicacion="Los dos primeros son el mismo origen (la ruta no cuenta). El subdominio y el http son otros dos: tres en total."
+  />
+  <Detective
+    id="reto23-cors"
+    pregunta="El equipo dice: «la API está protegida, porque solo permite por CORS a app.tienda.com». Un investigador descarga todos los pedidos con un script. Mira lo que ves. ¿Qué entendieron mal?"
+    opciones={['CORS tiene un error', 'CORS lo aplica el navegador para proteger al usuario; un programa que no es un navegador lo ignora. La API necesita autenticación', 'El investigador usó otro origen permitido', 'Falta Vary: Origin']}
+    correcta={1}
+    pistas={['¿Quién hace cumplir CORS?', '¿curl es un navegador?']}
+    explicacion="CORS decide qué páginas pueden leer una respuesta en el navegador del usuario. No es un control de acceso del servidor."
+  >
+    <pre slot="figura">{`$ curl https://api.tienda.com/pedidos
+[{"id": 1, "cliente": "…", "direccion": "…"}, …]
+(la API no pide ningún token)`}</pre>
+  </Detective>
+  <Opciones
+    id="reto23-cookie"
+    pregunta="Elige la cabecera más segura para una cookie de sesión."
+    opciones={['Set-Cookie: sesion=8f3a', 'Set-Cookie: __Host-sesion=8f3a; Secure; HttpOnly; SameSite=Lax; Path=/', 'Set-Cookie: sesion=8f3a; SameSite=None', 'Set-Cookie: sesion=8f3a; Domain=.tienda.com']}
+    correcta={1}
+    explicacion="Solo por HTTPS, invisible para el JavaScript, sin viajar en peticiones provocadas por otros sitios y atada a un único host."
+  />
+  <Ordena
+    id="reto23-capas"
+    pregunta="Un comentario con un script malicioso llega a tu sitio. Ordena las defensas en el orden en que actúan."
+    elementos={['El servidor escapa el comentario al mostrarlo', 'Si algo se escapó, la CSP estricta impide que el script corra', 'Si aun así corre, HttpOnly impide que lea la cookie de sesión']}
+    explicacion="Defensa en profundidad: cada capa cubre el fallo de la anterior."
+  />
+  <Detective
+    id="reto23-csrf"
+    pregunta="Un sitio bancario viejo sigue procesando transferencias falsas desde otros sitios aunque las cookies ya tienen SameSite=Lax. Mira lo que ves. ¿Por qué?"
+    opciones={['Lax no funciona', 'La transferencia se hace con un GET, y Lax deja pasar la cookie en la navegación de nivel superior con GET', 'Falta HttpOnly', 'Es un XSS']}
+    correcta={1}
+    pistas={['¿Qué método usa la transferencia?', '¿Qué peticiones deja pasar Lax?']}
+    explicacion="Lax deja pasar la cookie al seguir un enlace (GET). Una acción que cambia algo nunca debe ser un GET, y además conviene un token anti-CSRF."
+  >
+    <pre slot="figura">{`en malo.com:  window.location = "https://banco.com/transferir?a=999&monto=5000"
+Set-Cookie del banco: sesion=…; Secure; HttpOnly; SameSite=Lax`}</pre>
+  </Detective>
+  <Escribe
+    id="reto23-csp"
+    pregunta="¿Cómo se llama la cabecera que aplica una CSP solo para recibir informes, sin bloquear nada? (escríbela completa)"
+    respuestas={['Content-Security-Policy-Report-Only', 'content-security-policy-report-only']}
+    ejemplo="Content-Security-Policy-…"
+    pistas={['Es la misma cabecera, con un agregado al final.']}
+    explicacion="<code>Content-Security-Policy-Report-Only</code>."
+  />
+  <Opciones
+    id="reto23-passkey"
+    pregunta="¿Qué guarda el servidor de un sitio cuando te registras con una passkey?"
+    opciones={['Tu huella digital', 'Solo la clave pública: si le roban la base de datos, no sirve para entrar', 'Tu contraseña cifrada', 'La clave privada, para comparar']}
+    correcta={1}
+    explicacion="La clave privada y la huella nunca salen de tu dispositivo."
+  />
+</Ejercicios>

@@ -1,0 +1,93 @@
+---
+titulo: WebSocket
+linea: protocolos
+tramo: tiempo-real
+tema: websocket
+minutos: 9
+resumen: 'WebSocket: cómo una petición HTTP se convierte en un canal abierto en los dos sentidos con 101 Switching Protocols, qué son sus frames, y lo que hay que resolver a mano (reconexión, latidos, escalar).'
+intro: 'SSE habla en un solo sentido. Un juego, un editor compartido o un chat muy activo necesitan que los dos lados puedan escribir cuando quieran, sin el peso de una petición por mensaje. Para eso se creó WebSocket en 2011: arranca como HTTP y, con un apretón de manos, deja de serlo.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en el código 101 y en qué pasa con la conexión después.'
+---
+import WebSocketUpgrade from '../../../../components/ilustraciones/WebSocketUpgrade.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<WebSocketUpgrade />
+
+## El saludo, en texto
+
+```
+GET /chat HTTP/1.1
+Host: ejemplo.com
+Connection: Upgrade
+Upgrade: websocket
+Sec-WebSocket-Version: 13
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+
+HTTP/1.1 101 Switching Protocols
+Connection: Upgrade
+Upgrade: websocket
+Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
+```
+
+Las direcciones empiezan con `ws://` o, cifradas con TLS, con `wss://`. En la práctica se usa siempre `wss://`: además de proteger los datos, los proxies del camino no pueden meterse en una conexión cifrada y confundirse con un protocolo que no entienden.
+
+## Lo que WebSocket no hace por ti
+
+WebSocket te da un caño y nada más. Todo lo que viene encima lo resuelve tu aplicación, o una biblioteca:
+
+- **Reconectar**: si la conexión se cae (el celular pasó a otra red), nadie la reabre solo, a diferencia de SSE.
+- **Latidos**: una conexión callada mucho tiempo puede morir en un NAT o en un balanceador sin que nadie se entere. Por eso se mandan frames `ping` y `pong` cada tanto.
+- **Formato de los mensajes**: WebSocket solo sabe de texto o bytes. Si es JSON, qué campos lleva, qué significa cada tipo de mensaje… lo define tu aplicación.
+- **Escalar**: cada usuario mantiene una conexión abierta con **un** servidor concreto. Con varios servidores detrás de un balanceador (tramo 14), un mensaje que llega a uno debe repartirse a los usuarios conectados a los demás, normalmente con un intermediario como Redis.
+
+<Analogia titulo="La llamada telefónica">
+  HTTP es mandar cartas: una pregunta, una respuesta. WebSocket es llamar por teléfono: marcas una vez (el saludo) y después los dos hablan cuando quieren, sin volver a marcar.
+  <Fragment slot="rompe">
+    En una llamada notas enseguida si se cortó: hay silencio. En WebSocket, una conexión muerta en el camino puede parecer viva durante minutos, porque nadie avisa. Por eso hay que preguntar «¿sigues ahí?» (ping) cada tanto.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="¿WebSocket o SSE?">
+  Si casi todo va del servidor al navegador (notificaciones, precios, la respuesta de una IA), SSE es más simple y se lleva mejor con la infraestructura HTTP. Si los dos lados escriben mucho y seguido (juegos, edición compartida, chat con «está escribiendo…»), WebSocket.
+</Nota>
+
+<BajoElCapo titulo="El frame y la máscara">
+  Cada frame lleva un encabezado de 2 a 14 bytes: si es el último trozo del mensaje, el tipo (texto, binario, cerrar, ping, pong) y el largo. Lo que manda el navegador va además **enmascarado**: mezclado con 4 bytes al azar. No es por privacidad, sino para que un proxy viejo y mal hecho no confunda bytes elegidos por una página con una petición HTTP y guarde basura en su caché. Desde 2018 (RFC 8441) un WebSocket también puede viajar como un stream dentro de una conexión HTTP/2, y desde 2022 (RFC 9220) dentro de HTTP/3.
+</BajoElCapo>
+
+<Miralo titulo="Los mensajes de un WebSocket">
+  En la pestaña Network, filtra por **WS** y abre una conexión (muchos chats y paneles en vivo usan una). Verás el saludo con el estado **101**, y en la pestaña **Messages** cada frame: en verde los que salen y en blanco los que entran, con su hora y su tamaño.
+</Miralo>
+
+<Ejercicios>
+  <Ordena
+    id="ws-orden"
+    pregunta="Ordena cómo nace y vive un WebSocket."
+    elementos={['El navegador manda un GET con Upgrade: websocket', 'El servidor responde 101 Switching Protocols', 'Los dos lados se mandan frames cuando quieren', 'Uno de los dos manda un frame de cierre']}
+    explicacion="Empieza como HTTP, cambia de protocolo con el 101, y desde ahí son frames hasta el cierre."
+  />
+  <Escribe
+    id="ws-101"
+    pregunta="¿Qué código de estado confirma que el servidor aceptó pasar a WebSocket?"
+    respuestas={['101']}
+    ejemplo="Un número de tres cifras"
+    pistas={['Es un código informativo, de la familia 1xx.']}
+    explicacion="<b>101 Switching Protocols</b>."
+  />
+  <Opciones
+    id="ws-ping"
+    pregunta="¿Para qué se mandan frames ping y pong en una conexión WebSocket?"
+    opciones={['Para medir la velocidad de descarga', 'Para que la conexión no muera callada en un NAT o un balanceador, y para detectar si se cortó', 'Para cifrar los mensajes', 'Son obligatorios en cada mensaje']}
+    correcta={1}
+    explicacion="Una conexión inactiva puede morir en el camino sin aviso. Los latidos la mantienen viva y revelan si se cortó."
+  />
+</Ejercicios>

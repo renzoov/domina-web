@@ -1,0 +1,69 @@
+---
+titulo: 'Fin del tramo: QUIC y HTTP/3'
+linea: protocolos
+tramo: quic-y-http-3
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Reto del tramo 20: UDP, el saludo integrado, los streams independientes, la migración, QPACK y el descubrimiento de HTTP/3 en casos reales.'
+intro: 'QUIC rehízo el transporte de la web sin pedir permiso a nadie del camino. Estos casos juntan todo el tramo: decidir qué protocolo conviene, entender por qué algo no usa HTTP/3, y cuándo el 0-RTT es un riesgo.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'Pregúntate qué parte del problema es del transporte y qué parte es de HTTP.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Ordena
+    id="reto20-capas"
+    pregunta="Ordena las capas de HTTP/3, de arriba (la aplicación) hacia abajo."
+    elementos={['HTTP/3', 'QUIC, con TLS 1.3 integrado', 'UDP', 'IP']}
+    explicacion="HTTP/3 corre sobre QUIC, que lleva el cifrado adentro y viaja en paquetes UDP sobre IP."
+  />
+  <Detective
+    id="reto20-nunca"
+    pregunta="El servidor tiene HTTP/3 activado, pero en la oficina todas las peticiones salen por h2. En casa, por h3. Mira lo que ves. ¿Por qué?"
+    opciones={['El certificado está mal', 'La red de la oficina bloquea el UDP saliente al 443, y el navegador usa TCP de respaldo', 'Falta Alt-Svc', 'El navegador de la oficina es viejo']}
+    correcta={1}
+    pistas={['El anuncio de h3 sí llega.', '¿Qué pasa con el tráfico UDP en la oficina?']}
+    explicacion="El anuncio llega, pero QUIC no conecta. HTTP/2 queda como red de seguridad."
+  >
+    <pre slot="figura">{`respuesta:  alt-svc: h3=":443"; ma=86400
+oficina:    protocolo h2 · intento QUIC: sin respuesta
+casa:       protocolo h3
+firewall de la oficina: permitir UDP 53 · denegar resto de UDP`}</pre>
+  </Detective>
+  <Opciones
+    id="reto20-0rtt"
+    pregunta="Tu equipo quiere activar 0-RTT para todo, incluido el endpoint que procesa pagos. ¿Qué respondes?"
+    opciones={['Bien, todo más rápido', 'Solo para peticiones que se pueden repetir sin daño; el de pagos debe esperar el saludo completo (o responder 425)', 'QUIC no tiene 0-RTT', 'Hay que desactivar TLS']}
+    correcta={1}
+    explicacion="Un paquete 0-RTT capturado se puede reenviar."
+  />
+  <Escribe
+    id="reto20-vueltas"
+    pregunta="Con una ida y vuelta de 80 ms, ¿cuántos milisegundos de saludo ahorra QUIC frente a TCP + TLS 1.3 en una conexión nueva, sin 0-RTT?"
+    respuestas={['80', '80 ms']}
+    ejemplo="Un número"
+    pistas={['TCP + TLS 1.3 usan dos vueltas antes de la petición; QUIC, una.']}
+    explicacion="Una vuelta menos: <b>80 ms</b>."
+  />
+  <Opciones
+    id="reto20-tren"
+    pregunta="Alguien mira un video en el tren y su celular salta entre antenas y wifi de estaciones. ¿Qué función de QUIC más le ayuda?"
+    opciones={['QPACK', 'La migración de conexión, que mantiene la misma conexión aunque cambie la IP', 'La tabla estática', 'Alt-Svc']}
+    correcta={1}
+    explicacion="Con TCP, cada cambio de IP rompería la conexión."
+  />
+  <Opciones
+    id="reto20-cpu"
+    pregunta="Un operador nota que sus servidores usan más CPU desde que activaron HTTP/3. ¿Es esperable?"
+    opciones={['No, debe ser un error', 'Sí: QUIC corre fuera del núcleo y cifra cada paquete, y suele costar más procesador que TCP', 'Solo si usan IPv6', 'Solo con imágenes']}
+    correcta={1}
+    explicacion="Es el precio de tener el transporte en la aplicación; las optimizaciones lo reducen, pero no del todo."
+  />
+</Ejercicios>

@@ -1,0 +1,39 @@
+---
+// Prioridades: con todo pedido a la vez, el servidor decide qué mandar primero. Sin prioridades,
+// reparte parejo y el CSS crítico llega tarde; con la cabecera Priority (urgencia 0–7, incremental),
+// lo crítico sale primero. El árbol de dependencias original de HTTP/2 quedó en desuso.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Con multiplexación, el navegador pide todo de una vez: HTML, CSS, scripts, fuentes, diez imágenes. El enlace no da para todo a la vez. ¿Qué manda el servidor primero?',
+  'Sin prioridades, el servidor reparte el ancho de banda <b>parejo</b>. El CSS, que bloquea el dibujo de la página (tramo 10), avanza al mismo ritmo que una imagen del pie de página. Todo termina tarde.',
+  'Con prioridades, el navegador dice qué importa más. Hoy se hace con la cabecera <code>Priority</code>: <b>urgencia</b> de 0 (lo más urgente) a 7, y si el recurso sirve aunque llegue de a poco (<code>i</code>, incremental), como una imagen.',
+  'El servidor manda primero lo de número de urgencia más bajo, que es lo más urgente: el CSS y las fuentes salen enteros y la página se dibuja antes; después, las imágenes, que se van mostrando de a poco. La prioridad es una <b>sugerencia</b>: el servidor puede no hacerle caso.',
+];
+const REC = [
+  ['CSS', 'u=0', '#3ef0ff', 60, 0],
+  ['fuente', 'u=1', '#c56cf0', 40, 60],
+  ['script', 'u=2', '#ffe45c', 60, 100],
+  ['imagen 1', 'u=3, i', '#5cf2a6', 100, 160],
+  ['imagen 2', 'u=5, i', '#ff4fd8', 100, 260],
+] as const;
+---
+<Ilustracion titulo="Qué va primero" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Sin prioridades todos los recursos avanzan parejo y el CSS termina tarde; con urgencias, el CSS y la fuente salen primero.">
+    {REC.map(([n, , c], i) => <text x="20" y={64 + i * 40} class="is" fill={c}>{n}</text>)}
+    <g data-desde="1" data-hasta="1">
+      {REC.map(([, , c], i) => <rect x="120" y={50 + i * 40} width="360" height="20" rx="4" fill={c} opacity="0.35" />)}
+      <line x1="480" x2="480" y1="40" y2="240" stroke="#ff7a8e" stroke-dasharray="4 3" />
+      <text x="490" y="64" class="ix" fill="#ff7a8e">el CSS termina al final,</text>
+      <text x="490" y="80" class="ix" fill="#ff7a8e">junto con todo lo demás</text>
+    </g>
+    <g data-desde="2">
+      {REC.map(([, p, c], i) => <text x="100" y={64 + i * 40} class="ix" fill={c}>{p}</text>)}
+    </g>
+    <g data-desde="3">
+      {REC.map(([, , c, w, x], i) => <rect x={170 + x * 1.2} y={50 + i * 40} width={w * 1.2} height="20" rx="4" fill={c} opacity="0.6" />)}
+      <line x1="242" x2="242" y1="40" y2="240" stroke="#5cf2a6" stroke-dasharray="4 3" />
+      <text x="250" y="268" class="ix" fill="#5cf2a6">la página ya se puede dibujar</text>
+    </g>
+    <text x="360" y="290" class="ix" text-anchor="middle">tiempo →</text>
+  </svg>
+</Ilustracion>

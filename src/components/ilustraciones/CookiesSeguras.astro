@@ -1,0 +1,45 @@
+---
+// Atributos de una cookie de sesión y qué ataque frena cada uno: Secure (redes espías), HttpOnly (XSS
+// que lee document.cookie), SameSite (CSRF desde otro sitio), y Partitioned (CHIPS) para terceros.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Una cookie de sesión es la llave de tu cuenta: quien la tenga, entra como tú. El servidor la crea con <code>Set-Cookie</code>, y cada atributo cierra una puerta distinta.',
+  '<code>Secure</code>: la cookie solo viaja por HTTPS. Sin él, una sola petición por <code>http://</code> en un wifi público la mandaría en texto claro, para cualquiera que esté escuchando.',
+  '<code>HttpOnly</code>: el JavaScript de la página no puede leerla con <code>document.cookie</code>. Si alguien logra meter un script en tu página (XSS), al menos no se lleva la llave.',
+  '<code>SameSite=Lax</code>: la cookie no viaja en peticiones que otro sitio provoca por detrás (un formulario oculto, una imagen, un <code>fetch</code>). Sí viaja cuando la persona sigue un enlace hacia tu sitio. Es la defensa de base contra CSRF, y es lo que hacen los navegadores por defecto desde 2020.',
+  'Y el prefijo <code>__Host-</code> en el nombre obliga a que la cookie tenga <code>Secure</code>, <code>Path=/</code> y ningún <code>Domain</code>: así un subdominio comprometido no puede pisarla.',
+];
+const ATR = [
+  ['Secure', '#3ef0ff', 'espía en el wifi', 1],
+  ['HttpOnly', '#5cf2a6', 'script inyectado (XSS)', 2],
+  ['SameSite=Lax', '#ffe45c', 'otro sitio la usa (CSRF)', 3],
+] as const;
+---
+<Ilustracion titulo="Cada atributo, una puerta cerrada" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Una cabecera Set-Cookie con Secure, HttpOnly y SameSite, cada uno bloqueando un tipo de ataque.">
+    <rect x="20" y="20" width="680" height="44" rx="10" fill="rgba(13,7,32,0.95)" stroke="#c56cf0" />
+    <text x="36" y="47" class="is">Set-Cookie: <tspan fill="#ff4fd8">__Host-</tspan>sesion=8f3a…;</text>
+    {ATR.map(([n, c, , d], i) => (
+      <text data-desde={String(d)} x={300 + [0, 70, 160][i]} y="47" class="is" fill={c}>{n};</text>
+    ))}
+    <text x="580" y="47" class="is">Path=/</text>
+    <g data-desde="0">
+      <rect x="290" y="100" width="140" height="70" rx="12" class="caja" stroke="#c56cf0" />
+      <text x="360" y="130" class="is" text-anchor="middle">🍪 la llave</text>
+      <text x="360" y="152" class="ix" text-anchor="middle">de tu cuenta</text>
+    </g>
+    {ATR.map(([n, c, a, d], i) => (
+      <g data-desde={String(d)}>
+        <rect x={20 + i * 240} y="200" width="200" height="76" rx="12" class="caja" stroke="#ff7a8e" />
+        <text x={120 + i * 240} y="226" class="ix" text-anchor="middle" fill="#ff7a8e">{a}</text>
+        <text x={120 + i * 240} y="250" class="is" text-anchor="middle" fill={c}>✗ bloqueado</text>
+        <text x={120 + i * 240} y="268" class="ix" text-anchor="middle">por {n}</text>
+        <path d={`M${120 + i * 240},196 L360,174`} stroke={c} stroke-width="1.2" stroke-dasharray="4 3" />
+      </g>
+    ))}
+    <g data-desde="4">
+      <rect x="20" y="78" width="250" height="40" rx="8" class="caja" stroke="#ff4fd8" />
+      <text x="145" y="102" class="ix" text-anchor="middle" fill="#ff4fd8">__Host-: solo este host exacto</text>
+    </g>
+  </svg>
+</Ilustracion>

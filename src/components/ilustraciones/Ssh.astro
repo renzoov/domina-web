@@ -1,0 +1,51 @@
+---
+// SSH: acuerdan claves (intercambio Diffie-Hellman, como TLS), el cliente verifica la huella del
+// servidor (la primera vez la confirma a mano: TOFU), y el usuario entra con su clave pública.
+// Encima del canal cifrado: terminal, SFTP y túneles.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Escribes <code>ssh ana@servidor.com</code>. Lo primero, como en TLS, es un <b>intercambio de claves</b>: los dos lados acuerdan una clave secreta sin que nadie en el camino pueda calcularla. Desde ahí, todo va cifrado, por el puerto 22.',
+  'Pero ¿hablas con el servidor de verdad? En SSH no hay autoridades de certificación: el servidor muestra la <b>huella</b> de su clave. La primera vez, tú decides si confías, y tu computadora la anota en <code>known_hosts</code>. Si un día cambia, SSH te avisa a los gritos.',
+  'Ahora el servidor necesita saber quién eres. Lo mejor no es una contraseña sino un <b>par de claves</b>: tu clave pública está en el servidor, en <code>authorized_keys</code>, y tú demuestras que tienes la privada firmando un desafío. La privada nunca viaja.',
+  'Sobre ese canal cifrado pueden ir varias cosas a la vez: una <b>terminal</b> remota, transferencias de archivos con <b>SFTP</b>, o <b>túneles</b> que llevan un puerto de tu máquina hasta el servidor.',
+];
+---
+<Ilustracion titulo="Una terminal a distancia, cifrada" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tu computadora y el servidor: intercambio de claves, verificación de la huella del servidor, autenticación con clave pública, y terminal, SFTP y túneles dentro del canal.">
+    <rect x="20" y="60" width="170" height="120" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="105" y="88" class="is" text-anchor="middle">Tu computadora</text>
+    <rect x="530" y="60" width="170" height="120" rx="12" class="caja" stroke="#5cf2a6" />
+    <text x="615" y="88" class="is" text-anchor="middle">servidor.com</text>
+    <g data-desde="0">
+      <path d="M194,104 H526" stroke="#3ef0ff" stroke-width="1.4" marker-start="url(#sh-c)" marker-end="url(#sh-c)" />
+      <text x="360" y="98" class="ix" text-anchor="middle" fill="#3ef0ff">intercambio de claves · puerto 22</text>
+      <text x="360" y="122" class="ix" text-anchor="middle">🔒 desde aquí, todo cifrado</text>
+    </g>
+    <g data-desde="1">
+      <text x="615" y="114" class="ix" text-anchor="middle" fill="#ffe45c">huella SHA256:</text>
+      <text x="615" y="130" class="ix" text-anchor="middle" fill="#ffe45c">nThbg6kXUpJW…</text>
+      <rect x="20" y="196" width="300" height="44" rx="8" class="caja" stroke="#ffe45c" />
+      <text x="170" y="216" class="ix" text-anchor="middle">¿Confías en nThbg6kX…? (sí/no)</text>
+      <text x="170" y="232" class="ix" text-anchor="middle" fill="#ffe45c">→ anotada en ~/.ssh/known_hosts</text>
+    </g>
+    <g data-desde="2">
+      <text x="105" y="114" class="ix" text-anchor="middle" fill="#ff4fd8">🔑 id_ed25519</text>
+      <text x="105" y="130" class="ix" text-anchor="middle">(privada)</text>
+      <text x="615" y="152" class="ix" text-anchor="middle" fill="#5cf2a6">authorized_keys:</text>
+      <text x="615" y="168" class="ix" text-anchor="middle">ssh-ed25519 AAAA… ana</text>
+      <path d="M194,150 H526" stroke="#5cf2a6" stroke-width="1.4" marker-end="url(#sh-v)" />
+      <text x="360" y="144" class="ix" text-anchor="middle" fill="#5cf2a6">firma del desafío con la privada</text>
+    </g>
+    <g data-desde="3">
+      <rect x="340" y="196" width="360" height="84" rx="12" fill="none" stroke="#3ef0ff" stroke-dasharray="5 4" />
+      {[['terminal', '$ ls /var/www'], ['SFTP', 'archivos'], ['túnel', 'un puerto remoto']].map(([n, d], i) => (
+        <g>
+          <text x={400 + i * 118} y="230" class="is" text-anchor="middle" fill="#3ef0ff">{n}</text>
+          <text x={400 + i * 118} y="254" class="ix" text-anchor="middle">{d}</text>
+        </g>
+      ))}
+    </g>
+    <Flechas id="sh" />
+  </svg>
+</Ilustracion>

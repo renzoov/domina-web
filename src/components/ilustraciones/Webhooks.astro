@@ -1,0 +1,54 @@
+---
+// Webhooks: en vez de preguntarle a otro servicio cada tanto, le das una URL y él te llama cuando
+// pasa algo. La firma HMAC prueba que viene de quien dice; los reintentos obligan a ser idempotente.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Tu tienda cobra con una pasarela de pagos. ¿Cómo se entera de que un pago se aprobó? Preguntar cada minuto «¿ya pagó?» es el polling de la lección de tiempo real, pero entre servidores.',
+  'Con un <b>webhook</b> se invierte la dirección: le registras a la pasarela una URL tuya, y cuando pasa algo, <b>la pasarela te llama</b> a ti, con un <code>POST</code> que trae el evento en JSON.',
+  'Tu URL es pública: cualquiera podría mandarte un «pago aprobado» falso. Por eso cada envío viene <b>firmado</b>: un HMAC del cuerpo, calculado con un secreto que solo tú y la pasarela conocen. Si tu cálculo no coincide, lo descartas.',
+  'Respondes <code>200</code> enseguida y haces el trabajo después. Si tu servidor falla o tarda, la pasarela <b>reintenta</b> más tarde, cada vez esperando más. Así que el mismo evento puede llegar dos veces: guarda su <code>id</code> y no lo proceses de nuevo.',
+];
+---
+<Ilustracion titulo="No me llames, yo te llamo" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tu servidor y la pasarela de pagos: primero tu servidor pregunta en bucle; después la pasarela llama a tu URL con un evento firmado, y reintenta si falla.">
+    <rect x="20" y="70" width="170" height="80" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="105" y="104" class="is" text-anchor="middle">Tu servidor</text>
+    <text x="105" y="126" class="ix" text-anchor="middle">tienda.com</text>
+    <rect x="530" y="70" width="170" height="80" rx="12" class="caja" stroke="#5cf2a6" />
+    <text x="615" y="104" class="is" text-anchor="middle">Pasarela de pagos</text>
+    <g data-desde="0" data-hasta="0">
+      {[0, 1, 2].map((i) => (
+        <g>
+          <path d={`M194,${84 + i * 22} H526`} stroke="#3ef0ff" stroke-width="1.2" marker-end="url(#wh-c)" />
+          <text x="360" y={80 + i * 22} class="ix" text-anchor="middle" fill="#3ef0ff">¿pagó el pedido 81? · no</text>
+        </g>
+      ))}
+      <text x="360" y="190" class="ix" text-anchor="middle" fill="#ff7a8e">una pregunta por minuto, por cada pedido pendiente</text>
+    </g>
+    <g data-desde="1">
+      <path d="M526,110 H194" stroke="#5cf2a6" stroke-width="2" marker-end="url(#wh-v)" />
+      <text x="360" y="100" class="ix" text-anchor="middle" fill="#5cf2a6">POST tienda.com/webhooks/pagos</text>
+      <rect x="215" y="128" width="290" height="58" rx="10" fill="rgba(13,7,32,0.95)" stroke="#5cf2a6" />
+      <text x="229" y="150" class="ix">{'{'} "id": "evt_93a",</text>
+      <text x="241" y="170" class="ix">"tipo": "pago.aprobado", "pedido": 81 {'}'}</text>
+    </g>
+    <g data-desde="2">
+      <rect x="215" y="198" width="290" height="34" rx="8" class="caja" stroke="#ffe45c" />
+      <text x="360" y="220" class="ix" text-anchor="middle" fill="#ffe45c">Firma: t=1765…, v1=HMAC(secreto, cuerpo)</text>
+      <text x="105" y="176" class="ix" text-anchor="middle" fill="#ffe45c">¿coincide? → sigue</text>
+      <text x="105" y="194" class="ix" text-anchor="middle" fill="#ff7a8e">¿no? → 401 y basta</text>
+    </g>
+    <g data-desde="3">
+      <text x="105" y="228" class="ix" text-anchor="middle" fill="#5cf2a6">200 enseguida</text>
+      {['falla', '+1 min', '+5 min', '+30 min ✓'].map((t, i) => (
+        <g>
+          <rect x={226 + i * 68} y="248" width="62" height="26" rx="6" class="caja" stroke={i === 3 ? '#5cf2a6' : '#ff7a8e'} />
+          <text x={257 + i * 68} y="265" class="ix" text-anchor="middle" fill={i === 3 ? '#5cf2a6' : '#ff7a8e'}>{t}</text>
+        </g>
+      ))}
+      <text x="600" y="265" class="ix" text-anchor="middle">evt_93a ya visto → ignorar</text>
+    </g>
+    <Flechas id="wh" />
+  </svg>
+</Ilustracion>

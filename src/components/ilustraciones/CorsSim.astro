@@ -1,0 +1,117 @@
+---
+// Simulador de CORS: app.tienda.com hace fetch a api.tienda.com. Se elige la petición (método,
+// Content-Type, Authorization, cookies) y lo que responde la API. Reglas (Fetch Standard, simplificadas):
+// petición simple = GET/HEAD/POST sin cabeceras fuera de la lista y Content-Type de formulario o texto;
+// si no, preflight OPTIONS. Con cookies, Allow-Origin no puede ser * y hace falta Allow-Credentials: true.
+// Authorization nunca queda cubierta por un comodín.
+---
+<figure class="co" data-co data-pagefind-ignore>
+  <figcaption class="etiqueta">https://app.tienda.com hace fetch a https://api.tienda.com/pedidos</figcaption>
+  <div class="co-cols">
+    <fieldset class="co-grupo">
+      <legend>La petición (JavaScript)</legend>
+      <label>Método
+        <select data-co="metodo"><option>GET</option><option>POST</option><option>DELETE</option></select>
+      </label>
+      <label>Content-Type
+        <select data-co="tipo">
+          <option value="">(sin cuerpo)</option>
+          <option value="form">application/x-www-form-urlencoded</option>
+          <option value="json">application/json</option>
+        </select>
+      </label>
+      <label class="co-chk"><input type="checkbox" data-co="auth" /> Cabecera Authorization: Bearer …</label>
+      <label class="co-chk"><input type="checkbox" data-co="cred" /> Con cookies (credentials: 'include')</label>
+    </fieldset>
+    <fieldset class="co-grupo">
+      <legend>Lo que responde la API</legend>
+      <label>Access-Control-Allow-Origin
+        <select data-co="acao">
+          <option value="">(no la manda)</option>
+          <option value="*">*</option>
+          <option value="app">https://app.tienda.com</option>
+        </select>
+      </label>
+      <label class="co-chk"><input type="checkbox" data-co="acac" /> Access-Control-Allow-Credentials: true</label>
+      <label class="co-chk"><input type="checkbox" data-co="acam" /> Access-Control-Allow-Methods: GET, POST, DELETE</label>
+      <label class="co-chk"><input type="checkbox" data-co="acah" /> Access-Control-Allow-Headers: Content-Type, Authorization</label>
+    </fieldset>
+  </div>
+  <ol class="co-pasos" data-co-pasos aria-live="polite"></ol>
+  <p class="co-res" data-co-res></p>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-co]:is(figure)').forEach((f) => {
+    const v = (k: string) => f.querySelector<HTMLSelectElement>(`select[data-co="${k}"]`)!.value;
+    const c = (k: string) => f.querySelector<HTMLInputElement>(`input[data-co="${k}"]`)!.checked;
+    const pintar = () => {
+      const metodo = v('metodo'), tipo = v('tipo'), auth = c('auth'), cred = c('cred');
+      const acao = v('acao'), acac = c('acac'), acam = c('acam'), acah = c('acah');
+      const pasos: [string, string][] = [];
+      const motivos: string[] = [];
+      if (metodo !== 'GET' && metodo !== 'POST') motivos.push(`el método ${metodo}`);
+      if (tipo === 'json') motivos.push('Content-Type: application/json');
+      if (auth) motivos.push('la cabecera Authorization');
+      // ¿Permite el origen?
+      const origenOk = acao === 'app' || (acao === '*' && !cred);
+      const credOk = !cred || acac;
+      const errOrigen = acao === '' ? 'la respuesta no trae Access-Control-Allow-Origin'
+        : acao === '*' && cred ? 'con cookies no vale el comodín *: hay que nombrar el origen'
+        : !credOk ? 'con cookies hace falta Access-Control-Allow-Credentials: true' : '';
+      let ok = true, enviada = true, error = '';
+      if (motivos.length) {
+        pasos.push(['c', `Hace falta preflight por ${motivos.join(', ')}. El navegador pregunta primero: OPTIONS /pedidos, con Origin, Access-Control-Request-Method: ${metodo}${tipo === 'json' || auth ? ` y Access-Control-Request-Headers: ${[tipo === 'json' ? 'content-type' : '', auth ? 'authorization' : ''].filter(Boolean).join(', ')}` : ''}.`]);
+        const metodoOk = metodo !== 'DELETE' || acam;
+        const cabOk = !(tipo === 'json' || auth) || acah;
+        if (!origenOk || !credOk) error = errOrigen;
+        else if (!metodoOk) error = `el preflight no autoriza el método ${metodo} (falta en Access-Control-Allow-Methods)`;
+        else if (!cabOk) error = 'el preflight no autoriza las cabeceras pedidas (faltan en Access-Control-Allow-Headers)';
+        if (error) {
+          ok = false; enviada = false;
+          pasos.push(['m', `El preflight falla: ${error}. La petición de verdad no se manda nunca.`]);
+        } else {
+          pasos.push(['v', 'El preflight responde 204 con las cabeceras que hacen falta. El navegador da permiso.']);
+        }
+      } else {
+        pasos.push(['c', `Es una petición simple: no hay preflight. Sale directo, con Origin: https://app.tienda.com${cred ? ' y las cookies de api.tienda.com' : ''}.`]);
+      }
+      if (enviada) {
+        pasos.push(['g', `La API recibe ${metodo} /pedidos y lo procesa${metodo === 'GET' ? '' : ' (los cambios se hacen)'}. Responde 200.`]);
+        if (!origenOk || !credOk) {
+          ok = false; error = errOrigen;
+          pasos.push(['m', `El navegador recibe la respuesta pero no se la entrega al JavaScript: ${error}.`]);
+        } else {
+          pasos.push(['v', 'El navegador revisa las cabeceras CORS de la respuesta y se la entrega al JavaScript.']);
+        }
+      }
+      f.querySelector('[data-co-pasos]')!.innerHTML = pasos.map(([k, t]) => `<li class="co-${k}">${t}</li>`).join('');
+      const res = f.querySelector<HTMLElement>('[data-co-res]')!;
+      res.className = `co-res ${ok ? 'co-ok' : 'co-mal'}`;
+      res.textContent = ok
+        ? '✓ fetch() resuelve y el código puede leer los pedidos.'
+        : `✗ En la consola: «blocked by CORS policy». fetch() falla con TypeError${enviada && metodo !== 'GET' ? ', pero ojo: la petición llegó y la API hizo el cambio' : ''}.`;
+    };
+    f.addEventListener('change', pintar);
+    pintar();
+  });
+</script>
+<style>
+  .co { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .co-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .co-grupo { margin: 0; padding: 10px 12px 12px; border: 1px solid var(--borde); border-radius: 10px; display: grid; gap: 8px; min-width: 0; }
+  .co-grupo legend { padding: 0 6px; font: 600 0.74rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--l3); }
+  .co-grupo label { display: grid; gap: 4px; font: 400 0.8rem var(--mono); color: var(--tenue); }
+  .co-grupo select { min-height: 36px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--borde-2); background: var(--hondo); color: var(--texto); font: 400 0.84rem var(--mono); max-width: 100%; }
+  .co-grupo .co-chk { display: flex; gap: 8px; align-items: flex-start; color: var(--cuerpo); cursor: pointer; }
+  .co-chk input { accent-color: var(--l3); width: 16px; height: 16px; margin-top: 2px; flex: none; }
+  .co-pasos { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: p; }
+  .co-pasos :global(li) { position: relative; padding: 8px 12px 8px 36px; border-radius: 10px; background: var(--hondo); border: 1px solid var(--borde); color: var(--cuerpo); font-size: 0.92rem; counter-increment: p; }
+  .co-pasos :global(li)::before { content: counter(p); position: absolute; left: 10px; top: 8px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 700 0.7rem var(--mono); background: var(--superficie-2); color: var(--texto); }
+  .co-pasos :global(.co-c) { border-color: rgba(62, 240, 255, 0.4); }
+  .co-pasos :global(.co-v) { border-color: rgba(92, 242, 166, 0.5); }
+  .co-pasos :global(.co-m) { border-color: rgba(255, 122, 142, 0.6); }
+  .co-res { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; font: 600 0.92rem var(--texto-fuente); }
+  .co-ok { color: #5cf2a6; background: rgba(92, 242, 166, 0.08); border: 1px solid rgba(92, 242, 166, 0.4); }
+  .co-mal { color: #ff7a8e; background: rgba(255, 122, 142, 0.08); border: 1px solid rgba(255, 122, 142, 0.4); }
+  @media (max-width: 640px) { .co-cols { grid-template-columns: 1fr; } }
+</style>

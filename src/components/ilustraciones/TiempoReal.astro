@@ -1,0 +1,117 @@
+---
+// Comparador de técnicas de tiempo real: en 60 s llegan 6 mensajes al servidor en momentos fijos.
+// Polling (intervalo elegible), long polling, SSE y WebSocket: cuántas peticiones, cuántas vacías,
+// demora promedio y bytes extra. Las cabeceras se estiman en ~700 B por petición y respuesta.
+---
+<figure class="tr" data-tr data-pagefind-ignore>
+  <figcaption class="etiqueta">Un chat durante un minuto · llegan 6 mensajes</figcaption>
+  <div class="tr-btns" role="radiogroup" aria-label="Técnica">
+    <button type="button" role="radio" aria-checked="true" data-tr-t="poll">Polling</button>
+    <button type="button" role="radio" aria-checked="false" data-tr-t="long">Long polling</button>
+    <button type="button" role="radio" aria-checked="false" data-tr-t="sse">Server-Sent Events</button>
+    <button type="button" role="radio" aria-checked="false" data-tr-t="ws">WebSocket</button>
+  </div>
+  <label class="tr-int" data-tr-int>
+    <span>Preguntar cada <b data-tr-iv>5 s</b></span>
+    <input type="range" min="1" max="20" step="1" value="5" data-tr-rango aria-label="Intervalo de polling en segundos" />
+  </label>
+  <svg viewBox="0 0 640 120" class="tr-svg" aria-hidden="true">
+    <line x1="20" x2="620" y1="40" y2="40" stroke="rgba(214,160,255,0.25)" />
+    <line x1="20" x2="620" y1="92" y2="92" stroke="rgba(214,160,255,0.25)" />
+    <text x="20" y="26" class="tr-l">servidor: llega un mensaje</text>
+    <text x="20" y="114" class="tr-l">navegador: peticiones y entregas</text>
+    <g data-tr-dib></g>
+  </svg>
+  <div class="tr-datos">
+    <div><b data-tr-pet></b><span>peticiones HTTP</span></div>
+    <div><b data-tr-vac></b><span>respuestas vacías</span></div>
+    <div><b data-tr-dem></b><span>demora promedio</span></div>
+    <div><b data-tr-bytes></b><span>bytes extra de protocolo</span></div>
+  </div>
+  <p class="tr-nota" data-tr-nota aria-live="polite"></p>
+</figure>
+<script>
+  const MSJ = [4, 9, 10, 23, 41, 52];
+  const X = (t: number) => 20 + (t / 60) * 600;
+  const CAB = 700;
+  const coma = (n: number) => n.toFixed(1).replace('.', ',');
+  const miles = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  document.querySelectorAll<HTMLElement>('[data-tr]').forEach((f) => {
+    const rango = f.querySelector<HTMLInputElement>('[data-tr-rango]')!;
+    const pintar = () => {
+      const t = f.querySelector<HTMLElement>('[data-tr-t][aria-checked="true"]')!.dataset.trT!;
+      const iv = Number(rango.value);
+      f.querySelector('[data-tr-iv]')!.textContent = `${iv} s`;
+      f.querySelector<HTMLElement>('[data-tr-int]')!.hidden = t !== 'poll';
+      let pet = 0, vac = 0, bytes = 0;
+      const entregas: number[] = [];
+      const ticks: number[] = [];
+      if (t === 'poll') {
+        for (let s = iv; s <= 60; s += iv) {
+          pet++; ticks.push(s);
+          const nuevos = MSJ.filter((m) => m > s - iv && m <= s);
+          if (!nuevos.length) vac++;
+          nuevos.forEach(() => entregas.push(s));
+        }
+        MSJ.filter((m) => m > Math.floor(60 / iv) * iv).forEach(() => entregas.push(NaN));
+        bytes = pet * CAB;
+      } else if (t === 'long') {
+        ticks.push(0);
+        MSJ.forEach((m) => { entregas.push(m + 0.1); ticks.push(m + 0.1); });
+        pet = ticks.length; bytes = pet * CAB;
+      } else {
+        ticks.push(0);
+        MSJ.forEach((m) => entregas.push(m + 0.05));
+        pet = 1;
+        bytes = CAB + MSJ.length * (t === 'sse' ? 8 : 4);
+      }
+      const ok = entregas.map((e, i) => (Number.isNaN(e) ? null : e - MSJ[i])).filter((d): d is number => d !== null);
+      const pend = entregas.filter((e) => Number.isNaN(e)).length;
+      const dem = ok.reduce((a, b) => a + b, 0) / Math.max(1, ok.length);
+      let svg = '';
+      MSJ.forEach((m) => { svg += `<circle cx="${X(m)}" cy="40" r="6" fill="#ff4fd8"/>`; });
+      ticks.forEach((s) => { svg += `<line x1="${X(s)}" x2="${X(s)}" y1="84" y2="100" stroke="#3ef0ff" stroke-width="2"/>`; });
+      if (t === 'sse' || t === 'ws') svg += `<rect x="20" y="88" width="600" height="8" rx="4" fill="rgba(92,242,166,0.25)"/>`;
+      entregas.forEach((e, i) => { if (!Number.isNaN(e)) svg += `<line x1="${X(MSJ[i])}" y1="46" x2="${X(e)}" y2="86" stroke="#5cf2a6" stroke-width="1.6"/>`; });
+      f.querySelector('[data-tr-dib]')!.innerHTML = svg;
+      f.querySelector('[data-tr-pet]')!.textContent = String(pet);
+      f.querySelector('[data-tr-vac]')!.textContent = String(vac);
+      f.querySelector('[data-tr-dem]')!.textContent = dem < 0.5 ? 'casi 0 s' : `${coma(dem)} s`;
+      f.querySelector('[data-tr-bytes]')!.textContent = `${miles(bytes)} B`;
+      const notas: Record<string, string> = {
+        poll: `Preguntar cada ${iv} s: ${vac} de ${pet} respuestas no traen nada${pend ? `, y ${pend} mensaje${pend > 1 ? 's quedan' : ' queda'} sin entregar al cerrar el minuto` : ''}. Preguntar más seguido baja la demora, pero multiplica las peticiones inútiles.`,
+        long: 'El servidor retiene cada petición hasta que tiene algo. Entrega casi al instante y sin respuestas vacías, pero cada mensaje cuesta una petición HTTP completa, con sus cabeceras.',
+        sse: 'Una sola petición que nunca termina: el servidor escribe un evento cada vez que hay un mensaje. Solo va del servidor al navegador; para escribir, el navegador hace peticiones normales.',
+        ws: 'Una conexión que se mejora desde HTTP y queda abierta en los dos sentidos. Cada mensaje lleva apenas unos bytes de encabezado, y el navegador también puede escribir por ahí.',
+      };
+      f.querySelector('[data-tr-nota]')!.textContent = notas[t];
+    };
+    f.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-tr-t]');
+      if (!b) return;
+      f.querySelectorAll('[data-tr-t]').forEach((x) => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+      pintar();
+    });
+    rango.addEventListener('input', pintar);
+    pintar();
+  });
+</script>
+<style>
+  .tr { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .tr-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tr-btns button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.86rem var(--texto-fuente); cursor: pointer; }
+  .tr-btns button:hover { color: var(--texto); border-color: var(--l3); }
+  .tr-btns button[aria-checked='true'] { border-color: var(--l3); color: var(--l3); background: rgba(255, 228, 92, 0.1); }
+  .tr-int { display: grid; gap: 6px; margin-top: 14px; color: var(--cuerpo); font-size: 0.92rem; }
+  .tr-int[hidden] { display: none; }
+  .tr-int b { color: var(--l3); font-family: var(--mono); }
+  .tr-int input { width: 100%; accent-color: var(--l3); }
+  .tr-svg { display: block; width: 100%; height: auto; margin-top: 12px; }
+  .tr-l { font: 400 11px var(--mono); fill: var(--tenue); }
+  .tr-datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .tr-datos div { padding: 10px 12px; border-radius: 10px; background: var(--hondo); border: 1px solid var(--borde); }
+  .tr-datos b { display: block; font: 700 1.3rem var(--titulo); color: var(--l3); }
+  .tr-datos span { font: 400 0.76rem var(--mono); color: var(--tenue); }
+  .tr-nota { margin: 12px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+  @media (max-width: 640px) { .tr-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tr-l { font-size: 18px; } }
+</style>

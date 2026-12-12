@@ -1,0 +1,100 @@
+---
+titulo: La historia de Server Push
+linea: protocolos
+tramo: http-2
+tema: la-historia-de-server-push
+minutos: 8
+resumen: 'Qué fue Server Push de HTTP/2, por qué casi nunca mejoró la carga de las páginas, cómo los navegadores lo quitaron, y qué lo reemplazó: 103 Early Hints y preload.'
+intro: 'No todas las ideas de un protocolo funcionan. Server Push fue una de las novedades más anunciadas de HTTP/2: el servidor se adelantaba y mandaba lo que el navegador iba a necesitar. Años después, los navegadores la quitaron. Su historia enseña tanto como las ideas que sí funcionaron.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara la primera visita con la segunda, y fíjate qué hace distinto 103 Early Hints.'
+---
+import ServerPush from '../../../../components/ilustraciones/ServerPush.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<ServerPush />
+
+## Por qué no funcionó
+
+| Problema | Qué pasaba |
+| --- | --- |
+| **No sabe qué hay en caché** | Empujaba archivos que el navegador ya tenía, gastando ancho de banda en el peor momento |
+| **Compite con el HTML** | Lo empujado ocupaba el enlace mientras el HTML, lo más importante, todavía no terminaba de llegar |
+| **Difícil de configurar** | Había que decidir a mano qué empujar en cada página, y mantenerlo al día |
+| **Poco soporte en el camino** | Muchas CDN y proxies no lo pasaban, o lo hacían mal |
+
+Los navegadores podían cancelar un push con RST_STREAM al ver que ya tenían el archivo, pero para entonces buena parte ya había salido. Chrome lo desactivó en 2022, y Firefox después. HTTP/3 lo incluye en la especificación, pero los navegadores no lo implementan.
+
+## Los reemplazos
+
+- **`<link rel="preload">`** en el HTML: le dice al navegador «pide esto ya, lo vas a necesitar». Funciona, pero solo cuando el HTML ya empezó a llegar.
+- **103 Early Hints**: mientras el servidor todavía arma la página (por ejemplo, consultando la base de datos), manda una respuesta preliminar con código **103** y cabeceras `Link`. El navegador empieza a pedir el CSS y las fuentes, revisando primero su caché, y después llega el `200` con el HTML.
+
+```
+HTTP/1.1 103 Early Hints
+Link: </estilos.css>; rel=preload; as=style
+Link: </fuente.woff2>; rel=preload; as=font; crossorigin
+
+HTTP/1.1 200 OK
+Content-Type: text/html
+…
+```
+
+La diferencia clave: con push decidía el servidor; con Early Hints, el servidor **sugiere** y el navegador, que sí sabe qué tiene guardado, decide.
+
+<Analogia titulo="El mozo que trae el pan sin preguntar">
+  Te sientas y el mozo trae una canasta de pan, porque casi todos lo piden. Si es tu primera vez, genial. Pero si eres cliente habitual y nunca comes pan, lo traen igual, todos los días.
+  <Fragment slot="rompe">
+    Al menos el pan lo puedes devolver sin comerlo. Los bytes de un push ya cruzaron el enlace cuando el navegador se da cuenta de que no los necesitaba: el costo ya se pagó. Early Hints es el mozo que pregunta «¿le traigo pan?», y tú contestas.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Una lección de diseño">
+  Server Push sonaba bien en teoría y en pruebas controladas. Falló en el mundo real, con cachés, CDN y redes variables. Por eso los protocolos nuevos se prueban con tráfico real y mediciones grandes antes de darlos por buenos, y se quitan funciones cuando los datos muestran que no sirven.
+</Nota>
+
+<BajoElCapo titulo="Por qué 103 es seguro">
+  Un código 1xx es **informativo**: no es la respuesta final. Los clientes que no lo entienden deben ignorarlo y seguir esperando la respuesta de verdad. Por eso un servidor puede mandar 103 sin romper a clientes viejos. El mismo mecanismo se usa con `100 Continue`, que le dice al cliente «sí, manda el cuerpo grande, lo voy a aceptar».
+</BajoElCapo>
+
+<Miralo titulo="¿Este sitio usa Early Hints?">
+  <Fragment slot="terminal">
+    ```
+    curl -sv https://www.cloudflare.com/ -o /dev/null 2>&1 | grep -iE "^< HTTP|^< link"
+    ```
+
+    Si el sitio usa Early Hints, verás una línea `HTTP/2 103` con cabeceras `link` antes de la `HTTP/2 200`. (En Windows, cambia `/dev/null` por `NUL`.)
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="push-falla"
+    pregunta="¿Cuál fue el problema principal de Server Push?"
+    opciones={['Era inseguro', 'El servidor no sabía qué tenía el navegador en caché, y empujaba archivos que ya estaban guardados', 'Solo funcionaba con imágenes', 'Era demasiado lento de programar']}
+    correcta={1}
+    explicacion="Gastaba ancho de banda justo al principio, cuando más importa."
+  />
+  <Escribe
+    id="push-103"
+    pregunta="¿Qué código de estado informativo usa un servidor para sugerir recursos antes de la respuesta final?"
+    respuestas={['103']}
+    ejemplo="Un número de tres cifras"
+    pistas={['Early Hints.']}
+    explicacion="<b>103 Early Hints</b>, con cabeceras <code>Link</code> de tipo preload."
+  />
+  <Opciones
+    id="push-diferencia"
+    pregunta="¿Qué diferencia clave tiene 103 Early Hints con Server Push?"
+    opciones={['Ninguna', 'Early Hints solo sugiere: el navegador decide si pide cada recurso, según lo que ya tiene en caché', 'Early Hints manda los archivos más rápido', 'Early Hints solo funciona en HTTP/1.1']}
+    correcta={1}
+    explicacion="Decide quien tiene la información: el navegador conoce su caché, el servidor no."
+  />
+</Ejercicios>
