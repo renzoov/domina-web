@@ -77,7 +77,7 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
   />
   <Opciones
     id="rut-defer"
-    pregunta="Tienes un script grande en el <code>&lt;head&gt;</code> que no es necesario para ver la página. ¿Qué atributo le pones para que no frene el HTML y se ejecute en orden al final?"
+    pregunta="Tienes un script grande en el <code>&amp;lt;head&amp;gt;</code> que no es necesario para ver la página. ¿Qué atributo le pones para que no frene el HTML y se ejecute en orden al final?"
     opciones={['async', 'defer', 'preload', 'crossorigin']}
     correcta={1}
     explicacion="<code>defer</code> descarga en paralelo y ejecuta cuando el HTML terminó, respetando el orden. <code>async</code> también descarga en paralelo, pero se ejecuta apenas llega, en cualquier orden."

@@ -56,7 +56,9 @@ const total = totalLecciones(l);
     </ol>
     <p class="titulo apoyo-titulo">Para el camino</p>
     <ul class="apoyo">
-      {APOYO.map((x) => <li><a href={x.ruta} aria-current={x.ruta === aqui ? 'page' : undefined}>{x.titulo}</a></li>)}
+      {APOYO.map((x) => (
+        <li style={`--c:${x.color}`}><a href={x.ruta} aria-current={x.ruta === aqui ? 'page' : undefined}><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={x.icono} /></span>{x.titulo}</a></li>
+      ))}
     </ul>
   </nav>
   <script is:inline>
@@ -152,10 +154,12 @@ const total = totalLecciones(l);
   .reto .proxima { opacity: 0.85; }
 
   .apoyo-titulo { color: var(--tenue); border-top: 1px solid var(--borde); padding-top: 18px; display: block; }
-  .apoyo { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 1px; font-size: 0.88rem; }
-  .apoyo a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--cuerpo); text-decoration: none; }
-  .apoyo a:hover { color: var(--l2); background: rgba(214, 160, 255, 0.06); }
-  .apoyo a[aria-current] { color: var(--texto); background: rgba(62, 240, 255, 0.1); }
+  /* Tarjetitas con el color y el ícono de línea de cada página (boceto M1 con los íconos del M7) */
+  .apoyo { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 0.88rem; }
+  .apoyo a { display: flex; gap: 10px; align-items: center; padding: 6px 9px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); background: color-mix(in srgb, var(--c) 5%, transparent); color: var(--texto); font-weight: 600; text-decoration: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .apoyo a:hover, .apoyo a:focus-visible, .apoyo a[aria-current] { border-color: var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 30%, transparent); }
+  .ap-ico { flex: none; display: grid; place-items: center; width: 32px; height: 28px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+  .ap-ico svg { width: 18px; height: 18px; fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c) 60%, transparent)); }
 
   /* Pantalla angosta: el menú se pliega tras un botón */
   @media (max-width: 960px) {

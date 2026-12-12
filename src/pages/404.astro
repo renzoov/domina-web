@@ -1,10 +1,60 @@
 ---
+// Página 404: la respuesta del servidor contada como en el curso (petición y respuesta en crudo),
+// con la dirección pedida, una búsqueda armada con sus palabras y los caminos para volver.
 import Base from '../layouts/Base.astro';
 import MenuLinea from '../components/MenuLinea.astro';
-import EnObras from '../components/EnObras.astro';
 import { LINEAS } from '../data/temario';
 ---
 <Base titulo="Página no encontrada · domina.web" descripcion="Esta página no existe." noindex>
   <MenuLinea slot="lado" l={LINEAS[0]} />
-  <EnObras etiqueta="Error 404 · Not Found" titulo="El paquete no llegó a destino" obras={false} texto="El servidor respondió con un 404: la dirección no existe, o la lección todavía no se publicó. Prueba con el buscador del menú o vuelve al temario." />
+  <main id="contenido" class="e404" tabindex="-1">
+    <p class="etiqueta">Error 404 · Not Found</p>
+    <h1>El paquete no llegó a destino</h1>
+    <p class="texto">El viaje salió bien: el DNS resolvió, la conexión se abrió y el certificado pasó. Pero al llegar al servidor, lo que pediste no estaba. Es un error <b>4xx</b>: el problema está en la dirección, no en el sitio.</p>
+
+    <pre class="crudo" aria-label="La petición y la respuesta"><span class="pide">GET <span data-e404-ruta>/esta-pagina</span> HTTP/2</span>
+<span class="pide">Host: domina-web.pages.dev</span>
+
+<span class="resp">HTTP/2 <b>404</b> Not Found</span>
+<span class="resp">content-type: text/html; charset=utf-8</span></pre>
+
+    <h2>¿Y ahora?</h2>
+    <ul class="salidas">
+      <li><a href="/buscar" data-e404-buscar><span class="ico" aria-hidden="true">?q=</span><span><b>Buscarlo</b><small data-e404-buscar-t>Busca el tema en todo el curso</small></span></a></li>
+      <li><a href="/viaje"><span class="ico grande" aria-hidden="true">→</span><span><b>Ver el temario</b><small>Las tres líneas, tramo por tramo</small></span></a></li>
+      <li><a href="/mapa"><span class="ico" aria-hidden="true">MAP</span><span><b>Mapa del viaje</b><small>Cada parada, enlazada a su tramo</small></span></a></li>
+      <li><a href="/socorro#404"><span class="ico" aria-hidden="true">SOS</span><span><b>¿Es tu web la que da 404?</b><small>Causas y cómo comprobarlo</small></span></a></li>
+    </ul>
+  </main>
 </Base>
+
+<script>
+  // Muestra la dirección pedida y arma la búsqueda con sus palabras («/viaje/dns-cache» → «dns cache»)
+  const ruta = decodeURIComponent(location.pathname);
+  document.querySelector('[data-e404-ruta]')!.textContent = ruta;
+  const palabras = ruta.split(/[/\-_.]+/).filter((p) => p.length > 2 && !/^(html?|viaje|infraestructura|protocolos)$/.test(p)).join(' ');
+  if (palabras) {
+    document.querySelector<HTMLAnchorElement>('[data-e404-buscar]')!.href = `/buscar?q=${encodeURIComponent(palabras)}`;
+    document.querySelector('[data-e404-buscar-t]')!.textContent = `Buscar «${palabras}» en el curso`;
+  }
+</script>
+
+<style>
+  /* Alineada a la izquierda, junto al menú, como las lecciones */
+  .e404 { width: 100%; max-width: 900px; padding: clamp(24px, 5vw, 56px) var(--margen) 72px; outline: none; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 10px 0 14px; }
+  .texto { color: var(--cuerpo); max-width: 62ch; font-size: 1.08rem; }
+  .texto b { color: var(--l3); }
+  .crudo { margin: 22px 0 10px; padding: 16px 20px; max-width: 620px; border-radius: var(--radio); border: 1px solid var(--borde); background: var(--hondo); font: 400 0.92rem/1.7 var(--mono); overflow-x: auto; white-space: pre; }
+  .pide { color: var(--l2); }
+  .resp { color: var(--tenue); }
+  .resp b { color: var(--mal); font-weight: 700; }
+  h2 { margin: 30px 0 12px; font-size: 1.3rem; }
+  .salidas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; max-width: 760px; }
+  .salidas a { display: flex; gap: 14px; align-items: center; height: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--borde-2); background: var(--superficie); text-decoration: none; }
+  .salidas a:hover, .salidas a:focus-visible { border-color: var(--l2); box-shadow: 0 0 14px rgba(62, 240, 255, 0.18); }
+  .ico { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 9px; border: 1px solid rgba(62, 240, 255, 0.35); font: 700 0.78rem var(--mono); color: var(--l2); }
+  .ico.grande { font-size: 1.2rem; }
+  .salidas b { display: block; color: var(--texto); }
+  .salidas small { display: block; color: var(--cuerpo); font-size: 0.86rem; }
+</style>

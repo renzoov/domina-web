@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menú «Para el camino»: alternativas</title>
+<meta name="claude:search" content="Bocetos oscuros del bloque «Para el camino» al pie del menú lateral de un curso web: diez diseños para los enlaces a mapa, socorro, puertos y códigos, glosario, progreso y buscador, para que se noten y se elijan por número.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fondo:#0b0617;--hondo:#07030f;--sup:rgba(19,11,37,.9);--sup2:#1b1034;--borde:rgba(214,160,255,.13);--borde2:rgba(214,160,255,.26);--texto:#f4edff;--cuerpo:#dcd2f6;--tenue:#c2b6e9;--l1:#ff4fd8;--l2:#3ef0ff;--l3:#ffe45c;--ok:#5cf2a6;--mal:#ff7a8e;--mono:'IBM Plex Mono',monospace;--tit:'Space Grotesk',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse 120% 60% at 50% -10%,#2c0d4d 0%,var(--fondo) 55%) fixed,var(--fondo);color:var(--cuerpo);font:16px/1.55 'IBM Plex Sans',sans-serif}
+main{max-width:1180px;margin:0 auto;padding:40px 20px 80px}
+h1.t{font:700 clamp(32px,5vw,46px)/1.05 var(--tit);color:var(--texto);margin:0 0 10px}
+.intro{max-width:70ch;margin:0 0 8px}
+.rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;margin-top:24px}
+.op{border:1px solid var(--borde2);border-radius:14px;background:rgba(7,3,15,.7);display:flex;flex-direction:column}
+.op>header{padding:12px 16px;border-bottom:1px solid var(--borde)}
+.op>header b{font:700 19px/1 var(--tit);color:var(--l2);margin-right:8px}
+.op>header strong{color:var(--texto);font-weight:600}
+.op>header p{margin:4px 0 0;font-size:13.5px;color:var(--tenue)}
+/* Réplica del menú lateral: final de la lista de tramos y el bloque */
+.lado{width:300px;max-width:100%;margin:16px auto 18px;padding:0 14px 14px;background:rgba(11,6,23,.95);border:1px solid var(--borde);border-radius:12px}
+.cola{padding:10px 0 14px;font-size:14px;color:var(--cuerpo);border-bottom:1px solid var(--borde)}
+.cola div{display:flex;gap:10px;align-items:center;padding:4px 6px}
+.cola i{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--l1);flex:none}
+.cola s{text-decoration:none;font:600 12px var(--mono);color:var(--l1);width:16px}
+.cola u{text-decoration:none;margin-left:auto;font:400 12px var(--mono);color:var(--tenue)}
+.cab{display:block;margin:16px 0 10px;font:600 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tenue)}
+a{color:inherit;text-decoration:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* M1 tarjetas mini con ícono de texto */
+.m1{display:grid;gap:6px}
+.m1 a{display:flex;gap:10px;align-items:center;padding:7px 9px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 30%,transparent);background:color-mix(in srgb,var(--c) 5%,transparent);color:var(--texto);font-size:14px;font-weight:600}
+.m1 a span{flex:none;display:grid;place-items:center;width:34px;height:26px;border-radius:6px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);font:700 10.5px var(--mono);color:var(--c)}
+.m1 a:hover,.m1 a.aqui{border-color:var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 30%,transparent)}
+/* M2 barra de color a la izquierda */
+.m2{display:grid;gap:2px}
+.m2 a{padding:7px 10px 7px 14px;border-left:3px solid var(--c);color:var(--c);font-size:14.5px;font-weight:600;border-radius:0 8px 8px 0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 70%)}
+.m2 a:hover,.m2 a.aqui{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent),transparent 90%);color:var(--texto)}
+/* M3 rejilla de botones */
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.m3 a{display:grid;justify-items:center;gap:4px;padding:10px 4px 8px;border-radius:10px;border:1px solid var(--borde2);background:var(--sup2);text-align:center;font-size:11.5px;line-height:1.2;color:var(--cuerpo)}
+.m3 a b{font:700 14px var(--mono);color:var(--c)}
+.m3 a:hover,.m3 a.aqui{border-color:var(--c);color:var(--texto);background:color-mix(in srgb,var(--c) 10%,var(--sup2))}
+/* M4 panel con borde degradado */
+.m4{padding:2px;border-radius:12px;background:linear-gradient(135deg,var(--l1),var(--l2))}
+.m4>div{border-radius:10px;background:#0f0820;padding:10px 12px 8px}
+.m4 .cab{margin:0 0 6px;color:var(--l3)}
+.m4 a{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid var(--borde);font-size:14.5px;color:var(--texto)}
+.m4 a:last-child{border-bottom:0}
+.m4 a::after{content:'→';color:var(--l2);transition:transform .2s}
+.m4 a:hover::after,.m4 a.aqui::after{transform:translateX(4px)}
+.m4 a.aqui{color:var(--l2)}
+/* M5 señales de salida */
+.m5{display:grid;gap:6px}
+.m5 a{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:7px;background:#0d2a33;border:2px solid #3ef0ff55;color:#e9fdff;font:600 14px var(--tit)}
+.m5 a span{flex:none;font:700 11px var(--mono);padding:1px 6px;border-radius:4px;background:var(--l3);color:#1a1200}
+.m5 a::after{content:'↗';margin-left:auto;color:var(--l2)}
+.m5 a:hover,.m5 a.aqui{border-color:var(--l2);background:#103745}
+/* M6 terminal */
+.m6{padding:10px 12px;border-radius:10px;background:var(--hondo);border:1px solid var(--borde2);font:400 13.5px/1.9 var(--mono)}
+.m6 a{display:block;color:var(--cuerpo)}
+.m6 a::before{content:'$ cd ';color:var(--ok)}
+.m6 a b{color:var(--c);font-weight:600}
+.m6 a:hover::after,.m6 a.aqui::after{content:'▍';color:var(--l2);animation:par 1s steps(1) infinite}
+@keyframes par{50%{opacity:0}}
+/* M7 íconos de línea */
+.m7{display:grid;gap:2px}
+.m7 a{display:flex;gap:12px;align-items:center;padding:6px 8px;border-radius:8px;font-size:14.5px;color:var(--texto)}
+.m7 svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c) 60%,transparent))}
+.m7 a:hover,.m7 a.aqui{background:color-mix(in srgb,var(--c) 10%,transparent);color:var(--c)}
+/* M8 píldoras */
+.m8{display:flex;flex-wrap:wrap;gap:6px}
+.m8 a{padding:5px 12px;border-radius:999px;border:1.5px solid var(--c);color:var(--c);font-size:13.5px;font-weight:600}
+.m8 a:hover,.m8 a.aqui{background:var(--c);color:#12081f}
+/* M9 vía secundaria */
+.m9{position:relative;padding-left:22px}
+.m9::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;border-left:2px dashed var(--l3)}
+.m9 a{position:relative;display:block;padding:5px 6px;font-size:14.5px;color:var(--texto)}
+.m9 a::before{content:'';position:absolute;left:-19px;top:50%;width:10px;height:10px;margin-top:-5px;transform:rotate(45deg);border:2px solid var(--l3);background:#0b0617}
+.m9 a:hover,.m9 a.aqui{color:var(--l3)}
+.m9 a:hover::before,.m9 a.aqui::before{background:var(--l3);box-shadow:0 0 8px var(--l3)}
+/* M10 con atajo de teclado */
+.m10{display:grid;gap:3px}
+.m10 a{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;border:1px solid transparent;font-size:14.5px;color:var(--texto)}
+.m10 a i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
+.m10 kbd{margin-left:auto;min-width:24px;text-align:center;padding:1px 6px;border-radius:5px;border:1px solid var(--borde2);border-bottom-width:3px;font:600 11px var(--mono);color:var(--tenue)}
+.m10 a:hover,.m10 a.aqui{border-color:var(--borde2);background:var(--sup2)}
+.m10 a:hover kbd,.m10 a.aqui kbd{color:var(--c);border-color:var(--c)}
+</style>
+</head>
+<body>
+<main>
+<h1 class="t">Menú «Para el camino»</h1>
+<p class="intro">El bloque al pie del menú lateral. Hoy son seis líneas grises que nadie nota. Aquí van diez maneras de que se vean, cada una dentro de una réplica del menú. En todas, «Mapa del viaje» aparece como la página actual y puedes pasar el mouse para ver cómo responde. Elige por número.</p>
+<div class="rej" id="rej"></div>
+</main>
+<script>
+const L=[
+ {t:'Mapa del viaje',k:'MAP',c:'#3ef0ff',s:'M',ic:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'},
+ {t:'Socorro: mi web no carga',k:'SOS',c:'#ff7a8e',s:'S',ic:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>'},
+ {t:'Puertos y códigos',k:':443',c:'#ffe45c',s:'P',ic:'<rect x="4" y="7" width="16" height="11" rx="2"/><path d="M8 7V4M16 7V4M8 12h8"/>'},
+ {t:'Glosario',k:'A–Z',c:'#5cf2a6',s:'G',ic:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>'},
+ {t:'Mi progreso',k:'%',c:'#ff4fd8',s:'%',ic:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'},
+ {t:'Buscador',k:'?q=',c:'#3ef0ff',s:'/',ic:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'},
+];
+const corto=t=>t.replace('Socorro: mi web no carga','Socorro').replace('Puertos y códigos','Puertos').replace('Mapa del viaje','Mapa').replace('Mi progreso','Progreso');
+const a=(x,i,html)=>`<a href="#" class="${i===0?'aqui':''}" style="--c:${x.c}" onclick="return false">${html}</a>`;
+const OP=[
+ ['M1','Tarjetas mini','Cada enlace es una tarjetita con su ícono de texto y su color, como en la portada.',
+  `<div class="m1">${L.map((x,i)=>a(x,i,`<span>${x.k}</span>${x.t}`)).join('')}</div>`],
+ ['M2','Barra de color','Texto del color de cada página, con una barra y un brillo suave a la izquierda.',
+  `<div class="m2">${L.map((x,i)=>a(x,i,x.t)).join('')}</div>`],
+ ['M3','Rejilla de botones','Seis botones en dos filas, con el ícono grande y el nombre corto. Ocupa poco alto.',
+  `<div class="m3">${L.map((x,i)=>a(x,i,`<b>${x.k}</b>${corto(x.t)}`)).join('')}</div>`],
+ ['M4','Panel con borde neón','Una caja con borde degradado rosa a celeste que se separa de los tramos. Título en amarillo y flecha en cada fila.',
+  `<div class="m4"><div><span class="cab">Para el camino</span>${L.map((x,i)=>a(x,i,x.t)).join('')}</div></div>`],
+ ['M5','Señales de salida','Como los carteles de salida de una autopista: fondo petróleo, letra de la señal en amarillo y flecha.',
+  `<div class="m5">${L.map((x,i)=>a(x,i,`<span>${x.s}</span>${corto(x.t)}`)).join('')}</div>`],
+ ['M6','Terminal','Cada enlace es un comando cd hacia la página, con el cursor que parpadea en la actual.',
+  `<div class="m6">${L.map((x,i)=>a(x,i,`<b>${x.t.toLowerCase().split(':')[0].replace(/ /g,'-').normalize('NFD').replace(/[̀-ͯ]/g,'')}</b>`)).join('')}</div>`],
+ ['M7','Íconos de línea neón','Un pequeño dibujo de línea con brillo para cada página, en su color, y el texto en blanco.',
+  `<div class="m7">${L.map((x,i)=>a(x,i,`<svg viewBox="0 0 24 24">${x.ic}</svg>${x.t}`)).join('')}</div>`],
+ ['M8','Píldoras','Etiquetas redondeadas de colores que se acomodan en filas. Al pasar el mouse se rellenan.',
+  `<div class="m8">${L.map((x,i)=>a(x,i,corto(x.t))).join('')}</div>`],
+ ['M9','Vía secundaria','Un ramal punteado en amarillo con un rombo por página, como las estaciones de los tramos.',
+  `<div class="m9">${L.map((x,i)=>a(x,i,x.t)).join('')}</div>`],
+ ['M10','Con atajo de teclado','Punto de color y, a la derecha, la tecla que abre esa página desde cualquier lado (habría que activar los atajos).',
+  `<div class="m10">${L.map((x,i)=>a(x,i,`<i></i>${x.t}<kbd>${x.s}</kbd>`)).join('')}</div>`],
+];
+const cola=`<div class="cola"><div><i></i><s>24</s>Otros protocolos<u>0/6</u></div><div><i></i><s>25</s>¿Quién gobierna internet?<u>0/4</u></div></div>`;
+document.getElementById('rej').innerHTML=OP.map(([n,t,d,h])=>`<section class="op"><header><b>${n}</b><strong>${t}</strong><p>${d}</p></header><div class="lado">${cola}${n==='M4'?'<div style="height:14px"></div>':'<span class="cab">Para el camino</span>'}${h}</div></section>`).join('');
+</script>
+</body>
+</html>

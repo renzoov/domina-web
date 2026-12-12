@@ -20,10 +20,11 @@ const RASGOS = [
   { t: '¡A practicar!', x: 'Cinco tipos de ejercicio: ordenar el viaje, ser el paquete, hacer de detective y más.', c: 'var(--ok)', svg: '<path d="M8 23 l9 9 L36 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' },
   { t: 'Míralo tú mismo', x: 'Abre las herramientas de tu navegador y comprueba cada idea en una web real.', c: 'var(--l3)', svg: '<rect x="4" y="8" width="36" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M4 15 H40" stroke="currentColor" stroke-width="2"/><path d="M11 22 l4 3 -4 3 M19 29 h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
 ];
-const ICONOS: Record<string, string> = { '/mapa': 'MAP', '/socorro': 'SOS', '/puertos-y-codigos': ':443', '/glosario': 'A–Z', '/progreso': '%' };
+const ICONOS: Record<string, string> = { '/mapa': 'MAP', '/socorro': 'SOS', '/puertos-y-codigos': ':443', '/glosario': 'A–Z', '/progreso': '%', '/buscar': '?q=' };
 const DETALLE: Record<string, string> = {
   '/mapa': 'El recorrido completo, cada parada enlazada', '/socorro': 'Del síntoma a la capa y a la causa',
   '/puertos-y-codigos': 'Puertos, códigos de estado y cabeceras', '/glosario': 'Cada término, en inglés y en español', '/progreso': 'Lo que llevas, guardado en tu navegador',
+  '/buscar': 'Todo el curso, con filtro por línea',
 };
 ---
 <Base linea="viaje" titulo="domina.web · Cómo funciona la web, de Enter al píxel" descripcion="Curso en español sobre cómo funciona la web: DNS, TCP, TLS, HTTP, cachés, CDN, proxies y protocolos, con animaciones paso a paso. Gratis y sin crear cuenta.">

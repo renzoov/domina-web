@@ -108,3 +108,8 @@ El usuario sentía las lecciones «demasiado blancas». Vio diez bocetos (`docs/
 - Títulos h2: degradado de rosado a violeta y a celeste, del ancho del texto. Los h3: degradado de celeste a blanco.
 - Listas numeradas: el número va en una **ficha violeta** (#c56cf0). No es rosada para no repetir el color del inicio del punto. Las viñetas de las listas sin números también son violetas.
 - Las fichas solo se aplican a las listas propias de la lección y de los recuadros. Las de los ejercicios y las ilustraciones no se tocan.
+
+## Menú «Para el camino» y vistas previas (2026-12-12)
+
+- Menú lateral, bloque «Para el camino»: **M1 «Tarjetas mini» con los íconos de línea del M7**. Cada página es una tarjetita con su color y un ícono de línea con brillo; la actual y la que tiene el mouse encima se iluminan. Bocetos: `docs/bocetos/menu-camino.html` (https://claude.ai/artifact/Kgq7FxwE8hgj4MoDs3QFsi).
+- Compartir en redes: cada página tiene su imagen de 1200×630 en `public/og/` (título, sección y color de la línea), generada con `npm run og`. Lleva Open Graph, tarjeta grande de X/Twitter, sitemap y robots.txt.

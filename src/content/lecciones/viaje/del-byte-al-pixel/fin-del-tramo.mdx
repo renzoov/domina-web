@@ -42,7 +42,7 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
   />
   <Detective
     id="reto10-blanco"
-    pregunta="Una página se queda en blanco casi dos segundos, aunque el HTML llega rápido. Su <code>&lt;head&gt;</code> es este. ¿Qué la frena?"
+    pregunta="Una página se queda en blanco casi dos segundos, aunque el HTML llega rápido. Su <code>&amp;lt;head&amp;gt;</code> es este. ¿Qué la frena?"
     opciones={['El HTML es muy grande', 'Dos scripts sin defer en el head detienen el análisis, y el CSS de otro dominio bloquea el pintado', 'Falta un favicon', 'El certificado']}
     correcta={1}
     pistas={['¿Qué atributos les faltan a los scripts?', '¿Qué bloquea el pintado?']}
@@ -61,7 +61,7 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
   />
   <Opciones
     id="reto10-lcp"
-    pregunta="La foto grande de la portada es el elemento LCP, y en la cascada aparece «en cola» 300 ms. ¿Qué pista le pones a su <code>&lt;img&gt;</code>?"
+    pregunta="La foto grande de la portada es el elemento LCP, y en la cascada aparece «en cola» 300 ms. ¿Qué pista le pones a su <code>&amp;lt;img&amp;gt;</code>?"
     opciones={['loading="lazy"', 'fetchpriority="high"', 'defer', 'async']}
     correcta={1}
     explicacion="<code>fetchpriority=&quot;high&quot;</code> le dice al navegador que esta imagen va primero. <code>loading=&quot;lazy&quot;</code> haría lo contrario: retrasarla."

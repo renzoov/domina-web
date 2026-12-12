@@ -90,12 +90,12 @@ export const ruta = (linea: string, tramo: string, leccion?: string) => `/${line
 export const totalLecciones = (l: Linea) => l.tramos.reduce((n, t) => n + t.lecciones.length, 0);
 export const lineaDe = (slug: string | undefined) => LINEAS.find((l) => l.slug === slug);
 
-/** Páginas de consulta, al pie del menú lateral */
+/** Páginas de consulta, al pie del menú lateral: cada una con su color y su ícono de línea (trazos de un SVG de 24×24) */
 export const APOYO = [
-  { ruta: '/mapa', titulo: 'Mapa del viaje' },
-  { ruta: '/socorro', titulo: 'Socorro: mi web no carga' },
-  { ruta: '/puertos-y-codigos', titulo: 'Puertos y códigos' },
-  { ruta: '/glosario', titulo: 'Glosario' },
-  { ruta: '/progreso', titulo: 'Mi progreso' },
-  { ruta: '/buscar', titulo: 'Buscador' },
+  { ruta: '/mapa', titulo: 'Mapa del viaje', color: '#3ef0ff', icono: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>' },
+  { ruta: '/socorro', titulo: 'Socorro: mi web no carga', color: '#ff7a8e', icono: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>' },
+  { ruta: '/puertos-y-codigos', titulo: 'Puertos y códigos', color: '#ffe45c', icono: '<rect x="4" y="7" width="16" height="11" rx="2"/><path d="M8 7V4M16 7V4M8 12h8"/>' },
+  { ruta: '/glosario', titulo: 'Glosario', color: '#5cf2a6', icono: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>' },
+  { ruta: '/progreso', titulo: 'Mi progreso', color: '#ff4fd8', icono: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
+  { ruta: '/buscar', titulo: 'Buscador', color: '#3ef0ff', icono: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>' },
 ];

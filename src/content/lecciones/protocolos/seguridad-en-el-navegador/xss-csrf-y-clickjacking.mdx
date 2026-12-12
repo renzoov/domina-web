@@ -60,7 +60,7 @@ El navegador manda el formulario a `banco.com` con las cookies del banco. Las de
 <Ejercicios>
   <Opciones
     id="atq-xss"
-    pregunta="Un foro muestra el nombre de cada usuario sin escaparlo, y alguien se pone de nombre <code>&lt;script&gt;…&lt;/script&gt;</code>. ¿Qué ataque es?"
+    pregunta="Un foro muestra el nombre de cada usuario sin escaparlo, y alguien se pone de nombre <code>&amp;lt;script&amp;gt;…&amp;lt;/script&amp;gt;</code>. ¿Qué ataque es?"
     opciones={['CSRF', 'XSS guardado', 'Clickjacking', 'DDoS']}
     correcta={1}
     explicacion="El código queda guardado y corre en el navegador de cada persona que ve ese nombre."
