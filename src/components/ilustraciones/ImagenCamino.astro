@@ -1,0 +1,80 @@
+---
+// Optimizar imágenes en el camino: la CDN recibe la foto original una vez y entrega a cada
+// dispositivo una versión con el ancho y el formato justos. Los pesos son estimaciones ilustrativas.
+const DISPOSITIVOS = [
+  { k: 'movil', n: 'Celular', ancho: 780, d: 'pantalla de 390 px, densidad 2×' },
+  { k: 'laptop', n: 'Laptop', ancho: 1366, d: 'pantalla de 1366 px, densidad 1×' },
+  { k: 'k4', n: 'Monitor 4K', ancho: 2560, d: 'imagen a media pantalla, densidad 2×' },
+];
+const FORMATOS = [
+  { k: 'avif', n: 'Navegador moderno', acepta: 'image/avif,image/webp,*/*' },
+  { k: 'webp', n: 'Sin AVIF', acepta: 'image/webp,*/*' },
+  { k: 'jpeg', n: 'Navegador antiguo', acepta: '*/*' },
+];
+---
+<figure class="ic" data-ic data-pagefind-ignore>
+  <figcaption class="etiqueta">La misma foto, para cada visitante</figcaption>
+  <p class="ic-orig">Original en el servidor: <code>portada.jpg</code> · 4000 px de ancho · 3,2 MB</p>
+  <div class="ic-grupo">
+    <p class="ic-rot">Dispositivo</p>
+    <div class="ic-btns" role="radiogroup" aria-label="Dispositivo">
+      {DISPOSITIVOS.map((x, i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-disp={x.k} data-ancho={x.ancho} data-d={x.d}>{x.n}</button>)}
+    </div>
+  </div>
+  <div class="ic-grupo">
+    <p class="ic-rot">Navegador</p>
+    <div class="ic-btns" role="radiogroup" aria-label="Formatos que acepta el navegador">
+      {FORMATOS.map((x, i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-fmt={x.k} data-acepta={x.acepta}>{x.n}</button>)}
+    </div>
+  </div>
+  <pre class="ic-pet" data-pet></pre>
+  <div class="ic-barras">
+    <div class="ic-fila"><span>Original</span><span class="ic-b"><i style="width:100%" class="o"></i></span><b>3,2 MB</b></div>
+    <div class="ic-fila"><span>Entregada</span><span class="ic-b"><i data-b-ent></i></span><b data-peso></b></div>
+  </div>
+  <p class="ic-nota" data-nota aria-live="polite"></p>
+</figure>
+<script>
+  const FACTOR: Record<string, number> = { jpeg: 1, webp: 0.7, avif: 0.5 };
+  const NOMBRE: Record<string, string> = { jpeg: 'JPEG', webp: 'WebP', avif: 'AVIF' };
+  // Peso estimado: proporcional a los píxeles, con una calidad algo menor que la del original, y según el formato
+  const pesoKB = (ancho: number, fmt: string) => 3200 * (ancho / 4000) ** 2 * 0.75 * FACTOR[fmt];
+  const kb = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.', ',')} MB` : `${Math.round(n)} KB`);
+  document.querySelectorAll<HTMLElement>('[data-ic]').forEach((f) => {
+    const pintar = () => {
+      const d = f.querySelector<HTMLElement>('[data-disp][aria-checked="true"]')!;
+      const m = f.querySelector<HTMLElement>('[data-fmt][aria-checked="true"]')!;
+      const ancho = Number(d.dataset.ancho), fmt = m.dataset.fmt!;
+      const p = pesoKB(ancho, fmt);
+      f.querySelector('[data-pet]')!.textContent = `GET /portada.jpg?ancho=${ancho}\nAccept: ${m.dataset.acepta}\n\n← 200 OK\n← Content-Type: image/${fmt}\n← Vary: Accept`;
+      f.querySelector('[data-peso]')!.textContent = kb(p);
+      f.querySelector<HTMLElement>('[data-b-ent]')!.style.width = `${Math.max(1, (p / 3200) * 100)}%`;
+      f.querySelector('[data-nota]')!.innerHTML = `Para un ${d.textContent!.toLowerCase()} (${d.dataset.d}) bastan <b>${ancho} px</b> de ancho. La CDN redimensiona y convierte a <b>${NOMBRE[fmt]}</b> porque es lo mejor que acepta el navegador: unos <b>${kb(p)}</b>, el ${((p / 3200) * 100).toFixed(0)} % del original. Guarda esa versión en caché, con <code>Vary: Accept</code>, para los siguientes visitantes iguales.`;
+    };
+    f.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[role=radio]');
+      if (!b) return;
+      b.parentElement!.querySelectorAll('[role=radio]').forEach((x) => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+      pintar();
+    });
+    pintar();
+  });
+</script>
+<style>
+  .ic { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .ic-orig { margin: 12px 0 0; font: 400 0.84rem var(--mono); color: var(--cuerpo); }
+  .ic-grupo { margin-top: 12px; }
+  .ic-rot { margin: 0 0 6px; font: 400 0.76rem var(--mono); color: var(--tenue); }
+  .ic-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ic-btns button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.86rem var(--texto-fuente); cursor: pointer; }
+  .ic-btns button:hover { color: var(--texto); border-color: var(--l2); }
+  .ic-btns button[aria-checked='true'] { border-color: var(--l2); color: var(--l2); background: rgba(62, 240, 255, 0.12); }
+  .ic-pet { margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--hondo); border: 1px solid var(--borde); font: 400 0.82rem/1.5 var(--mono); color: var(--cuerpo); overflow-x: auto; }
+  .ic-barras { display: grid; gap: 8px; margin-top: 14px; }
+  .ic-fila { display: grid; grid-template-columns: 84px minmax(0, 1fr) 74px; gap: 10px; align-items: center; font: 400 0.82rem var(--mono); color: var(--cuerpo); }
+  .ic-fila b { color: var(--texto); text-align: right; }
+  .ic-b { height: 12px; border-radius: 4px; background: rgba(214, 160, 255, 0.1); overflow: hidden; }
+  .ic-b i { display: block; height: 100%; border-radius: 4px; background: var(--l2); transition: width 0.25s; }
+  .ic-b i.o { background: #8f84b8; }
+  .ic-nota { margin: 12px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+</style>

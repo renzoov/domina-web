@@ -1,0 +1,49 @@
+---
+// WAF: un firewall de aplicación lee la petición HTTP entera (después del TLS) y busca patrones de
+// ataque en la URL, las cabeceras y el cuerpo; bloquea, deja pasar o solo registra.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'El firewall de red ve IP y puertos. Pero un ataque a una aplicación web llega por el puerto 443, como cualquier visita legítima: para el firewall, es tráfico permitido.',
+  'Un <b>WAF</b> (<i>web application firewall</i>) se pone delante de la aplicación, como un proxy inverso, y lee cada petición <b>después del TLS</b>: la URL, las cabeceras, las cookies y el cuerpo.',
+  'Busca patrones de ataque conocidos. Aquí, en el parámetro de búsqueda viene un pedazo de SQL: alguien intenta que la base de datos ejecute algo que no debería. El WAF responde <b>403</b> y la petición nunca llega a la aplicación.',
+  'Las peticiones normales pasan sin cambios. El WAF es una capa más, no un reemplazo de escribir bien la aplicación: si el código es vulnerable, un ataque con una forma que el WAF no reconoce igual llega.',
+];
+---
+<Ilustracion titulo="Leer la petición entera" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un WAF delante de la aplicación lee la petición HTTP, bloquea una con un intento de inyección SQL y deja pasar las normales.">
+    <rect x="20" y="120" width="120" height="56" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="80" y="153" class="is" text-anchor="middle">Visitantes</text>
+    <rect x="560" y="120" width="140" height="56" rx="12" class="caja" stroke="#5cf2a6" />
+    <text x="630" y="153" class="is" text-anchor="middle">Aplicación</text>
+    <g data-desde="0" data-hasta="0">
+      <rect x="250" y="120" width="130" height="56" rx="12" class="caja" stroke="#8f84b8" />
+      <text x="315" y="146" class="is" text-anchor="middle">Firewall</text>
+      <text x="315" y="164" class="ix" text-anchor="middle">TCP 443: permitido</text>
+      <path d="M144,148 H244 M384,148 H554" stroke="#3ef0ff" stroke-width="2" marker-end="url(#wf-c)" />
+      <text x="470" y="136" class="ix" text-anchor="middle" fill="#ff7a8e">el ataque también pasa</text>
+    </g>
+    <g data-desde="1">
+      <rect x="300" y="110" width="140" height="76" rx="12" class="caja" stroke="#ffe45c" />
+      <text x="370" y="142" class="it" text-anchor="middle" fill="#ffe45c">WAF</text>
+      <text x="370" y="162" class="ix" text-anchor="middle">lee URL, cabeceras,</text>
+      <text x="370" y="176" class="ix" text-anchor="middle">cookies y cuerpo</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <rect x="40" y="30" width="520" height="34" rx="8" class="caja" stroke="#ff7a8e" />
+      <text x="54" y="52" class="is">GET /buscar?q=' OR 1=1; DROP TABLE pedidos--</text>
+      <path d="M144,140 H294" stroke="#ff7a8e" stroke-width="2" marker-end="url(#wf-r)" />
+      <text x="370" y="222" class="is" text-anchor="middle" fill="#ff7a8e">patrón de inyección SQL → 403</text>
+      <path d="M444,148 L548,148" stroke="#ff7a8e" stroke-width="3" stroke-dasharray="2 6" />
+      <path d="M490,136 L506,160 M506,136 L490,160" stroke="#ff7a8e" stroke-width="3" />
+    </g>
+    <g data-desde="3">
+      <rect x="40" y="30" width="520" height="34" rx="8" class="caja" stroke="#5cf2a6" />
+      <text x="54" y="52" class="is">GET /buscar?q=zapatillas+rojas</text>
+      <path d="M144,148 H294 M444,148 H554" stroke="#5cf2a6" stroke-width="2" marker-end="url(#wf-v)" />
+      <text x="370" y="222" class="is" text-anchor="middle" fill="#5cf2a6">normal → pasa sin cambios</text>
+      <text x="370" y="262" class="ix" text-anchor="middle" fill="#ffe45c">una capa más: no arregla código vulnerable</text>
+    </g>
+    <Flechas id="wf" />
+  </svg>
+</Ilustracion>

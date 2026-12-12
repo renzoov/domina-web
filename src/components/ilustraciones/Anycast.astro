@@ -1,0 +1,53 @@
+---
+// Anycast y DNS geográfico: dos formas de llevar a cada visitante a su PoP más cercano.
+// Anycast: la misma IP anunciada desde muchos lugares, BGP elige. DNS geográfico: IP distinta según dónde preguntas.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Con <b>anycast</b>, la CDN anuncia por BGP <b>la misma IP</b>, <code>104.16.1.1</code>, desde todos sus PoP. Para internet, esa red existe en Lima, en Santiago y en Miami a la vez.',
+  'Cada router elige la ruta más corta según BGP (tramo 5). Tu paquete hacia <code>104.16.1.1</code> termina en Lima; el de alguien en Chile, en Santiago. Nadie tuvo que decidir nada: lo resuelve el enrutamiento.',
+  'Si el PoP de Lima se cae, deja de anunciar la IP, y en segundos BGP manda ese tráfico al siguiente más cercano. El cambio es automático, aunque las conexiones abiertas se cortan.',
+  'La otra forma es el <b>DNS geográfico</b>: el servidor DNS de la CDN mira desde dónde viene la consulta y responde una <b>IP distinta</b> para cada región. Es más flexible, pero se equivoca si tu resolvedor DNS está lejos de ti, y depende del TTL para cambiar.',
+];
+const POPS = [[560, 60, 'Miami'], [560, 150, 'Lima'], [560, 240, 'Santiago']] as const;
+---
+<Ilustracion titulo="Llegar al PoP más cercano" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Tres PoP anuncian la misma IP; cada visitante llega al más cercano por BGP; abajo, el DNS geográfico responde IP distintas por región.">
+    {POPS.map(([x, y, n]) => (
+      <g>
+        <rect x={x} y={y - 26} width="140" height="52" rx="12" class="caja" stroke="#3ef0ff" />
+        <text x={x + 70} y={y - 4} class="is" text-anchor="middle" fill="#3ef0ff">PoP {n}</text>
+        <g data-desde="0" data-hasta="2"><text x={x + 70} y={y + 14} class="ix" text-anchor="middle">104.16.1.1</text></g>
+      </g>
+    ))}
+    <g data-desde="3"><text x="630" y="68" class="ix" text-anchor="middle">198.51.100.10</text><text x="630" y="164" class="ix" text-anchor="middle">198.51.100.20</text><text x="630" y="254" class="ix" text-anchor="middle">198.51.100.30</text></g>
+    <rect x="20" y="124" width="130" height="52" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="85" y="148" class="is" text-anchor="middle">Tú</text>
+    <text x="85" y="166" class="ix" text-anchor="middle">Lima</text>
+    <rect x="20" y="214" width="130" height="52" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="85" y="238" class="is" text-anchor="middle">Ana</text>
+    <text x="85" y="256" class="ix" text-anchor="middle">Santiago</text>
+    <g data-desde="0" data-hasta="0">
+      <text x="355" y="40" class="ix" text-anchor="middle" fill="#3ef0ff">la misma IP, anunciada desde los tres</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <path d="M154,150 H554" stroke="#5cf2a6" stroke-width="2" marker-end="url(#an-v)" />
+      <path d="M154,240 H554" stroke="#5cf2a6" stroke-width="2" marker-end="url(#an-v)" />
+      <text x="355" y="140" class="ix" text-anchor="middle" fill="#5cf2a6">BGP: la ruta más corta</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <path d="M560,124 L700,176 M700,124 L560,176" stroke="#ff7a8e" stroke-width="3" />
+      <path d="M154,146 C330,140 420,70 554,62" stroke="#ffe45c" stroke-width="2" fill="none" marker-end="url(#an-a)" />
+      <path d="M154,240 H554" stroke="#5cf2a6" stroke-width="2" marker-end="url(#an-v)" />
+      <text x="355" y="118" class="ix" text-anchor="middle" fill="#ffe45c">Lima cae → BGP lleva a Miami</text>
+    </g>
+    <g data-desde="3">
+      <rect x="250" y="20" width="200" height="40" rx="10" class="caja" stroke="#ffe45c" />
+      <text x="350" y="45" class="ix" text-anchor="middle" fill="#ffe45c">DNS geográfico de la CDN</text>
+      <path d="M154,150 H554" stroke="#3ef0ff" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#an-c)" />
+      <path d="M154,240 H554" stroke="#3ef0ff" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#an-c)" />
+      <text x="355" y="140" class="ix" text-anchor="middle">a cada región, su IP</text>
+    </g>
+    <Flechas id="an" />
+  </svg>
+</Ilustracion>

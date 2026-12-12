@@ -1,0 +1,113 @@
+---
+// Algoritmos de balanceo: 30 peticiones llegan a un balanceador con tres servidores (C es el doble
+// de lento). Cada algoritmo reparte distinto; se mide el tiempo de respuesta. Simulación simple:
+// un servidor responde más lento cuantas más peticiones atiende a la vez.
+const ALGOS = [
+  ['rr', 'Por turnos (round robin)'],
+  ['lc', 'Menos conexiones'],
+  ['p2c', 'Dos al azar, el menos cargado'],
+  ['hash', 'Hash de la IP'],
+] as const;
+const SERVIDORES = [['A', '#3ef0ff', 'rápido'], ['B', '#5cf2a6', 'rápido'], ['C', '#ff4fd8', 'lento (×2)']] as const;
+---
+<figure class="sb" data-sb data-pagefind-ignore>
+  <figcaption class="etiqueta">Simulador de balanceo · 30 peticiones, 3 servidores</figcaption>
+  <div class="sb-algos" role="radiogroup" aria-label="Algoritmo de balanceo">
+    {ALGOS.map(([k, n], i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-algo={k}>{n}</button>)}
+  </div>
+  <p class="sb-rot">A qué servidor fue cada petición, en orden de llegada:</p>
+  <div class="sb-tira" data-tira aria-hidden="true"></div>
+  <div class="sb-servs">
+    {SERVIDORES.map(([k, c, d]) => (
+      <div class="sb-serv" data-serv={k} style={`--c:${c}`}>
+        <p class="sb-nom"><b>Servidor {k}</b> <span>{d}</span></p>
+        <p class="sb-dato"><span data-cant></span> peticiones · promedio <span data-prom></span></p>
+        <span class="sb-barra"><i data-barra></i></span>
+      </div>
+    ))}
+  </div>
+  <p class="sb-total" data-sb-total aria-live="polite"></p>
+  <p class="sb-que" data-que></p>
+</figure>
+<script>
+  const DUR = [2, 1, 1, 6, 1, 2, 1, 1, 5, 1, 2, 1, 1, 1, 7, 1, 2, 1, 1, 4, 1, 1, 2, 1, 6, 1, 1, 2, 1, 1];
+  const VEL = [1, 1, 2];
+  // La mitad de las peticiones viene de una misma IP (una oficina entera detrás de un NAT)
+  const cliente = (i: number) => (i % 2 === 0 ? 0 : 1 + ((i >> 1) % 4));
+  const QUE: Record<string, string> = {
+    rr: 'Por turnos reparte la misma cantidad a cada uno, sin mirar cómo están. El servidor lento recibe lo mismo que los rápidos y se atrasa.',
+    lc: 'Menos conexiones manda cada petición al que tiene menos trabajo en ese momento. El lento, que tarda en liberarse, recibe menos solo.',
+    p2c: 'Elige dos servidores al azar y manda la petición al menos cargado de los dos. Casi tan bueno como «menos conexiones», sin tener que mirar a todos: con cientos de servidores, eso importa.',
+    hash: 'El hash de la IP manda siempre al mismo cliente al mismo servidor. Sirve para mantener la sesión, pero aquí media carga viene de una sola IP (una oficina detrás de un NAT) y le cae toda a un servidor.',
+  };
+  function simular(algo: string) {
+    const activos: number[][] = [[], [], []];
+    const tiempos: number[][] = [[], [], []];
+    const elegidos: number[] = [];
+    let semilla = 7;
+    const azar = () => ((semilla = (semilla * 1103515245 + 12345) % 2147483648) / 2147483648);
+    DUR.forEach((d, i) => {
+      const t = i * 0.5;
+      activos.forEach((a, k) => (activos[k] = a.filter((fin) => fin > t)));
+      let s = 0;
+      if (algo === 'rr') s = i % 3;
+      else if (algo === 'lc') s = [0, 1, 2].reduce((m, k) => (activos[k].length < activos[m].length ? k : m), 0);
+      else if (algo === 'p2c') { const a = Math.floor(azar() * 3); let b = Math.floor(azar() * 2); if (b >= a) b++; s = activos[a].length <= activos[b].length ? a : b; }
+      else s = cliente(i) % 3;
+      const resp = d * VEL[s] * (1 + 0.5 * activos[s].length);
+      activos[s].push(t + resp);
+      tiempos[s].push(resp);
+      elegidos.push(s);
+    });
+    return { tiempos, elegidos };
+  }
+  document.querySelectorAll<HTMLElement>('[data-sb]').forEach((f) => {
+    const pintar = (algo: string) => {
+      const { tiempos, elegidos } = simular(algo);
+      const todos = tiempos.flat();
+      const prom = todos.reduce((a, b) => a + b, 0) / todos.length;
+      const peor = Math.max(...todos);
+      const max = Math.max(...tiempos.map((t) => (t.length ? t.reduce((a, b) => a + b, 0) / t.length : 0)), 1);
+      f.querySelector('[data-tira]')!.innerHTML = elegidos.map((s) => `<i class="s${s}"></i>`).join('');
+      f.querySelectorAll<HTMLElement>('[data-serv]').forEach((el, k) => {
+        const t = tiempos[k];
+        const p = t.length ? t.reduce((a, b) => a + b, 0) / t.length : 0;
+        el.querySelector('[data-cant]')!.textContent = String(t.length);
+        el.querySelector('[data-prom]')!.textContent = `${(p * 100).toFixed(0)} ms`;
+        el.querySelector<HTMLElement>('[data-barra]')!.style.width = `${(p / max) * 100}%`;
+      });
+      f.querySelector('[data-sb-total]')!.innerHTML = `Respuesta promedio: <b>${(prom * 100).toFixed(0)} ms</b> · la peor: <b>${(peor * 100).toFixed(0)} ms</b>`;
+      f.querySelector('[data-que]')!.textContent = QUE[algo];
+    };
+    f.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-algo]');
+      if (!b) return;
+      f.querySelectorAll('[data-algo]').forEach((x) => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+      pintar(b.dataset.algo!);
+    });
+    pintar('rr');
+  });
+</script>
+<style>
+  .sb { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .sb-algos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .sb-algos button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.86rem var(--texto-fuente); cursor: pointer; }
+  .sb-algos button:hover { color: var(--texto); border-color: var(--l2); }
+  .sb-algos button[aria-checked='true'] { border-color: var(--l2); color: var(--l2); background: rgba(62, 240, 255, 0.12); }
+  .sb-rot { margin: 14px 0 6px; font: 400 0.78rem var(--mono); color: var(--tenue); }
+  .sb-tira { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; }
+  .sb-tira :global(i) { height: 16px; border-radius: 3px; }
+  .sb-tira :global(.s0) { background: #3ef0ff; } .sb-tira :global(.s1) { background: #5cf2a6; } .sb-tira :global(.s2) { background: #ff4fd8; }
+  .sb-servs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .sb-serv { padding: 10px 12px; border-radius: 10px; background: var(--hondo); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); }
+  .sb-nom { margin: 0; }
+  .sb-nom b { font: 700 0.95rem var(--titulo); color: var(--c); }
+  .sb-nom span { font: 400 0.72rem var(--mono); color: var(--tenue); }
+  .sb-dato { margin: 6px 0 8px; font: 400 0.8rem var(--mono); color: var(--cuerpo); }
+  .sb-barra { display: block; height: 8px; border-radius: 999px; background: rgba(214, 160, 255, 0.1); overflow: hidden; }
+  .sb-barra i { display: block; height: 100%; background: var(--c); border-radius: 999px; transition: width 0.25s; }
+  .sb-total { margin: 14px 0 0; font: 400 0.9rem var(--mono); color: var(--cuerpo); }
+  .sb-total :global(b) { color: var(--l3); }
+  .sb-que { margin: 8px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+  @media (max-width: 620px) { .sb-servs { grid-template-columns: minmax(0, 1fr); } .sb-tira { gap: 1px; } }
+</style>

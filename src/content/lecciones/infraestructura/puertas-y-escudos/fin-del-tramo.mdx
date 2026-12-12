@@ -1,0 +1,75 @@
+---
+titulo: 'Fin del tramo: Puertas y escudos'
+linea: infraestructura
+tramo: puertas-y-escudos
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Reto del tramo 15: casos de firewall, WAF, API gateway, rate limiting, DDoS y bots.'
+intro: 'Ya conoces las capas que protegen un sitio, desde el firewall que mira puertos hasta el sistema que separa personas de programas. Estos casos mezclan todas: para cada uno, decide qué puerta tenía que haberlo frenado.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'Pregúntate qué ve cada capa: el firewall ve IP y puertos, el WAF la petición entera, el limitador cuántas, y la detección de bots quién.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Ordena
+    id="reto15-capas"
+    pregunta="Ordena las capas que atraviesa una petición, desde internet hasta la aplicación, en un sitio bien protegido."
+    elementos={['Red de protección DDoS con anycast', 'Firewall: solo los puertos 80 y 443', 'Terminación TLS y WAF', 'Rate limiting y detección de bots', 'La aplicación']}
+    explicacion="De lo más grueso a lo más fino: primero se descarta el volumen, después lo que no es web, y al final se mira cada petición y cada cliente."
+  />
+  <Opciones
+    id="reto15-capa"
+    pregunta="Alguien intenta una inyección SQL en el buscador de tu tienda. ¿Qué capa puede reconocerla?"
+    opciones={['El firewall de red', 'El WAF, que lee el contenido de la petición', 'El DNS', 'La red anycast']}
+    correcta={1}
+    explicacion="El ataque llega por el 443 como cualquier búsqueda. Solo quien lee la petición lo ve. Y, de fondo, la aplicación debe usar consultas parametrizadas."
+  />
+  <Detective
+    id="reto15-entradas"
+    pregunta="Al abrir la venta de entradas de un concierto, se agotan en 40 segundos y aparecen revendidas al triple. Mira el registro de compras. ¿Qué capa faltó?"
+    opciones={['Un firewall más estricto', 'Detección de bots y límites por cuenta: unas pocas cuentas automatizadas compraron cientos de entradas en segundos', 'Más servidores', 'Un certificado nuevo']}
+    correcta={1}
+    pistas={['¿Cuántas compras hizo cada cuenta?', '¿Una persona puede comprar tan rápido?']}
+    explicacion="Los acaparadores usan bots. Un límite de entradas por cuenta, desafíos en la cola y detección de huellas automáticas son la defensa."
+  >
+    <pre slot="figura">cuenta     compras   tiempo entre compras   huella
+rev_01     240       0,2 s                  librería
+rev_02     236       0,2 s                  librería
+ana.r      2         —                      navegador</pre>
+  </Detective>
+  <Escribe
+    id="reto15-429"
+    pregunta="¿Qué código de estado HTTP responde un limitador cuando un cliente se pasó de su cupo?"
+    respuestas={['429']}
+    ejemplo="Un número de tres cifras"
+    pistas={['Too Many Requests.']}
+    explicacion="<b>429</b>, con <code>Retry-After</code> para decir cuánto esperar."
+  />
+  <Opciones
+    id="reto15-origen"
+    pregunta="Contrataste protección DDoS en una CDN. ¿Qué tienes que hacer también en el firewall del origen?"
+    opciones={['Nada', 'Aceptar conexiones solo desde las IP de la CDN, para que nadie pueda saltársela', 'Abrir todos los puertos', 'Desactivar TLS']}
+    correcta={1}
+    explicacion="Si el origen acepta a cualquiera, un atacante que descubra su IP lo ataca directo."
+  />
+  <Detective
+    id="reto15-api"
+    pregunta="Tu API pública recibe de pronto diez veces su tráfico normal, todo desde una sola clave de API, y los demás clientes notan lentitud. ¿Qué capa lo resuelve mejor?"
+    opciones={['El WAF', 'Un límite por clave en el API gateway: ese cliente recibe 429 y los demás no se enteran', 'Más servidores para siempre', 'Cambiar el DNS']}
+    correcta={1}
+    pistas={['¿El tráfico es malicioso o solo excesivo?', '¿Qué identifica al cliente?']}
+    explicacion="Puede ser un error en un bucle del cliente. Un límite por clave protege a todos, sin bloquear a nadie para siempre."
+  >
+    <pre slot="figura">clave          peticiones/min
+cli_8f2c       48 000
+cli_19ab          310
+cli_77de          290</pre>
+  </Detective>
+</Ejercicios>

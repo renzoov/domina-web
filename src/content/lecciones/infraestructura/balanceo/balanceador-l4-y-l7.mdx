@@ -1,0 +1,84 @@
+---
+titulo: Balanceador L4 y L7
+linea: infraestructura
+tramo: balanceo
+tema: balanceador-l4-y-l7
+minutos: 9
+resumen: 'Los dos tipos de balanceador: el de capa 4, que reparte conexiones mirando IP y puerto, y el de capa 7, que lee cada petición HTTP y reparte por ruta, cabecera o cookie.'
+intro: 'Un balanceador recibe las peticiones y las reparte entre varios servidores. Pero «reparte» puede querer decir cosas muy distintas, según cuánto mira de cada paquete. Las capas del tramo 1 sirven para nombrarlo: hay balanceadores de <b>capa 4</b> y de <b>capa 7</b>.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara lo que ve cada balanceador y lo que puede hacer con eso.'
+---
+import CapasBalanceo from '../../../../components/ilustraciones/CapasBalanceo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<CapasBalanceo />
+
+## Lo que puede hacer cada uno
+
+| Necesitas… | L4 | L7 |
+| --- | --- | --- |
+| Repartir conexiones de cualquier protocolo | ✓ | Solo HTTP (y algunos más) |
+| Mandar `/api` a un grupo y `/imagenes` a otro | ✗ | ✓ |
+| Atender varios dominios con certificados distintos | Solo si pasa el TLS sin tocarlo | ✓ |
+| Repartir las peticiones de una misma conexión HTTP/2 | ✗ | ✓ |
+| Agregar cabeceras, como `X-Forwarded-For` | ✗ | ✓ |
+| Máximo rendimiento por máquina | ✓ | Menor |
+
+Un balanceador L7 es, en el fondo, un **proxy inverso** (tramo 12) que además reparte. Nginx, HAProxy, Envoy o los balanceadores de aplicación de las nubes trabajan así.
+
+## El problema de HTTP/2 con L4
+
+Con HTTP/2 y HTTP/3, un navegador manda todas sus peticiones por **una sola conexión**. Un balanceador L4 elige un servidor por conexión, así que todo lo de ese visitante va a parar al mismo, aunque esté saturado. Un L7 puede repartir cada petición por separado.
+
+<Analogia titulo="El guardia del estacionamiento y la recepcionista">
+  El guardia del estacionamiento solo mira la patente y te manda a un piso libre, sin saber a qué vienes: es rápido y le da igual si eres un cliente o un repartidor. La recepcionista del edificio te pregunta a qué oficina vas, revisa tu credencial y te manda al ascensor correcto.
+  <Fragment slot="rompe">
+    El guardia te asigna un piso y te quedas ahí toda la visita. Un balanceador L4 hace lo mismo con cada conexión, pero un L7 puede mandar cada pregunta que hagas a una oficina distinta, sin que te muevas de la recepción.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Quién terminó el TLS">
+  Si el L7 descifra, al servidor le llega la petición en claro (o vuelta a cifrar por la red interna). El servidor ya no ve la IP del visitante sino la del balanceador, por eso el balanceador agrega `X-Forwarded-For` y `X-Forwarded-Proto`, como viste con los proxies inversos. Un L4 puede pasar la IP original con el **protocolo PROXY**, una línea que antepone a la conexión.
+</Nota>
+
+<BajoElCapo titulo="Respuesta directa">
+  Algunos balanceadores L4 usan **retorno directo** (*direct server return*): la petición entra por el balanceador, pero el servidor responde directo al visitante, sin volver a pasar por él. Como las respuestas suelen ser mucho más grandes que las peticiones, el balanceador maneja solo una fracción del tráfico y puede atender muchísimas más conexiones.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="l47-ruta"
+    pregunta="Quieres mandar las peticiones a /api a unos servidores y las de /tienda a otros. ¿Qué balanceador necesitas?"
+    opciones={['Uno de capa 4', 'Uno de capa 7, que lee la ruta de cada petición', 'Ninguno', 'Un router']}
+    correcta={1}
+    explicacion="La ruta está dentro de la petición HTTP, que un L4 no lee."
+  />
+  <Opciones
+    id="l47-bd"
+    pregunta="Necesitas repartir conexiones a tres réplicas de una base de datos (no es HTTP). ¿Qué balanceador sirve?"
+    opciones={['Uno de capa 4', 'Solo uno de capa 7', 'Un CDN', 'Ninguno']}
+    correcta={0}
+    explicacion="El L4 reparte conexiones sin importar el protocolo."
+  />
+  <Detective
+    id="l47-detective"
+    pregunta="Tienes un balanceador L4 delante de cuatro servidores. Ves esta carga, con tráfico de navegadores modernos. ¿Por qué está tan desigual?"
+    opciones={['Un servidor está roto', 'Con HTTP/2, cada navegador manda todo por una conexión, y un L4 reparte por conexión: unos pocos visitantes muy activos cargan un servidor', 'Falta compresión', 'El DNS']}
+    correcta={1}
+    pistas={['¿Qué reparte un L4: conexiones o peticiones?', '¿Cuántas conexiones abre un navegador con HTTP/2?']}
+    explicacion="Un L7 repartiría petición por petición, y la carga quedaría pareja."
+  >
+    <pre slot="figura">servidor   conexiones   peticiones/s
+A          120          3800
+B          118           410
+C          121           390
+D          119           450</pre>
+  </Detective>
+</Ejercicios>

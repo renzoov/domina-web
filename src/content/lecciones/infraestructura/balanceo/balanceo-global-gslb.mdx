@@ -1,0 +1,86 @@
+---
+titulo: Balanceo global (GSLB)
+linea: infraestructura
+tramo: balanceo
+tema: balanceo-global-gslb
+minutos: 9
+resumen: 'Cómo se reparte el tráfico entre regiones o centros de datos: el DNS inteligente, los chequeos de región, la elección por cercanía o por carga, el TTL y el reparto con anycast.'
+intro: 'Un balanceador reparte entre servidores de un mismo lugar. Pero si todo ese lugar falla (un corte de energía, un problema de red, un error de configuración), no importa cuántos servidores tenga. Por eso los sitios grandes corren en varias <b>regiones</b>, y necesitan otro nivel de balanceo: el <b>global</b>.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate cómo elige el DNS la región de cada visitante y qué pasa cuando una región cae.'
+---
+import Gslb from '../../../../components/ilustraciones/Gslb.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Gslb />
+
+## Cómo elige región un GSLB
+
+| Política | Manda a… |
+| --- | --- |
+| **Cercanía** | La región más cercana al visitante (por ubicación o por latencia medida) |
+| **Pesos** | Un porcentaje a cada región, por ejemplo 90 % y 10 % para probar una versión nueva |
+| **Conmutación** | Siempre a la principal; a la de respaldo solo si la principal falla |
+| **Carga** | La región con más capacidad libre en ese momento |
+
+Todas se combinan con chequeos de salud: una región caída nunca se elige.
+
+## Dos formas de hacerlo
+
+- **Con DNS**: el método de la ilustración. Simple y universal, pero los cambios tardan lo que dure el TTL, y hay clientes y resolvedores que no lo respetan.
+- **Con anycast**: la misma IP se anuncia desde todas las regiones, como en las CDN (tramo 13). El cambio es casi inmediato, pero hace falta controlar el enrutamiento, cosa que hacen las nubes grandes y las CDN, no un sitio pequeño.
+
+<Analogia titulo="La central de taxis">
+  Llamas a un número y la central te manda el taxi más cercano. Si una base de taxis se queda sin autos, la central te manda uno de otra base, aunque tarde más.
+  <Fragment slot="rompe">
+    La central decide en el momento de cada llamada. El GSLB con DNS decide cuando preguntas por el nombre, y tu equipo guarda esa respuesta un rato: si la base se vacía justo después, sigues esperando al taxi de una base que ya no existe hasta que vuelves a llamar.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Los datos son la parte difícil">
+  Mover visitantes de una región a otra es fácil. Lo difícil es que la otra región tenga **los mismos datos**. Si la base de datos principal está en São Paulo y se cae, Virginia necesita una réplica al día. Las réplicas a distancia suelen ir unos segundos atrasadas: en un cambio de región se pueden perder las últimas escrituras.
+</Nota>
+
+<BajoElCapo titulo="Activo-activo entre regiones">
+  Lo más robusto es que las dos regiones atiendan tráfico a la vez, y no tener una «de respaldo» que nunca se usa. Una región de respaldo que pasa meses sin tráfico suele fallar justo cuando la necesitas: una configuración vieja, una capacidad que nadie revisó. Por eso muchos equipos hacen simulacros: apagan a propósito una región en horario de trabajo para comprobar que la otra aguanta.
+</BajoElCapo>
+
+<Miralo titulo="El TTL de un sitio grande">
+  <Fragment slot="terminal">
+    ```
+    nslookup -debug www.amazon.com
+    ```
+
+    Busca el **TTL** de la respuesta: los sitios con balanceo global usan TTL de segundos o pocos minutos, para poder mover el tráfico rápido. Compáralo con el de un sitio pequeño.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="gslb-que"
+    pregunta="¿Para qué sirve un balanceador global?"
+    opciones={['Para repartir entre servidores de una misma sala', 'Para repartir entre regiones o centros de datos, y seguir funcionando si uno entero cae', 'Para comprimir', 'Para cifrar']}
+    correcta={1}
+    explicacion="El balanceador local protege de la caída de un servidor; el global, de la caída de una región."
+  />
+  <Opciones
+    id="gslb-ttl"
+    pregunta="Tu GSLB usa DNS con TTL de 24 horas. Se cae una región. ¿Qué pasa?"
+    opciones={['Todos cambian al instante', 'Quien ya tenía la IP de esa región la sigue usando hasta que venza su caché: hasta un día sin servicio', 'Nada, el TTL no importa', 'El DNS se cae']}
+    correcta={1}
+    explicacion="Por eso los GSLB con DNS usan TTL cortos, de segundos o pocos minutos."
+  />
+  <Opciones
+    id="gslb-datos"
+    pregunta="¿Qué es lo más difícil de pasar el tráfico de una región a otra?"
+    opciones={['Cambiar el DNS', 'Que la otra región tenga los datos al día, sin perder escrituras', 'Comprar más servidores', 'El certificado']}
+    correcta={1}
+    explicacion="Los servidores de aplicación son intercambiables; los datos, no."
+  />
+</Ejercicios>

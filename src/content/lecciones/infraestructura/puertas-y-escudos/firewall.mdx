@@ -1,0 +1,102 @@
+---
+titulo: Firewall
+linea: infraestructura
+tramo: puertas-y-escudos
+tema: firewall
+minutos: 8
+resumen: 'Qué hace un firewall: reglas por IP, puerto y protocolo que se leen en orden, la política de negar por defecto, el seguimiento de conexiones y dónde se pone cada firewall.'
+intro: 'Un servidor conectado a internet recibe intentos de conexión a los pocos minutos de encenderse: programas que recorren todas las IP buscando puertas abiertas. El <b>firewall</b> es la primera puerta: decide qué paquetes pueden llegar a cada servicio y cuáles no llegan a nada.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Sigue cada paquete por la tabla de arriba abajo, y fíjate en qué regla decide.'
+---
+import Firewall from '../../../../components/ilustraciones/Firewall.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Firewall />
+
+## Tres ideas
+
+1. **El orden importa.** La primera regla que coincide decide. Una regla amplia arriba («permitir todo desde la red interna») tapa a las más específicas de abajo.
+2. **Negar por defecto.** La última regla niega todo lo que no se permitió antes. Así, un servicio que alguien encendió sin avisar (una base de datos en el puerto 5432) no queda expuesto por accidente.
+3. **Con estado.** Un firewall *stateful* recuerda las conexiones (tramo 6): las respuestas a lo que se pidió desde adentro entran solas. Sin eso, habría que abrir a mano los puertos de todas las respuestas.
+
+## Dónde hay firewalls
+
+| Dónde | Qué protege |
+| --- | --- |
+| **Tu router de casa** | Con el NAT del tramo 4, nada de afuera entra si tú no lo pediste |
+| **El sistema operativo** | El firewall de Windows, macOS o Linux protege a cada equipo |
+| **La nube** | Grupos de seguridad: reglas por servidor o por red, definidas en el panel |
+| **El borde de una empresa** | Firewalls dedicados entre la red interna e internet |
+
+<Analogia titulo="El portero con una lista">
+  En la entrada de un edificio, el portero tiene una lista: «los repartidores, por la puerta de servicio»; «a las oficinas, solo con credencial». Si alguien no está en ninguna línea, no pasa.
+  <Fragment slot="rompe">
+    El portero mira a la persona: puede notar que alguien con credencial actúa raro. Un firewall de red solo mira el sobre (IP y puerto), nunca el contenido. Un ataque que llega por el puerto 443, como cualquier visita, pasa sin problema. Para leer el contenido hace falta otra puerta: el WAF de la próxima lección.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Lo mínimo indispensable">
+  La regla de oro es abrir solo lo necesario, solo a quien lo necesita. Un servidor web necesita el 443 (y el 80 para redirigir) abiertos a todos. La administración (SSH, el panel) solo desde la oficina o por una VPN. La base de datos, nunca a internet: solo desde los servidores de aplicación.
+</Nota>
+
+<BajoElCapo titulo="Firewalls de nueva generación">
+  Los firewalls empresariales modernos hacen más que mirar puertos: identifican la **aplicación** por la forma del tráfico (aunque use un puerto inusual), asocian conexiones a usuarios, y a veces descifran el tráfico de los empleados para inspeccionarlo (con un certificado propio instalado en los equipos, como el proxy de inspección del tramo 12).
+</BajoElCapo>
+
+<Miralo titulo="El firewall de tu equipo">
+  <Fragment slot="windows">
+    ```
+    netsh advfirewall show allprofiles state
+    ```
+
+    Muestra si el firewall está activo en cada perfil de red. En **Seguridad de Windows → Firewall y protección de red** ves las reglas.
+  </Fragment>
+  <Fragment slot="mac">
+    En **Ajustes del Sistema → Red → Firewall** puedes activarlo y ver qué aplicaciones aceptan conexiones entrantes.
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    sudo ufw status verbose
+    ```
+
+    O, si usas nftables directamente, `sudo nft list ruleset`.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="fw-orden"
+    pregunta="Un firewall tiene la regla 1 «negar todo» y la regla 2 «permitir TCP 443». ¿Qué pasa con una visita web?"
+    opciones={['Pasa por la regla 2', 'Se niega: la regla 1 coincide primero y decide', 'Pasa porque 443 es especial', 'Depende del navegador']}
+    correcta={1}
+    explicacion="La primera regla que coincide decide. «Negar todo» siempre va al final."
+  />
+  <Opciones
+    id="fw-estado"
+    pregunta="Tu servidor llama a una API externa. ¿Por qué la respuesta entra, si el firewall no tiene ninguna regla para ese puerto?"
+    opciones={['Porque las respuestas no pasan por el firewall', 'Porque el firewall con estado recuerda que la conversación empezó adentro', 'Por suerte', 'Porque usa HTTPS']}
+    correcta={1}
+    explicacion="El seguimiento de conexiones deja pasar lo que forma parte de una conexión abierta desde adentro."
+  />
+  <Detective
+    id="fw-detective"
+    pregunta="Te avisan que la base de datos de tu servidor recibe intentos de acceso desde todo el mundo. Mira las reglas. ¿Qué arreglarías?"
+    opciones={['Nada, es normal', 'La regla 3 abre el puerto de la base de datos a cualquiera: solo deberían llegar los servidores de aplicación', 'Quitar la regla del 443', 'Cambiar el orden de 1 y 2']}
+    correcta={1}
+    pistas={['¿Qué puerto usa PostgreSQL?', '¿Desde dónde se permite?']}
+    explicacion="Una base de datos nunca debería estar abierta a internet. Se limita a las IP de los servidores que la usan."
+  >
+    <pre slot="figura">1  cualquiera        TCP 443    permitir
+2  200.48.11.0/24    TCP 22     permitir
+3  cualquiera        TCP 5432   permitir
+4  cualquiera        cualquiera negar</pre>
+  </Detective>
+</Ejercicios>

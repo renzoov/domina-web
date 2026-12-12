@@ -1,0 +1,44 @@
+---
+// Cómputo en el edge: una función corre en el borde antes de la caché y del origen, y resuelve
+// tareas cortas (redirigir por país, probar variantes, comprobar el acceso, reescribir cabeceras).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Antes, el borde de una CDN solo guardaba y entregaba copias. Hoy puede <b>ejecutar código</b>: una pequeña función que corre en cada petición, en el PoP, antes de mirar la caché.',
+  'Con esa función se resuelven tareas rápidas sin ir al origen: <b>redirigir</b> según el país del visitante, <b>elegir una variante</b> para una prueba A/B, <b>comprobar</b> que trae una sesión válida, <b>reescribir</b> cabeceras.',
+  'Así la caché sirve más: la función decide qué versión corresponde y la busca en la caché con esa clave. Muchos visitantes distintos reciben respuestas personalizadas sin tocar el origen.',
+  'Lo que la función necesita tiene que estar <b>cerca</b>: datos guardados en el propio borde, como un almacén clave-valor distribuido. Si cada petición tiene que preguntarle a una base de datos lejana, el edge pierde su ventaja.',
+];
+const TAREAS = ['¿país = PE? → /es-pe/', 'prueba A/B → variante B', '¿sesión válida? → sigue', 'agrega cabeceras de seguridad'];
+---
+<Ilustracion titulo="Código en el borde" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="La petición pasa por una función en el borde, que redirige, elige variantes o comprueba la sesión, antes de la caché y del origen.">
+    <rect x="20" y="120" width="110" height="56" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="75" y="153" class="it" text-anchor="middle">Tú</text>
+    <rect x="170" y="40" width="380" height="220" rx="16" fill="rgba(62,240,255,0.04)" stroke="rgba(62,240,255,0.5)" stroke-dasharray="6 5" />
+    <text x="186" y="62" class="ix" fill="#3ef0ff">BORDE · PoP LIMA</text>
+    <path d="M134,148 H184" stroke="#3ef0ff" stroke-width="2" marker-end="url(#et-c)" />
+    <g data-desde="0">
+      <rect x="190" y="110" width="150" height="76" rx="12" class="caja" stroke="#ffe45c" />
+      <text x="265" y="142" class="it" text-anchor="middle">ƒ función</text>
+      <text x="265" y="162" class="ix" text-anchor="middle">en cada petición</text>
+    </g>
+    <g data-desde="1">
+      {TAREAS.map((t, i) => <text x="360" y={90 + i * 22} class="ix" fill="#ffe45c">{t}</text>)}
+    </g>
+    <g data-desde="2">
+      <rect x="380" y="190" width="150" height="50" rx="10" class="caja" stroke="#5cf2a6" />
+      <text x="455" y="220" class="is" text-anchor="middle" fill="#5cf2a6">Caché</text>
+      <path d="M300,190 C320,214 340,215 374,215" stroke="#5cf2a6" stroke-width="1.6" fill="none" marker-end="url(#et-v)" />
+      <text x="270" y="236" class="ix" text-anchor="middle" fill="#5cf2a6">clave según la variante</text>
+    </g>
+    <rect x="600" y="120" width="100" height="56" rx="12" class="caja" stroke="#ff4fd8" />
+    <text x="650" y="153" class="is" text-anchor="middle">Origen</text>
+    <g data-desde="3">
+      <path d="M534,215 C570,200 590,190 620,180" stroke="#ff7a8e" stroke-width="1.4" fill="none" stroke-dasharray="4 4" marker-end="url(#et-r)" />
+      <text x="640" y="236" class="ix" text-anchor="middle" fill="#ff7a8e">datos lejanos:</text>
+      <text x="640" y="252" class="ix" text-anchor="middle" fill="#ff7a8e">vuelve el viaje</text>
+    </g>
+    <Flechas id="et" />
+  </svg>
+</Ilustracion>

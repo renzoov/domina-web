@@ -1,0 +1,46 @@
+---
+// API gateway: una sola puerta para muchas APIs internas; comprueba la clave o el token, aplica
+// límites, enruta a cada servicio y registra; los servicios se concentran en su trabajo.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Una tienda grande no es una aplicación: son muchos <b>servicios</b> internos (usuarios, catálogo, pedidos, pagos). Si cada uno tuviera que comprobar quién llama, contar peticiones y registrar todo, repetirían el mismo código.',
+  'El <b>API gateway</b> es la puerta única para todas esas APIs. Las aplicaciones de los clientes (la web, la app del celular, los socios) solo conocen una dirección: <code>api.tienda.pe</code>.',
+  'En cada petición, el gateway hace el trabajo común: comprueba la <b>clave</b> o el <b>token</b>, aplica el <b>límite</b> de peticiones de ese cliente, y <b>enruta</b> según la ruta: <code>/pedidos</code> al servicio de pedidos.',
+  'También registra y mide todo en un solo lugar, y puede traducir: recibir una petición del celular y armar la respuesta llamando a tres servicios. Los servicios quedan detrás, sin exponerse a internet.',
+];
+const SERVICIOS = [['usuarios', 50], ['catálogo', 110], ['pedidos', 170], ['pagos', 230]] as const;
+const CLIENTES = [['web', 80], ['app móvil', 150], ['socios', 220]] as const;
+---
+<Ilustracion titulo="Una sola puerta" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Clientes web, móvil y socios llaman a un API gateway que comprueba la clave, limita y enruta a los servicios de usuarios, catálogo, pedidos y pagos.">
+    {SERVICIOS.map(([n, y]) => (
+      <g><rect x="560" y={y - 20} width="140" height="40" rx="10" class="caja" stroke="#5cf2a6" /><text x="630" y={y + 5} class="is" text-anchor="middle">{n}</text></g>
+    ))}
+    <g data-desde="0" data-hasta="0">
+      {SERVICIOS.map(([, y]) => <text x="540" y={y + 4} class="ix" text-anchor="end" fill="#ff7a8e">¿quién? · ¿cuántas? · log</text>)}
+    </g>
+    <g data-desde="1">
+      {CLIENTES.map(([n, y]) => (
+        <g><rect x="20" y={y - 20} width="110" height="40" rx="10" class="caja" stroke="#c56cf0" /><text x="75" y={y + 5} class="is" text-anchor="middle">{n}</text>
+        <path d={`M134,${y} L224,150`} class="il" /></g>
+      ))}
+      <rect x="230" y="96" width="200" height="108" rx="14" class="caja" stroke="#ffe45c" />
+      <text x="330" y="122" class="it" text-anchor="middle" fill="#ffe45c">API gateway</text>
+      <text x="330" y="140" class="ix" text-anchor="middle">api.tienda.pe</text>
+    </g>
+    <g data-desde="2">
+      <text x="246" y="162" class="ix" fill="#3ef0ff">✓ clave o token</text>
+      <text x="246" y="178" class="ix" fill="#3ef0ff">✓ límite del cliente</text>
+      <text x="246" y="194" class="ix" fill="#3ef0ff">→ enruta por la ruta</text>
+      <path d="M434,150 L554,170" stroke="#3ef0ff" stroke-width="2" marker-end="url(#gw-c)" />
+      <text x="494" y="146" class="ix" text-anchor="middle" fill="#3ef0ff">/pedidos</text>
+    </g>
+    <g data-desde="3">
+      <path d="M434,130 L554,50 M434,140 L554,110 M434,170 L554,230" class="il" />
+      <text x="330" y="236" class="ix" text-anchor="middle" fill="#5cf2a6">registro y métricas en un solo lugar</text>
+      <text x="630" y="282" class="ix" text-anchor="middle">detrás, sin exponerse</text>
+    </g>
+    <Flechas id="gw" />
+  </svg>
+</Ilustracion>

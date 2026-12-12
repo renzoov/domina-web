@@ -1,0 +1,106 @@
+---
+// Rate limiting con cubeta de fichas: la cubeta guarda hasta N fichas y se rellena a R por segundo;
+// cada petición gasta una; sin fichas, 429. Se simulan 20 segundos de un patrón de tráfico.
+const PATRONES = [
+  ['parejo', 'Cliente normal: 3 por segundo'],
+  ['rafaga', 'Ráfaga al abrir la app'],
+  ['abuso', 'Script abusivo: 30 por segundo'],
+] as const;
+---
+<figure class="cu" data-cu data-pagefind-ignore>
+  <figcaption class="etiqueta">Cubeta de fichas · 20 segundos de tráfico</figcaption>
+  <div class="cu-btns" role="radiogroup" aria-label="Patrón de tráfico">
+    {PATRONES.map(([k, n], i) => <button type="button" role="radio" aria-checked={i === 1 ? 'true' : 'false'} data-cu-patron={k}>{n}</button>)}
+  </div>
+  <div class="cu-mandos">
+    <label><span>Capacidad de la cubeta (ráfaga): <b data-cu-v-cap></b> fichas</span><input type="range" min="1" max="40" value="20" data-cu-cap /></label>
+    <label><span>Relleno: <b data-cu-v-ritmo></b> fichas por segundo</span><input type="range" min="1" max="20" value="5" data-cu-ritmo /></label>
+  </div>
+  <svg class="cu-graf" viewBox="0 0 640 200" role="img" aria-label="Peticiones por segundo aceptadas y rechazadas, y fichas en la cubeta" data-cu-graf></svg>
+  <ul class="cu-ley">
+    <li><i style="background:#5cf2a6"></i>aceptadas</li>
+    <li><i style="background:#ff7a8e"></i>rechazadas con 429</li>
+    <li><i class="lin"></i>fichas en la cubeta</li>
+  </ul>
+  <p class="cu-res" data-cu-res aria-live="polite"></p>
+</figure>
+<script>
+  const SEG = 20;
+  const patron = (k: string, s: number) => {
+    if (k === 'parejo') return 3;
+    if (k === 'abuso') return 30;
+    return s === 2 ? 25 : s === 3 ? 12 : s === 12 ? 18 : 2; // ráfagas al abrir la app y al volver a ella
+  };
+  document.querySelectorAll<HTMLElement>('[data-cu]').forEach((f) => {
+    const $ = <T extends Element>(s: string) => f.querySelector<T>(s)!;
+    const pintar = () => {
+      const k = f.querySelector<HTMLElement>('[data-cu-patron][aria-checked="true"]')!.dataset.cuPatron!;
+      const cap = Number($<HTMLInputElement>('[data-cu-cap]').value);
+      const ritmo = Number($<HTMLInputElement>('[data-cu-ritmo]').value);
+      $('[data-cu-v-cap]').textContent = String(cap);
+      $('[data-cu-v-ritmo]').textContent = String(ritmo);
+      let fichas = cap, okT = 0, noT = 0;
+      const filas: [number, number, number][] = [];
+      for (let s = 0; s < SEG; s++) {
+        const pide = patron(k, s);
+        // Dentro del segundo, el relleno llega repartido: se aproxima sumando primero la mitad
+        fichas = Math.min(cap, fichas + ritmo / 2);
+        let ok = Math.min(pide, Math.floor(fichas));
+        fichas -= ok;
+        fichas = Math.min(cap, fichas + ritmo / 2);
+        const extra = Math.min(pide - ok, Math.floor(fichas));
+        ok += extra; fichas -= extra;
+        filas.push([ok, pide - ok, fichas]);
+        okT += ok; noT += pide - ok;
+      }
+      const maxY = 32, H = 160, x0 = 30, ancho = 600 / SEG;
+      const y = (v: number) => 10 + H - (v / maxY) * H;
+      let svg = '';
+      [0, 10, 20, 30].forEach((v) => { svg += `<line x1="${x0}" x2="630" y1="${y(v)}" y2="${y(v)}" stroke="rgba(214,160,255,0.12)"/><text x="${x0 - 6}" y="${y(v) + 4}" text-anchor="end" class="cu-eje">${v}</text>`; });
+      filas.forEach(([ok, no], s) => {
+        const bx = x0 + s * ancho + 3, bw = ancho - 6;
+        if (ok) svg += `<rect x="${bx}" y="${y(ok)}" width="${bw}" height="${y(0) - y(ok)}" rx="3" fill="#5cf2a6"/>`;
+        if (no) svg += `<rect x="${bx}" y="${y(ok + Math.min(no, maxY - ok))}" width="${bw}" height="${Math.max(0, y(ok) - y(ok + Math.min(no, maxY - ok)) - 2)}" rx="3" fill="#ff7a8e"/>`;
+      });
+      svg += `<polyline fill="none" stroke="#ffe45c" stroke-width="2" points="${filas.map(([, , fi], s) => `${x0 + s * ancho + ancho / 2},${y(fi)}`).join(' ')}"/>`;
+      svg += `<text x="${x0}" y="196" class="cu-eje">segundo 1</text><text x="630" y="196" text-anchor="end" class="cu-eje">segundo 20</text>`;
+      $('[data-cu-graf]').innerHTML = svg;
+      const total = okT + noT;
+      $('[data-cu-res]').innerHTML = `Aceptadas <b>${okT}</b> de ${total}, rechazadas <b>${noT}</b>. `
+        + (k === 'abuso' ? `El script no puede pasar de ${ritmo} por segundo, salvo la primera ráfaga que vacía la cubeta: el límite hace su trabajo.`
+          : noT === 0 ? (k === 'rafaga' ? 'Este cliente nunca nota el límite: la cubeta absorbe sus ráfagas.' : 'Este cliente nunca nota el límite: pide menos de lo que se rellena.')
+          : 'Un cliente legítimo recibe 429: la cubeta es demasiado chica para sus ráfagas, o el relleno es muy lento. Sube la capacidad antes que el ritmo.');
+    };
+    f.addEventListener('input', pintar);
+    f.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cu-patron]');
+      if (!b) return;
+      f.querySelectorAll('[data-cu-patron]').forEach((x) => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+      pintar();
+    });
+    pintar();
+  });
+</script>
+<style>
+  .cu { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .cu-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .cu-btns button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--cuerpo); font: 600 0.86rem var(--texto-fuente); cursor: pointer; }
+  .cu-btns button:hover { color: var(--texto); border-color: var(--l2); }
+  .cu-btns button[aria-checked='true'] { border-color: var(--l2); color: var(--l2); background: rgba(62, 240, 255, 0.12); }
+  .cu-mandos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .cu-mandos label { display: grid; gap: 4px; font: 400 0.84rem var(--mono); color: var(--cuerpo); }
+  .cu-mandos b { color: var(--texto); }
+  .cu-mandos input { width: 100%; accent-color: var(--l2); }
+  .cu-graf { display: block; width: 100%; height: auto; margin-top: 14px; }
+  .cu-graf :global(.cu-eje) { font: 400 11px var(--mono); fill: var(--tenue); }
+  .cu-ley { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; padding: 0; list-style: none; font: 400 0.78rem var(--mono); color: var(--cuerpo); }
+  .cu-ley li { display: flex; align-items: center; gap: 6px; }
+  .cu-ley i { width: 12px; height: 12px; border-radius: 3px; }
+  .cu-ley i.lin { height: 2px; background: #ffe45c; }
+  .cu-res { margin: 10px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+  .cu-res :global(b) { color: var(--texto); }
+  @media (max-width: 620px) {
+    .cu-mandos { grid-template-columns: minmax(0, 1fr); }
+    .cu-graf :global(.cu-eje) { font-size: 22px; }
+  }
+</style>

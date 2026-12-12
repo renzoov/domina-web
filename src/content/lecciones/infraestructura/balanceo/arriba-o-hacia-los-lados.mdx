@@ -1,0 +1,102 @@
+---
+titulo: Arriba o hacia los lados
+linea: infraestructura
+tramo: balanceo
+tema: arriba-o-hacia-los-lados
+minutos: 8
+resumen: 'Las dos formas de crecer cuando un servidor no alcanza: una máquina más grande (vertical) o más máquinas iguales (horizontal), y lo que exige cada una a la aplicación.'
+intro: 'La CDN quita del origen casi todo lo que se puede cachear. Pero lo que queda (pedidos, búsquedas, pagos) igual puede ser demasiado para un servidor. Llega el momento de <b>escalar</b>, y hay dos direcciones posibles.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara los dos caminos: qué tan lejos llega cada uno y qué pasa si se cae una máquina.'
+---
+import Escalar from '../../../../components/ilustraciones/Escalar.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Escalar />
+
+## Vertical contra horizontal
+
+| | Vertical (arriba) | Horizontal (a los lados) |
+| --- | --- | --- |
+| **Qué es** | Una máquina más grande | Más máquinas iguales y un balanceador |
+| **Cambios en la app** | Ninguno | Tiene que poder correr en varias copias |
+| **Límite** | La máquina más grande que exista | Casi no tiene |
+| **Si una máquina se cae** | Se cae todo | Las demás siguen |
+| **Costo** | Sube más rápido que la capacidad | Crece parejo, y se puede achicar de noche |
+
+## Sin estado propio
+
+Para escalar a los lados, cada copia de la aplicación tiene que ser **intercambiable**: que no importe cuál atiende cada petición. Eso exige que no guarde nada importante solo para ella:
+
+- **Sesiones**: en un almacén compartido (Redis, la base de datos), no en la memoria del proceso.
+- **Archivos subidos**: en un almacenamiento de objetos compartido, no en el disco local.
+- **Tareas programadas**: que una sola copia las ejecute, o que las tome una cola de trabajos.
+
+Una aplicación así se llama **sin estado** (*stateless*). El estado sigue existiendo, pero vive en servicios que se diseñaron para compartirlo.
+
+<Analogia titulo="Una caja o varias">
+  Un supermercado con una sola cajera puede contratar a una más rápida (vertical) o abrir más cajas (horizontal). Con más cajas, si una cajera sale a almorzar, las demás siguen cobrando.
+  <Fragment slot="rompe">
+    Las cajeras no necesitan saber qué compraste la semana pasada. Si tu carrito o tu sesión quedaran guardados en la caja 3, tendrías que volver siempre a esa. Por eso las aplicaciones que escalan a los lados guardan esos datos en un lugar que todas las cajas pueden consultar.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El cuello de botella se muda">
+  Al multiplicar los servidores de aplicación, el límite suele pasar a la **base de datos**, que todos comparten. Escalar una base de datos a los lados es mucho más difícil, porque los datos tienen que estar sincronizados. Por eso primero se usan réplicas de lectura, cachés como Redis y, solo al final, se reparten los datos entre varias bases.
+</Nota>
+
+<BajoElCapo titulo="Autoescalado">
+  En la nube, el escalado horizontal puede ser **automático**: se define una regla, como «si el procesador promedio pasa del 60 %, agrega una copia; si baja del 30 %, quita una», y la plataforma crea o destruye máquinas sola. Funciona bien con picos que crecen en minutos. Para picos súbitos, como el inicio de una venta, conviene preparar las copias antes, porque una máquina nueva tarda en arrancar.
+</BajoElCapo>
+
+<Miralo titulo="¿Cuántos núcleos tienes?">
+  <Fragment slot="windows">
+    ```
+    echo %NUMBER_OF_PROCESSORS%
+    ```
+
+    Y en el **Administrador de tareas**, pestaña **Rendimiento**, mira cómo se reparte la carga entre los núcleos.
+  </Fragment>
+  <Fragment slot="mac">
+    ```
+    sysctl -n hw.ncpu
+    ```
+  </Fragment>
+  <Fragment slot="linux">
+    ```
+    nproc
+    ```
+
+    Con `htop` ves la carga de cada núcleo por separado.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="esc-vertical"
+    pregunta="¿Cuál es el principal riesgo de escalar solo en vertical?"
+    opciones={['Que la app tiene que cambiar', 'Que sigue siendo una sola máquina: si se cae, se cae todo, y tiene un techo', 'Que necesita un balanceador', 'Que es gratis']}
+    correcta={1}
+    explicacion="Una máquina más grande sigue siendo un punto único de falla, y no puede crecer para siempre."
+  />
+  <Opciones
+    id="esc-sesion"
+    pregunta="Tu app guarda las sesiones en la memoria del proceso. ¿Qué pasa al ponerle tres copias detrás de un balanceador?"
+    opciones={['Nada', 'Las sesiones se pierden cuando la petición cae en otra copia', 'Funciona más rápido', 'Se duplican los pedidos']}
+    correcta={1}
+    explicacion="Cada copia solo conoce sus propias sesiones. Hay que moverlas a un almacén compartido."
+  />
+  <Opciones
+    id="esc-stateless"
+    pregunta="¿Qué quiere decir que una aplicación es «sin estado»?"
+    opciones={['Que no usa base de datos', 'Que cada copia no guarda nada propio: cualquier copia puede atender cualquier petición', 'Que no tiene usuarios', 'Que no usa HTTPS']}
+    correcta={1}
+    explicacion="El estado vive en servicios compartidos, y las copias de la app son intercambiables."
+  />
+</Ejercicios>

@@ -1,0 +1,74 @@
+---
+titulo: 'Fin del tramo: CDN'
+linea: infraestructura
+tramo: cdn
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Reto del tramo 13: casos de CDN, PoP, anycast, tasa de aciertos, escudo, cómputo en el borde e imágenes.'
+intro: 'Ya sabes cómo una CDN acerca tu sitio a cada visitante. Estos casos son los que aparecen al operar una de verdad: cabeceras que delatan fallos, tráfico que llega al PoP equivocado y orígenes que se saturan.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'Busca en cada caso dónde está el problema: en el borde, en el escudo, en el origen o en las cabeceras que manda el sitio.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Ordena
+    id="reto13-camino"
+    pregunta="Ordena el camino de una petición a una imagen que el borde no tiene, en una CDN con escudo."
+    elementos={['Anycast lleva al visitante al PoP más cercano', 'El borde termina el TLS y busca en su caché: MISS', 'El borde le pregunta al escudo', 'El escudo tampoco la tiene y la pide al origen', 'El escudo y el borde guardan la copia y responden']}
+    explicacion="Borde, escudo, origen, y de vuelta guardando copias en cada nivel."
+  />
+  <Detective
+    id="reto13-lejos"
+    pregunta="Los visitantes de Lima se quejan de lentitud. Con un traceroute ves que llegan a un PoP en Miami, aunque la CDN tiene PoP en Lima. ¿Qué pasa, lo más probable?"
+    opciones={['El PoP de Lima no existe', 'Con anycast, BGP eligió la ruta con menos redes de por medio, que por acuerdos entre proveedores pasa por Miami', 'El DNS está caído', 'El certificado']}
+    correcta={1}
+    pistas={['¿Qué decide a qué PoP llega cada paquete con anycast?']}
+    explicacion="BGP no mide kilómetros. La CDN y el proveedor tienen que ajustar sus anuncios o conectarse directamente en el IXP local."
+  >
+    <pre slot="figura"> 6  lima-ix.proveedor.pe       4 ms
+ 7  miami.transito.net         68 ms
+ 8  pop-mia.cdn.ejemplo        69 ms</pre>
+  </Detective>
+  <Opciones
+    id="reto13-escudo"
+    pregunta="Cada vez que publicas un archivo nuevo, tu origen recibe una ráfaga de cientos de pedidos iguales. ¿Qué lo resuelve?"
+    opciones={['Más bordes', 'Activar el escudo: los bordes piden al escudo y solo él va al origen', 'Bajar el max-age', 'Quitar HTTPS']}
+    correcta={1}
+    explicacion="Sin escudo, cada borde pide su copia al origen. Con escudo, el origen recibe un pedido."
+  />
+  <Escribe
+    id="reto13-hit"
+    pregunta="En la cabecera de estado de caché de una CDN, ¿qué palabra indica que el borde ya tenía una copia fresca?"
+    respuestas={['HIT', 'hit', 'Hit']}
+    ejemplo="Una palabra en inglés"
+    pistas={['Lo contrario de MISS.']}
+    explicacion="<b>HIT</b>: el borde respondió desde su copia, sin preguntarle a nadie."
+  />
+  <Detective
+    id="reto13-imagenes"
+    pregunta="Activaste la optimización de imágenes de tu CDN, pero algunos usuarios de navegadores viejos ven imágenes rotas. Mira la respuesta que guarda la CDN. ¿Qué falta?"
+    opciones={['Content-Length', 'Vary: Accept (o normalizar la clave por formato): la CDN guardó la versión AVIF y se la da también a quien no la entiende', 'Un certificado nuevo', 'Más PoP']}
+    correcta={1}
+    pistas={['¿De qué cabecera de la petición depende el formato?']}
+    explicacion="Sin Vary, la caché guarda una sola versión: la primera que se pidió. Hay que variar por <code>Accept</code> o por formato normalizado."
+  >
+    <pre slot="figura">GET /portada.jpg?ancho=800
+← content-type: image/avif
+← cache-control: public, max-age=86400
+(sin Vary)</pre>
+  </Detective>
+  <Opciones
+    id="reto13-edge"
+    pregunta="Quieres que los visitantes de cada país vean los precios en su moneda, sin perder la caché. ¿Qué harías en el borde?"
+    opciones={['Desactivar la caché', 'Una función que lea el país, lo use como parte de la clave de caché y sirva la copia de esa moneda', 'Mandar todo al origen', 'Usar una cookie distinta por visitante']}
+    correcta={1}
+    explicacion="Con la moneda en la clave hay una copia por país, no por visitante: la caché sigue funcionando."
+  />
+</Ejercicios>

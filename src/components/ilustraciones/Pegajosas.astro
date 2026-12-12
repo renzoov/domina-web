@@ -1,0 +1,52 @@
+---
+// Sesiones pegajosas: si la sesión vive en la memoria de un servidor, la siguiente petición puede
+// caer en otro y perderla; la afinidad lo evita con una cookie; lo mejor es guardar la sesión aparte.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Inicias sesión y el balanceador te manda al servidor A, que guarda tu sesión <b>en su memoria</b>: «el visitante 8f2c es Ana, tiene 2 productos en el carrito».',
+  'Tu siguiente petición cae en el servidor B. B no sabe nada de 8f2c: para él no iniciaste sesión, y el carrito está vacío.',
+  'Las <b>sesiones pegajosas</b> (afinidad) lo arreglan así: el balanceador agrega una cookie que dice «este visitante va a A», y te manda siempre al mismo. Funciona, pero reparte peor, y si A se cae, se pierden todas sus sesiones.',
+  'La solución de fondo es que los servidores no guarden nada propio: la sesión va a un <b>almacén compartido</b> (Redis o la base de datos). Cualquier servidor puede atender a cualquiera, y el balanceador vuelve a repartir libremente.',
+];
+---
+<Ilustracion titulo="Sesiones pegajosas" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Una sesión guardada en la memoria del servidor A se pierde si la petición va a B; la afinidad lo evita; un almacén compartido lo resuelve.">
+    <rect x="20" y="120" width="110" height="56" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="75" y="146" class="is" text-anchor="middle">Ana</text>
+    <text x="75" y="164" class="ix" text-anchor="middle">cookie 8f2c</text>
+    <rect x="190" y="120" width="130" height="56" rx="12" class="caja" stroke="#ffe45c" />
+    <text x="255" y="153" class="is" text-anchor="middle" fill="#ffe45c">Balanceador</text>
+    <path d="M134,148 H184" stroke="#3ef0ff" stroke-width="2" marker-end="url(#pg2-c)" />
+    <rect x="400" y="50" width="170" height="64" rx="12" class="caja" stroke="#3ef0ff" />
+    <text x="485" y="76" class="is" text-anchor="middle" fill="#3ef0ff">Servidor A</text>
+    <rect x="400" y="190" width="170" height="64" rx="12" class="caja" stroke="#5cf2a6" />
+    <text x="485" y="216" class="is" text-anchor="middle" fill="#5cf2a6">Servidor B</text>
+    <g data-desde="0" data-hasta="2">
+      <text x="485" y="98" class="ix" text-anchor="middle">memoria: 8f2c = Ana, 2 ítems</text>
+    </g>
+    <g data-desde="0" data-hasta="0">
+      <path d="M324,140 L394,88" stroke="#3ef0ff" stroke-width="2" marker-end="url(#pg2-c)" />
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <path d="M324,156 L394,214" stroke="#5cf2a6" stroke-width="2" marker-end="url(#pg2-v)" />
+      <text x="485" y="238" class="ix" text-anchor="middle" fill="#ff7a8e">¿8f2c? no lo conozco ✗</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <path d="M324,140 L394,88" stroke="#ffe45c" stroke-width="2.4" marker-end="url(#pg2-a)" />
+      <text x="255" y="210" class="ix" text-anchor="middle" fill="#ffe45c">cookie: va-a=A</text>
+      <text x="255" y="228" class="ix" text-anchor="middle" fill="#ffe45c">siempre al mismo</text>
+    </g>
+    <g data-desde="3">
+      <rect x="610" y="110" width="96" height="76" rx="12" class="caja" stroke="#ff4fd8" />
+      <text x="658" y="140" class="is" text-anchor="middle" fill="#ff4fd8">Redis</text>
+      <text x="658" y="160" class="ix" text-anchor="middle">8f2c = Ana</text>
+      <path d="M574,92 L606,128 M574,214 L606,168" stroke="#ff4fd8" stroke-width="1.6" />
+      <text x="485" y="98" class="ix" text-anchor="middle">sin sesiones propias</text>
+      <text x="485" y="238" class="ix" text-anchor="middle">sin sesiones propias</text>
+      <path d="M324,140 L394,88 M324,156 L394,214" stroke="#3ef0ff" stroke-width="1.6" />
+      <text x="255" y="210" class="ix" text-anchor="middle" fill="#5cf2a6">cualquiera atiende a cualquiera</text>
+    </g>
+    <Flechas id="pg2" />
+  </svg>
+</Ilustracion>

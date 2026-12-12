@@ -1,0 +1,43 @@
+---
+// PoP y edge: una CDN son cientos de puntos de presencia; dentro de cada uno, muchos servidores
+// detrás de un balanceador, con caché en memoria y disco, y conectados a las redes locales.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Una CDN grande tiene <b>cientos de PoP</b> (<i>points of presence</i>, puntos de presencia) repartidos por el mundo, a menudo dentro de los mismos IXP que viste en el tramo 5, donde se cruzan las redes de los proveedores.',
+  'Un PoP no es un servidor: es una sala con <b>decenas o cientos de servidores</b>, detrás de balanceadores. Cada servidor del borde termina TLS, aplica reglas y guarda copias.',
+  'La caché de cada servidor tiene <b>niveles</b>: lo más pedido, en memoria; lo menos, en discos rápidos. Lo que nadie pide en un tiempo se descarta para hacer lugar.',
+  'Al estar dentro de los IXP, el PoP está <b>a uno o dos saltos</b> de las redes de los proveedores locales. A veces, incluso, la CDN pone servidores dentro de la red del proveedor, más cerca todavía de tu casa.',
+];
+const POPS = [[90, 70], [160, 120], [250, 60], [330, 150], [420, 90], [500, 140], [580, 70], [640, 160], [120, 200], [380, 220], [560, 230]] as const;
+---
+<Ilustracion titulo="Dentro de un PoP" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Puntos de presencia repartidos por el mundo; dentro de uno, servidores detrás de un balanceador con caché en memoria y disco.">
+    <g data-desde="0" data-hasta="0">
+      {POPS.map(([x, y]) => <g><circle cx={x} cy={y} r="10" fill="rgba(62,240,255,0.15)" stroke="#3ef0ff" /><circle cx={x} cy={y} r="3" fill="#3ef0ff" /></g>)}
+      <text x="360" y="280" class="is" text-anchor="middle" fill="#3ef0ff">cientos de PoP, cerca de los IXP</text>
+    </g>
+    <g data-desde="1">
+      <rect x="150" y="30" width="420" height="230" rx="16" fill="rgba(62,240,255,0.04)" stroke="rgba(62,240,255,0.5)" stroke-dasharray="6 5" />
+      <text x="166" y="52" class="ix" fill="#3ef0ff">PoP LIMA</text>
+      <rect x="180" y="110" width="110" height="50" rx="10" class="caja" stroke="#ffe45c" />
+      <text x="235" y="140" class="is" text-anchor="middle" fill="#ffe45c">Balanceador</text>
+      {[70, 120, 170].map((y, i) => (
+        <g>
+          <path d={`M294,135 L346,${y + 18}`} class="il" />
+          <rect x="350" y={y} width="190" height="36" rx="8" class="caja" />
+          <text x="364" y={y + 23} class="ix">servidor {i + 1} · TLS · reglas</text>
+        </g>
+      ))}
+    </g>
+    <g data-desde="2">
+      <text x="180" y="232" class="ix" fill="#5cf2a6">caché: memoria (lo caliente) → disco</text>
+    </g>
+    <g data-desde="3">
+      <path d="M40,135 H174" stroke="#c56cf0" stroke-width="2" />
+      <text x="40" y="120" class="ix" fill="#c56cf0">proveedores</text>
+      <text x="40" y="160" class="ix" fill="#c56cf0">locales · IXP</text>
+      <text x="660" y="135" class="ix" text-anchor="middle">1–2 saltos</text>
+      <text x="660" y="152" class="ix" text-anchor="middle">de tu red</text>
+    </g>
+  </svg>
+</Ilustracion>

@@ -1,0 +1,83 @@
+---
+titulo: Sesiones pegajosas
+linea: infraestructura
+tramo: balanceo
+tema: sesiones-pegajosas
+minutos: 8
+resumen: 'Qué pasa con la sesión cuando cada petición puede caer en otro servidor: la afinidad por cookie o por IP, sus costos, y la solución de fondo con un almacén compartido o tokens firmados.'
+intro: 'Iniciaste sesión, pusiste dos cosas en el carrito, y en el siguiente clic la tienda te pide iniciar sesión otra vez, con el carrito vacío. Es un clásico de las aplicaciones que se pusieron detrás de un balanceador sin prepararse.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate dónde vive la sesión en cada paso y qué pasa si se cae el servidor A.'
+---
+import Pegajosas from '../../../../components/ilustraciones/Pegajosas.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Pegajosas />
+
+## Tres soluciones
+
+| Solución | Cómo | Contras |
+| --- | --- | --- |
+| **Afinidad por cookie** | El balanceador agrega una cookie que dice a qué servidor vas | Reparte peor; si ese servidor cae, se pierden sus sesiones |
+| **Afinidad por IP** | Hash de la IP del visitante | Toda una oficina detrás de un NAT cae en un servidor; los celulares cambian de IP |
+| **Sesión compartida** | La sesión vive en Redis o en la base; la cookie solo tiene el identificador | Un servicio más que mantener |
+| **Token firmado** | Los datos de la sesión van en la cookie, firmados por el servidor | No se puede invalidar fácil antes de que venza; la cookie crece |
+
+## La afinidad como parche
+
+La afinidad es útil cuando no puedes cambiar la aplicación, o cuando cada servidor guarda algo caro de reconstruir (una caché local grande, una conexión de WebSocket). Pero tiene costos escondidos:
+
+- Un servidor puede acumular a los visitantes más activos y saturarse, mientras los otros esperan.
+- Al **agregar** servidores, los visitantes que ya tenían afinidad no se mueven: los nuevos tardan en llenarse.
+- Al **quitar** o perder uno, todas sus sesiones desaparecen.
+
+<Analogia titulo="El mozo que te atiende">
+  En un restaurante, el mismo mozo te atiende toda la noche: sabe qué pediste y qué falta. Si el mozo se va a mitad de la cena, el nuevo no sabe nada, salvo que haya una comanda escrita en la cocina.
+  <Fragment slot="rompe">
+    En el restaurante, que te atienda siempre el mismo mozo es un gusto. En los servidores es una atadura: lo mejor es que cualquiera pueda atenderte leyendo la comanda, es decir, la sesión guardada en un lugar compartido.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Los tokens firmados no son secretos">
+  Un token firmado, como un JWT, evita que alguien lo **modifique**, pero cualquiera puede leer lo que tiene adentro: la firma no es cifrado. No pongas en él nada que el usuario no deba ver. Y como no se guarda del lado del servidor, para «cerrar sesión» antes de que venza hay que mantener una lista de tokens revocados.
+</Nota>
+
+<BajoElCapo titulo="WebSockets y conexiones largas">
+  Un WebSocket es una conexión que queda abierta: por naturaleza, está «pegada» a un servidor mientras dure. El balanceador solo elige al principio. Si quieres mandar un mensaje a un usuario y no sabes en qué servidor está su conexión, hace falta un canal compartido (como el sistema de mensajes de Redis) por el que todos los servidores se avisan.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="peg-que"
+    pregunta="¿Qué hace la afinidad (sesiones pegajosas)?"
+    opciones={['Cifra la sesión', 'Hace que el balanceador mande siempre al mismo visitante al mismo servidor', 'Borra las cookies', 'Comprime las respuestas']}
+    correcta={1}
+    explicacion="Normalmente con una cookie que el balanceador agrega y luego lee."
+  />
+  <Opciones
+    id="peg-fondo"
+    pregunta="¿Cuál es la solución de fondo para que la sesión no dependa del servidor?"
+    opciones={['Usar un solo servidor', 'Guardarla en un almacén compartido, como Redis, para que cualquier servidor la lea', 'Guardarla en el disco de cada servidor', 'No usar sesiones']}
+    correcta={1}
+    explicacion="Así los servidores son intercambiables y el balanceador reparte libremente."
+  />
+  <Detective
+    id="peg-detective"
+    pregunta="Usas afinidad por IP. Una empresa con 800 empleados empezó a usar tu sistema y desde entonces el servidor 2 está saturado. ¿Por qué?"
+    opciones={['El servidor 2 es más lento', 'Los 800 empleados salen a internet con la misma IP (NAT), y la afinidad por IP los manda a todos al mismo servidor', 'El certificado', 'Falta caché']}
+    correcta={1}
+    pistas={['¿Qué IP ve el balanceador para cada empleado?']}
+    explicacion="Detrás de un NAT, cientos de personas comparten IP. La afinidad por cookie, o mejor una sesión compartida, lo resuelve."
+  >
+    <pre slot="figura">servidor   visitantes   de IP 200.48.11.5
+1          140          0
+2          930          800
+3          150          0</pre>
+  </Detective>
+</Ejercicios>

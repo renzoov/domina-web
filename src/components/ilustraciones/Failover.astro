@@ -1,0 +1,56 @@
+---
+// Alta disponibilidad y failover: activo-pasivo con IP virtual y latido; activo-activo; y la regla
+// de fondo: nada que sea único (ni el balanceador).
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Pusiste varios servidores detrás de un balanceador. Pero ahora el balanceador es el <b>punto único de falla</b>: si se cae él, se cae todo. La alta disponibilidad empieza por duplicar <b>todo</b>, también el balanceador.',
+  '<b>Activo-pasivo</b>: dos balanceadores, uno trabaja y el otro espera. Comparten una <b>IP virtual</b>: la que está en el DNS. Se mandan un <b>latido</b> cada segundo («sigo vivo»).',
+  'Si el activo deja de latir, el pasivo se queda con la IP virtual en uno o dos segundos (el <b>failover</b>). Para los visitantes, la dirección es la misma; solo se cortan las conexiones que estaban abiertas.',
+  '<b>Activo-activo</b>: los dos trabajan a la vez y se reparten el tráfico. Se aprovecha todo, pero cada uno tiene que poder con la carga entera si el otro cae. Si ya iban al 70 % cada uno, cuando uno falla, el otro se ahoga.',
+];
+---
+<Ilustracion titulo="Que nada sea único" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Dos balanceadores comparten una IP virtual con latidos; cuando el activo cae, el pasivo toma la IP; o los dos trabajan a la vez.">
+    <rect x="20" y="120" width="120" height="56" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="80" y="146" class="is" text-anchor="middle">Visitantes</text>
+    <text x="80" y="164" class="ix" text-anchor="middle">→ 203.0.113.50</text>
+    {[0, 1, 2].map((i) => <g><rect x="580" y={60 + i * 70} width="120" height="44" rx="10" class="caja" stroke="#5cf2a6" /><text x="640" y={87 + i * 70} class="ix" text-anchor="middle">servidor {i + 1}</text></g>)}
+    <g data-desde="0" data-hasta="0"><path d="M444,148 L576,82 M444,148 L576,152 M444,148 L576,222" class="il" /></g>
+    <g data-desde="1"><path d="M444,88 L576,82 M444,88 L576,152 M444,88 L576,222 M444,218 L576,82 M444,218 L576,152 M444,218 L576,222" class="il" /></g
+>
+    <g data-desde="0" data-hasta="0">
+      <rect x="290" y="118" width="150" height="60" rx="12" class="caja" stroke="#ff7a8e" />
+      <text x="365" y="146" class="is" text-anchor="middle">Balanceador</text>
+      <text x="365" y="164" class="ix" text-anchor="middle" fill="#ff7a8e">único: punto de falla</text>
+      <path d="M144,148 H284" stroke="#3ef0ff" stroke-width="2" marker-end="url(#fo-c)" />
+    </g>
+    <g data-desde="1">
+      <rect x="290" y="60" width="150" height="56" rx="12" class="caja" stroke="#3ef0ff" />
+      <rect x="290" y="190" width="150" height="56" rx="12" class="caja" stroke="#8f84b8" />
+      <path d="M365,120 V186" stroke="#ff4fd8" stroke-width="1.6" stroke-dasharray="3 4" />
+      <text x="372" y="158" class="ix" fill="#ff4fd8">latido</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <text x="365" y="85" class="is" text-anchor="middle" fill="#3ef0ff">Activo</text>
+      <text x="365" y="104" class="ix" text-anchor="middle">tiene la IP virtual</text>
+      <text x="365" y="215" class="is" text-anchor="middle">Pasivo</text>
+      <text x="365" y="234" class="ix" text-anchor="middle">espera</text>
+      <path d="M144,140 L284,92" stroke="#3ef0ff" stroke-width="2" marker-end="url(#fo-c)" />
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <path d="M290,60 L440,116 M440,60 L290,116" stroke="#ff7a8e" stroke-width="3" />
+      <text x="365" y="215" class="is" text-anchor="middle" fill="#3ef0ff">Ahora activo</text>
+      <text x="365" y="234" class="ix" text-anchor="middle">tomó la IP virtual</text>
+      <path d="M144,156 L284,214" stroke="#3ef0ff" stroke-width="2" marker-end="url(#fo-c)" />
+      <text x="214" y="236" class="ix" text-anchor="middle" fill="#5cf2a6">1–2 s</text>
+    </g>
+    <g data-desde="3">
+      <text x="365" y="85" class="is" text-anchor="middle" fill="#3ef0ff">Activo 1 · 50 %</text>
+      <text x="365" y="215" class="is" text-anchor="middle" fill="#3ef0ff">Activo 2 · 50 %</text>
+      <path d="M144,140 L284,92 M144,156 L284,214" stroke="#3ef0ff" stroke-width="2" />
+      <text x="365" y="280" class="ix" text-anchor="middle" fill="#ffe45c">cada uno tiene que poder con todo solo</text>
+    </g>
+    <Flechas id="fo" />
+  </svg>
+</Ilustracion>

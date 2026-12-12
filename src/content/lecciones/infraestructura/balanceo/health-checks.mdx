@@ -1,0 +1,93 @@
+---
+titulo: Health checks
+linea: infraestructura
+tramo: balanceo
+tema: health-checks
+minutos: 8
+resumen: 'Cómo sabe un balanceador que un servidor está mal: chequeos activos y pasivos, los umbrales de fallos y aciertos, qué revisar en un endpoint de salud y el drenaje de conexiones.'
+intro: 'Repartir entre varios servidores sirve para seguir funcionando cuando uno falla. Pero eso solo pasa si el balanceador <b>se entera</b> de que falló. Para eso pregunta, todo el tiempo, «¿sigues vivo?»: son los <b>health checks</b> (chequeos de salud).'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate cuántos fallos hacen falta para sacar a un servidor y cuántos aciertos para volver a meterlo.'
+---
+import HealthChecks from '../../../../components/ilustraciones/HealthChecks.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<HealthChecks />
+
+## Activos y pasivos
+
+- **Activos**: el balanceador pregunta por su cuenta, cada pocos segundos, a una ruta como `/salud`. Detecta un servidor caído aunque no le llegue tráfico.
+- **Pasivos**: el balanceador mira las respuestas reales. Si un servidor devuelve muchos 5xx o deja de contestar, lo saca un rato. Detecta problemas que el chequeo activo no ve, pero solo cuando ya hubo visitantes afectados.
+
+Lo habitual es usar los dos.
+
+## Qué tiene que revisar `/salud`
+
+| Muy poco | Lo justo | Demasiado |
+| --- | --- | --- |
+| Responde 200 siempre que el proceso exista | Revisa que el proceso pueda atender: memoria, conexiones a lo que necesita **sí o sí** | Revisa la base, el correo, el servicio de pagos y tres APIs externas |
+| No detecta un proceso colgado o sin base | Saca solo al servidor que está mal | Si una API externa falla, **todos** los servidores fallan el chequeo y el balanceador se queda sin ninguno |
+
+El último caso es el más peligroso: un problema externo, que el balanceador no puede arreglar, termina tumbando el sitio entero.
+
+<Analogia titulo="La enfermera que pasa por las habitaciones">
+  Cada cierto tiempo, la enfermera pasa por cada habitación y revisa al paciente. Si uno no responde dos veces seguidas, llama al médico; no a la primera, porque puede estar dormido.
+  <Fragment slot="rompe">
+    La enfermera revisa a una persona por vez y con su propio juicio. El balanceador sigue una regla fija: si el chequeo está mal diseñado, por ejemplo porque depende de algo que comparten todos, puede declarar «caídos» a todos los pacientes a la vez, aunque estén sanos.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Drenar antes de apagar">
+  Para actualizar un servidor sin cortar a nadie, primero se lo saca del balanceador en modo **drenaje**: no recibe peticiones nuevas, pero termina las que ya tiene. Recién después se lo apaga. Así se hacen los despliegues sin caída: un servidor por vez, drenar, actualizar, volver a meter.
+</Nota>
+
+<BajoElCapo titulo="Vivo y listo no son lo mismo">
+  Las plataformas de contenedores distinguen dos preguntas. **¿Estás vivo?** (*liveness*): si falla, hay que reiniciar el proceso, porque está colgado. **¿Estás listo?** (*readiness*): si falla, no hay que mandarle tráfico todavía, por ejemplo porque está arrancando o calentando su caché, pero no hay que reiniciarlo. Mezclarlas lleva a reiniciar servidores que solo estaban ocupados.
+</BajoElCapo>
+
+<Miralo titulo="Un health check a mano">
+  <Fragment slot="terminal">
+    ```
+    curl -s -o /dev/null -w "%{http_code} en %{time_total} s\n" --max-time 2 https://www.wikipedia.org/
+    ```
+
+    Es lo mismo que hace un balanceador: pide una ruta, con un límite de tiempo, y mira el código y cuánto tardó. (En Windows, cambia `/dev/null` por `NUL`.)
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="hc-umbral"
+    pregunta="¿Por qué el balanceador espera varios fallos seguidos antes de sacar a un servidor?"
+    opciones={['Por pereza', 'Para no sacarlo por un tropiezo aislado, y evitar que entre y salga a cada momento', 'Porque es obligatorio', 'Para ahorrar electricidad']}
+    correcta={1}
+    explicacion="Un fallo suelto puede ser ruido. Los umbrales dan estabilidad."
+  />
+  <Opciones
+    id="hc-drenar"
+    pregunta="Vas a actualizar un servidor. ¿Qué haces antes de apagarlo?"
+    opciones={['Nada', 'Lo pones en drenaje: no recibe peticiones nuevas y termina las que tiene', 'Le borras la caché', 'Reinicias el balanceador']}
+    correcta={1}
+    explicacion="El drenaje evita cortar a los visitantes que estaban siendo atendidos."
+  />
+  <Detective
+    id="hc-detective"
+    pregunta="A las 15:02, todo el sitio devolvió 503 durante diez minutos, aunque los servidores funcionaban. Mira el código del chequeo de salud y el registro. ¿Qué pasó?"
+    opciones={['Se cayeron los servidores', 'El chequeo depende del servicio externo de correo: cuando ese servicio falló, todos los servidores fallaron el chequeo y el balanceador se quedó sin ninguno', 'Venció el certificado', 'El DNS']}
+    correcta={1}
+    pistas={['¿Qué revisa /salud?', '¿Ese servicio es compartido por todos los servidores?']}
+    explicacion="Un chequeo de salud debe revisar lo que hace que ese servidor no pueda atender. Una dependencia compartida y no esencial lo convierte en un interruptor que apaga todo el sitio."
+  >
+    <pre slot="figura">/salud → revisa: proceso ✓ · base ✓ · correo-externo ✓
+15:02  correo-externo: tiempo agotado
+15:02  servidor 1, 2, 3, 4: /salud → 500
+15:02  balanceador: 0 servidores sanos → 503</pre>
+  </Detective>
+</Ejercicios>

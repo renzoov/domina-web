@@ -1,0 +1,47 @@
+---
+// Arriba o hacia los lados: escalar en vertical (una máquina más grande) o en horizontal (más
+// máquinas iguales detrás de un balanceador), y lo que exige cada uno.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Tu tienda crece y un servidor ya no alcanza: el procesador va al 100 % en las horas pico. Hay dos caminos.',
+  '<b>Escalar en vertical</b> (hacia arriba): cambiar la máquina por una más grande, con más núcleos y más memoria. Es simple, la aplicación no cambia. Pero tiene un techo (la máquina más grande que exista), cuesta cada vez más, y sigue siendo <b>una sola</b>: si se cae, se cae todo.',
+  '<b>Escalar en horizontal</b> (hacia los lados): poner <b>varias máquinas iguales</b> y un <b>balanceador</b> delante que reparte las peticiones. No tiene techo práctico y, si una se cae, las demás siguen.',
+  'El precio del horizontal: la aplicación tiene que poder correr en varias copias a la vez. Nada importante puede quedar guardado solo en la memoria o el disco de una máquina: las sesiones, los archivos subidos y los datos van a lugares compartidos.',
+];
+---
+<Ilustracion titulo="Arriba o hacia los lados" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un servidor saturado; escalar en vertical es una máquina más grande; en horizontal, varias máquinas iguales detrás de un balanceador.">
+    <g data-desde="0" data-hasta="0">
+      <rect x="300" y="110" width="120" height="80" rx="12" class="caja" stroke="#ff7a8e" />
+      <text x="360" y="146" class="is" text-anchor="middle">servidor</text>
+      <text x="360" y="166" class="ix" text-anchor="middle" fill="#ff7a8e">CPU 100 %</text>
+    </g>
+    <g data-desde="1">
+      <text x="160" y="40" class="it" text-anchor="middle" fill="#ffe45c">Vertical</text>
+      <rect x="120" y="190" width="80" height="54" rx="10" class="caja" />
+      <text x="160" y="222" class="ix" text-anchor="middle">4 núcleos</text>
+      <path d="M160,184 V150" stroke="#ffe45c" stroke-width="2" />
+      <path d="M154,156 L160,146 L166,156" stroke="#ffe45c" stroke-width="2" fill="none" />
+      <rect x="90" y="60" width="140" height="80" rx="12" class="caja" stroke="#ffe45c" />
+      <text x="160" y="96" class="is" text-anchor="middle" fill="#ffe45c">64 núcleos</text>
+      <text x="160" y="116" class="ix" text-anchor="middle">una sola máquina</text>
+      <text x="160" y="276" class="ix" text-anchor="middle" fill="#ff7a8e">techo · caro · punto único de falla</text>
+    </g>
+    <g data-desde="2">
+      <text x="530" y="40" class="it" text-anchor="middle" fill="#5cf2a6">Horizontal</text>
+      <rect x="470" y="60" width="120" height="40" rx="10" class="caja" stroke="#3ef0ff" />
+      <text x="530" y="85" class="is" text-anchor="middle" fill="#3ef0ff">Balanceador</text>
+      {[400, 490, 580].map((x, i) => (
+        <g>
+          <path d={`M530,104 L${x + 40},176`} class="il" />
+          <rect x={x} y="180" width="80" height="54" rx="10" class="caja" stroke="#5cf2a6" />
+          <text x={x + 40} y="212" class="ix" text-anchor="middle">copia {i + 1}</text>
+        </g>
+      ))}
+      <text x="530" y="262" class="ix" text-anchor="middle" fill="#5cf2a6">sin techo · si una cae, siguen las otras</text>
+    </g>
+    <g data-desde="3">
+      <text x="530" y="282" class="ix" text-anchor="middle" fill="#ffe45c">exige: nada importante solo en una máquina</text>
+    </g>
+  </svg>
+</Ilustracion>

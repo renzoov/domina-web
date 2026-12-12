@@ -1,0 +1,75 @@
+---
+titulo: Algoritmos
+linea: infraestructura
+tramo: balanceo
+tema: algoritmos
+minutos: 10
+resumen: 'Cómo decide un balanceador a qué servidor mandar cada petición: por turnos, por pesos, menos conexiones, dos al azar y hash, con un simulador para compararlos.'
+intro: 'El balanceador recibe una petición y tiene tres servidores. ¿A cuál la manda? Parece una pregunta tonta, pero la respuesta cambia mucho los tiempos, sobre todo si los servidores no son iguales o las peticiones no cuestan lo mismo.'
+guia:
+  titulo: Qué mirar en el simulador
+  texto: 'Prueba cada algoritmo y compara el promedio y la peor respuesta. Fíjate cuántas peticiones recibe el servidor lento.'
+---
+import SimuladorBalanceo from '../../../../components/ilustraciones/SimuladorBalanceo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<SimuladorBalanceo />
+
+En el simulador llegan 30 peticiones de distinto costo (la mayoría cortas, algunas largas), y el servidor C es dos veces más lento. Un servidor responde más lento cuantas más peticiones atiende a la vez.
+
+## Los algoritmos
+
+| Algoritmo | Cómo decide | Bueno para |
+| --- | --- | --- |
+| **Por turnos** (*round robin*) | A, B, C, A, B, C… | Servidores iguales y peticiones parecidas |
+| **Por turnos con pesos** | Al doble de potente, el doble de turnos | Servidores distintos, de capacidad conocida |
+| **Menos conexiones** | Al que tiene menos peticiones en curso | Peticiones de costo muy variable |
+| **Dos al azar** (*power of two choices*) | Elige dos al azar y manda al menos cargado | Muchos servidores y muchos balanceadores |
+| **Hash** | Una función de la IP, la cookie o la URL decide | Que el mismo cliente o la misma URL vaya siempre al mismo |
+
+## Por qué «dos al azar» es tan bueno
+
+«Menos conexiones» necesita saber la carga exacta de todos los servidores en todo momento. Con cientos de servidores y varios balanceadores a la vez, ese dato está siempre un poco atrasado, y todos los balanceadores mandan al mismo servidor «menos cargado» al mismo tiempo, que se satura. Elegir dos al azar y quedarse con el mejor evita ese efecto manada, y casi no pierde nada frente a mirar a todos.
+
+<Analogia titulo="Las filas del supermercado">
+  Por turnos es mandar a cada cliente a la caja siguiente, sin mirar. Menos conexiones es elegir la fila más corta. Dos al azar es mirar dos cajas cercanas y elegir la más corta, sin recorrer todo el supermercado.
+  <Fragment slot="rompe">
+    En el supermercado ves el carrito de cada persona: una fila corta con un carrito lleno puede tardar más. El balanceador no sabe cuánto costará cada petición antes de mandarla. Por eso los algoritmos miran cuántas hay en curso, o cuánto tardaron las últimas.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Hash consistente">
+  Con un hash simple (resto de dividir por la cantidad de servidores), si agregas o quitas un servidor, casi todos los clientes cambian de servidor. El **hash consistente** coloca servidores y claves en un círculo: al agregar uno, solo se mueven las claves que le tocan a él. Lo usan las CDN para repartir URL entre los servidores de un PoP y las cachés distribuidas.
+</Nota>
+
+<BajoElCapo titulo="Arranque lento">
+  Un servidor recién agregado tiene la caché vacía y el código sin calentar: si de golpe le llega su parte del tráfico, responde lento. Muchos balanceadores le dan un **arranque lento** (*slow start*): le mandan una fracción pequeña al principio y la aumentan durante uno o dos minutos.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="alg-variable"
+    pregunta="Algunas peticiones tardan 10 ms y otras 5 segundos. ¿Qué algoritmo reparte mejor?"
+    opciones={['Por turnos', 'Menos conexiones, porque evita mandarle más a quien está ocupado con peticiones largas', 'Siempre al primero', 'Al azar puro']}
+    correcta={1}
+    explicacion="Por turnos ignora que un servidor está atascado con peticiones largas."
+  />
+  <Opciones
+    id="alg-pesos"
+    pregunta="Tienes un servidor de 16 núcleos y dos de 8. ¿Qué configuración de por turnos con pesos tiene sentido?"
+    opciones={['1, 1, 1', '2, 1, 1', '1, 2, 2', '16, 1, 1']}
+    correcta={1}
+    explicacion="El que tiene el doble de capacidad recibe el doble de turnos."
+  />
+  <Ordena
+    id="alg-p2c"
+    pregunta="Ordena los pasos de «dos al azar, el menos cargado»."
+    elementos={['Llega una petición', 'El balanceador elige dos servidores al azar', 'Compara cuántas peticiones tiene en curso cada uno', 'Manda la petición al menos cargado de los dos']}
+    explicacion="Solo mira dos servidores, no todos: es barato y evita que todos los balanceadores elijan al mismo."
+  />
+</Ejercicios>

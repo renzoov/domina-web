@@ -1,0 +1,40 @@
+---
+// Balanceador L4 y L7: el de capa 4 reparte conexiones mirando solo IP y puerto; el de capa 7
+// termina TLS, lee la petición HTTP y reparte por ruta, cabecera o cookie.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Un balanceador de <b>capa 4</b> (transporte) ve lo mismo que un router con buena memoria: IP de origen, IP de destino, puertos y protocolo. Elige un servidor para cada <b>conexión</b> y pasa sus paquetes sin abrirlos.',
+  'Es rapidísimo y le da igual el protocolo: HTTP, una base de datos o un juego. Pero no sabe qué se pide: con HTTPS, ni siquiera puede ver la URL, y todas las peticiones de una conexión van al mismo servidor.',
+  'Un balanceador de <b>capa 7</b> (aplicación) termina el TLS y <b>lee cada petición HTTP</b>: método, ruta, cabeceras, cookies. Puede mandar <code>/api</code> a unos servidores y <code>/imagenes</code> a otros, o cada petición de una misma conexión a un servidor distinto.',
+  'A cambio, trabaja más: descifra, analiza y vuelve a armar cada petición. Es habitual combinarlos: un L4 muy rápido en la entrada que reparte entre varios L7, y los L7 repartiendo entre las aplicaciones.',
+];
+---
+<Ilustracion titulo="Capa 4 y capa 7" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Lo que ve un balanceador de capa 4 (IP y puertos) frente a uno de capa 7 (la petición HTTP completa).">
+    <rect x="20" y="40" width="320" height="200" rx="14" fill="rgba(255,228,92,0.04)" stroke="rgba(255,228,92,0.5)" />
+    <text x="36" y="64" class="it" fill="#ffe45c">L4 · transporte</text>
+    <rect x="380" y="40" width="320" height="200" rx="14" fill="rgba(62,240,255,0.04)" stroke="rgba(62,240,255,0.5)" />
+    <text x="396" y="64" class="it" fill="#3ef0ff">L7 · aplicación</text>
+    <g data-desde="0">
+      <text x="36" y="96" class="ix">ve:</text>
+      <text x="36" y="118" class="is">190.236.14.8:51544</text>
+      <text x="36" y="138" class="is">→ 203.0.113.20:443 · TCP</text>
+      <text x="36" y="166" class="ix" fill="#ffe45c">reparte conexiones</text>
+    </g>
+    <g data-desde="1">
+      <text x="36" y="196" class="ix" fill="#5cf2a6">✓ rapidísimo · cualquier protocolo</text>
+      <text x="36" y="216" class="ix" fill="#ff7a8e">✗ no sabe qué se pide</text>
+    </g>
+    <g data-desde="2">
+      <text x="396" y="96" class="ix">ve (después del TLS):</text>
+      <text x="396" y="118" class="is">GET /api/pedidos HTTP/2</text>
+      <text x="396" y="138" class="is">host · cookie · user-agent</text>
+      <text x="396" y="166" class="ix" fill="#3ef0ff">reparte peticiones</text>
+      <text x="396" y="196" class="ix" fill="#5cf2a6">✓ por ruta, cabecera o cookie</text>
+      <text x="396" y="216" class="ix" fill="#ff7a8e">✗ más trabajo: descifra y analiza</text>
+    </g>
+    <g data-desde="3">
+      <text x="360" y="276" class="is" text-anchor="middle" fill="#e6c2ff">L4 en la entrada → varios L7 → las aplicaciones</text>
+    </g>
+  </svg>
+</Ilustracion>

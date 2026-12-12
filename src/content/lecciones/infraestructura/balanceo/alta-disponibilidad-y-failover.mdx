@@ -1,0 +1,89 @@
+---
+titulo: Alta disponibilidad y failover
+linea: infraestructura
+tramo: balanceo
+tema: alta-disponibilidad-y-failover
+minutos: 9
+resumen: 'Cómo se diseña algo que no se cae: eliminar puntos únicos de falla, activo-pasivo con IP virtual, activo-activo, qué significan los «nueves» y cuánto margen hace falta.'
+intro: 'Pusiste varios servidores, un balanceador, chequeos de salud. ¿Ya no se cae? Todavía no: falta mirar lo que quedó <b>único</b>. La alta disponibilidad es el arte de encontrar esas piezas y duplicarlas, y de que el cambio a la copia (el <b>failover</b>) ocurra solo.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate qué pasa con la IP virtual cuando el activo deja de latir, y qué exige el activo-activo.'
+---
+import Failover from '../../../../components/ilustraciones/Failover.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Failover />
+
+## Los nueves
+
+La disponibilidad se mide en el porcentaje del tiempo que el servicio funciona. Cada «nueve» extra es diez veces menos tiempo caído:
+
+| Disponibilidad | Caída permitida por año | Por mes |
+| --- | --- | --- |
+| 99 % | unos 3,6 días | unas 7 horas |
+| 99,9 % | unas 8,8 horas | unos 43 minutos |
+| 99,99 % | unos 53 minutos | unos 4 minutos |
+| 99,999 % | unos 5 minutos | unos 26 segundos |
+
+Con 99,99 %, un despliegue que corta cinco minutos ya se come el mes entero. Por eso cada nueve extra cuesta mucho más: más copias, más automatización y más cuidado en cada cambio.
+
+## Buscar lo único
+
+Para cada pieza, la pregunta es: «si esto se apaga ahora, ¿qué deja de funcionar?».
+
+- **Servidores de aplicación**: varios, detrás del balanceador. ✓
+- **El balanceador**: dos, con IP virtual o con anycast.
+- **La base de datos**: una réplica lista para tomar el lugar de la principal.
+- **La red y la energía**: dos conexiones a internet, dos fuentes de energía, varias zonas del centro de datos.
+- **El DNS**: dos proveedores, o uno muy redundante.
+- **Las personas**: si solo una sabe cómo arreglar algo, eso también es un punto único de falla.
+
+<Analogia titulo="El avión con dos motores">
+  Un avión comercial tiene dos motores, y puede volar y aterrizar con uno solo. No lleva un motor de repuesto apagado en la bodega: los dos funcionan, y cada uno es lo bastante potente para todo el avión.
+  <Fragment slot="rompe">
+    Los motores del avión son independientes: si uno falla, eso no hace más probable que falle el otro. En los sistemas, las copias suelen compartir cosas (el mismo código, la misma configuración, la misma base): un error en un despliegue puede tumbar las dos a la vez. La redundancia protege de fallas de máquinas, no de errores repetidos en todas.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="El cerebro dividido">
+  Si se corta la conexión entre los dos balanceadores pero los dos siguen vivos, cada uno puede creer que el otro murió y tomar la IP virtual: hay dos «activos» peleando por la misma dirección. Se llama **cerebro dividido** (*split brain*). Con bases de datos es todavía peor, porque las dos aceptan escrituras distintas. Por eso se usan tres participantes o un árbitro externo: decide la mayoría.
+</Nota>
+
+<BajoElCapo titulo="La IP virtual">
+  En una red local, una IP virtual funciona con un truco de ARP (tramo 4). El balanceador activo responde «la IP 203.0.113.50 está en mi tarjeta de red». Cuando el pasivo toma el control, manda un aviso a toda la red: «ahora la 203.0.113.50 está en la mía». Los switches actualizan sus tablas y el tráfico cambia de máquina sin que nadie toque el DNS. Protocolos como VRRP automatizan ese latido y ese cambio.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="ha-nueves"
+    pregunta="Tu servicio promete 99,9 % de disponibilidad. ¿Cuánto puede estar caído en un mes, aproximadamente?"
+    opciones={['7 horas', '43 minutos', '4 minutos', '26 segundos']}
+    correcta={1}
+    explicacion="El 0,1 % de un mes de unas 730 horas son unos 43 minutos."
+  />
+  <Opciones
+    id="ha-unico"
+    pregunta="Tienes cinco servidores detrás de un balanceador, y una sola base de datos sin réplica. ¿Cuál es el punto único de falla?"
+    opciones={['Los servidores', 'El balanceador y la base de datos', 'El navegador', 'Ninguno']}
+    correcta={1}
+    explicacion="Cualquiera de los dos, si se cae, tumba el sitio entero."
+  />
+  <Detective
+    id="ha-detective"
+    pregunta="Tienes dos balanceadores en activo-activo. Un viernes, el balanceador 1 se reinició y el sitio se puso lentísimo, con errores. Mira la carga previa. ¿Qué pasó?"
+    opciones={['El balanceador 2 estaba roto', 'Cada uno iba al 75 %: al caer uno, el otro tuvo que absorber el 150 % de su capacidad', 'Fue el DNS', 'Fue el certificado']}
+    correcta={1}
+    pistas={['Suma la carga de los dos.', '¿Puede uno solo con todo?']}
+    explicacion="En activo-activo, cada uno tiene que poder con la carga entera. Con dos, ninguno debería pasar del 50 % en horas normales."
+  >
+    <pre slot="figura">viernes 18:00   balanceador 1: 75 %   balanceador 2: 75 %
+viernes 18:05   balanceador 1: reiniciando
+viernes 18:05   balanceador 2: 100 % · cola: 4800 · errores 503</pre>
+  </Detective>
+</Ejercicios>

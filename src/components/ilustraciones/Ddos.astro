@@ -1,0 +1,44 @@
+---
+// DDoS: muchas máquinas infectadas atacan a la vez; tres tipos (volumen, protocolo, aplicación);
+// la defensa reparte el golpe entre muchos PoP con anycast y filtra antes del origen.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Un ataque de <b>denegación de servicio distribuido</b> (DDoS) usa miles de equipos a la vez, casi siempre cámaras, routers y computadoras infectadas sin que sus dueños lo sepan: una <b>botnet</b>. No buscan entrar: buscan que nadie más pueda.',
+  'Ataque de <b>volumen</b>: llenar el caño. Mandan tantos datos que el enlace del servidor se satura, a menudo rebotando en servidores mal configurados que amplifican cada pedido muchas veces. Se mide en gigabits o terabits por segundo.',
+  'Ataque de <b>protocolo</b> y de <b>aplicación</b>: agotar al servidor. Miles de saludos TCP que nunca terminan (SYN flood), o peticiones HTTP que parecen normales pero piden la búsqueda más cara, una y otra vez.',
+  'La defensa es no recibir el golpe en un solo lugar. Con <b>anycast</b>, la red de protección anuncia la IP desde cientos de PoP: cada uno absorbe una parte, filtra lo que es ataque y deja pasar al origen solo el tráfico limpio.',
+];
+const BOTS = Array.from({ length: 12 }, (_, i) => [30 + (i % 3) * 36, 50 + Math.floor(i / 3) * 56]);
+---
+<Ilustracion titulo="Que nadie más pueda entrar" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Una botnet satura un servidor; con una red de protección anycast, el ataque se reparte entre muchos PoP que filtran y dejan pasar solo el tráfico limpio.">
+    {BOTS.map(([x, y]) => <g><rect x={x} y={y} width="26" height="20" rx="4" fill="rgba(255,122,142,0.15)" stroke="#ff7a8e" /><circle cx={x + 13} cy={y + 10} r="3" fill="#ff7a8e" /></g>)}
+    <text x="72" y="276" class="ix" text-anchor="middle" fill="#ff7a8e">botnet</text>
+    <rect x="580" y="120" width="120" height="60" rx="12" class="caja" stroke="#5cf2a6" />
+    <text x="640" y="155" class="is" text-anchor="middle">Origen</text>
+    <g data-desde="0" data-hasta="2">
+      {BOTS.map(([x, y]) => <path d={`M${x + 30},${y + 10} L574,150`} stroke="rgba(255,122,142,0.5)" stroke-width="1.2" />)}
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <text x="330" y="40" class="is" text-anchor="middle" fill="#ff7a8e">volumen: el enlace se llena</text>
+      <text x="330" y="58" class="ix" text-anchor="middle">gigabits o terabits por segundo</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <text x="330" y="40" class="is" text-anchor="middle" fill="#ff7a8e">protocolo y aplicación: el servidor se agota</text>
+      <text x="330" y="58" class="ix" text-anchor="middle">SYN sin terminar · GET /buscar?q=… caro</text>
+    </g>
+    <g data-desde="3">
+      {[60, 120, 180, 240].map((y) => (
+        <g>
+          <rect x="300" y={y - 18} width="120" height="36" rx="8" class="caja" stroke="#3ef0ff" />
+          <text x="360" y={y + 5} class="ix" text-anchor="middle" fill="#3ef0ff">PoP · filtra</text>
+        </g>
+      ))}
+      {BOTS.map(([x, y], i) => <path d={`M${x + 30},${y + 10} L294,${60 + (i % 4) * 60}`} stroke="rgba(255,122,142,0.35)" stroke-width="1" />)}
+      <path d="M424,60 L574,140 M424,120 L574,146 M424,180 L574,154 M424,240 L574,160" stroke="#5cf2a6" stroke-width="1.6" />
+      <text x="640" y="204" class="ix" text-anchor="middle" fill="#5cf2a6">solo tráfico limpio</text>
+    </g>
+    <Flechas id="dd" />
+  </svg>
+</Ilustracion>

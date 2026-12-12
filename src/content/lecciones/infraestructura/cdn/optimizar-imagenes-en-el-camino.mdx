@@ -1,0 +1,92 @@
+---
+titulo: Optimizar imágenes en el camino
+linea: infraestructura
+tramo: cdn
+tema: optimizar-imagenes-en-el-camino
+minutos: 9
+resumen: 'Cómo una CDN entrega a cada dispositivo la imagen justa: redimensionar, convertir a AVIF o WebP según el navegador, la cabecera Accept, srcset y la caché de cada variante.'
+intro: 'Las imágenes suelen ser lo más pesado de una página. Mandar la misma foto de 4000 píxeles a un celular de 390 es desperdiciar megas y segundos. Muchas CDN pueden recibir la foto original una vez y entregar, en el camino, una versión hecha a la medida de cada visitante.'
+guia:
+  titulo: Qué mirar en la herramienta
+  texto: 'Cambia el dispositivo y el navegador, y mira cómo cambian la petición, el formato y el peso.'
+---
+import ImagenCamino from '../../../../components/ilustraciones/ImagenCamino.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<ImagenCamino />
+
+Los pesos de la herramienta son estimaciones para comparar: el peso real depende de cada foto.
+
+## Dos decisiones
+
+1. **El tamaño**: cuántos píxeles de ancho necesita el dispositivo. Un celular con pantalla de 390 px y densidad 2× necesita unos 780 px; mandarle 4000 es casi 26 veces más píxeles de los que puede mostrar.
+2. **El formato**: el mejor que entienda el navegador. Lo dice en la cabecera `Accept`: si incluye `image/avif`, la CDN puede mandar AVIF; si no, WebP; si tampoco, JPEG.
+
+Como la respuesta cambia según `Accept`, la CDN responde con `Vary: Accept` (o normaliza la clave a «avif», «webp» o «jpeg», para no tener una copia por cada texto de `Accept` distinto).
+
+## El HTML también ayuda
+
+El navegador puede elegir el tamaño él mismo si el HTML le ofrece opciones:
+
+```
+<img src="portada.jpg?ancho=800"
+     srcset="portada.jpg?ancho=400 400w, portada.jpg?ancho=800 800w, portada.jpg?ancho=1600 1600w"
+     sizes="(max-width: 700px) 100vw, 50vw"
+     width="1600" height="900" alt="…">
+```
+
+Con `srcset` y `sizes`, el navegador calcula qué ancho necesita según la pantalla y pide solo ese. Y `width` y `height` reservan el espacio para que nada salte (el CLS del tramo 10).
+
+<Analogia titulo="La imprenta a pedido">
+  En vez de imprimir un póster gigante y que cada cliente lo recorte, la imprenta guarda el archivo original e imprime en el tamaño que pide cada uno: postal, A4 o póster. Y si ya imprimió una postal igual, le da una de la pila.
+  <Fragment slot="rompe">
+    La imprenta no pierde nada al achicar: el archivo original sigue intacto. La CDN tampoco, pero cada conversión **cuesta procesador** la primera vez. Por eso guarda cada variante en caché, y conviene limitar los tamaños posibles a unos pocos: si se aceptara cualquier ancho, alguien podría pedir mil variantes distintas y saturarla.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Calidad, no solo tamaño">
+  Además de achicar y cambiar de formato, la CDN puede ajustar la **calidad** de compresión. Bajar un poco la calidad de un JPEG casi no se nota a simple vista y ahorra bastante. Lo importante es no hacerlo con imágenes donde el detalle importa, como planos, capturas de texto o fotos de productos con zoom.
+</Nota>
+
+<BajoElCapo titulo="Client Hints">
+  Con **Client Hints**, el navegador puede decirle al servidor datos de la pantalla, como la densidad de píxeles (`Sec-CH-DPR`) o el ancho que va a ocupar la imagen (`Sec-CH-Width`). El servidor primero tiene que pedirlos con la cabecera `Accept-CH`. Así la CDN elige el tamaño sin que el HTML tenga que listar todas las opciones con `srcset`. Hoy los soportan sobre todo los navegadores basados en Chromium.
+</BajoElCapo>
+
+<Miralo titulo="¿Qué formato recibiste?">
+  En la pestaña **Network**, filtra por **Img** en un sitio grande de noticias o de compras. Mira la columna **Type**: verás `avif`, `webp` o `jpeg`. Abre una imagen y compara, en **Headers**, el `accept` de la petición con el `content-type` de la respuesta. Pasa el mouse sobre la miniatura para ver sus dimensiones reales.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="img-accept"
+    pregunta="¿Cómo sabe la CDN que puede mandar una imagen en AVIF?"
+    opciones={['Por la extensión del archivo', 'Porque el navegador incluye image/avif en la cabecera Accept', 'Por la IP del visitante', 'Siempre manda AVIF']}
+    correcta={1}
+    explicacion="El navegador declara en <code>Accept</code> los formatos que entiende. La CDN elige el mejor de esa lista."
+  />
+  <Opciones
+    id="img-vary"
+    pregunta="La CDN manda AVIF o JPEG según el navegador. ¿Qué cabecera debe acompañar la respuesta para que la caché no las mezcle?"
+    opciones={['Content-Length', 'Vary: Accept', 'Location', 'Set-Cookie']}
+    correcta={1}
+    explicacion="La respuesta depende de <code>Accept</code>: <code>Vary: Accept</code> hace que cada variante tenga su copia."
+  />
+  <Detective
+    id="img-detective"
+    pregunta="La portada de una tienda tarda en verse en celulares. En la pestaña Network ves esto para la imagen principal. ¿Qué mejorarías?"
+    opciones={['Nada, está bien', 'Entregar un ancho acorde al celular y en AVIF o WebP: hoy manda un JPEG de 4000 px y 3,2 MB a una pantalla de 390 px', 'Usar HTTP/1.1', 'Quitar el alt']}
+    correcta={1}
+    pistas={['Compara el ancho de la imagen con el de la pantalla.', '¿Qué formatos acepta el navegador?']}
+    explicacion="Con unos 780 px y en AVIF, la misma imagen pesaría una pequeña fracción. Es una de las mejoras más grandes y más fáciles en casi cualquier sitio."
+  >
+    <pre slot="figura">portada.jpg   image/jpeg   3,2 MB   4000 × 2250
+Accept: image/avif,image/webp,*/*
+pantalla: 390 px de ancho</pre>
+  </Detective>
+</Ejercicios>

@@ -1,0 +1,97 @@
+---
+titulo: Cómputo en el edge
+linea: infraestructura
+tramo: cdn
+tema: computo-en-el-edge
+minutos: 9
+resumen: 'Qué se puede programar en el borde de una CDN: redirecciones, pruebas A/B, control de acceso y personalización, los datos en el borde y los límites de estas funciones.'
+intro: 'En el tramo 9 viste las funciones de borde como una forma de alojar una aplicación. Aquí las miras desde la CDN: un pedazo de código que se mete en el camino de cada petición, en el PoP, y decide antes que la caché y antes que el origen.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en qué tareas resuelve la función sin ir al origen, y en qué pasa cuando necesita datos lejanos.'
+---
+import EdgeTareas from '../../../../components/ilustraciones/EdgeTareas.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<EdgeTareas />
+
+## Para qué se usa
+
+| Tarea | Ejemplo |
+| --- | --- |
+| **Redirigir** | Mandar a `/es-pe/` a los visitantes de Perú, o resolver miles de redirecciones viejas |
+| **Pruebas A/B** | Asignar a cada visitante la variante A o B con una cookie, y servir cada una desde la caché |
+| **Control de acceso** | Comprobar la firma de un token de sesión y rechazar sin molestar al origen |
+| **Cabeceras** | Agregar cabeceras de seguridad, quitar las internas, normalizar la clave de caché |
+| **Armar respuestas** | Unir piezas cacheadas en una página, o responder una API sencilla desde datos del borde |
+
+## Cómo es una función de borde
+
+Se escribe casi siempre en JavaScript (o en lenguajes que compilan a WebAssembly) con la misma interfaz que usa el navegador: recibe un objeto `Request` y devuelve un `Response`.
+
+```
+export default {
+  async fetch(peticion) {
+    const pais = peticion.headers.get('pais-del-visitante');
+    if (pais === 'PE') return Response.redirect('https://ejemplo.pe/es-pe/', 302);
+    return fetch(peticion);
+  },
+};
+```
+
+El nombre exacto de la cabecera con el país cambia según la CDN; la idea es la misma en todas.
+
+<Analogia titulo="El portero con instrucciones">
+  En la entrada de un edificio, el portero tiene una hoja con reglas: «a los del piso 3, por el ascensor B»; «los repartidores, por la puerta de servicio»; «sin credencial, no pasa». Resuelve en la puerta sin llamar a ninguna oficina.
+  <Fragment slot="rompe">
+    El portero puede llamar a una oficina si tiene una duda, y no pasa nada. Una función de borde que «llama» a una base de datos en otro continente en cada petición pierde todo lo que ganaba: hay que darle sus datos **en el borde**, como un almacén clave-valor que la CDN replica a todos los PoP.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Los límites">
+  Las funciones de borde tienen topes: unos pocos milisegundos o segundos de procesador por petición, memoria limitada, y no todo lo que permite un servidor común (por ejemplo, abrir conexiones arbitrarias o usar ciertas librerías). Son para decisiones rápidas, no para procesar un video o generar un informe pesado.
+</Nota>
+
+<BajoElCapo titulo="Aislados en milisegundos">
+  Para arrancar en milisegundos, muchas plataformas de borde no crean una máquina virtual por cliente: ejecutan las funciones de miles de clientes dentro del mismo programa, cada una en un compartimiento aislado del motor de JavaScript (un *isolate*). Es la misma técnica con la que el navegador separa las pestañas. Arrancar un compartimiento cuesta muchísimo menos que arrancar un contenedor.
+</BajoElCapo>
+
+<Miralo titulo="Funciones de borde en la práctica">
+  Las principales CDN ofrecen planes gratuitos para probar funciones de borde, con un editor en el navegador. Si quieres experimentar, crea una función que agregue una cabecera `x-hola: mundo` a cada respuesta, y compruébala con `curl -sI` o en la pestaña **Network**.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="edgc-buena"
+    pregunta="¿Cuál de estas tareas es ideal para una función de borde?"
+    opciones={['Procesar un video de una hora', 'Redirigir a los visitantes según su país', 'Generar un informe con diez consultas a una base de datos lejana', 'Entrenar un modelo']}
+    correcta={1}
+    explicacion="Una redirección por país es rápida y no necesita datos lejanos: se resuelve en el PoP."
+  />
+  <Opciones
+    id="edgc-ab"
+    pregunta="¿Cómo ayuda una función de borde a que una prueba A/B no rompa la caché?"
+    opciones={['Desactivando la caché', 'Asignando la variante en el borde y buscando en la caché la copia de esa variante', 'Mandando todo al origen', 'Usando HTTP/1.1']}
+    correcta={1}
+    explicacion="La función decide la variante y la usa como parte de la clave: cada variante tiene su copia en caché."
+  />
+  <Detective
+    id="edgc-detective"
+    pregunta="Moviste tu lógica de inicio de sesión a una función de borde «para que sea más rápida», pero ahora es más lenta. Mira lo que hace en cada petición. ¿Por qué?"
+    opciones={['El borde es lento', 'Hace tres consultas a una base de datos en otro continente: cada una paga el viaje largo, desde cada PoP', 'Falta compresión', 'El certificado']}
+    correcta={1}
+    pistas={['¿Dónde está la base de datos?', '¿Cuántos viajes hace por petición?']}
+    explicacion="El borde está cerca del visitante, pero lejos de la base. Tres viajes largos por petición son peores que ir una vez al origen, que está junto a la base. Hay que llevar los datos al borde o dejar esa lógica en el origen."
+  >
+    <pre slot="figura">función en PoP Lima
+  → consulta usuario    (BD en Virginia)  135 ms
+  → consulta permisos   (BD en Virginia)  132 ms
+  → consulta sesión     (BD en Virginia)  138 ms</pre>
+  </Detective>
+</Ejercicios>

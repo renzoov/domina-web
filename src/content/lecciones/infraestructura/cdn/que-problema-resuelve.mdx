@@ -1,0 +1,86 @@
+---
+titulo: Qué problema resuelve
+linea: infraestructura
+tramo: cdn
+tema: que-problema-resuelve
+minutos: 8
+resumen: 'Por qué existen las CDN: la distancia cuesta tiempo en cada ida y vuelta, un solo origen no aguanta a todo el mundo, y acercar copias y conexiones lo resuelve.'
+intro: 'En el tramo 5 viste que la luz en la fibra tarda unos 5 ms cada 1000 km, y que nada lo acelera. Si tu servidor está en otro continente, cada ida y vuelta cuesta cientos de milisegundos. Una <b>CDN</b> no le gana a la física: la esquiva, poniendo servidores cerca de cada visitante.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara el viaje de 220 ms con el de 5 ms, y fíjate en cuándo hace falta igual el viaje largo.'
+---
+import CdnLejos from '../../../../components/ilustraciones/CdnLejos.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<CdnLejos />
+
+## Tres problemas, una solución
+
+| Problema | Sin CDN | Con CDN |
+| --- | --- | --- |
+| **Distancia** | Cada ida y vuelta cruza el océano | El saludo y la mayoría de las respuestas se resuelven en tu ciudad |
+| **Carga** | Un origen atiende a todo el mundo | El origen atiende solo los fallos de caché |
+| **Picos y ataques** | Un pico o un ataque tumba al origen | Se reparte entre cientos de PoP con mucha más capacidad |
+
+## Qué hace una CDN
+
+En el fondo, una CDN es un **proxy inverso** (tramo 12) repartido por el mundo, con una **caché** compartida (tramo 11) en cada punto. Tu dominio apunta a la CDN, la CDN recibe a los visitantes en su borde más cercano y solo pregunta a tu servidor (el **origen**) lo que no tiene.
+
+Además, casi todas ofrecen extras: TLS automático, HTTP/3, compresión, protección contra ataques, optimización de imágenes y cómputo en el borde. Los verás en este tramo y en el siguiente.
+
+<Analogia titulo="Los depósitos de una distribuidora">
+  Una marca de bebidas no despacha cada botella desde la fábrica: tiene depósitos en cada ciudad, llenos de stock. Las tiendas compran al depósito cercano, y la fábrica solo repone los depósitos.
+  <Fragment slot="rompe">
+    Una botella que sale del depósito ya no está. Una copia digital se puede entregar un millón de veces sin gastarse. El problema de la CDN no es el stock, sino saber cuándo una copia quedó **vieja**, que es todo lo que viste en el tramo de caché.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="También acelera lo que no se puede cachear">
+  Aunque la respuesta sea personal (tu carrito), la CDN ayuda: el saludo de TCP y TLS se hace en tu ciudad, y desde el borde hasta el origen la CDN usa conexiones ya abiertas, calientes y por las mejores rutas de su red. El viaje largo sigue existiendo, pero se hace una sola vez y sin saludos.
+</Nota>
+
+<BajoElCapo titulo="Cuánto tráfico pasa por las CDN">
+  Una parte enorme del tráfico de internet pasa por alguna CDN: casi todos los sitios grandes, las plataformas de video y las actualizaciones de software. Las más grandes tienen PoP en cientos de ciudades y capacidad para absorber ataques de varios terabits por segundo. Por eso, cuando una CDN grande tiene un problema, miles de sitios se caen a la vez.
+</BajoElCapo>
+
+<Miralo titulo="¿Este sitio usa CDN?">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://www.wikipedia.org/ | grep -iE "server|via|x-cache|cf-ray|age"
+    ```
+
+    Cabeceras como `cf-ray`, `x-cache`, `x-served-by` o `via` delatan una CDN. Prueba con varios sitios grandes.
+  </Fragment>
+
+  En la pestaña **Network**, mira la columna **Time** del primer pedido: con una CDN cercana, el saludo (**Initial connection** y **SSL** en **Timing**) dura pocos milisegundos.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="cdnq-fisica"
+    pregunta="¿Cómo reduce una CDN la latencia, si no puede hacer más rápida la luz?"
+    opciones={['Comprimiendo la luz', 'Poniendo servidores cerca del visitante, para que la mayoría de las idas y vueltas sean cortas', 'Usando cables más gruesos', 'Saltándose el DNS']}
+    correcta={1}
+    explicacion="La CDN acorta la distancia: el saludo y las respuestas en caché se resuelven en un PoP cercano."
+  />
+  <Opciones
+    id="cdnq-origen"
+    pregunta="En el vocabulario de las CDN, ¿qué es el «origen»?"
+    opciones={['El primer PoP', 'El servidor del sitio, donde están los datos originales', 'El navegador', 'El DNS']}
+    correcta={1}
+    explicacion="El origen es tu servidor. La CDN le pide lo que no tiene en caché."
+  />
+  <Opciones
+    id="cdnq-personal"
+    pregunta="Una página personal no se puede cachear. ¿La CDN la acelera igual?"
+    opciones={['No, en nada', 'Sí: el saludo de TCP y TLS se hace cerca, y el borde llega al origen por conexiones ya abiertas', 'Solo si es HTML', 'Solo con HTTP/1.1']}
+    correcta={1}
+    explicacion="Aunque la respuesta venga del origen, el visitante se ahorra los saludos largos."
+  />
+</Ejercicios>

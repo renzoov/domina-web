@@ -1,0 +1,64 @@
+---
+// Hit, miss y escudo: cuántas peticiones llegan al origen según las visitas, la tasa de aciertos de
+// los bordes, la cantidad de bordes y si hay escudo (que junta los fallos y acierta a su vez).
+const ACIERTO_ESCUDO = 0.8;
+---
+<figure class="co" data-co data-escudo-acierto={ACIERTO_ESCUDO} data-pagefind-ignore>
+  <figcaption class="etiqueta">¿Cuánto le llega al origen?</figcaption>
+  <div class="co-mandos">
+    <label><span>Visitas por segundo: <b data-v-visitas></b></span><input type="range" min="0" max="5" step="1" value="3" data-visitas /></label>
+    <label><span>Tasa de aciertos en los bordes: <b data-v-hit></b></span><input type="range" min="50" max="99.9" step="0.1" value="90" data-hit /></label>
+    <label><span>Bordes de la CDN: <b data-v-bordes></b></span><input type="range" min="10" max="300" step="10" value="200" data-bordes /></label>
+    <label class="co-escudo"><input type="checkbox" data-escudo /> <span>Con escudo (<i>origin shield</i>), que también acierta el {Math.round(ACIERTO_ESCUDO * 100)} % de lo que le llega</span></label>
+  </div>
+  <div class="co-res">
+    <div><p class="co-n" data-r-normal></p><p class="co-t">peticiones por segundo al origen, en un día normal</p></div>
+    <div><p class="co-n" data-r-nuevo></p><p class="co-t">pedidos al origen cuando publicas un archivo nuevo muy visitado</p></div>
+  </div>
+  <div class="co-barra" aria-hidden="true"><i data-r-barra></i></div>
+  <p class="co-nota" data-r-nota aria-live="polite"></p>
+</figure>
+<script>
+  const VISITAS = [100, 1000, 10000, 50000, 100000, 500000];
+  const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  document.querySelectorAll<HTMLElement>('[data-co]').forEach((f) => {
+    const $ = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!;
+    const aEsc = Number(f.dataset.escudoAcierto);
+    const pintar = () => {
+      const v = VISITAS[Number($<HTMLInputElement>('[data-visitas]').value)];
+      const hit = Number($<HTMLInputElement>('[data-hit]').value) / 100;
+      const bordes = Number($<HTMLInputElement>('[data-bordes]').value);
+      const escudo = $<HTMLInputElement>('[data-escudo]').checked;
+      const fallos = v * (1 - hit);
+      const normal = escudo ? fallos * (1 - aEsc) : fallos;
+      const nuevo = escudo ? 1 : bordes;
+      $('[data-v-visitas]').textContent = fmt(v);
+      $('[data-v-hit]').textContent = `${(hit * 100).toFixed(1).replace('.', ',')} %`;
+      $('[data-v-bordes]').textContent = String(bordes);
+      $('[data-r-normal]').textContent = fmt(normal);
+      $('[data-r-nuevo]').textContent = fmt(nuevo);
+      $<HTMLElement>('[data-r-barra]').style.width = `${Math.max(0.5, (normal / v) * 100)}%`;
+      $('[data-r-nota]').innerHTML = `De ${fmt(v)} visitas por segundo, el origen atiende <b>${fmt(normal)}</b>: el ${((normal / v) * 100).toFixed(2).replace('.', ',')} %. `
+        + (escudo ? 'Los fallos de todos los bordes pasan primero por el escudo, que acierta casi siempre y pide cada archivo nuevo una sola vez.' : `Sin escudo, cada uno de los ${bordes} bordes pide por su cuenta lo que le falta, y un archivo nuevo llega al origen ${bordes} veces.`);
+    };
+    f.addEventListener('input', pintar);
+    pintar();
+  });
+</script>
+<style>
+  .co { margin: 26px 0; padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde-2); background: rgba(13, 7, 32, 0.9); }
+  .co-mandos { display: grid; gap: 12px; margin-top: 12px; }
+  .co-mandos label { display: grid; gap: 4px; font: 400 0.84rem var(--mono); color: var(--cuerpo); }
+  .co-mandos b { color: var(--texto); }
+  .co-mandos input[type='range'] { width: 100%; accent-color: var(--l2); }
+  .co-escudo { display: flex !important; align-items: center; gap: 10px; cursor: pointer; }
+  .co-escudo input { width: 18px; height: 18px; accent-color: var(--l2); flex: none; }
+  .co-res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .co-res > div { padding: 12px 14px; border-radius: 10px; background: var(--hondo); border: 1px solid var(--borde); }
+  .co-n { margin: 0; font: 700 1.6rem/1.1 var(--titulo); color: var(--l1); }
+  .co-t { margin: 4px 0 0; font: 400 0.8rem/1.35 var(--mono); color: var(--tenue); }
+  .co-barra { height: 8px; margin-top: 14px; border-radius: 999px; background: rgba(214, 160, 255, 0.12); overflow: hidden; }
+  .co-barra i { display: block; height: 100%; background: var(--l1); border-radius: 999px; transition: width 0.2s; }
+  .co-nota { margin: 10px 0 0; color: var(--cuerpo); font-size: 0.95rem; }
+  @media (max-width: 560px) { .co-res { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,43 @@
+---
+// Qué problema resuelve una CDN: el origen está lejos, cada ida y vuelta cuesta caro y una página
+// necesita varias; con un borde cerca, el viaje largo desaparece para casi todo.
+import Ilustracion from './Ilustracion.astro';
+import Flechas from './Flechas.astro';
+const PASOS = [
+  'Tu tienda tiene su servidor en Fráncfort, Alemania. Desde Lima son más de 10 000 km de fibra: unos <b>220 ms</b> por cada ida y vuelta, aunque el servidor responda al instante.',
+  'Y una página no es un viaje: hay DNS, TCP, TLS y la petición, y después decenas de archivos. Con tres idas y vueltas antes del primer byte, ya son <b>más de 600 ms</b> solo de distancia.',
+  'Una <b>CDN</b> (red de distribución de contenido) pone servidores en cientos de ciudades. El visitante de Lima se conecta a uno en Lima: <b>unos 5 ms</b> por ida y vuelta. El saludo de TCP y de TLS se hace ahí, cerca.',
+  'Si el borde tiene una copia, responde él: el viaje a Fráncfort no ocurre. Si no la tiene, la pide por una conexión que ya está abierta y caliente. La CDN no cambia la física: <b>acerca</b> el trabajo a quien lo necesita.',
+];
+---
+<Ilustracion titulo="El problema de la distancia" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Un visitante en Lima y un origen en Fráncfort a 220 ms por ida y vuelta; con un borde de CDN en Lima, a 5 ms.">
+    <rect x="20" y="180" width="130" height="60" rx="12" class="caja" stroke="#c56cf0" />
+    <text x="85" y="207" class="it" text-anchor="middle">Tú</text>
+    <text x="85" y="225" class="ix" text-anchor="middle">Lima</text>
+    <rect x="560" y="40" width="140" height="60" rx="12" class="caja" stroke="#ff4fd8" />
+    <text x="630" y="67" class="it" text-anchor="middle">Origen</text>
+    <text x="630" y="85" class="ix" text-anchor="middle">Fráncfort</text>
+    <g data-desde="0" data-hasta="1">
+      <path d="M154,196 C300,120 420,80 554,70" stroke="#ff4fd8" stroke-width="2" fill="none" marker-end="url(#cl-r)" />
+      <text x="340" y="160" class="is" text-anchor="middle" fill="#ff4fd8">~220 ms por ida y vuelta</text>
+    </g>
+    <g data-desde="1" data-hasta="1">
+      <text x="340" y="190" class="ix" text-anchor="middle">DNS + TCP + TLS + petición</text>
+      <text x="340" y="210" class="is" text-anchor="middle" fill="#ff7a8e">más de 600 ms antes del primer byte</text>
+    </g>
+    <g data-desde="2">
+      <rect x="250" y="190" width="150" height="50" rx="12" class="caja" stroke="#3ef0ff" />
+      <text x="325" y="212" class="is" text-anchor="middle" fill="#3ef0ff">Borde CDN</text>
+      <text x="325" y="230" class="ix" text-anchor="middle">Lima</text>
+      <path d="M154,215 H244" stroke="#5cf2a6" stroke-width="2.2" marker-end="url(#cl-v)" />
+      <text x="200" y="262" class="ix" text-anchor="middle" fill="#5cf2a6">~5 ms</text>
+    </g>
+    <g data-desde="3">
+      <path d="M404,200 C470,160 520,120 586,104" stroke="#ffe45c" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#cl-a)" />
+      <text x="560" y="180" class="ix" text-anchor="middle" fill="#ffe45c">solo si no tiene copia,</text>
+      <text x="560" y="196" class="ix" text-anchor="middle" fill="#ffe45c">por una conexión abierta</text>
+    </g>
+    <Flechas id="cl" />
+  </svg>
+</Ilustracion>

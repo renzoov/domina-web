@@ -1,0 +1,104 @@
+---
+titulo: Hit, miss y origin shield
+linea: infraestructura
+tramo: cdn
+tema: hit-miss-y-origin-shield
+minutos: 9
+resumen: 'Cuánto le llega al origen detrás de una CDN: aciertos y fallos en los bordes, la tasa de aciertos, el escudo que junta los fallos y cómo se lee el estado de caché en las cabeceras.'
+intro: 'Detrás de una CDN, al origen solo le llegan los <b>fallos</b>. Pero con cientos de bordes, los fallos se multiplican: cada borde tiene que pedir su copia. El <b>escudo</b> (<i>origin shield</i>) es un nivel intermedio que los junta. Con los controles vas a ver cuánto cambia.'
+guia:
+  titulo: Qué mirar en la herramienta
+  texto: 'Sube y baja la tasa de aciertos y mira cómo cambia lo que llega al origen. Después activa el escudo y fíjate en el archivo nuevo.'
+---
+import CargaOrigen from '../../../../components/ilustraciones/CargaOrigen.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<CargaOrigen />
+
+## La tasa de aciertos manda
+
+Pasar de 90 % a 99 % de aciertos parece poco, pero los fallos bajan de 10 % a 1 %: **diez veces menos** carga para el origen. Por eso cada punto de la tasa de aciertos vale mucho, y por eso importan tanto las cosas que viste en el tramo de caché: `Cache-Control` bien puesto, una clave de caché sin `Vary` de más, nombres con versión.
+
+## El escudo
+
+Sin escudo, cada borde que no tiene una copia va directo al origen. Con escudo, los bordes le preguntan primero a un **PoP elegido como escudo**, cercano al origen:
+
+- Si el escudo tiene la copia, responde él. Como recibe los fallos de **todos** los bordes, acierta mucho más que cada uno.
+- Un archivo nuevo muy pedido llega al origen **una vez**, no una por borde.
+- El origen solo habla con el escudo, así que se lo puede proteger mejor.
+
+## Estados en las cabeceras
+
+Las CDN informan qué pasó en cabeceras como `cf-cache-status`, `x-cache` o la estándar `cache-status`:
+
+| Estado | Qué significa |
+| --- | --- |
+| `HIT` | El borde tenía una copia fresca |
+| `MISS` | No la tenía: la pidió al escudo o al origen |
+| `EXPIRED` / `REVALIDATED` | La tenía vencida: la revalidó |
+| `STALE` | Entregó una copia vieja (por `stale-while-revalidate` o porque el origen falló) |
+| `BYPASS` / `DYNAMIC` | No se intentó cachear (por ejemplo, por una cookie o por `private`) |
+
+<Analogia titulo="El almacén central de los depósitos">
+  Si cada depósito de ciudad pidiera a la fábrica cada producto que se le acaba, la fábrica recibiría cientos de pedidos chicos. Con un almacén regional en el medio, los depósitos piden al almacén, y solo el almacén le pide a la fábrica.
+  <Fragment slot="rompe">
+    El almacén regional agrega un tramo de camión: los productos tardan un poco más en llegar al depósito. El escudo también agrega un salto a cada fallo. Para lo que se pide mucho, conviene; para lo que casi nadie pide, ese salto extra solo suma demora.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="La cola larga">
+  En casi todos los sitios hay unos pocos archivos que se piden muchísimo y miles que casi nadie pide: la **cola larga**. Los primeros aciertan siempre; los segundos fallan casi siempre, porque se descartan de la caché antes de que alguien los vuelva a pedir. El escudo ayuda justamente con esos: los junta de todos los bordes.
+</Nota>
+
+<BajoElCapo titulo="Juntar pedidos simultáneos">
+  Si mil visitantes piden a la vez el mismo archivo que el borde no tiene, una CDN bien hecha no manda mil pedidos al origen: manda uno y hace esperar a los otros 999 hasta que llegue la respuesta, que entonces reparte a todos. Se llama **colapsar peticiones** (*request collapsing*), y junto con el escudo es lo que evita las estampidas que viste en el tramo 11.
+</BajoElCapo>
+
+<Miralo titulo="Hit o miss">
+  <Fragment slot="terminal">
+    ```
+    curl -sI https://www.cloudflare.com/ | grep -i cf-cache-status
+    curl -sI https://www.cloudflare.com/ | grep -i cf-cache-status
+    ```
+
+    Ejecútalo dos veces. Si el primero dice `MISS` y el segundo `HIT`, viste cómo el borde guardó la copia.
+  </Fragment>
+
+  En la pestaña **Network**, busca en las respuestas `cf-cache-status`, `x-cache` o `cache-status`.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="shld-tasa"
+    pregunta="Tu CDN pasa de 90 % a 99 % de aciertos. ¿Cuánto baja lo que llega al origen?"
+    opciones={['Un 9 %', 'A la mitad', 'Diez veces: los fallos pasan del 10 % al 1 %', 'No cambia']}
+    correcta={2}
+    explicacion="El origen recibe los fallos. Del 10 % al 1 % es diez veces menos."
+  />
+  <Opciones
+    id="shld-escudo"
+    pregunta="Publicas un video nuevo muy esperado, y la CDN tiene 200 bordes. Con escudo, ¿cuántas veces lo pide al origen, aproximadamente?"
+    opciones={['200', '100', 'Una', 'Ninguna']}
+    correcta={2}
+    explicacion="Los 200 bordes le piden al escudo; el escudo lo pide una vez al origen."
+  />
+  <Detective
+    id="shld-detective"
+    pregunta="La tasa de aciertos de tu CDN es bajísima. Miras varias respuestas de páginas públicas y todas dicen lo mismo. ¿Por qué no se cachean?"
+    opciones={['La CDN está rota', 'Las páginas mandan una cookie (Set-Cookie) y la CDN, por seguridad, no cachea respuestas que crean sesiones', 'El certificado venció', 'Falta Vary']}
+    correcta={1}
+    pistas={['¿Qué dice el estado de caché?', '¿Qué hay en la respuesta que la vuelve personal?']}
+    explicacion="Una respuesta con <code>Set-Cookie</code> parece personal, y la CDN la deja pasar (BYPASS). Las páginas públicas no deberían crear una sesión para cada visitante."
+  >
+    <pre slot="figura">GET /productos/42
+← cache-control: public, s-maxage=600
+← set-cookie: sesion=91ab; Path=/
+← cf-cache-status: BYPASS</pre>
+  </Detective>
+</Ejercicios>

@@ -1,0 +1,85 @@
+---
+titulo: WAF
+linea: infraestructura
+tramo: puertas-y-escudos
+tema: waf
+minutos: 9
+resumen: 'El firewall de aplicaciones web: cómo lee cada petición HTTP, qué ataques reconoce (inyección, XSS, rutas prohibidas), los falsos positivos, el modo de solo registro y sus límites.'
+intro: 'El firewall dejó pasar el puerto 443, como tiene que ser. Pero por esa misma puerta llegan los ataques a la aplicación: un formulario con código escondido, una URL que intenta leer archivos del servidor. Para verlos hay que leer la petición entera, y eso hace un <b>WAF</b>.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara lo que ve el firewall con lo que ve el WAF, y la petición bloqueada con la normal.'
+---
+import Waf from '../../../../components/ilustraciones/Waf.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Waf />
+
+## Qué busca un WAF
+
+| Ataque | Qué intenta | Señal típica |
+| --- | --- | --- |
+| **Inyección SQL** | Que la base de datos ejecute un comando que mandó el atacante | Comillas, `OR 1=1`, `UNION SELECT` en un parámetro |
+| **XSS** (secuencias de comandos entre sitios) | Meter un script que se ejecute en el navegador de otros visitantes | `<script>`, `onerror=`, `javascript:` en un campo |
+| **Recorrido de rutas** | Leer archivos fuera de la carpeta del sitio | `../../etc/passwd` en una ruta |
+| **Rutas prohibidas** | Llegar a paneles o archivos internos | `/.env`, `/.git/`, `/wp-admin` en un sitio que no es WordPress |
+
+Además de esas reglas conocidas, el WAF puede tener reglas propias: bloquear un país, exigir una cabecera en la API, o frenar a quien pide la página de inicio de sesión demasiadas veces.
+
+## Falsos positivos
+
+Un WAF decide por patrones, y a veces se equivoca: un cliente que escribe en un comentario «mi apellido es O'Brien», o un foro de programación donde la gente pega código SQL, pueden parecer ataques. Por eso:
+
+- Se empieza en modo **solo registro** (*log only*): el WAF anota lo que habría bloqueado, sin bloquear, y se revisa una o dos semanas.
+- Se ajustan **excepciones** por ruta: el campo de código del foro no se revisa con la regla de SQL.
+- Recién entonces se pasa a **bloquear**.
+
+<Analogia titulo="El control de equipaje">
+  En el aeropuerto, además de revisar tu pasaje (el firewall), pasan tu maleta por los rayos X y buscan formas conocidas de objetos prohibidos.
+  <Fragment slot="rompe">
+    Los rayos X ven el objeto real. Un WAF ve texto, y el mismo ataque se puede escribir de mil formas: codificado, partido en pedazos, con mayúsculas raras. Los atacantes prueban variantes hasta que alguna pasa. Por eso el WAF es una capa más, y la protección de fondo es que la aplicación no confíe nunca en lo que le llega, por ejemplo usando consultas parametrizadas en la base de datos.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Un parche mientras se arregla">
+  El WAF brilla cuando se descubre una vulnerabilidad en algo que usas (una librería, un plugin) y todavía no puedes actualizar. Una regla que bloquee la forma del ataque te da tiempo, horas o días, hasta aplicar el arreglo de verdad. Se llama **parche virtual**.
+</Nota>
+
+<BajoElCapo titulo="Reglas comunitarias">
+  Existe un conjunto de reglas abierto y muy usado, el **OWASP Core Rule Set**, que cubre los ataques más comunes. Muchos WAF lo usan como base. Funciona con puntajes: cada regla que coincide suma puntos, y la petición se bloquea solo si supera un umbral. Así una sola señal débil no alcanza para bloquear a un usuario legítimo.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="waf-diferencia"
+    pregunta="¿Qué puede ver un WAF que no ve un firewall de red?"
+    opciones={['La IP de origen', 'El contenido de la petición HTTP: URL, cabeceras, cookies y cuerpo', 'El puerto', 'Nada']}
+    correcta={1}
+    explicacion="El WAF trabaja después del TLS, en la capa de aplicación."
+  />
+  <Opciones
+    id="waf-log"
+    pregunta="Vas a activar un WAF en una tienda en producción. ¿Cómo empiezas?"
+    opciones={['Bloqueando todo lo sospechoso desde el primer día', 'En modo solo registro, revisando lo que habría bloqueado antes de activar el bloqueo', 'Sin reglas', 'Apagando la tienda']}
+    correcta={1}
+    explicacion="Así descubres los falsos positivos sin bloquear a tus clientes."
+  />
+  <Detective
+    id="waf-detective"
+    pregunta="El registro del WAF muestra estos intentos. ¿Qué están buscando?"
+    opciones={['Comprar algo', 'Archivos internos que no deberían estar publicados: variables de entorno con contraseñas, el repositorio de código y copias de seguridad', 'Imágenes', 'La página de inicio']}
+    correcta={1}
+    pistas={['¿Qué suele haber en un archivo .env?', '¿Y en la carpeta .git?']}
+    explicacion="Son escaneos automáticos que buscan archivos olvidados con secretos. Lo correcto es que esos archivos no estén en la carpeta pública; el WAF corta el escaneo de paso."
+  >
+    <pre slot="figura">403  GET /.env
+403  GET /.git/config
+403  GET /backup.sql
+403  GET /config.php.bak</pre>
+  </Detective>
+</Ejercicios>

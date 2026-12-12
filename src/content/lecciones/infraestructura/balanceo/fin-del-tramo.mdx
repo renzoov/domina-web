@@ -1,0 +1,72 @@
+---
+titulo: 'Fin del tramo: Balanceo y escalado'
+linea: infraestructura
+tramo: balanceo
+tema: fin-del-tramo
+minutos: 10
+reto: true
+resumen: 'Reto del tramo 14: casos de escalado, balanceadores L4 y L7, algoritmos, health checks, sesiones, balanceo global y failover.'
+intro: 'Ya sabes repartir el tráfico entre servidores, entre regiones, y sobrevivir a la caída de cualquier pieza. Estos casos son los que aparecen el día del lanzamiento, cuando el tráfico se multiplica y algo se cae.'
+guia:
+  titulo: Cómo resolverlos
+  texto: 'En cada caso, busca la pieza que quedó única, el algoritmo que no encaja o el chequeo que miente.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos del tramo" enLinea>
+  <Ordena
+    id="reto14-despliegue"
+    pregunta="Ordena los pasos para actualizar uno de los servidores sin cortar a ningún visitante."
+    elementos={['Poner el servidor en drenaje en el balanceador', 'Esperar a que termine las peticiones en curso', 'Actualizarlo y reiniciarlo', 'Esperar a que pase los chequeos de salud', 'Volver a meterlo en el reparto, con arranque lento']}
+    explicacion="Drenar, actualizar, comprobar y reincorporar: uno por vez, y el sitio nunca se entera."
+  />
+  <Detective
+    id="reto14-carrito"
+    pregunta="Después de pasar de uno a tres servidores, los clientes se quejan de que el carrito «se vacía solo». Mira la configuración. ¿Qué cambiarías?"
+    opciones={['Volver a un servidor', 'Guardar las sesiones en un almacén compartido (como Redis), o como parche activar la afinidad por cookie', 'Bajar el TTL', 'Cambiar a HTTP/1.1']}
+    correcta={1}
+    pistas={['¿Dónde se guardan las sesiones?', '¿Cada servidor sabe lo que guardó otro?']}
+    explicacion="Con sesiones en la memoria de cada proceso y reparto por turnos, cada clic puede caer en un servidor que no conoce tu carrito."
+  >
+    <pre slot="figura">balanceador: por turnos · sin afinidad
+app: sesiones = memoria del proceso</pre>
+  </Detective>
+  <Opciones
+    id="reto14-l7"
+    pregunta="Quieres mandar el 5 % de las peticiones a /checkout a una versión nueva de la aplicación, para probarla. ¿Qué necesitas?"
+    opciones={['Un balanceador L4', 'Un balanceador L7, que lee la ruta y reparte con pesos', 'Un CDN sin caché', 'Un servidor más grande']}
+    correcta={1}
+    explicacion="Hay que leer la ruta (capa 7) y repartir un porcentaje: 95 % a la versión actual y 5 % a la nueva."
+  />
+  <Escribe
+    id="reto14-nueves"
+    pregunta="Un servicio con 99,99 % de disponibilidad, ¿cuántos minutos puede estar caído en un año, aproximadamente? (escribe solo el número)"
+    respuestas={['53', '52', '52,6', '52.6', '50']}
+    ejemplo="Un número"
+    pistas={['Un año tiene unos 525 600 minutos.', 'El 0,01 % de eso.']}
+    explicacion="525 600 × 0,0001 ≈ <b>53 minutos</b> al año."
+  />
+  <Detective
+    id="reto14-salud"
+    pregunta="El servidor 3 tiene la base de datos desconectada y devuelve 500 en todas las páginas. Pero el balanceador sigue mandándole tráfico. Mira el chequeo de salud. ¿Qué falla?"
+    opciones={['El balanceador está roto', 'El chequeo solo comprueba que el proceso responda, no que pueda atender: /salud da 200 aunque no tenga base', 'Falta un certificado', 'El algoritmo de balanceo']}
+    correcta={1}
+    pistas={['¿Qué revisa /salud?', '¿Y qué necesita ese servidor para atender de verdad?']}
+    explicacion="El chequeo tiene que revisar lo que el servidor necesita sí o sí. Un chequeo pasivo, que mire los 500 reales, también lo habría sacado."
+  >
+    <pre slot="figura">/salud           → 200 OK   (responde: «vivo»)
+/productos       → 500   base de datos: conexión rechazada
+/carrito         → 500   base de datos: conexión rechazada</pre>
+  </Detective>
+  <Opciones
+    id="reto14-region"
+    pregunta="Tu sitio corre en una sola región, con todo duplicado dentro de ella. ¿De qué no te protege?"
+    opciones={['De que se caiga un servidor', 'De que se caiga un balanceador', 'De que falle la región entera (un corte grande de energía o de red)', 'De nada']}
+    correcta={2}
+    explicacion="Para eso hacen falta varias regiones y un balanceo global, con los datos replicados."
+  />
+</Ejercicios>

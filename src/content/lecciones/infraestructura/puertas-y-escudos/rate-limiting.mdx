@@ -1,0 +1,83 @@
+---
+titulo: Rate limiting
+linea: infraestructura
+tramo: puertas-y-escudos
+tema: rate-limiting
+minutos: 9
+resumen: 'Cómo se limita cuántas peticiones puede hacer cada cliente: la cubeta de fichas, la ventana fija y la deslizante, por qué clave limitar, el código 429 y la cabecera Retry-After.'
+intro: 'Un cliente con un error en un bucle, un script que copia tu catálogo o alguien probando contraseñas: todos hacen muchas peticiones muy rápido. El <b>rate limiting</b> (limitar la tasa) pone un tope por cliente, para que uno solo no pueda acaparar el servidor. Con el simulador vas a ajustar uno.'
+guia:
+  titulo: Qué mirar en el simulador
+  texto: 'Con la ráfaga, busca la capacidad más chica que no rechace al cliente legítimo. Después prueba el script abusivo con esos valores.'
+---
+import Cubeta from '../../../../components/ilustraciones/Cubeta.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Cubeta />
+
+## La cubeta de fichas
+
+Es el algoritmo más usado. Cada cliente tiene una cubeta:
+
+- La cubeta guarda hasta **N fichas** (la capacidad, o ráfaga).
+- Se rellena a **R fichas por segundo**, hasta llenarse.
+- Cada petición gasta una ficha. Sin fichas, la petición se rechaza.
+
+Dos números, dos efectos: **R** es el ritmo sostenido que se permite, y **N** cuánto puede acelerar un cliente por un momento. Las personas usan las aplicaciones a ráfagas (abren una pantalla y se cargan diez cosas), así que una buena capacidad evita molestarlas sin dejar pasar a quien abusa de forma sostenida.
+
+## Otros algoritmos
+
+| Algoritmo | Cómo cuenta | Problema |
+| --- | --- | --- |
+| **Ventana fija** | 100 por minuto, el contador vuelve a 0 a cada minuto en punto | Se pueden hacer 100 a las 10:00:59 y otras 100 a las 10:01:00 |
+| **Ventana deslizante** | 100 en los últimos 60 segundos, contados desde ahora | Un poco más caro de calcular |
+| **Cubeta de fichas** | Fichas que se rellenan a ritmo fijo | Hay que elegir bien dos números |
+
+## Responder bien
+
+Al rechazar, la respuesta correcta es **429 Too Many Requests**, con `Retry-After` diciendo cuántos segundos esperar. Un cliente bien hecho lo respeta; si reintenta enseguida, solo empeora la cosa. Muchas APIs agregan además cabeceras con el cupo restante, como las que viste en la lección anterior.
+
+<Analogia titulo="Las fichas del juego">
+  En un salón de juegos te dan diez fichas al entrar, y una nueva cada minuto. Puedes gastar las diez de golpe en tu juego favorito, pero después juegas al ritmo de una por minuto.
+  <Fragment slot="rompe">
+    En el salón de juegos, cada persona tiene su tarjeta. En internet hay que decidir **quién es** cada cliente: si limitas por IP, toda una oficina detrás del mismo NAT comparte una cubeta, y un atacante con mil IP tiene mil cubetas. Por eso, cuando se puede, se limita por usuario o por clave de API.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Límites distintos para cosas distintas">
+  No todas las rutas cuestan lo mismo. Una página del catálogo, cacheada, puede aguantar cientos por segundo. El inicio de sesión, en cambio, merece un límite estricto por cuenta (cinco intentos fallidos y una pausa), para frenar a quien prueba contraseñas. Y una búsqueda cara puede tener su propio tope.
+</Nota>
+
+<BajoElCapo titulo="Contar entre muchos servidores">
+  Si tienes diez servidores detrás de un balanceador y cada uno cuenta por su cuenta, un cliente puede hacer diez veces su límite. Para un límite exacto, el contador vive en un almacén compartido y muy rápido, como Redis, y cada servidor lo consulta. Como eso agrega una consulta por petición, muchos sistemas aceptan un límite aproximado: cada servidor cuenta localmente y se sincronizan cada poco.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="rate-codigo"
+    pregunta="¿Qué código de estado HTTP indica que el cliente superó su límite de peticiones?"
+    opciones={['403', '404', '429', '503']}
+    correcta={2}
+    explicacion="429 Too Many Requests, idealmente con <code>Retry-After</code>."
+  />
+  <Opciones
+    id="rate-rafaga"
+    pregunta="Tu app del celular carga 15 cosas al abrirse, y el límite es una cubeta de capacidad 10 y relleno 5 por segundo. ¿Qué pasa y qué cambias?"
+    opciones={['Nada, funciona', 'Algunas de las 15 reciben 429 al abrir; subes la capacidad a 20, sin cambiar el ritmo sostenido', 'Bajas el relleno a 1', 'Quitas el límite']}
+    correcta={1}
+    explicacion="La capacidad es para las ráfagas. Subirla no deja pasar más tráfico sostenido."
+  />
+  <Escribe
+    id="rate-cabecera"
+    pregunta="¿Qué cabecera de respuesta le dice al cliente cuántos segundos debe esperar antes de reintentar?"
+    respuestas={['Retry-After', 'retry-after']}
+    ejemplo="Nombre-De-Cabecera"
+    pistas={['Significa «reintentar después».']}
+    explicacion="<code>Retry-After: 30</code> le pide esperar 30 segundos."
+  />
+</Ejercicios>

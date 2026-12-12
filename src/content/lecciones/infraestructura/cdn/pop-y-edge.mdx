@@ -1,0 +1,85 @@
+---
+titulo: PoP y edge
+linea: infraestructura
+tramo: cdn
+tema: pop-y-edge
+minutos: 8
+resumen: 'Cómo es una CDN por dentro: los puntos de presencia, los servidores del borde, los niveles de caché y por qué se instalan dentro de los IXP y de los proveedores.'
+intro: 'Cuando se dice que una CDN «está en Lima», no es un servidor en un escritorio: es una sala con decenas de máquinas, conectada a las redes de la ciudad. Esa sala es un <b>PoP</b>, y la capa de servidores que atiende a los visitantes se llama el <b>borde</b> (<i>edge</i>).'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en lo que hay dentro de un PoP y en dónde está conectado.'
+---
+import DentroPop from '../../../../components/ilustraciones/DentroPop.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<DentroPop />
+
+## Las palabras
+
+- **PoP** (*point of presence*): un lugar físico donde la CDN tiene equipos. Suele estar en un centro de datos donde se cruzan muchas redes.
+- **Borde** (*edge*): los servidores que reciben directamente a los visitantes. «En el edge» quiere decir «en el PoP más cercano al usuario».
+- **Origen**: tu servidor, detrás de todo.
+
+## Dónde se ponen
+
+Una CDN elige sus PoP donde puede llegar a más usuarios con menos saltos:
+
+- En los **IXP** (tramo 5), donde los proveedores se conectan entre sí: desde ahí, el PoP está a un salto de muchas redes.
+- **Dentro de los proveedores** de internet: algunas CDN y plataformas de video instalan servidores en la propia red del proveedor, gratis para él, porque le ahorran tráfico internacional. Ahí la copia queda literalmente en tu barrio.
+
+<Analogia titulo="Las sucursales de un banco">
+  Un banco no tiene una oficina central donde atiende a todo el país: tiene sucursales en cada ciudad, en las esquinas con más movimiento, y algunos cajeros dentro de supermercados.
+  <Fragment slot="rompe">
+    Cada sucursal tiene sus propios empleados y su propia caja, y no sabe qué pasa en las demás. Los PoP comparten configuración, reglas y certificados en segundos, y una purga llega a todos a la vez. Funcionan como una sola máquina repartida por el mundo.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Más PoP no siempre es mejor">
+  Con muchos PoP chicos, cada uno ve menos visitantes y tiene menos copias de cada cosa: la tasa de aciertos baja. Con pocos PoP grandes, aciertan más, pero quedan más lejos. Cada CDN busca su equilibrio, y por eso usan escudos y niveles de caché, que verás en dos lecciones.
+</Nota>
+
+<BajoElCapo titulo="Cómo se reparte el trabajo dentro del PoP">
+  Las peticiones que llegan a un PoP pasan por balanceadores (el tema del próximo tramo), que las reparten entre los servidores. Para que la caché rinda, se suele usar un **hash de la URL**: la misma URL va siempre al mismo servidor del PoP, así hay una sola copia por PoP y no una por servidor.
+</BajoElCapo>
+
+<Miralo titulo="¿A qué PoP llegaste?">
+  <Fragment slot="terminal">
+    ```
+    curl -s https://www.cloudflare.com/cdn-cgi/trace
+    ```
+
+    En sitios detrás de Cloudflare, esa dirección devuelve datos de tu conexión. La línea `colo=` es el código del aeropuerto de la ciudad del PoP que te atendió, por ejemplo `LIM`.
+  </Fragment>
+
+  Con otras CDN, busca en las cabeceras de respuesta códigos de ciudad en `x-served-by`, `x-amz-cf-pop` o `cf-ray`.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="pop-que"
+    pregunta="¿Qué es un PoP de una CDN?"
+    opciones={['Un tipo de archivo', 'Un lugar físico con servidores de la CDN, conectado a las redes de una ciudad', 'El servidor de origen', 'Un protocolo']}
+    correcta={1}
+    explicacion="Un punto de presencia: una sala con servidores del borde, cerca de los usuarios."
+  />
+  <Opciones
+    id="pop-ixp"
+    pregunta="¿Por qué las CDN ponen sus PoP en los IXP?"
+    opciones={['Porque la luz es más rápida ahí', 'Porque ahí se conectan muchos proveedores: desde un IXP, el PoP está a un salto de muchas redes', 'Por seguridad', 'Porque es obligatorio']}
+    correcta={1}
+    explicacion="En un IXP se cruzan las redes locales: es el lugar con más usuarios a menos saltos."
+  />
+  <Opciones
+    id="pop-hash"
+    pregunta="Dentro de un PoP con 50 servidores, ¿por qué conviene que la misma URL vaya siempre al mismo servidor?"
+    opciones={['Para que el servidor no se aburra', 'Para tener una sola copia por PoP en vez de 50, y que la caché acierte más', 'Para usar menos electricidad', 'Por el certificado']}
+    correcta={1}
+    explicacion="Si cada servidor tuviera su copia, cada URL fallaría 50 veces antes de estar en todos."
+  />
+</Ejercicios>

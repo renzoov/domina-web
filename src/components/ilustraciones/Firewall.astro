@@ -1,0 +1,50 @@
+---
+// Firewall: reglas que se leen de arriba abajo, la primera que coincide decide; con estado, las
+// respuestas a conexiones que tú abriste pasan solas; por defecto, se niega todo lo demás.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Un <b>firewall</b> mira cada paquete que quiere entrar o salir y lo compara con una lista de <b>reglas</b>: IP de origen, IP de destino, puerto y protocolo. Las lee de arriba abajo, y <b>la primera que coincide decide</b>.',
+  'Llega un paquete al puerto 443 desde cualquier lugar: coincide con la regla 1 y <b>pasa</b>. Es lo que queremos para un servidor web.',
+  'Llega un intento al puerto 22 (SSH, la administración remota) desde una IP desconocida. La regla 2 solo deja entrar a SSH desde la oficina, así que no coincide; ninguna otra tampoco, y cae en la última: <b>negar todo lo demás</b>.',
+  'Con <b>estado</b>: el firewall recuerda las conexiones abiertas. Si tu servidor le pide algo a otro, la respuesta entra sola, aunque ninguna regla abra ese puerto, porque es parte de una conversación que empezó adentro.',
+];
+const REGLAS = [
+  ['1', 'cualquiera', 'TCP 443', 'permitir', '#5cf2a6'],
+  ['2', '200.48.11.0/24', 'TCP 22', 'permitir', '#5cf2a6'],
+  ['3', 'conexión ya abierta', 'cualquiera', 'permitir', '#5cf2a6'],
+  ['4', 'cualquiera', 'cualquiera', 'negar', '#ff7a8e'],
+] as const;
+---
+<Ilustracion titulo="Las reglas, de arriba abajo" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Una tabla de reglas de firewall; un paquete al puerto 443 pasa, uno al 22 desde fuera se niega, y las respuestas de conexiones abiertas pasan.">
+    <rect x="240" y="30" width="460" height="200" rx="14" fill="rgba(13,7,32,0.95)" stroke="rgba(214,160,255,0.45)" />
+    <text x="256" y="56" class="ix">#</text><text x="284" y="56" class="ix">ORIGEN</text><text x="470" y="56" class="ix">DESTINO</text><text x="600" y="56" class="ix">ACCIÓN</text>
+    {REGLAS.map(([n, o, d, a, c], i) => (
+      <g>
+        <rect x="250" y={70 + i * 38} width="440" height="32" rx="8" fill="rgba(214,160,255,0.05)" />
+        <text x="256" y={91 + i * 38} class="is">{n}</text>
+        <text x="284" y={91 + i * 38} class="is">{o}</text>
+        <text x="470" y={91 + i * 38} class="is">{d}</text>
+        <text x="600" y={91 + i * 38} class="is" fill={c}>{a}</text>
+      </g>
+    ))}
+    <g data-desde="1" data-hasta="1">
+      <rect x="20" y="70" width="190" height="32" rx="8" class="caja" stroke="#3ef0ff" />
+      <text x="115" y="91" class="is" text-anchor="middle">→ TCP 443 · web</text>
+      <rect x="250" y="70" width="440" height="32" rx="8" fill="none" stroke="#5cf2a6" stroke-width="2" />
+      <text x="465" y="262" class="is" text-anchor="middle" fill="#5cf2a6">coincide con la regla 1 → pasa</text>
+    </g>
+    <g data-desde="2" data-hasta="2">
+      <rect x="20" y="108" width="190" height="32" rx="8" class="caja" stroke="#ff4fd8" />
+      <text x="115" y="129" class="is" text-anchor="middle">→ TCP 22 · 45.9.3.7</text>
+      <rect x="250" y="184" width="440" height="32" rx="8" fill="none" stroke="#ff7a8e" stroke-width="2" />
+      <text x="465" y="262" class="is" text-anchor="middle" fill="#ff7a8e">no es la oficina → cae en la regla 4 → negado</text>
+    </g>
+    <g data-desde="3">
+      <rect x="20" y="146" width="190" height="32" rx="8" class="caja" stroke="#ffe45c" />
+      <text x="115" y="167" class="is" text-anchor="middle">← respuesta de una API</text>
+      <rect x="250" y="146" width="440" height="32" rx="8" fill="none" stroke="#ffe45c" stroke-width="2" />
+      <text x="465" y="262" class="is" text-anchor="middle" fill="#ffe45c">la conversación empezó adentro → pasa</text>
+    </g>
+  </svg>
+</Ilustracion>

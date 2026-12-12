@@ -1,0 +1,92 @@
+---
+titulo: API gateway
+linea: infraestructura
+tramo: puertas-y-escudos
+tema: api-gateway
+minutos: 8
+resumen: 'La puerta única de las APIs: autenticar con claves o tokens, limitar, enrutar a cada servicio, registrar, transformar y versionar, y en qué se parece y se diferencia de un proxy inverso.'
+intro: 'Cuando una aplicación crece, se parte en muchos servicios: uno de usuarios, uno de pedidos, uno de pagos. Afuera, la app del celular y los socios no quieren conocer veinte direcciones. El <b>API gateway</b> les da una sola, y en esa puerta se resuelve todo lo que los servicios tienen en común.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate qué trabajo hacía cada servicio antes y qué trabajo hace el gateway por todos.'
+---
+import Gateway from '../../../../components/ilustraciones/Gateway.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Gateway />
+
+## Lo que hace un gateway
+
+| Función | Ejemplo |
+| --- | --- |
+| **Autenticar** | Comprobar la clave de API (`X-API-Key`) o el token (`Authorization: Bearer …`) y rechazar con **401** si falta o es inválido |
+| **Autorizar** | Este socio puede leer el catálogo, pero no crear pedidos: **403** |
+| **Limitar** | 100 peticiones por minuto para el plan gratuito, 10 000 para el pago: **429** si se pasa |
+| **Enrutar** | `/v1/pedidos` al servicio de pedidos, `/v1/pagos` al de pagos |
+| **Transformar** | Quitar campos internos, convertir formatos, unir la respuesta de varios servicios |
+| **Observar** | Registrar cada llamada: quién, qué, cuánto tardó, con qué código respondió |
+
+## ¿No es un proxy inverso?
+
+Por dentro, sí: un gateway es un proxy inverso con funciones pensadas para APIs. La diferencia es de enfoque. El proxy inverso de un sitio web se ocupa de TLS, caché y compresión. El gateway se ocupa de **quién** llama, **cuánto** puede llamar y **a qué** servicio va cada ruta. Muchos productos hacen las dos cosas.
+
+<Analogia titulo="La recepción de un hotel">
+  Los huéspedes no van a la cocina, a la lavandería o al mantenimiento: llaman a recepción. Recepción comprueba que estés alojado, anota el pedido y lo pasa al área que corresponde.
+  <Fragment slot="rompe">
+    Si la recepción del hotel se cierra, todavía puedes ir a la cocina caminando. Si el gateway se cae, todas las APIs quedan inaccesibles a la vez: es un punto único que hay que duplicar, como el balanceador del tramo anterior. Y cada petición pasa por él, así que tiene que ser muy rápido.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Versionar la API">
+  Las aplicaciones de celular viejas siguen funcionando meses después de una actualización, porque no todos actualizan. Si cambias tu API, las rompes. El gateway ayuda a mantener versiones a la vez: `/v1/` sigue respondiendo como antes (o traduce al formato nuevo), y `/v2/` usa la forma nueva.
+</Nota>
+
+<BajoElCapo titulo="Claves contra tokens">
+  Una **clave de API** es un texto fijo que identifica a una aplicación: simple, ideal para servidores que hablan con servidores, pero si se filtra hay que cambiarla a mano. Un **token** (como los de OAuth) se emite para un usuario, con permisos limitados y una fecha de vencimiento corta, normalmente minutos u horas; para seguir, la aplicación pide uno nuevo. Si se filtra, el daño dura poco.
+</BajoElCapo>
+
+<Miralo titulo="Una API pública">
+  <Fragment slot="terminal">
+    ```
+    curl -i https://api.github.com/users/octocat
+    ```
+
+    Mira las cabeceras de la respuesta: `x-ratelimit-limit`, `x-ratelimit-remaining` y `x-ratelimit-reset` te dicen cuántas llamadas te quedan y cuándo se renueva el cupo. Es el gateway contándote.
+  </Fragment>
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="gw-que"
+    pregunta="¿Cuál es la ventaja principal de poner un API gateway delante de muchos servicios?"
+    opciones={['Que los servicios se ejecutan más rápido', 'Que la autenticación, los límites, el enrutamiento y el registro se resuelven en un solo lugar', 'Que no hace falta HTTPS', 'Que se cachea todo']}
+    correcta={1}
+    explicacion="Los servicios dejan de repetir ese trabajo común, y los clientes solo conocen una dirección."
+  />
+  <Opciones
+    id="gw-codigos"
+    pregunta="Un cliente llama a la API sin clave. ¿Qué código debería responder el gateway?"
+    opciones={['200', '401', '404', '500']}
+    correcta={1}
+    explicacion="401: no se identificó. Si se identificó pero no tiene permiso, 403."
+  />
+  <Detective
+    id="gw-detective"
+    pregunta="Un socio se queja de que su integración dejó de funcionar a las 10:00 de cada día, durante unos minutos. Mira su registro. ¿Qué pasa?"
+    opciones={['El gateway se cae a las 10', 'Su proceso de las 10:00 manda una ráfaga que supera el límite de su plan, y el gateway responde 429 hasta que se renueva el cupo', 'Le cambiaron la clave', 'El certificado vence a diario']}
+    correcta={1}
+    pistas={['¿Qué significa 429?', 'Mira cuántas llamadas le quedan.']}
+    explicacion="La solución es repartir las llamadas en el tiempo, respetar <code>Retry-After</code>, o subir de plan."
+  >
+    <pre slot="figura">10:00:01  200  x-ratelimit-remaining: 3
+10:00:01  200  x-ratelimit-remaining: 0
+10:00:02  429  retry-after: 58
+10:00:02  429  retry-after: 58</pre>
+  </Detective>
+</Ejercicios>

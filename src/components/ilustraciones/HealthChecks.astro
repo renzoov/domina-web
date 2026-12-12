@@ -1,0 +1,48 @@
+---
+// Health checks: el balanceador pregunta cada pocos segundos a cada servidor; tras varios fallos
+// seguidos lo saca del reparto, y tras varios aciertos lo vuelve a meter.
+import Ilustracion from './Ilustracion.astro';
+const PASOS = [
+  'Cada 5 segundos, el balanceador le hace a cada servidor una pregunta simple: <code>GET /salud</code>. Un servidor sano responde <b>200</b> enseguida.',
+  'El servidor B empieza a fallar: responde 500, o tarda más de 2 segundos (el límite). Un fallo aislado no alcanza: puede ser un tropiezo.',
+  'Después de <b>3 fallos seguidos</b>, el balanceador lo marca como caído y deja de mandarle peticiones. Los visitantes no ven errores: A y C absorben el tráfico.',
+  'Cuando B vuelve a responder bien <b>2 veces seguidas</b>, el balanceador lo reincorpora. Los umbrales evitan que un servidor que falla a ratos entre y salga a cada momento.',
+];
+const FILAS = [['A', 70, '#3ef0ff'], ['B', 140, '#ff4fd8'], ['C', 210, '#5cf2a6']] as const;
+// Resultados de 10 chequeos por servidor: o = bien, x = falla
+const B = [
+  ['o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o'],
+  ['o', 'o', 'x', 'x', 'x', 'x', 'x', 'o', 'o', 'o'],
+  ['o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o'],
+];
+const desde = (k: number) => (k < 2 ? 0 : k < 4 ? 1 : k < 7 ? 2 : 3);
+---
+<Ilustracion titulo="¿Sigues vivo?" pasos={PASOS}>
+  <svg viewBox="0 0 720 300" role="img" aria-label="Chequeos de salud cada 5 segundos a tres servidores; el servidor B falla tres veces, sale del reparto y vuelve tras dos aciertos.">
+    <text x="20" y="36" class="ix">GET /salud cada 5 s →</text>
+    {FILAS.map(([n, y, c], f) => (
+      <g>
+        <rect x="20" y={y - 18} width="90" height="36" rx="8" class="caja" stroke={c} />
+        <text x="65" y={y + 5} class="is" text-anchor="middle" fill={c}>servidor {n}</text>
+        {B[f].map((r, k) => (
+          <g data-desde={desde(k)}>
+            <circle cx={150 + k * 52} cy={y} r="12" fill={r === 'o' ? 'rgba(92,242,166,0.18)' : 'rgba(255,122,142,0.2)'} stroke={r === 'o' ? '#5cf2a6' : '#ff7a8e'} />
+            <text x={150 + k * 52} y={y + 4} class="ix" text-anchor="middle" fill={r === 'o' ? '#5cf2a6' : '#ff7a8e'}>{r === 'o' ? '✓' : '✗'}</text>
+          </g>
+        ))}
+      </g>
+    ))}
+    <g data-desde="1" data-hasta="1">
+      <text x="280" y="176" class="ix" text-anchor="middle" fill="#ff7a8e">500 o tarda más de 2 s</text>
+    </g>
+    <g data-desde="2">
+      <rect x="326" y="118" width="156" height="44" rx="10" fill="none" stroke="#ff7a8e" stroke-dasharray="4 3" />
+      <text x="404" y="186" class="ix" text-anchor="middle" fill="#ff7a8e">3 fallos → fuera del reparto</text>
+    </g>
+    <g data-desde="3">
+      <rect x="482" y="118" width="104" height="44" rx="10" fill="none" stroke="#5cf2a6" stroke-dasharray="4 3" />
+      <text x="534" y="108" class="ix" text-anchor="middle" fill="#5cf2a6">2 aciertos → vuelve</text>
+      <text x="360" y="266" class="is" text-anchor="middle" fill="#e6c2ff">los umbrales evitan que entre y salga a cada rato</text>
+    </g>
+  </svg>
+</Ilustracion>

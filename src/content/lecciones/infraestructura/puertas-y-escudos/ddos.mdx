@@ -1,0 +1,82 @@
+---
+titulo: DDoS
+linea: infraestructura
+tramo: puertas-y-escudos
+tema: ddos
+minutos: 9
+resumen: 'Qué es un ataque de denegación de servicio distribuido: las botnets, los ataques de volumen con amplificación, los de protocolo y los de aplicación, y cómo se defienden los sitios con anycast y filtrado.'
+intro: 'Los ataques de las lecciones anteriores buscan entrar. Un <b>DDoS</b> no: busca que tu sitio deje de responder, tapándolo con más tráfico del que puede recibir. Contra eso no alcanza con un buen firewall en tu servidor, porque el golpe llega antes, al caño.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara el golpe en un solo servidor con el golpe repartido entre muchos PoP.'
+---
+import Ddos from '../../../../components/ilustraciones/Ddos.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ddos />
+
+## Tres tipos
+
+| Tipo | Qué agota | Ejemplo | Se defiende con |
+| --- | --- | --- | --- |
+| **Volumen** | El ancho de banda del enlace | Amplificación por DNS o NTP: respuestas enormes enviadas a tu IP | Capacidad enorme repartida (anycast) |
+| **Protocolo** | Tablas de conexiones del servidor o del firewall | SYN flood: saludos TCP que nunca terminan | Filtros en el borde, SYN cookies |
+| **Aplicación** | El procesador o la base de datos | Miles de `GET /buscar?q=…` caros, que parecen visitas | Caché, rate limiting, WAF, desafíos |
+
+## La amplificación
+
+En un ataque de volumen, el atacante manda pequeñas consultas por UDP (que no tiene saludo, tramo 6) a servidores abiertos mal configurados, pero **falsifica la IP de origen**: pone la tuya. Cada servidor responde a tu IP con una respuesta muchas veces más grande que la pregunta. Con pocos recursos propios, el atacante dirige un río de datos hacia ti.
+
+## Por qué ayuda una red grande
+
+Ningún servidor solo aguanta un ataque de cientos de gigabits. Las redes de protección (normalmente las mismas CDN) tienen una capacidad total enorme repartida en cientos de PoP. Con anycast (tramo 13), cada botnet ataca al PoP más cercano a ella: el golpe se reparte. Cada PoP descarta el tráfico de ataque y solo deja pasar lo limpio hacia tu origen.
+
+<Analogia titulo="Una multitud en la puerta">
+  Mil personas contratadas se paran en la puerta de una tienda sin intención de comprar. Los clientes de verdad no pueden entrar. La tienda no fue robada, pero tampoco vendió nada.
+  <Fragment slot="rompe">
+    En una tienda, verías que la multitud no compra. En internet, el tráfico de ataque se parece mucho al normal, y las «personas» son equipos infectados de gente común, en todo el mundo. Separar unas de otras requiere ver muchísimo tráfico y comparar patrones: por eso la defensa la hacen redes grandes que ven ataques todos los días.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Esconder el origen">
+  La protección de una CDN no sirve si el atacante conoce la IP real de tu servidor: ataca directo, saltándose la red de protección. Por eso, el firewall del origen solo acepta conexiones desde las IP de la CDN, y hay que cuidar que la IP real no aparezca en registros DNS viejos, en encabezados de correo o en subdominios olvidados.
+</Nota>
+
+<BajoElCapo titulo="SYN cookies">
+  En un SYN flood, el servidor reserva memoria por cada saludo empezado, esperando el ACK que nunca llega, hasta que se queda sin espacio. Con las **SYN cookies**, el servidor no guarda nada: codifica los datos de la conexión dentro del número de secuencia que responde. Si llega un ACK válido, reconstruye la conexión desde ese número. Los saludos falsos ya no ocupan memoria.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="ddos-que"
+    pregunta="¿Qué busca un ataque DDoS?"
+    opciones={['Robar datos', 'Que el servicio deje de responder a los usuarios legítimos', 'Cambiar el contenido de la página', 'Obtener contraseñas']}
+    correcta={1}
+    explicacion="Es una denegación de servicio: no entra, satura."
+  />
+  <Opciones
+    id="ddos-anycast"
+    pregunta="¿Por qué anycast ayuda contra un ataque de volumen?"
+    opciones={['Porque cifra el tráfico', 'Porque reparte el ataque entre cientos de PoP: cada uno recibe una parte que puede filtrar', 'Porque bloquea UDP', 'Porque oculta el dominio']}
+    correcta={1}
+    explicacion="Cada botnet llega a su PoP más cercano, y ningún punto recibe todo el golpe."
+  />
+  <Detective
+    id="ddos-detective"
+    pregunta="Tu sitio está detrás de una CDN con protección DDoS, pero igual cae durante un ataque. En el registro del firewall del origen ves esto. ¿Qué pasa?"
+    opciones={['La CDN no funciona', 'El atacante conoce la IP real del origen y ataca directo, sin pasar por la CDN', 'Falta un certificado', 'El DNS tiene TTL largo']}
+    correcta={1}
+    pistas={['¿De quién vienen esas conexiones?', '¿Son IP de la CDN?']}
+    explicacion="El origen debería aceptar solo las IP de la CDN, y su IP real no debería poder descubrirse."
+  >
+    <pre slot="figura">origen 203.0.113.20:443
+  conexiones desde IP de la CDN:       1 200
+  conexiones desde otras IP:         480 000
+  aceptadas: todas</pre>
+  </Detective>
+</Ejercicios>

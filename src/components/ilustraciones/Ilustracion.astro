@@ -58,9 +58,12 @@ const { titulo, pasos } = Astro.props;
   }
   .i-lienzo :global([data-desde]) { opacity: 0; }
   /* Estilos comunes para el texto y las líneas de los dibujos */
-  .i-lienzo :global(.it) { font: 700 15px var(--titulo); fill: var(--texto); }
-  .i-lienzo :global(.is) { font: 400 12px var(--mono); fill: var(--cuerpo); }
-  .i-lienzo :global(.ix) { font: 400 11px var(--mono); fill: var(--tenue); }
+  .i-lienzo :global(.it) { font: 700 15px var(--titulo); }
+  .i-lienzo :global(.it:not([fill])) { fill: var(--texto); }
+  .i-lienzo :global(.is) { font: 400 12px var(--mono); }
+  .i-lienzo :global(.is:not([fill])) { fill: var(--cuerpo); }
+  .i-lienzo :global(.ix) { font: 400 11px var(--mono); }
+  .i-lienzo :global(.ix:not([fill])) { fill: var(--tenue); }
   .i-lienzo :global(.il) { stroke: rgba(214, 160, 255, 0.45); stroke-width: 1.4; fill: none; }
   /* Si la caja trae su propio color de borde (atributo stroke), se respeta */
   .i-lienzo :global(.caja) { fill: rgba(13, 7, 32, 0.95); }

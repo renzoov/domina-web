@@ -1,0 +1,102 @@
+---
+titulo: Bots buenos y malos
+linea: infraestructura
+tramo: puertas-y-escudos
+tema: bots-buenos-y-malos
+minutos: 9
+resumen: 'El tráfico automático: qué bots conviene dejar pasar, cuáles frenar, robots.txt, cómo verificar un buscador, las señales para detectar bots y los desafíos.'
+intro: 'Una parte grande del tráfico de cualquier sitio no lo genera una persona sentada frente a una pantalla. Algunos de esos programas te traen visitas, otros te las roban, y casi todos dicen ser algo que no son. Separarlos es una de las tareas diarias de la puerta de un sitio.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Fíjate en qué señal delata a cada visitante y qué decisión toma el sistema.'
+---
+import Bots from '../../../../components/ilustraciones/Bots.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Bots />
+
+## Buenos, dudosos y malos
+
+| | Ejemplos | Qué hacer |
+| --- | --- | --- |
+| **Bienvenidos** | Buscadores, vistas previas de enlaces en las apps de mensajes, monitores de disponibilidad | Dejar pasar, después de verificarlos |
+| **Depende** | Rastreadores de IA, herramientas de SEO, comparadores de precios | Decidir según tu negocio; `robots.txt` y límites |
+| **No deseados** | Prueba de contraseñas, acaparadores de entradas, copia masiva de contenido, spam en formularios | Desafiar o bloquear |
+
+## robots.txt
+
+Es un archivo de texto en la raíz del sitio, `/robots.txt`, donde dices qué partes no quieres que los bots recorran:
+
+```
+User-agent: *
+Disallow: /carrito/
+Disallow: /buscar
+
+User-agent: RastreadorX
+Disallow: /
+```
+
+Es una **cortesía**, no una barrera: los bots respetuosos lo leen y obedecen; los maliciosos lo ignoran, o lo leen para saber dónde están las partes interesantes. Nunca pongas ahí rutas secretas.
+
+<Analogia titulo="La puerta de un museo">
+  En la entrada de un museo, los guías con credencial pasan directo. A los visitantes normales nadie les pide nada. Y si alguien entra corriendo cuarenta veces por hora con una cámara, el guardia le pide que se detenga.
+  <Fragment slot="rompe">
+    En el museo, el guardia ve las caras. En internet, cualquier programa puede decir que es un navegador en su `User-Agent`, y los bots sofisticados imitan movimientos del mouse y usan IP de hogares reales. Es una carrera continua: los detectores mejoran, los bots se adaptan.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Desafíos sin rompecabezas">
+  Los viejos CAPTCHA, con letras deformadas o semáforos, molestan a las personas y cada vez los resuelven mejor las máquinas. Hoy muchos desafíos son **invisibles**: el navegador ejecuta una prueba en segundo plano (calcular algo, mostrar que es un navegador real) y la persona ni se entera. Solo si las señales son muy dudosas se le pide hacer algo.
+</Nota>
+
+<BajoElCapo titulo="La huella del saludo TLS">
+  Cuando un cliente saluda con TLS (tramo 7), su primer mensaje lista versiones, algoritmos y extensiones en un orden que depende del programa: Chrome, Firefox, una librería de Python o una herramienta de línea de comandos saludan distinto. Esa combinación se resume en una **huella** (como JA3 o JA4). Si el `User-Agent` dice «Chrome» pero la huella es de una librería, alguien miente.
+</BajoElCapo>
+
+<Miralo titulo="El robots.txt de un sitio grande">
+  <Fragment slot="terminal">
+    ```
+    curl -s https://www.wikipedia.org/robots.txt | head -40
+    ```
+
+    Verás qué bots tienen reglas especiales y qué rutas se piden no recorrer. Prueba con otros sitios grandes: muchos ya tienen reglas para rastreadores de IA.
+  </Fragment>
+
+  También puedes abrir `/robots.txt` de cualquier sitio en el navegador.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="bot-robots"
+    pregunta="¿Qué protección da robots.txt contra un bot malicioso?"
+    opciones={['Lo bloquea', 'Ninguna: es una cortesía que solo respetan los bots que quieren respetarla', 'Lo hace más lento', 'Le pide contraseña']}
+    correcta={1}
+    explicacion="Es un pedido, no una barrera. Para los bots maliciosos hacen falta límites, desafíos o bloqueos."
+  />
+  <Opciones
+    id="bot-verificar"
+    pregunta="Un visitante dice ser el bot de un buscador en su User-Agent. ¿Cómo lo compruebas?"
+    opciones={['Creyéndole', 'Verificando que su IP pertenece a la empresa del buscador, con DNS inverso y luego directo', 'Mirando su color favorito', 'Pidiéndole un CAPTCHA']}
+    correcta={1}
+    explicacion="El User-Agent lo puede escribir cualquiera. La IP verificada, no."
+  />
+  <Detective
+    id="bot-detective"
+    pregunta="La página de inicio de sesión recibe muchísimos intentos fallidos. Mira el patrón. ¿Qué está pasando y qué harías?"
+    opciones={['Usuarios olvidadizos', 'Prueba masiva de contraseñas filtradas de otros sitios: muchas cuentas distintas, desde muchas IP, con una huella de librería; límite por cuenta, desafío y detección de bots', 'Un error del servidor', 'Un buscador indexando']}
+    correcta={1}
+    pistas={['¿Cuántas cuentas distintas prueba?', '¿La huella es de un navegador?']}
+    explicacion="Es <i>credential stuffing</i>: prueban pares de usuario y contraseña robados en otros sitios. La defensa combina límites por cuenta, desafíos y la verificación en dos pasos para los usuarios."
+  >
+    <pre slot="figura">POST /login   401   cuenta: ana.r@…     ip: 103.x   huella: librería
+POST /login   401   cuenta: jperez@…    ip: 186.x   huella: librería
+POST /login   401   cuenta: lucia88@…   ip: 41.x    huella: librería
+… 12 000 cuentas distintas en una hora</pre>
+  </Detective>
+</Ejercicios>

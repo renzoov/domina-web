@@ -1,0 +1,87 @@
+---
+titulo: Anycast y DNS geográfico
+linea: infraestructura
+tramo: cdn
+tema: anycast-y-dns-geografico
+minutos: 9
+resumen: 'Cómo llega cada visitante a su PoP más cercano: anycast (la misma IP anunciada desde muchos lugares, BGP decide) y DNS geográfico (una IP distinta según dónde preguntas).'
+intro: 'Una CDN tiene cientos de PoP, pero tu dominio es uno solo. Algo tiene que hacer que alguien en Lima termine en Lima y alguien en Madrid termine en Madrid. Hay dos formas de lograrlo, y las dos usan piezas que ya conoces: <b>BGP</b> y el <b>DNS</b>.'
+guia:
+  titulo: Qué mirar en la ilustración
+  texto: 'Compara la IP de cada PoP con anycast y con DNS geográfico. Y fíjate en qué pasa cuando un PoP se cae.'
+---
+import Anycast from '../../../../components/ilustraciones/Anycast.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Miralo from '../../../../components/Miralo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Anycast />
+
+## Dos estrategias
+
+| | Anycast | DNS geográfico |
+| --- | --- | --- |
+| **Cómo** | La misma IP se anuncia desde todos los PoP; BGP elige el más «cercano» | El DNS responde una IP distinta según de dónde viene la consulta |
+| **Quién decide** | Las rutas de internet | El servidor DNS de la CDN |
+| **Si un PoP cae** | Deja de anunciar la IP: en segundos el tráfico va a otro | El DNS deja de darlo, pero hay que esperar el TTL |
+| **Punto débil** | «Cercano» para BGP no siempre es cercano en kilómetros | Se equivoca si tu resolvedor DNS está lejos de ti |
+
+Muchas CDN combinan las dos: DNS para elegir una región, anycast dentro de ella.
+
+## Por qué el resolvedor importa
+
+En el DNS geográfico, el servidor de la CDN no ve tu IP: ve la del **resolvedor** que pregunta por ti (tramo 3). Si usas un resolvedor público que te atiende desde otro país, la CDN cree que estás allá. Para corregirlo existe **EDNS Client Subnet**: el resolvedor agrega a la consulta una parte de tu IP, para que la CDN sepa tu zona aproximada.
+
+<Analogia titulo="El número de emergencias">
+  Marcas el mismo número corto en cualquier ciudad, y siempre te atiende la central de tu zona. Nadie te pregunta dónde estás antes de conectarte: la red telefónica te lleva a la central más cercana. Eso es anycast.
+  <Fragment slot="rompe">
+    La central telefónica más cercana es siempre la de tu ciudad. En internet, BGP elige la ruta con menos redes de por medio, no la de menos kilómetros: a veces, por acuerdos entre proveedores, un visitante de Lima termina en un PoP de Miami aunque haya uno en Lima. Las CDN vigilan y ajustan sus anuncios para evitarlo.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Anycast y las conexiones largas">
+  Anycast funciona muy bien para conexiones cortas. Si las rutas de BGP cambian en medio de una conexión TCP larga, los paquetes pueden empezar a llegar a otro PoP que no conoce esa conexión, y se corta. Por eso es ideal para DNS (un paquete y su respuesta) y para la web, y se cuida más para descargas o streams muy largos.
+</Nota>
+
+<BajoElCapo titulo="Los servidores raíz del DNS">
+  Hay 13 nombres de servidores raíz del DNS, de `a.root-servers.net` a `m.root-servers.net`. Pero no son 13 máquinas: gracias a anycast, cada uno existe en decenas o cientos de lugares del mundo, con la misma IP. En total son más de 1800 instancias. Por eso el DNS raíz casi nunca se nota lento, y es tan difícil de tumbar.
+</BajoElCapo>
+
+<Miralo titulo="Una IP, muchos lugares">
+  <Fragment slot="terminal">
+    ```
+    traceroute 1.1.1.1
+    ```
+
+    (En Windows, `tracert 1.1.1.1`.) Esa IP, la del resolvedor público de Cloudflare, usa anycast: los últimos saltos te muestran que llegas a un servidor de tu país, no a uno en Estados Unidos. Una persona en otro continente que haga lo mismo llega a otro servidor, con la misma IP.
+  </Fragment>
+
+  Prueba también `nslookup www.wikipedia.org`: con DNS geográfico, en otro país la respuesta podría ser otra IP.
+</Miralo>
+
+<Ejercicios>
+  <Opciones
+    id="any-que"
+    pregunta="¿Qué es anycast?"
+    opciones={['Una IP distinta para cada visitante', 'La misma IP anunciada desde muchos lugares; las rutas de internet llevan a cada uno al más cercano', 'Un tipo de cifrado', 'Un registro DNS']}
+    correcta={1}
+    explicacion="Varios PoP anuncian por BGP la misma red. Cada router manda los paquetes por su mejor ruta, que suele terminar en el PoP cercano."
+  />
+  <Opciones
+    id="any-geo"
+    pregunta="Con DNS geográfico, usas un resolvedor DNS público que te atiende desde otro país. ¿Qué puede pasar?"
+    opciones={['Nada', 'La CDN cree que estás en ese otro país y te da la IP de un PoP lejano', 'El DNS falla', 'Se pierde el candado']}
+    correcta={1}
+    explicacion="El DNS de la CDN ve la ubicación del resolvedor, no la tuya. EDNS Client Subnet ayuda a corregirlo."
+  />
+  <Opciones
+    id="any-caida"
+    pregunta="Se cae un PoP. ¿Con cuál de las dos estrategias el tráfico se mueve más rápido a otro PoP?"
+    opciones={['Con DNS geográfico, porque es instantáneo', 'Con anycast: el PoP deja de anunciar la IP y BGP redirige en segundos, sin esperar ningún TTL', 'Son iguales', 'Con ninguna']}
+    correcta={1}
+    explicacion="Con DNS hay que esperar a que venzan las respuestas en caché. Con anycast, el cambio es de enrutamiento."
+  />
+</Ejercicios>
