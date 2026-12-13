@@ -70,4 +70,13 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
     correcta={1}
     explicacion="Es el caso ideal de serverless: tráfico muy irregular. Hay que cuidar, eso sí, que la base de datos aguante el pico."
   />
+  <Opciones
+    id="reto9-creador"
+    etiqueta="Ejercicio · ¿quién lo creó?"
+    pregunta="Las tablas, filas y relaciones de casi todas las bases de datos salen del modelo relacional. ¿Quién lo inventó?"
+    opciones={["Edgar F. Codd", "Eric Allman", "Rob McCool", "Igor Sysoev"]}
+    correcta={0}
+    pistas={["Trabajaba en IBM en 1970."]}
+    explicacion="<b>Edgar F. Codd</b>, en IBM. <b>Allman</b> creó syslog, la forma clásica de guardar logs; <b>McCool</b>, CGI, para generar páginas al momento; <b>Sysoev</b>, el servidor nginx."
+  />
 </Ejercicios>

@@ -94,4 +94,13 @@ import Ordena from '../../../../components/ejercicios/Ordena.astro';
     correcta={1}
     explicacion="El DNS cifrado da <b>privacidad</b> en el camino; DNSSEC da <b>autenticidad</b> a la respuesta. Son complementarios."
   />
+  <Opciones
+    id="reto3-creador"
+    etiqueta="Ejercicio · ¿quién lo creó?"
+    pregunta="Antes del DNS, los nombres de todas las máquinas estaban en un solo archivo, HOSTS.TXT, que se actualizaba a mano. ¿Quién inventó el DNS para reemplazarlo?"
+    opciones={["Elizabeth «Jake» Feinler", "Paul Mockapetris", "Paul Hoffman", "Jon Postel"]}
+    correcta={1}
+    pistas={["Lo diseñó en 1983, a pedido de otra de las personas de la lista."]}
+    explicacion="<b>Paul Mockapetris</b>, en 1983, a pedido de <b>Jon Postel</b>. <b>Jake Feinler</b> dirigía el equipo que mantenía HOSTS.TXT y eligió los nombres .com, .edu y .org; <b>Paul Hoffman</b> coescribió DNS sobre HTTPS en 2018."
+  />
 </Ejercicios>

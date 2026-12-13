@@ -78,4 +78,13 @@ ahora: Vary: Accept-Encoding, Cookie`}</pre>
     correcta={1}
     explicacion="Con <code>stale-while-revalidate</code>, nadie espera al vencer: la caché revalida una vez por detrás y sigue sirviendo."
   />
+  <Opciones
+    id="reto11-creador"
+    etiqueta="Ejercicio · ¿quién lo creó?"
+    pregunta="¿Quién propuso <code>stale-while-revalidate</code>: servir lo viejo mientras se pide lo nuevo?"
+    opciones={["Mark Nottingham", "Roy Fielding", "Jim Gettys", "Patrick McManus"]}
+    correcta={0}
+    pistas={["Pasó años presidiendo el grupo de HTTP en el IETF."]}
+    explicacion="<b>Mark Nottingham</b>, en 2010. <b>Fielding</b> y <b>Gettys</b> escribieron HTTP/1.1, de donde vienen Cache-Control y ETag; <b>McManus</b> coescribió DNS sobre HTTPS y Alt-Svc."
+  />
 </Ejercicios>
