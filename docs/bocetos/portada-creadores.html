@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portada «Nadie la inventó solo»: alternativas</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fondo:#0b0617;--hondo:#07030f;--sup:rgba(19,11,37,.9);--sup2:#1b1034;--borde:rgba(214,160,255,.13);--borde2:rgba(214,160,255,.26);--texto:#f4edff;--cuerpo:#dcd2f6;--tenue:#c2b6e9;--l1:#ff4fd8;--l2:#3ef0ff;--l3:#ffe45c;--ok:#5cf2a6;--mal:#ff7a8e;--mono:'IBM Plex Mono',monospace;--tit:'Space Grotesk',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse 120% 60% at 50% -10%,#2c0d4d 0%,var(--fondo) 55%) fixed,var(--fondo);color:var(--cuerpo);font:16px/1.55 'IBM Plex Sans',sans-serif}
+main{max-width:1240px;margin:0 auto;padding:40px 20px 80px}
+h1.t{font:700 clamp(32px,5vw,46px)/1.05 var(--tit);color:var(--texto);margin:0 0 10px}
+.intro{max-width:72ch;margin:0 0 8px}
+a{color:var(--l2);text-underline-offset:3px}
+.indice{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.indice a{font:600 13px var(--mono);color:var(--cuerpo);background:var(--sup2);border:1px solid var(--borde2);border-radius:999px;padding:6px 12px;text-decoration:none}
+.indice a:hover{border-color:var(--l2);color:var(--l2)}
+.op{border:1px solid var(--borde2);border-radius:16px;background:rgba(7,3,15,.55);margin-top:28px;scroll-margin-top:16px}
+.op>header{padding:12px 18px;border-bottom:1px solid var(--borde)}
+.op>header b{font:700 20px/1 var(--tit);color:var(--l2);margin-right:8px}
+.op>header strong{color:var(--texto);font-weight:600}
+.op>header p{margin:4px 0 0;font-size:13.5px;color:var(--tenue)}
+/* Réplica del bloque de portada (mismos márgenes y títulos que index.astro) */
+.sec{padding:clamp(24px,4vw,44px) clamp(18px,3vw,36px)}
+.etq{font:400 .78rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--l2);margin:0}
+.sec h2{font:700 clamp(1.7rem,3.6vw,2.5rem)/1.1 var(--tit);letter-spacing:-.02em;color:var(--texto);margin:8px 0 10px}
+.sec h2 .dg{background:linear-gradient(90deg,var(--l1),var(--l2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec .in{max-width:64ch;margin:0 0 26px;color:var(--cuerpo)}
+.mas{display:inline-flex;gap:8px;align-items:center;margin-top:22px;font:600 14px var(--mono);color:var(--l2);text-decoration:none;border-bottom:1px solid currentColor}
+/* Letras en línea: el nombre sigue partiéndose solo en los espacios, y los espacios no se revuelven */
+.ltr{display:inline}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.p1 .fila>*{opacity:1}}
+
+/* ── 1 · traceroute a la internet ── */
+.p1{background:var(--hondo);border:1px solid var(--borde2);border-radius:12px;padding:16px 18px;font:400 14px/1.9 var(--mono);overflow-x:auto}
+.p1 .cmd{color:var(--ok)}
+.p1 .cmd span{color:var(--texto)}
+/* Una sola rejilla para todas las filas (display:contents), así las columnas siempre quedan alineadas */
+.p1 .filas{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:0 18px;white-space:nowrap}
+.p1 .fila{display:contents}
+.p1 .fila>*{opacity:0;animation:aparece .4s forwards;animation-delay:calc(var(--i)*.35s + .3s)}
+@keyframes aparece{to{opacity:1}}
+.p1 .h{color:var(--tenue);text-align:right}
+.p1 .fila>.nm{color:var(--texto);font-weight:600;animation:aparece .4s forwards,sondeo 5.4s linear infinite;animation-delay:calc(var(--i)*.35s + .3s),calc(var(--i)*.6s + 3.5s)}
+@keyframes sondeo{0%,12%{color:var(--l3);text-shadow:0 0 10px var(--l3),0 0 22px rgba(255,228,92,.5)}25%,100%{color:var(--texto);text-shadow:none}}
+.p1 .x{color:var(--tenue)}
+.p1 .a{color:var(--l1);text-align:right}
+.p1 .nm,.p1 .x{overflow:hidden;text-overflow:ellipsis}
+.p1 .cur{display:inline-block;width:9px;height:16px;background:var(--ok);vertical-align:-3px;animation:parp 1s steps(1) infinite}
+@keyframes parp{50%{opacity:0}}
+
+/* ── 2 · Cabecera de protocolo gigante ── */
+.p2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--l2);border-radius:10px;overflow:hidden}
+.p2>div{padding:12px 16px;border-right:1px solid rgba(62,240,255,.35);border-bottom:1px solid rgba(62,240,255,.35)}
+.p2>div:nth-child(3n){border-right:0}
+.p2>div:nth-last-child(-n+3){border-bottom:0}
+.p2 small{display:block;font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--l2);opacity:.85}
+.p2 small i{font-style:normal;color:var(--l3)}
+.p2 .nm{display:block;font:600 17px/1.35 var(--mono);color:var(--texto);margin-top:4px}
+.p2 .ltr.gira{color:var(--l2);text-shadow:0 0 8px var(--l2)}
+@media(max-width:800px){.p2{grid-template-columns:1fr}.p2>div{border-right:0!important;border-bottom:1px solid rgba(62,240,255,.35)!important}}
+
+/* ── 3 · Relevo: un paquete pasa de mano en mano ── */
+.p3{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;padding-top:30px}
+.p3::before{content:'';position:absolute;top:36px;left:calc(100%/18);right:calc(100%/18);height:2px;background:linear-gradient(90deg,var(--l1),var(--l2),var(--l3))}
+/* Salta de centro en centro de las 9 columnas: (2k+1)/18 del ancho, un salto por segundo */
+.p3 .pk{position:absolute;top:30px;width:14px;height:14px;margin-left:-7px;transform:rotate(45deg);background:var(--l3);box-shadow:0 0 14px var(--l3);animation:relevo 9s steps(9,jump-none) infinite}
+@keyframes relevo{from{left:calc(100%/18)}to{left:calc(100%*17/18)}}
+.p3 .nd{text-align:center;position:relative}
+.p3 .nd::before{content:'';display:block;width:14px;height:14px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--l2);background:var(--fondo);animation:llega 9s infinite;animation-delay:calc(var(--i)*1s)}
+@keyframes llega{0%,10%{background:var(--l3);border-color:var(--l3);box-shadow:0 0 14px var(--l3)}12%,100%{background:var(--fondo);border-color:var(--l2);box-shadow:none}}
+.p3 .an{font:600 13px var(--mono);color:var(--l3)}
+.p3 .nm{display:block;font:700 15px/1.2 var(--tit);margin:4px 0;background:linear-gradient(100deg,var(--texto) 0%,var(--texto) 40%,var(--l2) 50%,var(--texto) 60%,var(--texto) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 3s linear infinite;animation-delay:calc(var(--i)*-.33s)}
+@keyframes brillo{from{background-position:100% 0}to{background-position:0 0}}
+.p3 .x{font-size:12.5px;color:var(--tenue);line-height:1.35}
+@media(max-width:900px){.p3{grid-template-columns:repeat(3,1fr);row-gap:26px}.p3::before,.p3 .pk{display:none}}
+
+/* ── 4 · Línea de metro ── */
+.p4{overflow-x:auto;padding-bottom:6px}
+.p4 svg{display:block;min-width:1000px;width:100%;height:auto}
+.p4 .via{stroke:var(--l1);stroke-width:6;fill:none;filter:drop-shadow(0 0 6px rgba(255,79,216,.6))}
+.p4 .est{fill:var(--fondo);stroke:var(--texto);stroke-width:4}
+.p4 .tren{fill:var(--l2);filter:drop-shadow(0 0 8px var(--l2));animation:tren 10s linear infinite}
+@keyframes tren{from{transform:translateX(0)}to{transform:translateX(820px)}}
+.p4 .anio{font:600 14px var(--mono);fill:var(--l3);text-anchor:middle}
+.p4 .x{font:400 12px 'IBM Plex Sans';fill:var(--tenue);text-anchor:middle}
+.p4 .nm{font:700 15px var(--tit);fill:var(--texto);text-anchor:middle}
+.p4 .nm tspan{animation:olaSvg 3s ease-in-out infinite}
+@keyframes olaSvg{0%,30%,100%{fill:var(--texto)}15%{fill:#ffb3ef}}
+
+/* ── 5 · Créditos de película ── */
+.p5{position:relative;height:360px;overflow:hidden;text-align:center;-webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.p5 .rollo{animation:creditos 26s linear infinite}
+.p5:hover .rollo{animation-play-state:paused}
+@keyframes creditos{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.p5 .cr{padding:16px 0}
+.p5 .x{font:600 11.5px var(--mono);letter-spacing:.32em;text-transform:uppercase;color:var(--l1)}
+.p5 .nm{display:block;font:700 clamp(24px,3.4vw,34px)/1.2 var(--tit);color:var(--texto);margin:6px 0 2px;animation:respira 3s ease-in-out infinite}
+@keyframes respira{50%{text-shadow:0 0 16px var(--l1),0 0 34px rgba(255,79,216,.45)}}
+.p5 .an{font:600 13px var(--mono);color:var(--l3)}
+
+/* ── 6 · Mapa de red ── */
+.p6{position:relative;aspect-ratio:16/7;min-height:340px}
+.p6 svg{position:absolute;inset:0;width:100%;height:100%}
+.p6 .enl{stroke:var(--l2);stroke-width:1.5;stroke-dasharray:6 8;fill:none;opacity:.7;animation:flujo 1.4s linear infinite}
+@keyframes flujo{to{stroke-dashoffset:-28}}
+.p6 .no{position:absolute;transform:translate(-50%,-50%);text-align:center;width:170px}
+/* El texto va sobre un fondo opaco para que los enlaces pasen por detrás */
+.p6 .no .nm,.p6 .no .an,.p6 .no .x{position:relative;width:fit-content;margin-inline:auto;padding:0 6px;background:var(--hondo);border-radius:4px}
+.p6 .no::before{content:'';display:block;width:12px;height:12px;margin:0 auto 6px;transform:rotate(45deg);background:var(--l3);box-shadow:0 0 12px var(--l3)}
+.p6 .nm{display:block;font:700 15px/1.2 var(--tit);color:#ffd6f6;text-shadow:0 0 4px #fff,0 0 10px var(--l1),0 0 22px var(--l1);animation:tubo 5s infinite;animation-delay:calc(var(--i)*-.7s)}
+@keyframes tubo{0%,90%,100%{opacity:1}91%{opacity:.35}92%{opacity:1}95%{opacity:.55}96%{opacity:1}}
+.p6 .an{font:600 12px var(--mono);color:var(--l3)}
+.p6 .x{display:block;font-size:12px;color:var(--tenue);line-height:1.3}
+@media(max-width:800px){.p6{aspect-ratio:auto}.p6 svg{display:none}.p6 .no{position:static;transform:none;width:auto;margin-bottom:14px}}
+
+/* ── 7 · Tarjetas de neón ── */
+.p7{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.p7 article{position:relative;padding:18px;border-radius:14px;background:var(--sup);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);overflow:hidden}
+.p7 article:nth-child(3n+1){--c:var(--l1)}.p7 article:nth-child(3n+2){--c:var(--l2)}.p7 article:nth-child(3n){--c:var(--l3)}
+.p7 .an{position:absolute;right:12px;top:6px;font:700 40px/1 var(--mono);color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--c) 60%,transparent)}
+.p7 .nm{position:relative;display:block;font:700 19px/1.2 var(--tit);color:#fff;text-shadow:0 0 4px #fff,0 0 12px var(--c),0 0 26px var(--c);animation:tubo 4s infinite;animation-delay:calc(var(--i)*-1.3s);margin-top:26px}
+.p7 .x{position:relative;margin:6px 0 0;font-size:14px;color:var(--cuerpo)}
+@media(max-width:800px){.p7{grid-template-columns:1fr}}
+
+/* ── 8 · Línea de tiempo con años gigantes ── */
+.p8{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
+.p8 div{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--borde)}
+.p8 .an{font:700 38px/1 var(--mono);color:transparent;-webkit-text-stroke:1.2px var(--l2);grid-row:span 2}
+.p8 .nm{font:700 17px/1.2 var(--tit);background:linear-gradient(90deg,var(--l1),var(--l2),var(--l3),var(--l1));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fluir 6s linear infinite;animation-delay:calc(var(--i)*-.6s)}
+@keyframes fluir{to{background-position:300% 0}}
+.p8 .x{font-size:13.5px;color:var(--tenue)}
+@media(max-width:900px){.p8{grid-template-columns:1fr}}
+
+/* ── 9 · Marquesina en dos sentidos ── */
+.p9{display:grid;gap:14px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.p9 .cinta{display:flex;width:max-content;animation:cinta 40s linear infinite}
+.p9 .cinta.b{animation-direction:reverse;animation-duration:48s}
+.p9:hover .cinta{animation-play-state:paused}
+@keyframes cinta{to{transform:translateX(-50%)}}
+.p9 .it{display:flex;align-items:baseline;gap:10px;padding:0 22px;white-space:nowrap}
+.p9 .it::after{content:'';width:9px;height:9px;transform:rotate(45deg);background:var(--l3);box-shadow:0 0 8px var(--l3);margin-left:22px;align-self:center}
+.p9 .nm{font:700 clamp(26px,3.6vw,40px)/1.1 var(--tit)}
+.p9 .a .ltr{animation:marquesina 2.4s linear infinite;animation-delay:calc(var(--l)*-150ms)}
+@keyframes marquesina{0%,100%{color:var(--l1)}33%{color:var(--l2)}66%{color:var(--l3)}}
+.p9 .b .nm{color:transparent;-webkit-text-stroke:1.2px var(--l2);animation:contorno 3s ease-in-out infinite}
+@keyframes contorno{50%{-webkit-text-stroke-color:var(--l1);filter:drop-shadow(0 0 8px rgba(255,79,216,.6))}}
+.p9 .meta{font:600 13px var(--mono);color:var(--tenue)}
+.p9 .meta b{color:var(--l3)}
+
+/* ── 10 · Sobres dentro de sobres ── */
+.p10{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}
+.p10 .capa{border:1.5px solid var(--c);border-radius:14px;padding:12px 14px 14px;background:color-mix(in srgb,var(--c) 5%,transparent)}
+.p10 .capa .capa{margin-top:10px}
+.p10 .c1{--c:var(--l1)}.p10 .c2{--c:var(--l2)}.p10 .c3{--c:var(--l3)}.p10 .c4{--c:var(--ok)}
+.p10 small{display:block;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.p10 .nm{font:700 17px/1.25 var(--tit);color:var(--texto)}
+.p10 .nm .ltr{animation:barrido 2.8s linear infinite;animation-delay:calc(var(--l)*70ms + var(--i)*.5s)}
+@keyframes barrido{0%,20%,100%{color:var(--texto);text-shadow:none}8%{color:var(--c);text-shadow:0 0 10px var(--c),0 0 20px var(--c)}}
+.p10 .nucleo{margin-top:10px;padding:10px;border-radius:10px;border:1px dashed var(--borde2);text-align:center;font:600 13px var(--mono);color:var(--tenue)}
+.p10 ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.p10 li{padding:10px 14px;border-left:3px solid var(--l2);background:linear-gradient(90deg,rgba(62,240,255,.07),transparent);border-radius:0 10px 10px 0;--c:var(--l2)}
+.p10 li .an{font:600 12.5px var(--mono);color:var(--l3);margin-right:8px}
+.p10 li .x{display:block;font-size:13px;color:var(--tenue)}
+@media(max-width:900px){.p10{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1 class="t">Portada: «Nadie la inventó solo»</h1>
+  <p class="intro">Diez formas de la sección de la portada que cuenta quién creó internet. Cada boceto reproduce el bloque tal como iría en la portada (etiqueta, título e intro), y en todos el nombre de cada persona tiene una animación que no se detiene. Elige uno por número.</p>
+  <nav class="indice" id="indice"></nav>
+  <div id="ops"></div>
+</main>
+
+<script>
+// Hitos (todos salen de src/data/autores.ts)
+const H = [
+  { a: '1964', n: 'Paul Baran y Donald Davies', x: 'Partir los mensajes en paquetes', h: '/viaje/cruzar-internet/paquetes' },
+  { a: '1969', n: 'Leonard Kleinrock', x: 'Primer mensaje de ARPANET: «LO»' },
+  { a: '1969', n: 'Steve Crocker', x: 'Escribe el RFC 1' },
+  { a: '1974', n: 'Vint Cerf y Bob Kahn', x: 'Diseñan TCP/IP' },
+  { a: '1983', n: 'Paul Mockapetris', x: 'Inventa el DNS' },
+  { a: '1984', n: 'Jake Feinler', x: 'Elige .com, .edu y .org' },
+  { a: '1989', n: 'Tim Berners-Lee', x: 'Propone la web' },
+  { a: '1995', n: 'Taher Elgamal', x: 'Crea SSL, el candado' },
+  { a: '2012', n: 'Jim Roskind', x: 'Diseña QUIC, la base de HTTP/3' },
+];
+const letras = (t, extra = '') => [...t].map((c, i) => `<span class="ltr" style="--l:${i}${extra}">${c}</span>`).join('');
+const MAS = '<a class="mas" href="#">Conoce a las 147 personas detrás de este curso →</a>';
+const CAB = `<p class="etq">Quién la creó</p><h2>Nadie la inventó <span class="dg">solo</span></h2>
+  <p class="in">Un lenguaje de programación suele tener un autor. Internet no: es un relevo de cientos de personas que, durante sesenta años, resolvieron un problema cada una. Estas son algunas. En cada lección verás quién creó lo que estás aprendiendo.</p>`;
+
+const OPS = [
+  { t: 'traceroute a la internet', d: 'Una terminal que traza la ruta de la internet: cada salto es una persona. Las filas aparecen una a una y después un sondeo recorre los nombres sin parar, encendiéndolos en amarillo.',
+    h: () => `<div class="p1"><div class="cmd">$ <span>traceroute internet</span></div><div class="filas">
+      ${H.map((p, i) => `<div class="fila" style="--i:${i}"><span class="h">${i + 1}</span><span class="nm" style="--i:${i}">${p.n}</span><span class="x">${p.x}</span><span class="a">${p.a}</span></div>`).join('')}
+      <div class="fila" style="--i:${H.length}"><span class="h">…</span><span class="x">y 138 saltos más <span class="cur"></span></span></div></div></div>` },
+  { t: 'Cabecera de protocolo gigante', d: 'La franja de las lecciones en grande: cada persona es un campo. Una y otra vez, un nombre al azar se revuelve como bits y vuelve a su sitio.',
+    h: () => `<div class="p2">${H.map((p) => `<div><small><i>${p.a}</i> · ${p.x}</small><span class="nm" data-revuelve>${letras(p.n)}</span></div>`).join('')}</div>` },
+  { t: 'Relevo', d: 'Un paquete salta de persona en persona por una línea de neón y el punto se enciende cuando llega. Los nombres tienen un brillo que los recorre sin parar, desfasado entre ellos.',
+    h: () => `<div class="p3"><span class="pk"></span>${H.map((p, i) => `<div class="nd" style="--i:${i}"><span class="an">${p.a}</span><span class="nm" style="--i:${i}">${p.n}</span><span class="x">${p.x}</span></div>`).join('')}</div>` },
+  { t: 'Línea de metro', d: 'Como el andén de domina-git, en rosa: un tren cian recorre las estaciones. Los nombres arriba y abajo de la vía, con una ola de color que pasa por sus letras.',
+    h: () => { const W = 1000, x0 = 90, dx = (W - 180) / (H.length - 1);
+      return `<div class="p4"><svg viewBox="0 0 ${W} 230" role="img" aria-label="Línea de metro con nueve estaciones">
+        <path class="via" d="M${x0 - 40} 115H${W - 50}"/><rect class="tren" x="${x0 - 14}" y="109" width="28" height="12" rx="6"/>
+        ${H.map((p, i) => { const x = x0 + i * dx, arriba = i % 2 === 0, y = arriba ? 30 : 160;
+          return `<circle class="est" cx="${x}" cy="115" r="10"/><text class="anio" x="${x}" y="${arriba ? y : y - 4}">${p.a}</text>
+          <text class="nm" x="${x}" y="${(arriba ? y : y - 4) + 22}">${[...p.n.split(' y ')[0]].map((c, j) => `<tspan style="animation-delay:${(j * 60) + i * 200}ms">${c}</tspan>`).join('')}</text>
+          ${p.n.includes(' y ') ? `<text class="nm" x="${x}" y="${(arriba ? y : y - 4) + 40}">${[...('y ' + p.n.split(' y ')[1])].map((c, j) => `<tspan style="animation-delay:${(j * 60) + i * 200 + 500}ms">${c}</tspan>`).join('')}</text>` : ''}
+          <text class="x" x="${x}" y="${(arriba ? y : y - 4) + (p.n.includes(' y ') ? 58 : 40)}">${p.x.length > 22 ? p.x.slice(0, 21) + '…' : p.x}</text>`; }).join('')}
+      </svg></div>`; } },
+  { t: 'Créditos de película', d: 'Los nombres suben sin fin, como al final de una película, con el papel arriba en versalitas. Cada nombre respira un halo rosa. Al pasar el mouse se detiene.',
+    h: () => { const c = H.map((p) => `<div class="cr"><span class="x">${p.x}</span><span class="nm">${p.n}</span><span class="an">${p.a}</span></div>`).join('');
+      return `<div class="p5"><div class="rollo">${c}${c}</div></div>`; } },
+  { t: 'Mapa de red', d: 'Las personas como nodos de una red, unidas por enlaces por los que fluyen datos. Cada nombre es un tubo de neón que parpadea a su ritmo.',
+    h: () => { const P = [[8, 22], [26, 70], [38, 20], [52, 60], [64, 18], [74, 78], [83, 36], [93, 72], [94, 12]];
+      return `<div class="p6"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="enl" vector-effect="non-scaling-stroke" d="M${P.map((q) => q.join(' ')).join(' L')}"/></svg>
+        ${H.map((p, i) => `<div class="no" style="left:${P[i][0]}%;top:${P[i][1]}%;--i:${i}"><span class="nm" style="--i:${i}">${p.n}</span><span class="an">${p.a}</span><span class="x">${p.x}</span></div>`).join('')}</div>`; } },
+  { t: 'Tarjetas de neón', d: 'Una tarjeta por hito, en los tres colores de las líneas. El año grande en contorno y el nombre como cartel de neón que parpadea, cada uno a destiempo.',
+    h: () => `<div class="p7">${H.map((p, i) => `<article><span class="an">${p.a}</span><span class="nm" style="--i:${i}">${p.n}</span><p class="x">${p.x}</p></article>`).join('')}</div>` },
+  { t: 'Línea de tiempo', d: 'Sobria y fácil de leer: años grandes en contorno cian y, al lado, el nombre con un degradado rosa-cian-amarillo que fluye sin parar.',
+    h: () => `<div class="p8">${H.map((p, i) => `<div><span class="an">${p.a}</span><span class="nm" style="--i:${i}">${p.n}</span><span class="x">${p.x}</span></div>`).join('')}</div>` },
+  { t: 'Marquesina en dos sentidos', d: 'Dos cintas de nombres grandes que se deslizan en sentidos contrarios. Arriba las letras cambian de color como luces; abajo, en contorno que late entre cian y rosa. Al pasar el mouse se detiene.',
+    h: () => { const A = H.map((p) => `<span class="it"><span class="nm">${letras(p.n)}</span><span class="meta"><b>${p.a}</b> ${p.x}</span></span>`).join('');
+      const B = [...H].reverse().map((p) => `<span class="it"><span class="nm">${p.n}</span><span class="meta"><b>${p.a}</b> ${p.x}</span></span>`).join('');
+      return `<div class="p9"><div class="cinta a">${A}${A}</div><div class="cinta b">${B}${B}</div></div>`; } },
+  { t: 'Sobres dentro de sobres', d: 'Como la lección de encapsulación: cada capa que envuelve tu página la creó alguien. Una luz recorre cada nombre letra por letra. Al lado, los demás hitos.',
+    h: () => { const capa = (cls, et, n, i, dentro) => `<div class="capa ${cls}"><small>${et}</small><span class="nm">${letras(n, `;--i:${i}`)}</span>${dentro}</div>`;
+      const sobres = capa('c1', 'Paquetes · 1964', 'Paul Baran y Donald Davies', 0, capa('c2', 'TCP/IP · 1974', 'Vint Cerf y Bob Kahn', 1, capa('c3', 'SSL/TLS · 1995', 'Taher Elgamal', 2, capa('c4', 'HTTP y la web · 1989', 'Tim Berners-Lee', 3, '<div class="nucleo">&lt;tu página&gt;</div>'))));
+      const resto = [1, 2, 4, 5, 8].map((k, j) => `<li><span class="an">${H[k].a}</span><span class="nm">${letras(H[k].n, `;--i:${j + 4}`)}</span><span class="x">${H[k].x}</span></li>`).join('');
+      return `<div class="p10"><div>${sobres}</div><ul>${resto}</ul></div>`; } },
+];
+
+document.getElementById('indice').innerHTML = OPS.map((o, i) => `<a href="#op${i + 1}">${i + 1} · ${o.t}</a>`).join('');
+document.getElementById('ops').innerHTML = OPS.map((o, i) => `<section class="op" id="op${i + 1}"><header><b>${i + 1}</b><strong>${o.t}</strong><p>${o.d}</p></header>
+  <div class="sec">${CAB}${o.h()}${MAS}</div></section>`).join('');
+
+// Boceto 2: cada 1,4 s un nombre al azar se revuelve como bits y vuelve a su sitio
+const AZAR = '01ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const revolver = (n) => n.querySelectorAll('.ltr').forEach((el, i) => {
+  const final = el.dataset.c ?? (el.dataset.c = el.textContent);
+  if (!/\p{L}/u.test(final)) return;
+  let k = 0; el.classList.add('gira');
+  const t = setInterval(() => {
+    if (++k > 5 + i) { clearInterval(t); el.textContent = final; el.classList.remove('gira'); return; }
+    el.textContent = AZAR[Math.floor(Math.random() * AZAR.length)];
+  }, 50);
+});
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const todos = [...document.querySelectorAll('[data-revuelve]')];
+  todos.forEach((n, i) => setTimeout(() => revolver(n), 300 + i * 180));
+  setInterval(() => { if (!document.hidden) revolver(todos[Math.floor(Math.random() * todos.length)]); }, 1400);
+}
+</script>
+</body>
+</html>

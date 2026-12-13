@@ -1,0 +1,110 @@
+---
+// Sección de la portada «Nadie la inventó solo» (boceto 2 de docs/bocetos/portada-creadores.html):
+// la franja «Quién lo creó» de las lecciones en grande, como la cabecera de un protocolo con un campo por hito.
+// Cada campo lleva a la lección donde se cuenta esa historia. Cada pocos segundos, el nombre de un campo
+// al azar se revuelve como bits y vuelve a su sitio. Los datos salen de src/data/autores.ts.
+import { HITOS, PERSONAS, nombresDeIds } from '../data/autores';
+
+const hitos = HITOS.map((h) => ({ ...h, nombre: nombresDeIds(h.quienes) }));
+const enHitos = new Set(HITOS.flatMap((h) => h.quienes));
+const otras = Object.keys(PERSONAS).length - enHitos.size;
+---
+
+<section class="nadie" aria-labelledby="nadie-titulo">
+  <p class="etiqueta">Quién la creó</p>
+  <h2 id="nadie-titulo">Nadie la inventó <span class="degradado">solo</span></h2>
+  <p class="intro">Un lenguaje de programación suele tener un autor. Internet no: es un relevo de cientos de personas que, durante sesenta años, resolvieron un problema cada una. Estas son algunas. En cada lección verás quién creó lo que estás aprendiendo.</p>
+
+  <ol class="campos">
+    {hitos.map((h) => (
+      <li>
+        <a href={h.ruta}>
+          <small><b>{h.anio}</b> · {h.que}</small>
+          <span class="solo-lector">{h.nombre}</span>
+          {/* Cada palabra es un bloque que no se parte, y solo se revuelven letras: el nombre nunca cambia de ancho ni de línea */}
+          <span class="nombre" aria-hidden="true" data-pagefind-ignore data-revuelve>
+            {h.nombre.split(' ').map((p, i) => (
+              <>{i > 0 && ' '}<span class="palabra">{[...p].map((c) => (/\p{L}/u.test(c) ? <span class="ltr">{c}</span> : c))}</span></>
+            ))}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <p class="otras">Y otras <b>{otras} personas</b> más a lo largo del curso, cada una en la lección de lo que creó.</p>
+</section>
+
+<script>
+  // Al entrar en pantalla, todos los nombres se revuelven en cascada; después, cada 1,4 s uno al azar.
+  // Solo mientras la sección se ve y la pestaña está visible. Con «reducir movimiento», todo queda quieto.
+  const AZAR = '01ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  const sec = document.querySelector<HTMLElement>('.nadie');
+  const nombres = [...document.querySelectorAll<HTMLElement>('.nadie [data-revuelve]')];
+  if (sec && nombres.length && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const revolver = (n: HTMLElement) => {
+      n.querySelectorAll<HTMLElement>('.ltr').forEach((el, i) => {
+        const final = (el.dataset.c ??= el.textContent ?? '');
+        let paso = 0;
+        el.classList.add('gira');
+        const t = setInterval(() => {
+          if (++paso > 5 + i) {
+            clearInterval(t);
+            el.textContent = final;
+            el.classList.remove('gira');
+            return;
+          }
+          el.textContent = AZAR[Math.floor(Math.random() * AZAR.length)];
+        }, 50);
+      });
+    };
+    let visible = false;
+    let empezo = false;
+    new IntersectionObserver((es) => {
+      visible = es.some((e) => e.isIntersecting);
+      if (visible && !empezo) {
+        empezo = true;
+        nombres.forEach((n, i) => setTimeout(() => revolver(n), 200 + i * 180));
+        setInterval(() => {
+          if (visible && !document.hidden) revolver(nombres[Math.floor(Math.random() * nombres.length)]);
+        }, 1400);
+      }
+    }).observe(sec);
+  }
+</script>
+
+<style>
+  .nadie { --c: var(--l2); --linea-c: color-mix(in srgb, var(--c) 35%, transparent); container-type: inline-size; padding: clamp(20px, 3vw, 34px) 0; }
+  h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); margin: 8px 0 10px; }
+  .intro { color: var(--cuerpo); max-width: 64ch; margin: 0 0 26px; }
+
+  /* La cabecera del protocolo: tres campos por fila, separados por líneas finas */
+  .campos {
+    list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--c); border-radius: 10px; overflow: hidden; background: color-mix(in srgb, var(--c) 3%, transparent);
+  }
+  .campos li { border-right: 1px solid var(--linea-c); border-bottom: 1px solid var(--linea-c); }
+  .campos li:nth-child(3n) { border-right: 0; }
+  .campos li:nth-last-child(-n + 3) { border-bottom: 0; }
+  .campos a { display: block; height: 100%; padding: 12px 16px; color: var(--texto); text-decoration: none; transition: background-color 0.2s, box-shadow 0.2s; }
+  .campos a:hover, .campos a:focus-visible { background: color-mix(in srgb, var(--c) 8%, transparent); box-shadow: inset 0 0 0 1px var(--c), inset 0 0 22px color-mix(in srgb, var(--c) 18%, transparent); }
+  small { display: block; font: 400 0.7rem/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--c); opacity: 0.9; }
+  small b { color: var(--l3); font-weight: 600; }
+  .nombre { display: block; margin-top: 4px; font: 600 1.06rem/1.35 var(--mono); }
+  .palabra { white-space: nowrap; }
+  .ltr { transition: color 0.1s; }
+  .ltr:global(.gira) { color: var(--c); text-shadow: 0 0 8px var(--c); }
+  .otras { margin: 16px 0 0; font: 400 0.88rem/1.5 var(--mono); color: var(--tenue); }
+  .otras b { color: var(--texto); font-weight: 600; }
+
+  /* El ancho que cuenta es el del contenido (sin el menú): dos campos por fila y luego uno */
+  @container (max-width: 860px) {
+    .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .campos li { border-right: 1px solid var(--linea-c) !important; border-bottom: 1px solid var(--linea-c) !important; }
+    .campos li:nth-child(2n) { border-right: 0 !important; }
+    .campos li:last-child { border-bottom: 0 !important; }
+  }
+  @container (max-width: 560px) {
+    .campos { grid-template-columns: minmax(0, 1fr); }
+    .campos li { border-right: 0 !important; }
+  }
+</style>

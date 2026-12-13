@@ -5,6 +5,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import MenuLinea from '../components/MenuLinea.astro';
 import HeroNavegador from '../components/HeroNavegador.astro';
+import NadieSolo from '../components/NadieSolo.astro';
 import { APOYO, LINEAS, ruta, totalLecciones } from '../data/temario';
 
 const viaje = LINEAS[0];
@@ -62,6 +63,8 @@ const DETALLE: Record<string, string> = {
         ))}
       </ol>
     </section>
+
+    <NadieSolo />
 
     <section class="bloque" aria-labelledby="como-titulo">
       <p class="etiqueta">Cómo se aprende aquí</p>
@@ -123,12 +126,12 @@ const DETALLE: Record<string, string> = {
   /* Alineada a la izquierda, junto al menú, como las lecciones */
   .inicio { container-type: inline-size; width: 100%; max-width: 1240px; padding: 0 var(--margen) 40px; outline: none; }
 
-  .heroe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(24px, 4cqi, 48px); align-items: center; padding: clamp(24px, 5cqi, 56px) 0 clamp(32px, 5cqi, 56px); }
+  .heroe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(24px, 4cqi, 48px); align-items: center; padding: clamp(24px, 5cqi, 56px) 0 clamp(20px, 3cqi, 34px); }
   h1 { font-size: clamp(2.2rem, 6.2cqi, 4rem); margin-top: 14px; }
   .lead { font-size: clamp(1.05rem, 1.8cqi, 1.2rem); color: var(--cuerpo); max-width: 46ch; margin: 18px 0 26px; }
   .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 
-  .bloque { padding: clamp(32px, 5cqi, 56px) 0; }
+  .bloque { padding: clamp(20px, 3cqi, 34px) 0; }
   h2 { font-size: clamp(1.7rem, 3.6cqi, 2.5rem); margin: 8px 0 10px; }
   .intro { color: var(--cuerpo); max-width: 64ch; margin: 0 0 26px; }
 

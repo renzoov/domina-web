@@ -700,3 +700,21 @@ export function nombresDe(f: Ficha): string {
   const n = f.quienes.map((id) => PERSONAS[id].nombre);
   return n.length < 2 ? (n[0] ?? '') : `${n.slice(0, -1).join(', ')} y ${n.at(-1)}`;
 }
+
+/** Hitos de la portada («Nadie la inventó solo»): quién, cuándo, qué hizo y la lección donde se cuenta */
+export interface Hito { quienes: IdPersona[]; anio: string; que: string; ruta: string }
+
+export const HITOS: Hito[] = [
+  { quienes: ['baran', 'davies'], anio: '1964', que: 'Partir los mensajes en paquetes', ruta: '/viaje/cruzar-internet/paquetes' },
+  { quienes: ['kleinrock'], anio: '1969', que: 'Primer mensaje de ARPANET: «LO»', ruta: '/viaje/antes-de-empezar/una-historia-corta-de-arpanet-a-hoy' },
+  { quienes: ['crocker'], anio: '1969', que: 'Escribe el RFC 1', ruta: '/protocolos/quien-gobierna-internet/ietf-y-los-rfc' },
+  { quienes: ['cerf', 'kahn'], anio: '1974', que: 'Diseñan TCP/IP', ruta: '/viaje/tcp/por-que-hace-falta-una-conexion' },
+  { quienes: ['mockapetris'], anio: '1983', que: 'Inventa el DNS', ruta: '/viaje/dns/para-que-existe-el-dns' },
+  { quienes: ['feinler'], anio: '1984', que: 'Elige .com, .edu y .org', ruta: '/viaje/dns/la-jerarquia-raiz-tld-y-autoritativo' },
+  { quienes: ['bernersLee'], anio: '1989', que: 'Propone la web', ruta: '/viaje/antes-de-empezar/internet-no-es-la-web' },
+  { quienes: ['elgamal'], anio: '1995', que: 'Crea SSL, el candado', ruta: '/viaje/tls/por-que-cifrar' },
+  { quienes: ['roskind'], anio: '2012', que: 'Diseña QUIC, la base de HTTP/3', ruta: '/protocolos/quic-y-http-3/por-que-sobre-udp' },
+];
+
+/** «A», «A y B», «A, B y C» a partir de ids de personas */
+export const nombresDeIds = (ids: IdPersona[]): string => nombresDe({ quienes: ids } as Ficha);
