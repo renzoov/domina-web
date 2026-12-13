@@ -96,6 +96,7 @@ export const APOYO = [
   { ruta: '/socorro', titulo: 'Socorro: mi web no carga', color: '#ff7a8e', icono: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>' },
   { ruta: '/puertos-y-codigos', titulo: 'Puertos y códigos', color: '#ffe45c', icono: '<rect x="4" y="7" width="16" height="11" rx="2"/><path d="M8 7V4M16 7V4M8 12h8"/>' },
   { ruta: '/glosario', titulo: 'Glosario', color: '#5cf2a6', icono: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>' },
+  { ruta: '/creadores', titulo: 'Creadores', color: '#c56cf0', icono: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 016 4.8"/>' },
   { ruta: '/progreso', titulo: 'Mi progreso', color: '#ff4fd8', icono: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
   { ruta: '/buscar', titulo: 'Buscador', color: '#3ef0ff', icono: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>' },
 ];

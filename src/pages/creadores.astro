@@ -1,0 +1,237 @@
+---
+// Creadores: las personas detrás de lo que enseña el curso (boceto 2 de docs/bocetos/creadores.html).
+// Cada persona es un campo de una cabecera de protocolo, como la franja «Quién lo creó» de las lecciones
+// y la sección de la portada. Con buscador, filtro por línea y paginación (12 por página); sin JS se ven todas.
+// Los datos salen de src/data/autores.ts.
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import Apoyo from '../components/Apoyo.astro';
+import { LINEAS } from '../data/temario';
+import { AUTORES, PERSONAS, type Ficha, type IdPersona, type Persona } from '../data/autores';
+
+const POR_PAGINA = 12;
+
+// Título y línea de cada lección, por su ruta
+const lecciones = new Map<string, { titulo: string; linea: (typeof LINEAS)[number] }>(LINEAS.flatMap((l) => l.tramos.flatMap((t) => t.lecciones.map((x) => [`/${l.slug}/${t.slug}/${x.slug}`, { titulo: x.titulo, linea: l }] as const))));
+
+// El aporte de una persona sale de su ficha, pero el verbo de la ficha está pensado para la lección
+// («Lo crearon», en plural si son varios). Aquí se pasa a singular, se nombra lo que se creó y se suma a los coautores:
+// «Lo crearon» en HSTS → «Creó HSTS con Collin Jackson y Adam Barth».
+const SINGULAR: Record<string, string> = {
+  crearon: 'creó', inventaron: 'inventó', diseñaron: 'diseñó', escribieron: 'escribió', fundaron: 'fundó', describieron: 'describió',
+  propusieron: 'propuso', bautizaron: 'bautizó', pusieron: 'puso', lideraron: 'lideró',
+};
+const anioDe = (a: string) => Number(a.split(' · ')[0]);
+const y = (n: string[]) => (n.length < 2 ? (n[0] ?? '') : `${n.slice(0, -1).join(', ')} y ${n.at(-1)}`);
+function aporteDe(id: IdPersona, ruta: string, f: Ficha): string {
+  const objeto = f.que ?? lecciones.get(ruta)!.titulo;
+  const palabras = f.verbo.split(' ');
+  const pronombre = /^(Lo|La|Los|Las)$/.test(palabras[0]);
+  const [verbo, ...resto] = pronombre ? palabras.slice(1) : palabras;
+  let frase = [SINGULAR[verbo.toLowerCase()] ?? verbo, ...(pronombre ? [objeto, ...resto] : resto)].join(' ');
+  if (f.verbo === 'Le puso el nombre') frase += ` a ${objeto}`;
+  const otros = f.quienes.filter((x) => x !== id).map((x) => PERSONAS[x].nombre);
+  if (otros.length) frase += ` con ${y(otros)}`;
+  return frase.charAt(0).toUpperCase() + frase.slice(1);
+}
+
+const gente = (Object.entries(PERSONAS) as [IdPersona, Persona][]).map(([id, p]) => {
+  const fichas = Object.entries(AUTORES).filter(([, f]) => f.quienes.includes(id) || f.tambien?.includes(id));
+  const propias = fichas.filter(([, f]) => f.quienes.includes(id)).sort((a, b) => anioDe(a[1].anio) - anioDe(b[1].anio));
+  const [rutaPrincipal, principal] = propias[0] ?? [];
+  const aporte = p.aporte ?? (principal ? aporteDe(id, rutaPrincipal!, principal) : '');
+  const anio = p.anio ? Number(p.anio) : principal ? anioDe(principal.anio) : 0;
+  if (!aporte || !anio) throw new Error(`Creadores: a «${p.nombre}» le falta su aporte o su año en src/data/autores.ts`);
+  const suyas = fichas.map(([r]) => ({ ruta: r, ...lecciones.get(r)! }));
+  const lineas = [...new Set(suyas.map((x) => x.linea.slug))];
+  const texto = `${p.nombre} ${p.donde ?? ''} ${aporte} ${suyas.map((x) => x.titulo).join(' ')}`;
+  return { id, nombre: p.nombre, donde: p.donde, anio, aporte, suyas, lineas, texto };
+}).sort((a, b) => a.anio - b.anio || a.nombre.localeCompare(b.nombre, 'es'));
+
+const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+---
+<Base titulo="Creadores · domina.web" descripcion={`Las ${gente.length} personas que inventaron, diseñaron o pusieron nombre a las piezas de internet que recorre el curso, cada una con su aporte y sus lecciones.`}>
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/creadores" />
+  <Apoyo titulo="Creadores" ancho="1240px" texto={`Internet no la inventó una sola persona. Estas son las <b>${gente.length} personas</b> que crearon, diseñaron o pusieron nombre a lo que vas a aprender, en orden de aparición en la historia. Cada una lleva a las lecciones donde se cuenta lo que hizo.`}>
+    <div class="controles">
+      <label class="filtro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+        <input type="search" placeholder="Busca una persona, un lugar o una lección…" data-cr-buscar aria-label="Buscar entre los creadores" />
+      </label>
+      <div class="lineas" role="group" aria-label="Filtrar por línea">
+        <button type="button" data-cr-linea="" aria-pressed="true">Todas</button>
+        {LINEAS.map((l) => <button type="button" data-cr-linea={l.slug} style={`--c:${l.color}`} aria-pressed="false">{l.titulo}</button>)}
+      </div>
+    </div>
+
+    <p class="estado" data-cr-estado aria-live="polite">{gente.length} personas</p>
+
+    <ol class="campos" data-cr-lista data-por-pagina={POR_PAGINA}>
+      {gente.map((p) => (
+        <li data-cr-persona data-q={normal(p.texto)} data-l={p.lineas.join(' ')}>
+          <small><b>{p.anio}</b> · {p.aporte}</small>
+          <span class="solo-lector">{p.nombre}</span>
+          <span class="nombre" aria-hidden="true" data-pagefind-ignore data-revuelve>
+            {p.nombre.split(' ').map((w, i) => (
+              <>{i > 0 && ' '}<span class="palabra">{[...w].map((c) => (/\p{L}/u.test(c) ? <span class="ltr">{c}</span> : c))}</span></>
+            ))}
+          </span>
+          {p.donde && <span class="donde">{p.donde}</span>}
+          <span class="suyas">
+            {p.suyas.map((x) => <a class="chip" href={x.ruta} style={`--c:${x.linea.color}`}>{x.titulo}</a>)}
+          </span>
+        </li>
+      ))}
+    </ol>
+    <p class="vacio" data-cr-vacio hidden>Nadie coincide con la búsqueda. ¿Falta alguien? Avísanos desde el pie de la página.</p>
+
+    <nav class="paginas" aria-label="Páginas de creadores" data-cr-paginas hidden></nav>
+  </Apoyo>
+</Base>
+
+<script>
+  // Buscador, filtro por línea y paginación. La página actual va en la URL (?pagina=3) para poder compartirla.
+  const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const buscar = document.querySelector<HTMLInputElement>('[data-cr-buscar]')!;
+  const botones = [...document.querySelectorAll<HTMLButtonElement>('[data-cr-linea]')];
+  const personas = [...document.querySelectorAll<HTMLElement>('[data-cr-persona]')];
+  const navs = [...document.querySelectorAll<HTMLElement>('[data-cr-paginas]')];
+  const estado = document.querySelector<HTMLElement>('[data-cr-estado]')!;
+  const vacio = document.querySelector<HTMLElement>('[data-cr-vacio]')!;
+  const lista = document.querySelector<HTMLElement>('[data-cr-lista]')!;
+  const POR_PAGINA = Number(lista.dataset.porPagina) || 12;
+
+  let linea = '';
+  let pagina = Math.max(1, Number(new URLSearchParams(location.search).get('pagina')) || 1);
+
+  // Números a mostrar: siempre la primera, la última y dos alrededor de la actual; «…» en los huecos
+  function numeros(total: number, actual: number): (number | null)[] {
+    const set = new Set([1, total, actual - 1, actual, actual + 1].filter((n) => n >= 1 && n <= total));
+    const orden = [...set].sort((a, b) => a - b);
+    return orden.flatMap((n, i) => (i > 0 && n - orden[i - 1] > 1 ? [null, n] : [n]));
+  }
+
+  function pintarPaginas(total: number) {
+    navs.forEach((nav) => {
+      nav.hidden = total <= 1;
+      if (total <= 1) return;
+      const b = (n: number, texto: string, etiqueta: string, extra = '') =>
+        `<button type="button" data-ir="${n}" aria-label="${etiqueta}" ${extra}>${texto}</button>`;
+      nav.innerHTML =
+        b(pagina - 1, '‹ Anterior', 'Página anterior', pagina === 1 ? 'disabled' : '') +
+        `<span class="nums">${numeros(total, pagina)
+          .map((n) => (n === null ? '<span class="hueco" aria-hidden="true">…</span>' : b(n, String(n), `Página ${n}`, n === pagina ? 'aria-current="page"' : '')))
+          .join('')}</span>` +
+        b(pagina + 1, 'Siguiente ›', 'Página siguiente', pagina === total ? 'disabled' : '');
+    });
+  }
+
+  function aplicar() {
+    const q = normal(buscar.value.trim());
+    const coinciden = personas.filter((p) => (!q || p.dataset.q!.includes(q)) && (!linea || p.dataset.l!.split(' ').includes(linea)));
+    const total = Math.max(1, Math.ceil(coinciden.length / POR_PAGINA));
+    pagina = Math.min(pagina, total);
+    const desde = (pagina - 1) * POR_PAGINA;
+    const visibles = new Set(coinciden.slice(desde, desde + POR_PAGINA));
+    personas.forEach((p) => (p.hidden = !visibles.has(p)));
+    lista.hidden = coinciden.length === 0;
+    vacio.hidden = coinciden.length > 0;
+    estado.textContent = coinciden.length === 0 ? 'Nadie coincide'
+      : total > 1 ? `${desde + 1}–${desde + visibles.size} de ${coinciden.length} personas · página ${pagina} de ${total}`
+      : `${coinciden.length} ${coinciden.length === 1 ? 'persona' : 'personas'}`;
+    pintarPaginas(total);
+    const url = new URL(location.href);
+    if (pagina > 1) url.searchParams.set('pagina', String(pagina)); else url.searchParams.delete('pagina');
+    history.replaceState(null, '', url);
+  }
+
+  buscar.addEventListener('input', () => { pagina = 1; aplicar(); });
+  botones.forEach((b) => b.addEventListener('click', () => {
+    linea = b.dataset.crLinea!;
+    botones.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    pagina = 1;
+    aplicar();
+  }));
+  navs.forEach((nav) => nav.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ir]');
+    if (!b || b.disabled) return;
+    pagina = Number(b.dataset.ir);
+    aplicar();
+    // La paginación está al pie: al cambiar de página, vuelve al principio de la lista
+    estado.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }));
+  aplicar();
+
+  // Cada 0,7 s, dos nombres al azar de los que se ven se revuelven como bits y vuelven a su sitio
+  const AZAR = '01ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const revolver = (n: HTMLElement) => n.querySelectorAll<HTMLElement>('.ltr').forEach((el, i) => {
+      const final = (el.dataset.c ??= el.textContent ?? '');
+      let paso = 0;
+      el.classList.add('gira');
+      const t = setInterval(() => {
+        if (++paso > 4 + i) { clearInterval(t); el.textContent = final; el.classList.remove('gira'); return; }
+        el.textContent = AZAR[Math.floor(Math.random() * AZAR.length)];
+      }, 50);
+    });
+    setInterval(() => {
+      if (document.hidden) return;
+      const vistos = personas.filter((p) => !p.hidden).map((p) => p.querySelector<HTMLElement>('[data-revuelve]')!);
+      for (let i = 0; i < 2 && vistos.length; i++) revolver(vistos[Math.floor(Math.random() * vistos.length)]);
+    }, 700);
+  }
+</script>
+
+<style>
+  .controles { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-bottom: 18px; }
+  .controles :global(.filtro) { flex: 1 1 300px; margin: 0 !important; }
+  .lineas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lineas button, .paginas :global(button) {
+    font: 600 0.8rem var(--mono); color: var(--cuerpo); background: var(--superficie-2); border: 1px solid var(--borde-2);
+    border-radius: 999px; padding: 7px 13px; cursor: pointer; transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  }
+  .lineas button:hover { border-color: var(--c, var(--l2)); color: var(--c, var(--l2)); }
+  .lineas button[aria-pressed='true'] { color: var(--hondo); background: var(--c, var(--l2)); border-color: var(--c, var(--l2)); }
+
+  /* Paginación, al pie de la lista */
+  .paginas { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 18px 0 0; }
+  .paginas :global(.nums) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .paginas :global(.nums button) { min-width: 38px; padding: 7px 10px; border-radius: 8px; }
+  .paginas :global(button:hover:not(:disabled)) { border-color: var(--l2); color: var(--l2); }
+  .paginas :global(button[aria-current='page']) { color: var(--hondo); background: var(--l2); border-color: var(--l2); box-shadow: 0 0 14px rgba(62, 240, 255, 0.45); }
+  .paginas :global(button:disabled) { opacity: 0.35; cursor: default; }
+  .paginas :global(.hueco) { font: 600 0.85rem var(--mono); color: var(--tenue); padding: 0 2px; }
+  /* hidden tiene que ganarle al display de la rejilla y de cada campo */
+  .campos[hidden], .campos li[hidden], .paginas[hidden] { display: none; }
+  .estado { margin: 0 0 12px; scroll-margin-top: 24px; font: 400 0.82rem var(--mono); color: var(--tenue); }
+
+  /* La cabecera de protocolo: tres campos por fila */
+  .campos {
+    --c: var(--l2); --linea-c: color-mix(in srgb, var(--c) 32%, transparent);
+    container-type: inline-size; list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--c); border-radius: 10px; overflow: hidden; background: color-mix(in srgb, var(--c) 3%, transparent);
+  }
+  /* Bordes internos con sombra: no dependen de cuántos campos haya en la última fila */
+  .campos li { padding: 16px 20px 18px; box-shadow: 1px 1px 0 var(--linea-c); display: flex; flex-direction: column; gap: 3px; }
+  small { font: 400 0.68rem/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--c); }
+  small b { color: var(--l3); font-weight: 600; }
+  .nombre { font: 600 1.02rem/1.35 var(--mono); color: var(--texto); }
+  .palabra { white-space: nowrap; }
+  .ltr { transition: color 0.1s; }
+  .ltr:global(.gira) { color: var(--c); text-shadow: 0 0 8px var(--c); }
+  .donde { font-size: 0.82rem; color: var(--tenue); }
+  .suyas { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .chip {
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font: 400 0.74rem/1.4 var(--mono); color: var(--c); text-decoration: none;
+    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 999px; padding: 2px 9px;
+  }
+  .chip:hover, .chip:focus-visible { color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+
+  @media (max-width: 1180px) { .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) {
+    .campos { grid-template-columns: minmax(0, 1fr); }
+    .paginas { justify-content: center; }
+  }
+</style>

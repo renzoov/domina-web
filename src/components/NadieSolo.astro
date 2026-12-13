@@ -31,7 +31,7 @@ const otras = Object.keys(PERSONAS).length - enHitos.size;
       </li>
     ))}
   </ol>
-  <p class="otras">Y otras <b>{otras} personas</b> más a lo largo del curso, cada una en la lección de lo que creó.</p>
+  <p class="otras">Y otras <b>{otras} personas</b> más a lo largo del curso, cada una en la lección de lo que creó. <a href="/creadores">Conócelas a todas →</a></p>
 </section>
 
 <script>
@@ -95,6 +95,7 @@ const otras = Object.keys(PERSONAS).length - enHitos.size;
   .ltr:global(.gira) { color: var(--c); text-shadow: 0 0 8px var(--c); }
   .otras { margin: 16px 0 0; font: 400 0.88rem/1.5 var(--mono); color: var(--tenue); }
   .otras b { color: var(--texto); font-weight: 600; }
+  .otras a { color: var(--l2); white-space: nowrap; }
 
   /* El ancho que cuenta es el del contenido (sin el menú): dos campos por fila y luego uno */
   @container (max-width: 860px) {

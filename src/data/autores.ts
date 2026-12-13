@@ -6,36 +6,40 @@ export interface Persona {
   nombre: string;
   /** Dónde estaba cuando hizo su aporte principal */
   donde?: string;
+  /** Su aporte y su año para la página de creadores. Obligatorio para quien solo aparece en «tambien»;
+   *  a los autores principales se les deduce de su ficha, salvo que su verbo no se entienda fuera de la lección. */
+  anio?: string;
+  aporte?: string;
 }
 
 export const PERSONAS = {
   // Antes de la web
-  licklider: { nombre: 'J. C. R. Licklider', donde: 'ARPA' },
+  licklider: { nombre: 'J. C. R. Licklider', donde: 'ARPA', anio: '1963', aporte: 'Imaginó una «red intergaláctica» de computadoras' },
   baran: { nombre: 'Paul Baran', donde: 'RAND' },
   davies: { nombre: 'Donald Davies', donde: 'NPL, Reino Unido' },
   roberts: { nombre: 'Larry Roberts', donde: 'ARPA' },
   kleinrock: { nombre: 'Leonard Kleinrock', donde: 'UCLA' },
   heart: { nombre: 'Frank Heart', donde: 'BBN' },
   crocker: { nombre: 'Steve Crocker', donde: 'UCLA' },
-  pouzin: { nombre: 'Louis Pouzin', donde: 'CYCLADES, Francia' },
+  pouzin: { nombre: 'Louis Pouzin', donde: 'CYCLADES, Francia', anio: '1972', aporte: 'Creó CYCLADES, la red de datagramas que inspiró TCP/IP' },
   cerf: { nombre: 'Vint Cerf', donde: 'Stanford' },
   kahn: { nombre: 'Bob Kahn', donde: 'ARPA' },
   postel: { nombre: 'Jon Postel', donde: 'ISI, Universidad del Sur de California' },
-  zimmermann: { nombre: 'Hubert Zimmermann', donde: 'ISO' },
+  zimmermann: { nombre: 'Hubert Zimmermann', donde: 'ISO', anio: '1980', aporte: 'Describió el modelo OSI de siete capas' },
   tomlinson: { nombre: 'Ray Tomlinson', donde: 'BBN' },
   // La web
   bernersLee: { nombre: 'Tim Berners-Lee', donde: 'CERN' },
   cailliau: { nombre: 'Robert Cailliau', donde: 'CERN' },
-  andreessen: { nombre: 'Marc Andreessen', donde: 'NCSA' },
-  bina: { nombre: 'Eric Bina', donde: 'NCSA' },
+  andreessen: { nombre: 'Marc Andreessen', donde: 'NCSA', anio: '1993', aporte: 'Creó Mosaic, el primer navegador popular, con Eric Bina' },
+  bina: { nombre: 'Eric Bina', donde: 'NCSA', anio: '1993', aporte: 'Creó Mosaic, el primer navegador popular, con Marc Andreessen' },
   mccool: { nombre: 'Rob McCool', donde: 'NCSA' },
   lie: { nombre: 'Håkon Wium Lie', donde: 'CERN' },
-  bos: { nombre: 'Bert Bos' },
-  eich: { nombre: 'Brendan Eich', donde: 'Netscape' },
+  bos: { nombre: 'Bert Bos', anio: '1994', aporte: 'Diseñó CSS junto a Håkon Wium Lie' },
+  eich: { nombre: 'Brendan Eich', donde: 'Netscape', anio: '1995', aporte: 'Creó JavaScript en Netscape' },
   montulli: { nombre: 'Lou Montulli', donde: 'Netscape' },
   fielding: { nombre: 'Roy Fielding', donde: 'UC Irvine' },
   frystyk: { nombre: 'Henrik Frystyk Nielsen', donde: 'W3C' },
-  gettys: { nombre: 'Jim Gettys' },
+  gettys: { nombre: 'Jim Gettys', anio: '1997', aporte: 'Coeditó HTTP/1.1' },
   mogul: { nombre: 'Jeff Mogul', donde: 'DEC' },
   hewitt: { nombre: 'Joe Hewitt' },
   // DNS y nombres
@@ -52,48 +56,48 @@ export const PERSONAS = {
   plummer: { nombre: 'David Plummer', donde: 'MIT' },
   metcalfe: { nombre: 'Bob Metcalfe', donde: 'Xerox PARC' },
   boggs: { nombre: 'David Boggs', donde: 'Xerox PARC' },
-  hayes: { nombre: 'Vic Hayes', donde: 'IEEE 802.11' },
+  hayes: { nombre: 'Vic Hayes', donde: 'IEEE 802.11', anio: '1997', aporte: 'Presidió el comité que creó el Wi-Fi (IEEE 802.11)' },
   egevang: { nombre: 'Kjeld Egevang' },
   francis: { nombre: 'Paul Francis' },
   deering: { nombre: 'Steve Deering' },
   hinden: { nombre: 'Bob Hinden' },
   rekhter: { nombre: 'Yakov Rekhter', donde: 'IBM' },
   lougheed: { nombre: 'Kirk Lougheed', donde: 'Cisco' },
-  bosack: { nombre: 'Len Bosack', donde: 'Cisco' },
+  bosack: { nombre: 'Len Bosack', donde: 'Cisco', anio: '1989', aporte: 'Esbozó BGP en «dos servilletas» con Lougheed y Rekhter' },
   kao: { nombre: 'Charles Kao' },
   muuss: { nombre: 'Mike Muuss', donde: 'Ballistic Research Laboratory' },
   jacobson: { nombre: 'Van Jacobson', donde: 'Lawrence Berkeley Laboratory' },
   // Transporte
   dreed: { nombre: 'David P. Reed', donde: 'MIT' },
-  rhee: { nombre: 'Injong Rhee' },
-  lxu: { nombre: 'Lisong Xu' },
-  sha: { nombre: 'Sangtae Ha' },
-  cardwell: { nombre: 'Neal Cardwell', donde: 'Google' },
-  ycheng: { nombre: 'Yuchung Cheng', donde: 'Google' },
+  rhee: { nombre: 'Injong Rhee', anio: '2008', aporte: 'Creó CUBIC, el control de congestión de Linux' },
+  lxu: { nombre: 'Lisong Xu', anio: '2008', aporte: 'Creó CUBIC, el control de congestión de Linux' },
+  sha: { nombre: 'Sangtae Ha', anio: '2008', aporte: 'Creó CUBIC, el control de congestión de Linux' },
+  cardwell: { nombre: 'Neal Cardwell', donde: 'Google', anio: '2016', aporte: 'Creó BBR, el control de congestión de Google' },
+  ycheng: { nombre: 'Yuchung Cheng', donde: 'Google', anio: '2016', aporte: 'Creó BBR, el control de congestión de Google' },
   // Cifrado
   diffie: { nombre: 'Whitfield Diffie' },
   hellman: { nombre: 'Martin Hellman' },
-  merkle: { nombre: 'Ralph Merkle' },
-  rivest: { nombre: 'Ron Rivest', donde: 'MIT' },
-  shamir: { nombre: 'Adi Shamir', donde: 'MIT' },
-  adleman: { nombre: 'Leonard Adleman', donde: 'MIT' },
+  merkle: { nombre: 'Ralph Merkle', anio: '1974', aporte: 'Imaginó el intercambio de claves en público' },
+  rivest: { nombre: 'Ron Rivest', donde: 'MIT', anio: '1977', aporte: 'Creó RSA con Shamir y Adleman' },
+  shamir: { nombre: 'Adi Shamir', donde: 'MIT', anio: '1977', aporte: 'Creó RSA con Rivest y Adleman' },
+  adleman: { nombre: 'Leonard Adleman', donde: 'MIT', anio: '1977', aporte: 'Creó RSA con Rivest y Shamir' },
   elgamal: { nombre: 'Taher Elgamal', donde: 'Netscape' },
-  kocher: { nombre: 'Paul Kocher' },
+  kocher: { nombre: 'Paul Kocher', anio: '1996', aporte: 'Rediseñó SSL 3.0, la base de TLS' },
   rescorla: { nombre: 'Eric Rescorla', donde: 'Mozilla' },
   aas: { nombre: 'Josh Aas', donde: 'Mozilla' },
   halderman: { nombre: 'J. Alex Halderman', donde: 'Universidad de Míchigan' },
   eckersley: { nombre: 'Peter Eckersley', donde: 'EFF' },
-  shor: { nombre: 'Peter Shor', donde: 'Bell Labs' },
+  shor: { nombre: 'Peter Shor', donde: 'Bell Labs', anio: '1994', aporte: 'Descubrió cómo un ordenador cuántico podría romper RSA' },
   // HTTP y servidores
   gailly: { nombre: 'Jean-loup Gailly' },
   adler: { nombre: 'Mark Adler' },
-  katz: { nombre: 'Phil Katz' },
-  alakuijala: { nombre: 'Jyrki Alakuijala', donde: 'Google' },
-  szabadka: { nombre: 'Zoltán Szabadka', donde: 'Google' },
-  collet: { nombre: 'Yann Collet', donde: 'Facebook' },
+  katz: { nombre: 'Phil Katz', anio: '1990', aporte: 'Diseñó DEFLATE, la compresión de ZIP que también usa gzip' },
+  alakuijala: { nombre: 'Jyrki Alakuijala', donde: 'Google', anio: '2015', aporte: 'Creó Brotli en Google' },
+  szabadka: { nombre: 'Zoltán Szabadka', donde: 'Google', anio: '2015', aporte: 'Creó Brotli en Google' },
+  collet: { nombre: 'Yann Collet', donde: 'Facebook', anio: '2016', aporte: 'Creó zstd (Zstandard)' },
   borenstein: { nombre: 'Nathaniel Borenstein' },
   freed: { nombre: 'Ned Freed' },
-  sysoev: { nombre: 'Igor Sysoev' },
+  sysoev: { nombre: 'Igor Sysoev', anio: '2004', aporte: 'Creó nginx' },
   codd: { nombre: 'Edgar F. Codd', donde: 'IBM' },
   allman: { nombre: 'Eric Allman', donde: 'UC Berkeley' },
   oku: { nombre: 'Kazuho Oku', donde: 'Fastly' },
@@ -103,8 +107,8 @@ export const PERSONAS = {
   syverson: { nombre: 'Paul Syverson', donde: 'Laboratorio de Investigación Naval de EE. UU.' },
   mreed: { nombre: 'Michael Reed', donde: 'Laboratorio de Investigación Naval de EE. UU.' },
   goldschlag: { nombre: 'David Goldschlag', donde: 'Laboratorio de Investigación Naval de EE. UU.' },
-  dingledine: { nombre: 'Roger Dingledine' },
-  mathewson: { nombre: 'Nick Mathewson' },
+  dingledine: { nombre: 'Roger Dingledine', anio: '2002', aporte: 'Construyó Tor' },
+  mathewson: { nombre: 'Nick Mathewson', anio: '2002', aporte: 'Construyó Tor' },
   thomson: { nombre: 'Martin Thomson', donde: 'Mozilla' },
   cwood: { nombre: 'Christopher A. Wood', donde: 'Cloudflare' },
   leighton: { nombre: 'Tom Leighton', donde: 'MIT' },
@@ -113,19 +117,19 @@ export const PERSONAS = {
   karger: { nombre: 'David Karger', donde: 'MIT' },
   shwed: { nombre: 'Gil Shwed', donde: 'Check Point' },
   koster: { nombre: 'Martijn Koster' },
-  vonahn: { nombre: 'Luis von Ahn', donde: 'Carnegie Mellon' },
-  blum: { nombre: 'Manuel Blum', donde: 'Carnegie Mellon' },
+  vonahn: { nombre: 'Luis von Ahn', donde: 'Carnegie Mellon', anio: '2003', aporte: 'Creó el CAPTCHA' },
+  blum: { nombre: 'Manuel Blum', donde: 'Carnegie Mellon', anio: '2003', aporte: 'Creó el CAPTCHA' },
   hykes: { nombre: 'Solomon Hykes', donde: 'dotCloud' },
-  beda: { nombre: 'Joe Beda', donde: 'Google' },
-  burns: { nombre: 'Brendan Burns', donde: 'Google' },
-  mcluckie: { nombre: 'Craig McLuckie', donde: 'Google' },
+  beda: { nombre: 'Joe Beda', donde: 'Google', anio: '2014', aporte: 'Creó Kubernetes en Google' },
+  burns: { nombre: 'Brendan Burns', donde: 'Google', anio: '2014', aporte: 'Creó Kubernetes en Google' },
+  mcluckie: { nombre: 'Craig McLuckie', donde: 'Google', anio: '2014', aporte: 'Creó Kubernetes en Google' },
   sigelman: { nombre: 'Ben Sigelman', donde: 'Google' },
   // Protocolos
   belshe: { nombre: 'Mike Belshe', donde: 'Google' },
   peon: { nombre: 'Roberto Peon', donde: 'Google' },
   ruellan: { nombre: 'Hervé Ruellan', donde: 'Canon' },
   roskind: { nombre: 'Jim Roskind', donde: 'Google' },
-  iyengar: { nombre: 'Jana Iyengar', donde: 'Fastly' },
+  iyengar: { nombre: 'Jana Iyengar', donde: 'Fastly', anio: '2021', aporte: 'Coeditó QUIC, el estándar del IETF' },
   sturner: { nombre: 'Sean Turner' },
   krasic: { nombre: 'Charles Krasic' },
   mbishop: { nombre: 'Mike Bishop', donde: 'Akamai' },
@@ -134,8 +138,8 @@ export const PERSONAS = {
   arussell: { nombre: 'Alex Russell' },
   hickson: { nombre: 'Ian Hickson' },
   mcarter: { nombre: 'Michael Carter' },
-  fette: { nombre: 'Ian Fette', donde: 'Google' },
-  melnikov: { nombre: 'Alexey Melnikov' },
+  fette: { nombre: 'Ian Fette', donde: 'Google', anio: '2011', aporte: 'Escribió el estándar de WebSocket' },
+  melnikov: { nombre: 'Alexey Melnikov', anio: '2011', aporte: 'Escribió el estándar de WebSocket' },
   uberti: { nombre: 'Justin Uberti', donde: 'Google' },
   lachapelle: { nombre: 'Serge Lachapelle', donde: 'Google' },
   byron: { nombre: 'Lee Byron', donde: 'Facebook' },
@@ -146,7 +150,7 @@ export const PERSONAS = {
   oshry: { nombre: 'Matt Oshry', donde: 'Tellme Networks' },
   porter: { nombre: 'Brad Porter', donde: 'Tellme Networks' },
   bodell: { nombre: 'Michael Bodell', donde: 'Tellme Networks' },
-  vanKesteren: { nombre: 'Anne van Kesteren' },
+  vanKesteren: { nombre: 'Anne van Kesteren', anio: '2014', aporte: 'Editó la especificación de CORS en el W3C' },
   west: { nombre: 'Mike West', donde: 'Google' },
   sterne: { nombre: 'Brandon Sterne', donde: 'Mozilla' },
   rhansen: { nombre: 'Robert Hansen' },
@@ -155,13 +159,13 @@ export const PERSONAS = {
   messina: { nombre: 'Chris Messina' },
   recordon: { nombre: 'David Recordon' },
   halff: { nombre: 'Larry Halff' },
-  hardt: { nombre: 'Dick Hardt' },
-  crispin: { nombre: 'Mark Crispin', donde: 'Stanford' },
+  hardt: { nombre: 'Dick Hardt', anio: '2012', aporte: 'Editó OAuth 2.0' },
+  crispin: { nombre: 'Mark Crispin', donde: 'Stanford', anio: '1986', aporte: 'Creó IMAP' },
   ylonen: { nombre: 'Tatu Ylönen', donde: 'Universidad Tecnológica de Helsinki' },
   mills: { nombre: 'David L. Mills', donde: 'Universidad de Delaware' },
   pantos: { nombre: 'Roger Pantos', donde: 'Apple' },
   bcohen: { nombre: 'Bram Cohen' },
-  fanning: { nombre: 'Shawn Fanning' },
+  fanning: { nombre: 'Shawn Fanning', anio: '1999', aporte: 'Creó Napster' },
   stanfordClark: { nombre: 'Andy Stanford-Clark', donde: 'IBM' },
   nipper: { nombre: 'Arlen Nipper', donde: 'Arcom' },
   wu: { nombre: 'Tim Wu', donde: 'Universidad de Virginia' },
@@ -174,6 +178,9 @@ export interface Fuente { texto: string; url: string }
 export interface Ficha {
   /** «Lo creó», «Lo propuso», «Le puso el nombre»… va antes de los nombres */
   verbo: string;
+  /** Qué se creó, cuando el verbo lo deja implícito («Lo creó») y el título de la lección no sirve para nombrarlo.
+   *  Lo usa la página de creadores: «Creó HTTP/1.0». Si falta, se usa el título de la lección. */
+  que?: string;
   /** Autores principales (pueden faltar si solo hay un grupo) */
   quienes: IdPersona[];
   /** Organismo, empresa o equipo: «Netscape», «IETF», «Google» */
@@ -211,13 +218,13 @@ export const AUTORES: Record<string, Ficha> = {
     fuentes: [wiki('Internet_protocol_suite'), { texto: 'Zimmermann, IEEE Trans. on Communications, 1980', url: 'https://ieeexplore.ieee.org/document/1094702' }],
   },
   '/viaje/el-mapa-del-viaje/tus-herramientas-la-pestana-network': {
-    verbo: 'Lo creó', quienes: ['hewitt'], anio: '2006',
+    verbo: 'Lo creó', que: 'Firebug', quienes: ['hewitt'], anio: '2006',
     nota: 'Las herramientas de desarrollo de hoy descienden de <b>Firebug</b>, la extensión de Firefox que Joe Hewitt publicó en 2006 y que ya mostraba la red petición por petición.',
     fuentes: [wiki('Firebug_(software)')],
   },
   // 2 · Antes de salir
   '/viaje/antes-de-salir/anatomia-de-una-url': {
-    verbo: 'La inventó', quienes: ['bernersLee'], anio: '1994',
+    verbo: 'La inventó', que: 'la URL', quienes: ['bernersLee'], anio: '1994',
     nota: 'La URL nació con la web. Berners-Lee la dejó por escrito en el RFC 1738, junto con Larry Masinter y Mark McCahill.',
     fuentes: [rfc(1738)],
   },
@@ -233,7 +240,7 @@ export const AUTORES: Record<string, Ficha> = {
   },
   // 3 · DNS
   '/viaje/dns/para-que-existe-el-dns': {
-    verbo: 'Lo inventó', quienes: ['mockapetris'], tambien: ['postel', 'feinler'], anio: '1983',
+    verbo: 'Lo inventó', que: 'el DNS', quienes: ['mockapetris'], tambien: ['postel', 'feinler'], anio: '1983',
     nota: 'Mockapetris lo diseñó en 1983, a pedido de Jon Postel, para reemplazar <b>HOSTS.TXT</b>: la lista de máquinas de la red que el equipo de Feinler mantenía a mano.',
     fuentes: [rfc(882), rfc(883)],
   },
@@ -243,7 +250,7 @@ export const AUTORES: Record<string, Ficha> = {
     fuentes: [{ texto: 'Computer History Museum', url: 'https://computerhistory.org/profile/elizabeth-jake-feinler/' }, rfc(920)],
   },
   '/viaje/dns/tipos-de-registro': {
-    verbo: 'Los definió', quienes: ['mockapetris'], anio: '1987',
+    verbo: 'Los definió', que: 'los registros del DNS', quienes: ['mockapetris'], anio: '1987',
     nota: 'Los registros A, NS, CNAME, MX y TXT están en la versión del DNS que se sigue usando hoy, la de 1987.',
     fuentes: [rfc(1034), rfc(1035)],
   },
@@ -310,7 +317,7 @@ export const AUTORES: Record<string, Ficha> = {
     fuentes: [wiki('Interface_Message_Processor')],
   },
   '/viaje/cruzar-internet/sistemas-autonomos-y-bgp': {
-    verbo: 'Lo crearon', quienes: ['lougheed', 'rekhter'], tambien: ['bosack'], anio: '1989',
+    verbo: 'Lo crearon', que: 'BGP', quienes: ['lougheed', 'rekhter'], tambien: ['bosack'], anio: '1989',
     nota: 'Lo esbozaron en un almuerzo de una reunión del IETF, con Len Bosack, y por eso lo apodan «el protocolo de las dos servilletas».',
     fuentes: [rfc(1105), { texto: 'Cisco: The Two-Napkin Protocol', url: 'https://www.cisco.com/c/r/weare/amazing-stories/amazing-things/two-napkin.html' }],
   },
@@ -357,17 +364,17 @@ export const AUTORES: Record<string, Ficha> = {
     fuentes: [wiki('Diffie–Hellman_key_exchange'), wiki('RSA_cryptosystem', 'RSA (Wikipedia)')],
   },
   '/viaje/tls/certificados-y-cadena-de-confianza': {
-    verbo: 'Lo estandarizó', quienes: [], grupo: 'UIT (estándar X.509)', anio: '1988',
+    verbo: 'Lo estandarizó', que: 'X.509', quienes: [], grupo: 'UIT (estándar X.509)', anio: '1988',
     nota: 'El formato de los certificados que usa la web es <b>X.509</b>, un estándar de la Unión Internacional de Telecomunicaciones de 1988, adaptado a internet por el IETF.',
     fuentes: [wiki('X.509'), rfc(5280)],
   },
   '/viaje/tls/let-s-encrypt-y-acme': {
-    verbo: 'Lo fundaron', quienes: ['aas', 'rescorla', 'halderman', 'eckersley'], grupo: 'ISRG', anio: '2013',
+    verbo: 'Lo fundaron', que: "Let's Encrypt", quienes: ['aas', 'rescorla', 'halderman', 'eckersley'], grupo: 'ISRG', anio: '2013',
     nota: 'Dos equipos, uno en Mozilla y otro entre la EFF y la Universidad de Míchigan, trabajaban en lo mismo y se unieron en 2013. Let\'s Encrypt se anunció en 2014.',
     fuentes: [{ texto: 'Let\'s Encrypt: anuncio de 2014', url: 'https://letsencrypt.org/2014/11/18/announcing-lets-encrypt.html' }, rfc(8555)],
   },
   '/viaje/tls/el-handshake-de-tls-1-3': {
-    verbo: 'Lo escribió', quienes: ['rescorla'], grupo: 'IETF', anio: '2018',
+    verbo: 'Lo escribió', que: 'TLS 1.3', quienes: ['rescorla'], grupo: 'IETF', anio: '2018',
     nota: 'TLS 1.3 tardó cuatro años y 28 borradores. Rescorla fue su editor.',
     fuentes: [rfc(8446)],
   },
@@ -378,17 +385,17 @@ export const AUTORES: Record<string, Ficha> = {
   },
   // 8 · HTTP
   '/viaje/http/peticion-y-respuesta': {
-    verbo: 'Lo inventó', quienes: ['bernersLee'], anio: '1991',
+    verbo: 'Lo inventó', que: 'HTTP', quienes: ['bernersLee'], anio: '1991',
     nota: 'La primera versión de HTTP tenía un solo método, GET, y devolvía HTML sin cabeceras.',
     fuentes: [{ texto: 'W3C: HTTP/0.9', url: 'https://www.w3.org/Protocols/HTTP/AsImplemented.html' }],
   },
   '/viaje/http/metodos': {
-    verbo: 'Lo escribieron', quienes: ['bernersLee', 'fielding', 'frystyk'], anio: '1996',
+    verbo: 'Lo escribieron', que: 'HTTP/1.0', quienes: ['bernersLee', 'fielding', 'frystyk'], anio: '1996',
     nota: 'HTTP/1.0 dejó por escrito los métodos, las cabeceras y los códigos de estado que los navegadores ya usaban.',
     fuentes: [rfc(1945)],
   },
   '/viaje/http/codigos-de-estado': {
-    verbo: 'Los escribieron', quienes: ['bernersLee', 'fielding', 'frystyk'], anio: '1996',
+    verbo: 'Los escribieron', que: 'los códigos de estado de HTTP/1.0', quienes: ['bernersLee', 'fielding', 'frystyk'], anio: '1996',
     nota: 'Los grupos 2xx, 3xx, 4xx y 5xx quedaron fijados en HTTP/1.0.',
     fuentes: [rfc(1945)],
   },
@@ -403,7 +410,7 @@ export const AUTORES: Record<string, Ficha> = {
     fuentes: [wiki('Gzip'), rfc(7932), rfc(8878)],
   },
   '/viaje/http/cookies': {
-    verbo: 'Las inventó', quienes: ['montulli'], grupo: 'Netscape', anio: '1994',
+    verbo: 'Las inventó', que: 'las cookies', quienes: ['montulli'], grupo: 'Netscape', anio: '1994',
     nota: 'Montulli las creó para que una tienda en línea recordara el carrito de compras.',
     fuentes: [wiki('Lou_Montulli', 'Lou Montulli (Wikipedia)')],
   },
@@ -450,14 +457,14 @@ export const AUTORES: Record<string, Ficha> = {
     fuentes: [wiki('CSS'), wiki('Brendan_Eich', 'Brendan Eich (Wikipedia)')],
   },
   '/viaje/del-byte-al-pixel/core-web-vitals': {
-    verbo: 'Las definió', quienes: [], grupo: 'Google', anio: '2020',
+    verbo: 'Las definió', que: 'las Core Web Vitals', quienes: [], grupo: 'Google', anio: '2020',
     nota: 'Las Core Web Vitals son las métricas que propuso el equipo de Chrome en 2020 para medir la experiencia real de carga.',
     fuentes: [{ texto: 'web.dev: Web Vitals', url: 'https://web.dev/articles/vitals' }],
   },
 
   // ───────── Línea 2 · Infraestructura ─────────
   '/infraestructura/cache/cache-control': {
-    verbo: 'Lo escribieron', quienes: ['fielding'], tambien: ['gettys', 'mogul', 'frystyk', 'bernersLee'], anio: '1997',
+    verbo: 'Lo escribieron', que: 'HTTP/1.1', quienes: ['fielding'], tambien: ['gettys', 'mogul', 'frystyk', 'bernersLee'], anio: '1997',
     nota: 'Cache-Control, ETag y la revalidación llegaron con HTTP/1.1, de Fielding, Gettys, Mogul, Frystyk y Berners-Lee.',
     fuentes: [rfc(2068), rfc(9111)],
   },
@@ -529,7 +536,7 @@ export const AUTORES: Record<string, Ficha> = {
 
   // ───────── Línea 3 · Protocolos ─────────
   '/protocolos/http-1-1/un-protocolo-de-texto': {
-    verbo: 'Lo inventó', quienes: ['bernersLee'], anio: '1991',
+    verbo: 'Lo inventó', que: 'HTTP', quienes: ['bernersLee'], anio: '1991',
     nota: 'HTTP se diseñó para que una persona pudiera escribirlo a mano en una terminal, y por eso es texto.',
     fuentes: [{ texto: 'W3C: HTTP/0.9', url: 'https://www.w3.org/Protocols/HTTP/AsImplemented.html' }],
   },
@@ -554,7 +561,7 @@ export const AUTORES: Record<string, Ficha> = {
     fuentes: [{ texto: 'Diseño original de Roskind', url: 'https://docs.google.com/document/d/1RNHkx_VvKWyWg6Lr8SZ-saqsQx7rFV-ev2jRFUoVD34' }, rfc(9000)],
   },
   '/protocolos/quic-y-http-3/handshake-integrado-con-tls': {
-    verbo: 'Lo escribieron', quienes: ['thomson', 'sturner'], anio: '2021',
+    verbo: 'Lo escribieron', que: 'QUIC sobre TLS', quienes: ['thomson', 'sturner'], anio: '2021',
     nota: 'Su documento explica cómo QUIC usa TLS 1.3 para cifrar desde el primer paquete.',
     fuentes: [rfc(9001)],
   },
@@ -599,17 +606,17 @@ export const AUTORES: Record<string, Ficha> = {
     fuentes: [wiki('GraphQL')],
   },
   '/protocolos/apis/grpc': {
-    verbo: 'Lo liberó', quienes: [], grupo: 'Google', anio: '2015',
+    verbo: 'Lo liberó', que: 'gRPC', quienes: [], grupo: 'Google', anio: '2015',
     nota: 'gRPC es la versión abierta de <b>Stubby</b>, el sistema interno con el que se comunicaban los servicios de Google.',
     fuentes: [wiki('GRPC', 'gRPC (Wikipedia)')],
   },
   '/protocolos/apis/webhooks': {
-    verbo: 'Le puso el nombre', quienes: ['lindsay'], anio: '2007',
+    verbo: 'Le puso el nombre', que: 'los webhooks', quienes: ['lindsay'], anio: '2007',
     nota: 'Lindsay los definió como «callbacks definidos por el usuario, hechos con HTTP POST».',
     fuentes: [wiki('Webhook')],
   },
   '/protocolos/apis/json-y-otros-formatos': {
-    verbo: 'Lo descubrió', quienes: ['crockford'], anio: '2001',
+    verbo: 'Lo descubrió', que: 'JSON', quienes: ['crockford'], anio: '2001',
     nota: 'Crockford dice que no lo inventó, que lo <b>descubrió</b>: ya estaba dentro de JavaScript, y él le dio nombre y reglas.',
     fuentes: [{ texto: 'json.org', url: 'https://www.json.org/' }, rfc(8259)],
   },
@@ -649,7 +656,7 @@ export const AUTORES: Record<string, Ficha> = {
     fuentes: [wiki('Ray_Tomlinson', 'Ray Tomlinson (Wikipedia)'), rfc(821)],
   },
   '/protocolos/otros-protocolos/ssh-y-sftp': {
-    verbo: 'Lo creó', quienes: ['ylonen'], anio: '1995',
+    verbo: 'Lo creó', que: 'SSH', quienes: ['ylonen'], anio: '1995',
     nota: 'Lo escribió después de que alguien robara contraseñas en la red de su universidad. Pidió el puerto 22, entre FTP (21) y Telnet (23).',
     fuentes: [wiki('Tatu_Ylönen', 'Tatu Ylönen (Wikipedia)'), rfc(4251)],
   },
@@ -689,7 +696,7 @@ export const AUTORES: Record<string, Ficha> = {
     fuentes: [wiki('Jon_Postel', 'Jon Postel (Wikipedia)'), { texto: 'LACNIC', url: 'https://www.lacnic.net/' }],
   },
   '/protocolos/quien-gobierna-internet/neutralidad-de-red-y-censura': {
-    verbo: 'Le puso el nombre', quienes: ['wu'], anio: '2003',
+    verbo: 'Le puso el nombre', que: 'la neutralidad de red', quienes: ['wu'], anio: '2003',
     nota: 'El término viene de su artículo <i>Network Neutrality, Broadband Discrimination</i>.',
     fuentes: [wiki('Tim_Wu', 'Tim Wu (Wikipedia)')],
   },
