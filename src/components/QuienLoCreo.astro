@@ -1,0 +1,110 @@
+---
+// «Quién lo creó», bajo el título de una lección (boceto 5 de docs/bocetos/franja-creadores.html):
+// dibujada como la cabecera de un protocolo, con un campo por dato y la historia abajo.
+// El nombre se revuelve como bits cada pocos segundos y vuelve a su sitio. Los datos salen de src/data/autores.ts.
+import { AUTORES, PERSONAS, nombresDe, type Persona } from '../data/autores';
+
+interface Props {
+  /** Ruta de la lección: /linea/tramo/leccion */
+  ruta: string;
+}
+
+const f = AUTORES[Astro.props.ruta];
+const nombre = f ? nombresDe(f) || f.grupo || '' : '';
+// Con personas, el organismo o la empresa va aparte, más tenue; sin personas, el organismo es el nombre
+const grupo = f && f.quienes.length && f.grupo ? f.grupo : '';
+const donde = f && f.quienes.length === 1 ? (PERSONAS[f.quienes[0]] as Persona).donde : undefined;
+---
+
+{f && (
+  <aside class="creo" aria-label="Quién lo creó">
+    <div class="campo anio"><small>año</small><span class="v">{f.anio}</span></div>
+    <div class="campo quien">
+      <small>{f.verbo}</small>
+      <span class="v">
+        <span class="solo-lector">{nombre}</span>
+        <span class="nombre" aria-hidden="true" data-pagefind-ignore data-revuelve>
+          {/* Cada palabra es un bloque que no se parte: el nombre solo salta de línea entre palabras,
+               y eso no cambia cuando las letras se revuelven. Solo se revuelven letras; guiones y signos quedan fijos. */}
+          {nombre.split(' ').map((p, i) => (
+            <>{i > 0 && ' '}<span class="palabra">{[...p].map((c) => (/\p{L}/u.test(c) ? <span class="ltr">{c}</span> : c))}</span></>
+          ))}
+        </span>
+        {(grupo || donde) && <span class="grupo">· {grupo || donde}</span>}
+      </span>
+    </div>
+    <div class="campo fuente">
+      <small>{f.fuentes.length > 1 ? 'fuentes' : 'fuente'}</small>
+      <span class="v">
+        {f.fuentes.map((x, i) => <>{i > 0 && <span class="sep"> · </span>}<a href={x.url} target="_blank" rel="noopener">{x.texto}</a></>)}
+      </span>
+    </div>
+    <p class="nota" set:html={f.nota} />
+  </aside>
+)}
+
+<script>
+  // Cada 4 s, mientras la franja está en pantalla y la pestaña visible, las letras del nombre se revuelven
+  // como bits y vuelven a su sitio de izquierda a derecha. Con «reducir movimiento» el nombre queda quieto.
+  const AZAR = '01ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  const nombres = [...document.querySelectorAll<HTMLElement>('[data-revuelve]')];
+  if (nombres.length && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const visibles = new Set<HTMLElement>();
+    const obs = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? visibles.add(e.target as HTMLElement) : visibles.delete(e.target as HTMLElement))));
+    nombres.forEach((n) => obs.observe(n));
+
+    const revolver = (n: HTMLElement) => {
+      n.querySelectorAll<HTMLElement>('.ltr').forEach((el, i) => {
+        const final = (el.dataset.c ??= el.textContent ?? '');
+        let paso = 0;
+        el.classList.add('gira');
+        const t = setInterval(() => {
+          if (++paso > 6 + i) {
+            clearInterval(t);
+            el.textContent = final;
+            el.classList.remove('gira');
+            return;
+          }
+          el.textContent = AZAR[Math.floor(Math.random() * AZAR.length)];
+        }, 55);
+      });
+    };
+    nombres.forEach((n) => setTimeout(() => revolver(n), 600));
+    setInterval(() => { if (!document.hidden) visibles.forEach(revolver); }, 4000);
+  }
+</script>
+
+<style>
+  /* Dos filas de campos, como la cabecera de un protocolo: [año | quién] y debajo [fuentes] a todo el ancho.
+     Así el nombre nunca compite por espacio con las fuentes, por largas o numerosas que sean. */
+  .creo {
+    --c: var(--l2);
+    --linea-c: color-mix(in srgb, var(--c) 40%, transparent);
+    display: grid; grid-template-columns: auto minmax(0, 1fr); max-width: var(--medida); margin: 0 0 18px;
+    border: 1px solid var(--c); border-radius: 8px; overflow: hidden; font: 400 0.82rem/1.4 var(--mono);
+    background: color-mix(in srgb, var(--c) 4%, transparent);
+  }
+  .campo { padding: 8px 14px; }
+  .anio { border-right: 1px solid var(--linea-c); }
+  small { display: block; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c); opacity: 0.85; }
+  .v { color: var(--texto); font-weight: 600; }
+  .anio .v { color: var(--l3); white-space: nowrap; }
+  .nombre { font-size: 0.95rem; }
+  .palabra { white-space: nowrap; }
+  .ltr { transition: color 0.1s; }
+  .ltr:global(.gira) { color: var(--c); text-shadow: 0 0 8px var(--c); }
+  .grupo { margin-left: 6px; font-weight: 400; color: var(--tenue); white-space: nowrap; }
+  /* Fila de fuentes: la etiqueta a la izquierda y los enlaces seguidos */
+  .campo.fuente {
+    grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px;
+    padding-block: 6px; border-top: 1px solid var(--linea-c);
+  }
+  .fuente small { display: inline; }
+  .fuente a { color: var(--c); font-weight: 400; }
+  .sep { color: var(--tenue); font-weight: 400; }
+  .nota {
+    grid-column: 1 / -1; margin: 0; padding: 8px 14px; border-top: 1px solid var(--linea-c);
+    font: 400 0.92rem/1.55 var(--texto-fuente); color: var(--cuerpo);
+  }
+  .nota :global(b) { color: var(--texto); }
+</style>

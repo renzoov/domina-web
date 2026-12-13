@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Franja «Quién lo creó»: alternativas</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fondo:#0b0617;--hondo:#07030f;--sup:rgba(19,11,37,.9);--sup2:#1b1034;--borde:rgba(214,160,255,.13);--borde2:rgba(214,160,255,.26);--texto:#f4edff;--cuerpo:#dcd2f6;--tenue:#c2b6e9;--l1:#ff4fd8;--l2:#3ef0ff;--l3:#ffe45c;--ok:#5cf2a6;--mal:#ff7a8e;--mono:'IBM Plex Mono',monospace;--tit:'Space Grotesk',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse 120% 60% at 50% -10%,#2c0d4d 0%,var(--fondo) 55%) fixed,var(--fondo);color:var(--cuerpo);font:16px/1.55 'IBM Plex Sans',sans-serif}
+main{max-width:1240px;margin:0 auto;padding:40px 20px 80px}
+h1.t{font:700 clamp(32px,5vw,46px)/1.05 var(--tit);color:var(--texto);margin:0 0 10px}
+.intro{max-width:72ch;margin:0 0 8px}
+a{color:var(--l2);text-underline-offset:3px}
+/* Selector de ejemplo */
+.ejemplos{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.ejemplos button{font:600 13px var(--mono);color:var(--cuerpo);background:var(--sup2);border:1px solid var(--borde2);border-radius:999px;padding:7px 14px;cursor:pointer}
+.ejemplos button[aria-pressed=true]{color:var(--hondo);background:var(--l2);border-color:var(--l2)}
+.rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:18px;margin-top:22px}
+@media(max-width:600px){.rej{grid-template-columns:1fr}}
+.op{border:1px solid var(--borde2);border-radius:14px;background:rgba(7,3,15,.7);display:flex;flex-direction:column}
+.op>header{padding:12px 16px;border-bottom:1px solid var(--borde)}
+.op>header b{font:700 19px/1 var(--tit);color:var(--l2);margin-right:8px}
+.op>header strong{color:var(--texto);font-weight:600}
+.op>header p{margin:4px 0 0;font-size:13.5px;color:var(--tenue)}
+.op>header em{font-style:normal;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--l3);margin-left:6px}
+/* Réplica de la cabecera de una lección */
+.demo{padding:20px 22px 22px}
+.cartel{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--l2)}
+.demo h2{font:700 30px/1.1 var(--tit);letter-spacing:-.02em;margin:10px 0 14px;background:linear-gradient(90deg,var(--l1),var(--l2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.demo .in{margin:14px 0 0;font-size:15px;color:var(--cuerpo)}
+.fz{font:400 12px var(--mono);color:var(--tenue)}
+.fz a{color:var(--tenue)}
+.fz a:hover{color:var(--l2)}
+.nota{margin:0;font-size:13.5px;line-height:1.55;color:var(--cuerpo)}
+.nota b{color:var(--texto)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.f2 .v.n{width:auto!important}}
+/* Nombres partidos en letras: cada animación por letra usa --l (posición) */
+.ltr{display:inline-block;white-space:pre}
+
+/* 1 · Placa con año (como domina-patrones, en neón) */
+.f1{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:12px 18px;border-radius:12px;border:1px solid color-mix(in srgb,var(--l3) 30%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--l3) 9%,transparent),transparent 70%)}
+.f1 .an{font:700 22px/1 var(--mono);color:var(--l3);padding-right:16px;border-right:2px solid color-mix(in srgb,var(--l3) 40%,transparent);text-shadow:0 0 14px color-mix(in srgb,var(--l3) 55%,transparent)}
+.f1 .vb{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tenue)}
+.f1 .nm{font:700 17px var(--tit);background:linear-gradient(100deg,var(--l3) 0%,var(--l3) 40%,#fff7d6 50%,var(--l3) 60%,var(--l3) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 3.4s linear infinite}
+@keyframes brillo{from{background-position:100% 0}to{background-position:0 0}}
+.f1 .nota{margin-top:3px}
+
+/* 2 · whois en la terminal */
+.f2{font:400 13.5px/1.7 var(--mono);background:var(--hondo);border:1px solid var(--borde2);border-radius:10px;padding:12px 16px}
+.f2 .pr{color:var(--ok)}
+.f2 .k{color:var(--l2);display:inline-block;min-width:9ch}
+.f2 .v{color:var(--texto)}
+.f2 .v.n{color:var(--l3);font-weight:600;display:inline-block;vertical-align:bottom;overflow:hidden;white-space:nowrap;width:0;animation:tipeo 7s steps(var(--n)) infinite}
+/* Se escribe letra por letra, queda, se borra y vuelve a escribirse */
+@keyframes tipeo{0%{width:0}35%,80%{width:calc(var(--n)*1ch)}92%,100%{width:0}}
+.f2 .cur{display:inline-block;width:8px;height:15px;background:var(--ok);vertical-align:-2px;animation:parpadeo 1s steps(1) infinite}
+@keyframes parpadeo{50%{opacity:0}}
+
+/* 3 · Cabecera HTTP */
+.f3{font:400 13.5px/1.75 var(--mono);border-left:3px solid var(--l2);padding:6px 0 6px 14px;background:linear-gradient(90deg,rgba(62,240,255,.07),transparent 70%)}
+.f3 .h{color:var(--l2)}
+.f3 .h::after{content:':';color:var(--tenue)}
+.f3 .v{font-weight:600;background:linear-gradient(90deg,var(--l3),var(--l1),var(--l2),var(--l3));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fluir 5s linear infinite}
+@keyframes fluir{to{background-position:300% 0}}
+.f3 .c{color:var(--tenue)}
+
+/* 4 · Créditos de película */
+.f4{text-align:left;padding:14px 0 12px;border-top:1px solid var(--borde2);border-bottom:1px solid var(--borde2)}
+.f4 .vb{font:600 11px var(--mono);letter-spacing:.35em;text-transform:uppercase;color:var(--l1)}
+.f4 .nm{display:block;font:700 22px/1.2 var(--tit);letter-spacing:.04em;color:var(--texto);margin:4px 0 6px;text-shadow:0 0 18px rgba(255,79,216,.35)}
+.f4 .pie{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline}
+.f4 .an{font:600 13px var(--mono);color:var(--l3)}
+/* Ola: cada letra sube y se ilumina en turno, de punta a punta */
+.f4 .nm .ltr{animation:ola 3.2s ease-in-out infinite;animation-delay:calc(var(--l)*60ms)}
+@keyframes ola{0%,30%,100%{transform:none;color:var(--texto)}15%{transform:translateY(-5px);color:#ffb3ef;text-shadow:0 0 12px var(--l1)}}
+
+/* 5 · Cabecera de protocolo (campos de un paquete) */
+.f5{display:grid;grid-template-columns:auto 1fr auto;border:1px solid var(--l2);border-radius:8px;overflow:hidden;font:400 13px var(--mono)}
+.f5>div{padding:8px 12px;border-right:1px solid color-mix(in srgb,var(--l2) 40%,transparent)}
+.f5>div:last-child{border-right:0}
+.f5 small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--l2);opacity:.8}
+.f5 .v{color:var(--texto);font-weight:600}
+.f5 .an .v{color:var(--l3)}
+.f5 .nota{grid-column:1/-1;border-top:1px solid color-mix(in srgb,var(--l2) 40%,transparent);padding:8px 12px;font-family:'IBM Plex Sans',sans-serif}
+.f5 .fte a{color:var(--l2)}
+/* Las letras se revuelven como bits y vuelven a su sitio cada pocos segundos (JS) */
+.f5 [data-revuelve] .ltr.gira{color:var(--l2);text-shadow:0 0 8px var(--l2)}
+
+/* 6 · Salto de traceroute (adelanta la portada) */
+.f6{font:400 13.5px/1.6 var(--mono);display:grid;grid-template-columns:auto auto 1fr;gap:4px 14px;align-items:baseline;padding:10px 14px;border-radius:10px;background:rgba(62,240,255,.05);border:1px dashed color-mix(in srgb,var(--l2) 45%,transparent)}
+.f6 .hop{color:var(--l1);font-weight:600}
+.f6 .an{color:var(--l3)}
+.f6 .nm{color:var(--texto);font-weight:600}
+.f6 .nm i{font-style:normal;color:var(--tenue);font-weight:400}
+/* Un paquete recorre el nombre por debajo y cada letra se enciende cuando pasa */
+.f6 .nm b{position:relative;display:inline-block;font-weight:600;padding-bottom:6px}
+.f6 .nm b::before{content:'';position:absolute;left:0;right:0;bottom:1px;height:1px;background:color-mix(in srgb,var(--l2) 35%,transparent)}
+.f6 .nm b::after{content:'';position:absolute;bottom:-2px;left:0;width:7px;height:7px;transform:rotate(45deg);background:var(--l3);box-shadow:0 0 8px var(--l3);animation:viaje 3s linear infinite}
+@keyframes viaje{from{left:0}to{left:calc(100% - 7px)}}
+.f6 .nm .ltr{animation:enciende 3s linear infinite;animation-delay:calc(var(--l)/var(--n)*3s - 3s)}
+@keyframes enciende{0%,12%{color:var(--l3);text-shadow:0 0 10px var(--l3)}30%,100%{color:var(--texto);text-shadow:none}}
+.f6 .nota{grid-column:3;font-family:'IBM Plex Sans',sans-serif}
+.f6 .pkt{display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:var(--l3);box-shadow:0 0 8px var(--l3);margin-right:6px;animation:salto 2.4s ease-in-out infinite}
+@keyframes salto{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* 7 · Tubo de neón */
+.f7{display:flex;gap:18px;align-items:center;padding:12px 18px;border-left:3px solid var(--l1);border-radius:0 12px 12px 0;background:linear-gradient(90deg,rgba(255,79,216,.09),transparent 75%)}
+.f7 .nm{font:700 20px/1.15 var(--tit);color:#ffd6f6;text-shadow:0 0 4px #fff,0 0 12px var(--l1),0 0 26px var(--l1);animation:tubo 6s infinite}
+@keyframes tubo{0%,92%,100%{opacity:1}93%{opacity:.4}94%{opacity:1}96%{opacity:.6}97%{opacity:1}}
+/* Además del parpadeo, una letra «mal conectada» que titila por su cuenta */
+.f7 .nm .ltr:nth-child(3){animation:falla 2.3s steps(1) infinite}
+@keyframes falla{0%,60%,100%{opacity:1}62%{opacity:.25}66%{opacity:1}70%{opacity:.4}72%{opacity:1}}
+.f7 .vb{display:block;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);margin-bottom:2px}
+.f7 .an{margin-left:auto;font:700 26px/1 var(--mono);color:transparent;-webkit-text-stroke:1px var(--l1)}
+
+/* 8 · Línea discreta junto al cartel */
+.f8{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14.5px}
+.f8 .rombo{width:9px;height:9px;transform:rotate(45deg);background:var(--l3);box-shadow:0 0 8px var(--l3)}
+.f8 .vb{color:var(--tenue)}
+.f8 .nm{font-weight:700;background:linear-gradient(90deg,var(--l1),var(--l2),var(--l1));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fluir2 3s linear infinite;filter:drop-shadow(0 0 6px rgba(255,79,216,.35))}
+@keyframes fluir2{to{background-position:-200% 0}}
+.f8 .an{font:600 13px var(--mono);color:var(--l3)}
+.f8 .sep{color:var(--borde2)}
+
+/* 9 · Desplegable «¿Quién lo creó?» */
+.f9{border:1px solid var(--borde2);border-radius:10px;background:var(--sup)}
+.f9 summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:9px 14px;font-size:14.5px}
+.f9 summary::-webkit-details-marker{display:none}
+.f9 summary .q{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--l2)}
+.f9 summary .nm{color:var(--texto);font-weight:700}
+/* Una luz cian pasa letra por letra, como un barrido */
+.f9 summary .nm .ltr{animation:barrido 2.6s linear infinite;animation-delay:calc(var(--l)*70ms)}
+@keyframes barrido{0%,20%,100%{color:var(--texto);text-shadow:none}8%{color:var(--l2);text-shadow:0 0 10px var(--l2),0 0 20px var(--l2)}}
+.f9 summary .an{margin-left:auto;font:600 13px var(--mono);color:var(--l3)}
+.f9 summary .fl{color:var(--l2);transition:transform .2s}
+.f9[open] summary .fl{transform:rotate(90deg)}
+.f9 .cuerpo{padding:0 14px 12px 14px;border-top:1px solid var(--borde);padding-top:10px;display:grid;gap:6px}
+
+/* 10 · Iniciales con brillo */
+.f10{display:flex;gap:16px;align-items:center;padding:12px 16px;border-radius:12px;background:var(--sup);border:1px solid var(--borde2)}
+.f10 .avs{display:flex;flex:none}
+.f10 .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--tit);color:var(--hondo);background:linear-gradient(135deg,var(--l1),var(--l2));box-shadow:0 0 0 3px var(--fondo),0 0 14px rgba(62,240,255,.45)}
+.f10 .av+.av{margin-left:-12px}
+.f10 .av.g{background:linear-gradient(135deg,var(--l3),var(--ok));font-size:12px}
+.f10 .vb{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tenue)}
+.f10 .nm{display:block;font:700 17px var(--tit);color:var(--texto)}
+/* Cada letra cambia de color en cadena (rosa, cian, amarillo), como luces de marquesina */
+.f10 .nm .ltr{animation:marquesina 2.4s linear infinite;animation-delay:calc(var(--l)*-150ms)}
+@keyframes marquesina{0%,100%{color:var(--l1)}33%{color:var(--l2)}66%{color:var(--l3)}}
+.f10 .av{animation:pulso 2.4s ease-in-out infinite}
+@keyframes pulso{50%{box-shadow:0 0 0 3px var(--fondo),0 0 22px rgba(255,79,216,.6)}}
+.f10 .nm .an{font:600 13px var(--mono);color:var(--l3);margin-left:6px}
+.f10 .nota{margin-top:3px}
+</style>
+</head>
+<body>
+<main>
+  <h1 class="t">Franja «Quién lo creó»</h1>
+  <p class="intro">Diez formas de mostrar al creador bajo el título de cada lección. Cada boceto replica la cabecera real (cartel, título degradado e intro). Cambia el ejemplo para ver cómo se comporta con una persona, con varias o cuando solo hay un organismo. Las marcadas <b style="color:var(--l3)">con fuente</b> muestran el enlace al RFC o a la página original.</p>
+  <div class="ejemplos" role="group" aria-label="Ejemplo">
+    <button type="button" data-ej="dns" aria-pressed="true">DNS · una persona</button>
+    <button type="button" data-ej="bgp" aria-pressed="false">BGP · dos personas</button>
+    <button type="button" data-ej="cripto" aria-pressed="false">Clave pública · dos y varios más</button>
+    <button type="button" data-ej="dnssec" aria-pressed="false">DNSSEC · solo un organismo</button>
+  </div>
+  <div class="rej" id="rej"></div>
+</main>
+
+<script>
+const EJ = {
+  dns: { cartel: 'El viaje · Tramo 3', titulo: 'Para qué existe el DNS', verbo: 'Lo inventó', quienes: ['Paul Mockapetris'], donde: 'ISI', grupo: '', anio: '1983',
+    nota: 'Lo diseñó en 1983, a pedido de Jon Postel, para reemplazar <b>HOSTS.TXT</b>: la lista de máquinas que el equipo de Jake Feinler mantenía a mano.', fuente: ['RFC 882', 'https://www.rfc-editor.org/rfc/rfc882'],
+    intro: 'Tu navegador ya leyó la URL, revisó sus cachés y no encontró la página…' },
+  bgp: { cartel: 'El viaje · Tramo 5', titulo: 'Sistemas autónomos y BGP', verbo: 'Lo crearon', quienes: ['Kirk Lougheed', 'Yakov Rekhter'], donde: 'Cisco e IBM', grupo: '', anio: '1989',
+    nota: 'Lo esbozaron en un almuerzo de una reunión del IETF, con Len Bosack: por eso lo apodan «el protocolo de las dos servilletas».', fuente: ['RFC 1105', 'https://www.rfc-editor.org/rfc/rfc1105'],
+    intro: 'Internet no es una red: son decenas de miles de redes que se ponen de acuerdo…' },
+  cripto: { cartel: 'El viaje · Tramo 7', titulo: 'Criptografía en tres ideas', verbo: 'Inventaron la clave pública', quienes: ['Whitfield Diffie', 'Martin Hellman'], donde: 'Stanford', grupo: '', anio: '1976',
+    nota: 'Partieron de ideas de Merkle. En 1977 Rivest, Shamir y Adleman crearon <b>RSA</b>. En el GCHQ británico lo habían descubierto antes, en secreto.', fuente: ['Wikipedia', 'https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange'],
+    intro: 'Para entender TLS no hace falta saber matemáticas: alcanzan tres ideas…' },
+  dnssec: { cartel: 'El viaje · Tramo 3', titulo: 'DNSSEC', verbo: 'Lo estandarizó', quienes: [], donde: '', grupo: 'IETF', anio: '2005',
+    nota: 'No tiene un solo autor: es el resultado de más de una década de trabajo en el IETF.', fuente: ['RFC 4033', 'https://www.rfc-editor.org/rfc/rfc4033'],
+    intro: 'El DNS se diseñó confiando en todos. DNSSEC agrega firmas…' },
+};
+const y = (n) => n.length < 2 ? (n[0] ?? '') : `${n.slice(0, -1).join(', ')} y ${n.at(-1)}`;
+const quien = (e) => e.quienes.length ? y(e.quienes) : e.grupo;
+const ini = (n) => n.split(' ').filter((p) => /^[A-ZÁÉÍÓÚ]/.test(p)).map((p) => p[0]).slice(0, 2).join('');
+// Parte un nombre en letras con su posición (--l) y el total (--n)
+const letras = (t) => { const n = t.length; return [...t].map((c, i) => `<span class="ltr" style="--l:${i};--n:${n}">${c}</span>`).join(''); };
+const fte = (e, txt = 'Fuente') => `<span class="fz">${txt}: <a href="${e.fuente[1]}" target="_blank" rel="noopener">${e.fuente[0]} ↗</a></span>`;
+
+const OPS = [
+  { n: 1, t: 'Placa con año', d: 'La de domina-patrones, en el amarillo de Protocolos. Animación: un brillo blanco recorre el nombre sin parar.', f: false,
+    h: (e) => `<aside class="f1"><span class="an">${e.anio}</span><div><span class="vb">${e.verbo}</span> <span class="nm">${quien(e)}</span><p class="nota">${e.nota}</p></div></aside>` },
+  { n: 2, t: 'whois en la terminal', d: 'Como si consultaras el registro del protocolo. Animación: el nombre se escribe letra por letra, queda, se borra y vuelve a escribirse.', f: true,
+    h: (e) => `<aside class="f2"><span class="pr">$</span> whois ${e.titulo.toLowerCase().split(' ').slice(-1)[0].replace(/[^a-z0-9]/g,'')}<br><span class="k">${e.quienes.length > 1 ? 'autores' : e.quienes.length ? 'autor' : 'organismo'}</span> <span class="v n" style="--n:${quien(e).length}">${quien(e)}</span><br>${e.donde ? `<span class="k">dónde</span> <span class="v">${e.donde}</span><br>` : ''}<span class="k">año</span> <span class="v">${e.anio}</span><br><span class="k">fuente</span> <a href="${e.fuente[1]}" target="_blank" rel="noopener">${e.fuente[0]}</a> <span class="cur"></span></aside>` },
+  { n: 3, t: 'Cabecera HTTP', d: 'Dos líneas con forma de cabecera, como en la pestaña Network. Animación: el nombre cambia de color en un degradado que fluye (amarillo, rosa, cian).', f: true,
+    h: (e) => `<aside class="f3"><span class="h">Creado-Por</span> <span class="v">${quien(e)}</span><span class="c">; año=${e.anio}</span><br><span class="h">Fuente</span> <a href="${e.fuente[1]}" target="_blank" rel="noopener">${e.fuente[0]}</a></aside>` },
+  { n: 4, t: 'Créditos de película', d: '«Una idea de…» en versalitas y el nombre grande. Animación: una ola recorre las letras, que suben y se iluminan en rosa por turno.', f: false,
+    h: (e) => `<aside class="f4"><span class="vb">${e.verbo}</span><span class="nm">${letras(quien(e))}</span><div class="pie"><span class="an">${e.anio}${e.donde ? ' · ' + e.donde : ''}</span></div><p class="nota" style="margin-top:6px">${e.nota}</p></aside>` },
+  { n: 5, t: 'Campos de un paquete', d: 'Dibujada como la cabecera de un protocolo. Animación: cada 4 s las letras se revuelven como bits y vuelven a su sitio.', f: true,
+    h: (e) => `<aside class="f5"><div class="an"><small>año</small><span class="v">${e.anio}</span></div><div><small>${e.verbo.toLowerCase()}</small><span class="v" data-revuelve>${letras(quien(e))}</span></div><div class="fte"><small>fuente</small><a href="${e.fuente[1]}" target="_blank" rel="noopener">${e.fuente[0]}</a></div><p class="nota">${e.nota}</p></aside>` },
+  { n: 6, t: 'Salto de traceroute', d: 'Un salto del traceroute de la portada (nivel 3). Animación: un paquete recorre el nombre por debajo y enciende cada letra al pasar.', f: true,
+    h: (e) => `<aside class="f6"><span class="hop"><span class="pkt"></span>${e.anio}</span><span class="an">→</span><span class="nm"><b style="--n:${quien(e).length}">${letras(quien(e))}</b>${e.donde ? ` <i>(${e.donde})</i>` : ''}</span><p class="nota">${e.nota} ${fte(e)}</p></aside>` },
+  { n: 7, t: 'Tubo de neón', d: 'Un cartel de neón rosa con el año en contorno. Animación: el tubo parpadea cada tanto y una letra «mal conectada» titila sola.', f: false,
+    h: (e) => `<aside class="f7"><div><span class="vb">${e.verbo}</span><span class="nm">${letras(quien(e))}</span></div><span class="an">${e.anio}</span></aside>` },
+  { n: 8, t: 'Una línea discreta', d: 'Lo mínimo: una sola línea bajo el título. Animación: el nombre lleva un degradado rosa-cian que se desliza sin parar.', f: true,
+    h: (e) => `<aside class="f8"><span class="rombo"></span><span class="vb">${e.verbo}</span><span class="nm">${quien(e)}</span><span class="sep">·</span><span class="an">${e.anio}</span><span class="sep">·</span>${fte(e)}</aside>` },
+  { n: 9, t: 'Desplegable', d: 'Cerrado ocupa una línea; al abrirlo muestra la historia y la fuente. Animación: una luz cian barre el nombre letra por letra.', f: true,
+    h: (e) => `<details class="f9"><summary><span class="fl">▸</span><span class="q">¿Quién lo creó?</span><span class="nm">${letras(quien(e))}</span><span class="an">${e.anio}</span></summary><div class="cuerpo"><p class="nota">${e.nota}</p>${fte(e)}</div></details>` },
+  { n: 10, t: 'Iniciales con brillo', d: 'Un círculo por persona con sus iniciales, que late. Animación: las letras cambian de color en cadena, como luces de marquesina.', f: false,
+    h: (e) => `<aside class="f10"><div class="avs">${e.quienes.length ? e.quienes.map((q) => `<span class="av">${ini(q)}</span>`).join('') : `<span class="av g">${e.grupo}</span>`}</div><div><span class="vb">${e.verbo}</span><span class="nm">${letras(quien(e))}<span class="an">${e.anio}</span></span><p class="nota">${e.nota}</p></div></aside>` },
+];
+
+const rej = document.getElementById('rej');
+function pintar(id) {
+  const e = EJ[id];
+  rej.innerHTML = OPS.map((o) => `<section class="op"><header><b>${o.n}</b><strong>${o.t}</strong>${o.f ? '<em>con fuente</em>' : ''}<p>${o.d}</p></header>
+    <div class="demo"><div class="cartel">${e.cartel}</div><h2>${e.titulo}</h2>${o.h(e)}<p class="in">${e.intro}</p></div></section>`).join('');
+}
+document.querySelectorAll('[data-ej]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-ej]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  pintar(b.dataset.ej);
+}));
+pintar('dns');
+// Boceto 5: cada 4 s las letras del nombre se revuelven como bits y vuelven a su lugar
+const AZAR = '01ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+setInterval(() => {
+  if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('[data-revuelve] .ltr').forEach((el, i) => {
+    const final = el.dataset.c ?? (el.dataset.c = el.textContent);
+    if (final === ' ') return;
+    let n = 0; el.classList.add('gira');
+    const t = setInterval(() => {
+      if (++n > 6 + i) { clearInterval(t); el.textContent = final; el.classList.remove('gira'); return; }
+      el.textContent = AZAR[Math.floor(Math.random() * AZAR.length)];
+    }, 55);
+  });
+}, 4000);
+</script>
+</body>
+</html>

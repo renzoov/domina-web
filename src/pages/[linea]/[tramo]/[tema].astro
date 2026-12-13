@@ -5,6 +5,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import MenuLinea from '../../../components/MenuLinea.astro';
+import QuienLoCreo from '../../../components/QuienLoCreo.astro';
 import { lineaDe, recorrido, ruta, SLUG_RETO, TITULO_RETO } from '../../../data/temario';
 import { reportarLeccion } from '../../../data/sitio';
 
@@ -62,6 +63,7 @@ const estaciones = [
         <span class="c-min">{d.minutos} min</span>
       </nav>
       <h1 data-pagefind-meta="title">{d.titulo}</h1>
+      <QuienLoCreo ruta={aqui} />
       <p class="intro" set:html={d.intro} />
       {d.guia && (
         <div class="guia">
