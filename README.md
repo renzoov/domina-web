@@ -89,7 +89,7 @@ npm run og         # regenera las imágenes para compartir en redes (necesita Ed
 npx astro check    # revisa los tipos
 ```
 
-El buscador solo funciona después de `npm run build`; en modo desarrollo avisa que falta el índice.
+El índice del buscador se arma con `npm run build`. En modo desarrollo se usa el de la última compilación, así que basta compilar una vez.
 
 ### Dónde está cada cosa
 

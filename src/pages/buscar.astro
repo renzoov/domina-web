@@ -1,7 +1,7 @@
 ---
 // Buscador a página completa: la misma búsqueda de Pagefind que la barra lateral, pero con todos los
 // resultados, filtro por línea y la búsqueda en la dirección (/buscar?q=cors), para compartirla o
-// volver atrás. El índice se arma al compilar (npm run build); en `astro dev` avisa que falta.
+// volver atrás. El índice se arma al compilar; en `astro dev` se usa el de la última compilación (src/lib/pagefind.mjs).
 import Base from '../layouts/Base.astro';
 import MenuLinea from '../components/MenuLinea.astro';
 import Apoyo from '../components/Apoyo.astro';
@@ -28,9 +28,10 @@ const FILTROS = [...LINEAS.map((l) => ({ valor: l.titulo, color: l.color })), { 
 </Base>
 
 <script>
+  import { ampliar, type ResultadoPF } from '../lib/busqueda';
   interface Sub { title: string; url: string; excerpt: string }
   interface Dato { url: string; excerpt: string; meta: { title?: string; seccion?: string }; filters?: { linea?: string[] }; sub_results?: Sub[] }
-  interface Resultado { data(): Promise<Dato> }
+  type Resultado = ResultadoPF<Dato>;
   interface Pagefind {
     options(o: Record<string, unknown>): Promise<void>;
     init(): void;
@@ -123,10 +124,12 @@ const FILTROS = [...LINEAS.map((l) => ({ valor: l.titulo, color: l.color })), { 
     if (!texto) { estado.textContent = ''; return; }
     const m = await pf;
     if (yo !== turno) return;
-    if (!m) { estado.textContent = 'El buscador se arma al compilar el sitio (npm run build). En modo desarrollo todavía no existe.'; return; }
-    const r = await m.search(texto, linea ? { filters: { linea } } : {});
+    if (!m) { estado.textContent = 'Todavía no hay índice del buscador: compila el sitio una vez (npm run build) y recarga.'; return; }
+    const opciones = linea ? { filters: { linea } } : {};
+    const r = await m.search(texto, opciones);
     if (yo !== turno || !r) return;
-    resultados = r.results;
+    resultados = await ampliar(m, texto, r.results, opciones);
+    if (yo !== turno) return;
     const n = resultados.length;
     estado.textContent = n
       ? `${n === 1 ? '1 resultado' : `${n} resultados`} para «${texto}»${linea ? ` en ${linea}` : ''}.`
@@ -170,4 +173,5 @@ const FILTROS = [...LINEAS.map((l) => ({ valor: l.titulo, color: l.color })), { 
   .resultados :global(.r-subs) { list-style: none; margin: 4px 0 0 18px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.86rem; }
   .resultados :global(.r-subs a::before) { content: '↳ '; color: var(--tenue); }
   .mas { margin-top: 16px; }
+  .mas[hidden] { display: none; }
 </style>

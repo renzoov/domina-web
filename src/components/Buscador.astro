@@ -1,5 +1,5 @@
 ---
-// Buscador del curso, en la barra lateral. Usa el índice que Pagefind arma al compilar (npm run build):
+// Buscador del curso, en la barra lateral. Usa el índice que Pagefind arma al compilar (en desarrollo, el de la última compilación):
 // busca en las lecciones, los retos y las páginas de apoyo, sin servidor.
 ---
 <div class="buscador" role="search" aria-label="Buscar en el curso" data-buscador>
@@ -14,12 +14,14 @@
 </div>
 
 <script>
+  import { ampliar, type ResultadoPF } from '../lib/busqueda';
   interface Sub { title: string; url: string; excerpt: string }
   interface Dato { url: string; excerpt: string; meta: { title?: string; seccion?: string }; sub_results?: Sub[] }
   interface Pagefind {
     options(o: Record<string, unknown>): Promise<void>;
     init(): void;
-    debouncedSearch(q: string, o?: Record<string, unknown>, ms?: number): Promise<{ results: { data(): Promise<Dato> }[] } | null>;
+    search(q: string, o?: Record<string, unknown>): Promise<{ results: ResultadoPF<Dato>[] } | null>;
+    debouncedSearch(q: string, o?: Record<string, unknown>, ms?: number): Promise<{ results: ResultadoPF<Dato>[] } | null>;
   }
 
   const MAX = 8;
@@ -101,16 +103,18 @@
       const pf = await cargar();
       if (!pf) {
         lista.hidden = true;
-        return avisar('El buscador se arma al compilar el sitio. Corre npm run build una vez y vuelve a buscar.');
+        return avisar('Todavía no hay índice del buscador: compila el sitio una vez (npm run build) y recarga.');
       }
       const r = await pf.debouncedSearch(texto, {}, 180);
       if (!r || q.value.trim() !== texto) return; // llegó otra búsqueda después
-      const datos = await Promise.all(r.results.slice(0, MAX).map((x) => x.data()));
+      const todos = await ampliar(pf, texto, r.results);
+      if (q.value.trim() !== texto) return;
+      const datos = await Promise.all(todos.slice(0, MAX).map((x) => x.data()));
       if (q.value.trim() !== texto) return;
       lista.replaceChildren(...datos.map(resultado));
       lista.hidden = !datos.length;
       avisar(datos.length
-        ? `${r.results.length === 1 ? '1 resultado' : `${r.results.length} resultados`}${r.results.length > MAX ? `, se ven los ${MAX} mejores (Enter para verlos todos)` : ''}.`
+        ? `${todos.length === 1 ? '1 resultado' : `${todos.length} resultados`}${todos.length > MAX ? `, se ven los ${MAX} mejores (Enter para verlos todos)` : ''}.`
         : `Nada con «${texto}». Prueba con otra palabra, o mira el Glosario.`);
     }
 
